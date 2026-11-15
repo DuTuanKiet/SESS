@@ -1,5 +1,7 @@
 const News = require('../models/News');
 const ApiError = require('../utils/apiError');
+const { logAuditAction } = require('../utils/audit');
+const { AUDIT_ACTIONS, AUDIT_ENTITIES, AUDIT_SEVERITY } = require('../utils/constants');
 
 const newsController = {
   /**
@@ -88,6 +90,16 @@ const newsController = {
       if (payload.isPublished) payload.publishedAt = b.publishedAt ? new Date(b.publishedAt) : new Date();
 
       const item = await News.create(payload);
+      await logAuditAction({
+        actor: req.user,
+        action: AUDIT_ACTIONS.CREATE_NEWS,
+        targetEntity: AUDIT_ENTITIES.NEWS,
+        targetId: item._id,
+        oldValues: null,
+        newValues: item.toObject(),
+        req,
+        severity: AUDIT_SEVERITY.INFO,
+      });
       return res.status(201).json({ success: true, message: 'Tao tin tuc thanh cong.', data: item });
     } catch (err) {
       if (err && err.code === 11000) return next(ApiError.conflict('Slug tin tuc da ton tai', 'NEWS_SLUG_DUPLICATE'));
@@ -116,6 +128,16 @@ const newsController = {
       if (item.isPublished === false) item.publishedAt = null;
 
       await item.save();
+      await logAuditAction({
+        actor: req.user,
+        action: AUDIT_ACTIONS.UPDATE_NEWS,
+        targetEntity: AUDIT_ENTITIES.NEWS,
+        targetId: item._id,
+        oldValues: null,
+        newValues: item.toObject(),
+        req,
+        severity: AUDIT_SEVERITY.INFO,
+      });
       return res.status(200).json({ success: true, message: 'Cap nhat tin tuc thanh cong.', data: item });
     } catch (err) {
       if (err && err.code === 11000) return next(ApiError.conflict('Slug tin tuc da ton tai', 'NEWS_SLUG_DUPLICATE'));
@@ -131,6 +153,16 @@ const newsController = {
     try {
       const item = await News.findByIdAndDelete(req.params.id);
       if (!item) throw ApiError.notFound('Khong tim thay tin tuc', 'NEWS_NOT_FOUND');
+      await logAuditAction({
+        actor: req.user,
+        action: AUDIT_ACTIONS.DELETE_NEWS,
+        targetEntity: AUDIT_ENTITIES.NEWS,
+        targetId: req.params.id,
+        oldValues: item.toObject(),
+        newValues: null,
+        req,
+        severity: AUDIT_SEVERITY.WARNING,
+      });
       return res.status(200).json({ success: true, message: 'Xoa tin tuc thanh cong.', data: { id: req.params.id } });
     } catch (err) {
       return next(err);

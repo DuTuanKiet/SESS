@@ -1,7 +1,9 @@
 const adminDashboardService = require('../services/adminDashboardService');
 const projectService = require('../services/projectService');
 const AuditLog = require('../models/AuditLog');
+const EmailLog = require('../models/EmailLog');
 const { z } = require('zod');
+const { buildPagination } = require('../utils/pagination');
 
 const awardSchema = z.object({
   rank: z.string().trim().max(100).optional().default(''),
@@ -21,24 +23,84 @@ async function handleDashboardSummary(req, res, next) {
 
 async function handleAuditLogs(req, res, next) {
   try {
-    const { page = 1, limit = 20, action, targetEntity, targetId, actorId, from, to } = req.query;
+    const { page = 1, limit = 20, action, targetEntity, targetId, actorId, dateFrom, dateTo, severity } = req.query;
     const q = {};
     if (action) q.action = action;
     if (targetEntity) q.targetEntity = targetEntity;
     if (targetId) q.targetId = targetId;
     if (actorId) q.actorId = actorId;
-    if (from || to) {
+    if (severity) q.severity = severity;
+    if (dateFrom || dateTo) {
       q.timestamp = {};
-      if (from) q.timestamp.$gte = new Date(from);
-      if (to) q.timestamp.$lte = new Date(to);
+      if (dateFrom) q.timestamp.$gte = new Date(dateFrom);
+      if (dateTo) q.timestamp.$lte = new Date(dateTo);
     }
-    const p = Math.max(1, Number(page) || 1);
-    const l = Math.min(100, Math.max(1, Number(limit) || 20));
     const [items, total] = await Promise.all([
-      AuditLog.find(q).sort({ timestamp: -1, createdAt: -1 }).skip((p - 1) * l).limit(l).populate('actorId', 'fullName email role').lean(),
+      AuditLog.find(q).sort({ timestamp: -1, createdAt: -1 }).skip((page - 1) * limit).limit(limit).populate('actorId', 'fullName email role').lean(),
       AuditLog.countDocuments(q),
     ]);
-    res.json({ success: true, data: { items, pagination: { page: p, limit: l, total, totalPages: Math.ceil(total / l) } } });
+    res.json({ success: true, data: { items, pagination: buildPagination({ page, limit, total }) } });
+  } catch (e) { next(e); }
+}
+
+/** Xuất file CSV lịch sử kiểm toán theo bộ lọc */
+async function handleExportAuditLogs(req, res, next) {
+  try {
+    const { action, targetEntity, actorId, dateFrom, dateTo, severity } = req.query;
+    const q = {};
+    if (action) q.action = action;
+    if (targetEntity) q.targetEntity = targetEntity;
+    if (actorId) q.actorId = actorId;
+    if (severity) q.severity = severity;
+    if (dateFrom || dateTo) {
+      q.timestamp = {};
+      if (dateFrom) q.timestamp.$gte = new Date(dateFrom);
+      if (dateTo) q.timestamp.$lte = new Date(dateTo);
+    }
+    const items = await AuditLog.find(q).sort({ timestamp: -1, createdAt: -1 }).populate('actorId', 'fullName email role').lean();
+
+    const header = ['timestamp', 'action', 'targetEntity', 'targetId', 'actorId', 'actorEmail', 'actorRole', 'severity', 'reason', 'ipAddress', 'requestId'];
+    const escape = (v) => {
+      if (v === null || v === undefined) return '';
+      const s = String(v);
+      return s.includes(',') || s.includes('"') || s.includes('\n') ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const rows = [header.join(',')];
+    for (const it of items) {
+      rows.push([
+        escape(it.timestamp),
+        escape(it.action),
+        escape(it.targetEntity),
+        escape(it.targetId),
+        escape(it.actorId?._id ?? it.actorId),
+        escape(it.actorEmail),
+        escape(it.actorRole),
+        escape(it.severity),
+        escape(it.reason),
+        escape(it.ipAddress),
+        escape(it.requestId),
+      ].join(','));
+    }
+    const csv = `${rows.join('\n')}\n`;
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="audit-logs-${new Date().toISOString().slice(0, 10)}.csv"`);
+    return res.send(csv);
+  } catch (e) { next(e); }
+}
+
+/** Giám sát EmailLog (phân trang + lọc) */
+async function handleListEmailLogs(req, res, next) {
+  try {
+    const { page = 1, limit = 20, status, recipient, projectId } = req.query;
+    const q = {};
+    if (status) q.status = status;
+    if (recipient) q.recipients = new RegExp(String(recipient).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+    if (projectId) q.projectId = projectId;
+    const [items, total] = await Promise.all([
+      EmailLog.find(q).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
+      EmailLog.countDocuments(q),
+    ]);
+    res.json({ success: true, data: { items, pagination: buildPagination({ page, limit, total }) } });
   } catch (e) { next(e); }
 }
 
@@ -74,6 +136,8 @@ async function handleSetProjectAward(req, res, next) {
 module.exports = {
   handleDashboardSummary,
   handleAuditLogs,
+  handleExportAuditLogs,
+  handleListEmailLogs,
   handleListUsers,
   handleListProjects,
   handleListMemberChangeRequests,

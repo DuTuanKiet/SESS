@@ -84,6 +84,8 @@ const updateRoundBodySchema = z.object({
 
 module.exports = {
   assignJudgeBodySchema,
+  bulkAssignBodySchema,
+  evaluationsQuerySchema,
   roundParamsSchema,
   migrateLegacyEvaluationsBodySchema,
   createRoundBodySchema,

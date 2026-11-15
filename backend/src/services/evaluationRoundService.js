@@ -43,7 +43,7 @@ async function createRound(payload, actor, req) {
   await createAuditLog({
     userId: actor?.id || actor?._id,
     action: AUDIT_ACTIONS.STAGE_WINDOW_CHANGED,
-    targetEntity: AUDIT_ENTITIES.EVALUATION_SUBMISSIONS,
+    targetEntity: AUDIT_ENTITIES.EVALUATION_ROUNDS,
     targetId: round._id,
     oldValues: null,
     newValues: round.toObject(),
@@ -78,7 +78,7 @@ async function updateRound(roundId, payload, actor, req) {
   await createAuditLog({
     userId: actor?.id || actor?._id,
     action: AUDIT_ACTIONS.STAGE_WINDOW_CHANGED,
-    targetEntity: AUDIT_ENTITIES.EVALUATION_SUBMISSIONS,
+    targetEntity: AUDIT_ENTITIES.EVALUATION_ROUNDS,
     targetId: round._id,
     oldValues: { status: old.status, submissionOpenAt: old.submissionOpenAt, submissionCloseAt: old.submissionCloseAt, scoringOpenAt: old.scoringOpenAt, scoringCloseAt: old.scoringCloseAt, stageType: old.stageType },
     newValues: { status: round.status, submissionOpenAt: round.submissionOpenAt, submissionCloseAt: round.submissionCloseAt, scoringOpenAt: round.scoringOpenAt, scoringCloseAt: round.scoringCloseAt, stageType: round.stageType },

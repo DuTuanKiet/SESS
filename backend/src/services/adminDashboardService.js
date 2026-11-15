@@ -7,16 +7,12 @@ const Appeal = require('../models/Appeal');
 const HumanEvaluation = require('../models/HumanEvaluation');
 const MentorAssignment = require('../models/MentorAssignment');
 const { PROJECT_STATUS } = require('../utils/constants');
-
-function paged({ page = 1, limit = 20, maxLimit = 100 } = {}) {
-  const p = Math.max(1, Number(page) || 1);
-  const l = Math.min(maxLimit, Math.max(1, Number(limit) || 20));
-  return { page: p, limit: l, skip: (p - 1) * l };
-}
+const { buildPagination, paged } = require('../utils/pagination');
 
 async function getSummary() {
-  const [userCount, roundCount, pendingMemberChanges, pendingCancellations, pendingAppeals, submittedEvaluations] = await Promise.all([
+  const [userCount, projectCount, roundCount, pendingMemberChanges, pendingCancellations, pendingAppeals, submittedEvaluations] = await Promise.all([
     User.countDocuments({}),
+    Project.countDocuments({}),
     EvaluationRound.countDocuments({}),
     ProjectMemberChangeRequest.countDocuments({ status: 'PENDING' }).catch(() => 0),
     ProjectCancellationRequest.countDocuments({ status: 'PENDING' }).catch(() => 0),
@@ -43,7 +39,7 @@ async function getSummary() {
   }
 
   return {
-    totals: { users: userCount, projects: await Project.countDocuments({}), rounds: roundCount },
+    totals: { users: userCount, projects: projectCount, rounds: roundCount },
     projectsByStatus: byStatus,
     pending: {
       memberChangeRequests: pendingMemberChanges,
@@ -74,7 +70,7 @@ async function listUsers(query = {}) {
     User.find(q).select('-password -passwordHash -refreshTokens').sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
     User.countDocuments(q),
   ]);
-  return { items, pagination: { page, limit, total, totalPages: Math.ceil(total / limit) } };
+  return { items, pagination: buildPagination({ page, limit, total }) };
 }
 
 async function listProjects(query = {}) {
@@ -132,7 +128,7 @@ async function listProjects(query = {}) {
       submittedEvaluationCount: avg?.submittedCount ?? 0,
     };
   });
-  return { items: mapped, pagination: { page, limit, total, totalPages: Math.ceil(total / limit) } };
+  return { items: mapped, pagination: buildPagination({ page, limit, total }) };
 }
 
 async function listMemberChangeRequests(query = {}) {
@@ -153,7 +149,7 @@ async function listMemberChangeRequests(query = {}) {
       .lean(),
     ProjectMemberChangeRequest.countDocuments(q),
   ]);
-  return { items, pagination: { page, limit, total, totalPages: Math.ceil(total / limit) } };
+  return { items, pagination: buildPagination({ page, limit, total }) };
 }
 
 module.exports = { getSummary, listUsers, listProjects, listMemberChangeRequests };

@@ -15,6 +15,14 @@ const {
 const {
   studentWhitelistIdParamsSchema,
 } = require('../validations/studentWhitelistValidation');
+const {
+  listUsersQuerySchema,
+  listProjectsQuerySchema,
+  listAuditLogsQuerySchema,
+  listMemberChangeRequestsQuerySchema,
+  listEmailLogsQuerySchema,
+  exportAuditLogsQuerySchema,
+} = require('../validations/adminQueryValidation');
 
 const router = express.Router();
 
@@ -24,7 +32,7 @@ router.use(authenticate, checkRole(USER_ROLES.ADMIN));
 // ---------------------------------------------------------------------------
 // Quản lý tài khoản
 // ---------------------------------------------------------------------------
-router.get('/users', adminDashboardController.handleListUsers);
+router.get('/users', validate({ query: listUsersQuerySchema }), adminDashboardController.handleListUsers);
 router.post('/users', validate({ body: createUserBodySchema }), userController.createUser);
 router.get('/users/:id', validate({ params: studentWhitelistIdParamsSchema }), userController.getUserDetail);
 router.patch(
@@ -85,14 +93,20 @@ router.patch(
 // ---------------------------------------------------------------------------
 // Quản lý dự án / yêu cầu thành viên (toàn hệ thống)
 // ---------------------------------------------------------------------------
-router.get('/projects', adminDashboardController.handleListProjects);
+router.get('/projects', validate({ query: listProjectsQuerySchema }), adminDashboardController.handleListProjects);
 router.patch('/projects/:id/award', adminDashboardController.handleSetProjectAward);
-router.get('/member-change-requests', adminDashboardController.handleListMemberChangeRequests);
+router.get('/member-change-requests', validate({ query: listMemberChangeRequestsQuerySchema }), adminDashboardController.handleListMemberChangeRequests);
 
 // ---------------------------------------------------------------------------
 // Dashboard & Audit (Admin)
 // ---------------------------------------------------------------------------
 router.get('/dashboard/summary', adminDashboardController.handleDashboardSummary);
-router.get('/audit-logs', adminDashboardController.handleAuditLogs);
+router.get('/audit-logs', validate({ query: listAuditLogsQuerySchema }), adminDashboardController.handleAuditLogs);
+router.get('/audit-logs/export', validate({ query: exportAuditLogsQuerySchema }), adminDashboardController.handleExportAuditLogs);
+
+// ---------------------------------------------------------------------------
+// Giám sát Email (Admin)
+// ---------------------------------------------------------------------------
+router.get('/email-logs', validate({ query: listEmailLogsQuerySchema }), adminDashboardController.handleListEmailLogs);
 
 module.exports = router;

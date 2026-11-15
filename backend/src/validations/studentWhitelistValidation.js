@@ -9,7 +9,7 @@ const studentWhitelistIdParamsSchema = z.object({ id: objectIdSchema });
 const getStudentWhitelistQuerySchema = z.object({
   page: z.string().optional().default('1').transform(Number).refine((v) => v >= 1, 'page >= 1.'),
   limit: z.string().optional().default('20').transform(Number).refine((v) => v >= 1 && v <= 100, 'limit 1-100.'),
-  keyword: z.string().optional().trim(),
+  keyword: z.string().trim().optional(),
   email: z.string().trim().optional(),
   studentId: z.string().trim().optional(),
   fullName: z.string().trim().optional(),
