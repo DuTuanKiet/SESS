@@ -4,7 +4,7 @@ const { assertRequired } = require('../utils/validation');
 /** POST /api/v1/score-overrides - Tạo Score Override (Admin / Judge) */
 const handleCreateScoreOverride = async (req, res, next) => {
   try {
-    const { rubricId, criterionId, projectId, evaluationId, evaluationRoundId, evaluatorId, overriddenScore, originalScore, reason } = req.body;
+    const { rubricId, criterionId, projectId, evaluationId, evaluationRoundId, evaluatorId, overriddenScore, originalScore, reason, allowClosedRoundOverride } = req.body;
 
     assertRequired(rubricId, 'rubricId');
     assertRequired(criterionId, 'criterionId');
@@ -22,6 +22,7 @@ const handleCreateScoreOverride = async (req, res, next) => {
       reason,
       overriddenBy: req.user.id,
       req,
+      allowClosedRoundOverride: Boolean(allowClosedRoundOverride),
     });
 
     return res.status(201).json({
@@ -71,11 +72,13 @@ const handleRevokeScoreOverride = async (req, res, next) => {
     assertRequired(overrideId, 'overrideId');
     assertRequired(revokeReason, 'revokeReason');
 
+    const { allowClosedRoundOverride } = req.body;
     const result = await scoreOverrideService.revokeScoreOverride({
       overrideId,
       revokedBy: req.user.id,
       revokeReason,
       req,
+      allowClosedRoundOverride: Boolean(allowClosedRoundOverride),
     });
 
     return res.status(200).json({

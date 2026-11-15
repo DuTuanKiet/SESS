@@ -26,6 +26,7 @@ const {
   MENTORSHIP_ELIGIBLE_STATUSES,
 } = require('../utils/constants');
 const { escapeRegex } = require('../utils/validation');
+const { buildPagination } = require('../utils/pagination');
 /**
  * Lấy danh sách mentor trực tiếp từ bảng Mentor với số lượng dự án đang phát triển (UnderMentorship).
  * Hỗ trợ phân trang, lọc theo lĩnh vực/chuyên môn, tìm kiếm tên/email và lọc theo tình trạng tải.
@@ -36,20 +37,22 @@ async function getMentors({ page = 1, limit = 10, field, keyword, availability =
 
   // Lọc theo lĩnh vực nhận hướng dẫn (fields) hoặc chuyên môn sâu (expertise) trực tiếp từ bảng Mentor
   if (field) {
+    const safeField = escapeRegex(String(field).trim());
     matchConditions.push({
       $or: [
-        { fields: { $regex: field, $options: 'i' } },
-        { expertise: { $regex: field, $options: 'i' } },
+        { fields: { $regex: safeField, $options: 'i' } },
+        { expertise: { $regex: safeField, $options: 'i' } },
       ],
     });
   }
 
   // Lọc theo họ tên hoặc email trực tiếp từ bảng Mentor
   if (keyword) {
+    const safeKeyword = escapeRegex(String(keyword).trim());
     matchConditions.push({
       $or: [
-        { fullName: { $regex: keyword, $options: 'i' } },
-        { email: { $regex: keyword, $options: 'i' } },
+        { fullName: { $regex: safeKeyword, $options: 'i' } },
+        { email: { $regex: safeKeyword, $options: 'i' } },
       ],
     });
   }
@@ -173,11 +176,7 @@ async function getMentors({ page = 1, limit = 10, field, keyword, availability =
 
   return {
     mentors,
-    pagination: {
-      currentPage: page,
-      totalPages: Math.ceil(total / limit),
-      totalRecords: total,
-    },
+    pagination: buildPagination({ page, limit, total }),
   };
 }
 
@@ -575,7 +574,7 @@ async function listMentorAssignments(query = {}) {
     project: a.projectId && typeof a.projectId === 'object' ? a.projectId : null,
     mentor: a.mentorId && typeof a.mentorId === 'object' ? a.mentorId : null,
   }));
-  return { items: mapped, pagination: { page, limit, total, totalPages: Math.ceil(total / limit) } };
+  return { items: mapped, pagination: buildPagination({ page, limit, total }) };
 }
 
 /** ---------------------------------------------------------------------------
@@ -707,7 +706,7 @@ async function getAdminMentors(query = {}) {
       .lean(),
     Mentor.countDocuments(match),
   ]);
-  return { items, pagination: { page, limit, total, totalPages: Math.ceil(total / limit) } };
+  return { items, pagination: buildPagination({ page, limit, total }) };
 }
 
 /** Cập nhật trạng thái hồ sơ Mentor (ACTIVE/INACTIVE) */

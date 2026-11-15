@@ -2,9 +2,10 @@
 const User = require('../models/User');
 const HumanEvaluation = require('../models/HumanEvaluation');
 const ApiError = require('../utils/apiError');
-const { normalizeEmail } = require('../utils/validation');
+const { normalizeEmail, escapeRegex } = require('../utils/validation');
 const { logAuditAction } = require('../utils/audit');
 const { AUDIT_ACTIONS, AUDIT_TARGETS } = require('../utils/constants');
+const { buildPagination } = require('../utils/pagination');
 
 /** Tìm thông tin giám khảo trong danh sách trắng (null nếu không tồn tại) */
 const findJudgeByEmail = (email) =>
@@ -40,18 +41,17 @@ const isJudgeInWhitelist = async (email) => {
 
 /** Danh sách whitelist BGK (phân trang) */
 const getJudgeWhitelist = async ({ page = 1, limit = 20, keyword, faculty } = {}) => {
-  const pageNum = Math.max(1, parseInt(page, 10));
-  const limitNum = Math.max(1, Math.min(100, parseInt(limit, 10)));
+  const pageNum = Math.max(1, Number(page) || 1);
+  const limitNum = Math.max(1, Math.min(100, Number(limit) || 20));
   const skip = (pageNum - 1) * limitNum;
-  const escapeRegex = (v) => String(v).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
   const query = {};
   if (keyword) {
-    const re = new RegExp(escapeRegex(keyword), 'i');
+    const re = new RegExp(escapeRegex(String(keyword).trim()), 'i');
     query.$or = [{ fullName: re }, { email: re }, { staffCode: re }];
   }
   if (faculty) {
-    query.faculty = new RegExp(escapeRegex(faculty), 'i');
+    query.faculty = new RegExp(escapeRegex(String(faculty).trim()), 'i');
   }
 
   const [records, total] = await Promise.all([
@@ -61,11 +61,7 @@ const getJudgeWhitelist = async ({ page = 1, limit = 20, keyword, faculty } = {}
 
   return {
     records,
-    pagination: {
-      currentPage: pageNum,
-      totalPages: Math.ceil(total / limitNum),
-      totalRecords: total,
-    },
+    pagination: buildPagination({ page: pageNum, limit: limitNum, total }),
   };
 };
 

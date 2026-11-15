@@ -7,6 +7,7 @@ const User = require('../models/User');
 const { logAuditAction } = require('../utils/audit');
 const { AUDIT_ACTIONS, AUDIT_ENTITIES, PROJECT_STATUS } = require('../utils/constants');
 const ApiError = require('../utils/apiError');
+const { buildPagination } = require('../utils/pagination');
 const projectMemberService = require('./projectMemberService');
 const queueService = require('./queueService');
 const Notification = require('../models/Notification');
@@ -19,20 +20,18 @@ const isValidTransition = (from, to) => {
   return false;
 };
 
-/** Tính lại totalScore theo trọng số Rubric */
+/** Tính lại totalScore theo trọng số Rubric 100%: sum(score * weight / 100) */
 const computeTotalScore = (scores, rubric) => {
   const criteriaMap = new Map();
   for (const criterion of rubric.criteria || []) {
     criteriaMap.set(String(criterion._id), Number(criterion.weight || 0));
   }
   let weightedSum = 0;
-  let weightSum = 0;
   for (const scoreEntry of scores || []) {
     const weight = criteriaMap.get(String(scoreEntry.criterionId)) ?? 0;
-    weightedSum += Number(scoreEntry.score || 0) * weight;
-    weightSum += weight;
+    weightedSum += (Number(scoreEntry.score || 0) * weight) / 100;
   }
-  return weightSum > 0 ? Math.round((weightedSum / weightSum) * 100) / 100 : 0;
+  return Math.round(weightedSum * 100) / 100;
 };
 
 /** Ghi thông báo in-app + đẩy job Email (không làm hỏng luồng nghiệp vụ) */
@@ -110,7 +109,7 @@ async function listAppeals({ status, projectId, page = 1, limit = 20, actor, req
     Appeal.find(q).sort({ createdAt: -1 }).skip((p - 1) * l).limit(l).populate('projectId', 'code title status').populate('submittedBy', 'fullName email role').populate('reviewedBy', 'fullName email').lean(),
     Appeal.countDocuments(q),
   ]);
-  return { items, pagination: { page: p, limit: l, total, totalPages: Math.ceil(total / l) } };
+  return { items, pagination: buildPagination({ page: p, limit: l, total }) };
 }
 
 async function reviewAppeal({ appealId, status, adminResponse, actor, req, adjustedScore, criterionAdjustments, reopenEvaluation }) {

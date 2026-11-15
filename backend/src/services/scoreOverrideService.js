@@ -7,6 +7,7 @@ const ApiError = require('../utils/apiError');
 const { logAuditAction } = require('../utils/audit');
 const { AUDIT_ACTIONS, AUDIT_ENTITIES, USER_ROLES } = require('../utils/constants');
 const { assertRequired, assertObjectId } = require('../utils/validation');
+const { buildPagination } = require('../utils/pagination');
 const queueService = require('./queueService');
 const Notification = require('../models/Notification');
 
@@ -57,20 +58,18 @@ const findCriterionInRubric = (rubric, criterionId) => {
   return criterion;
 };
 
-/** Tính lại totalScore theo trọng số Rubric: trung trọng các tiêu chí đã chấm */
+/** Tính lại totalScore theo trọng số Rubric 100%: sum(score * weight / 100) */
 const computeTotalScore = (scores, rubric) => {
   const criteriaMap = new Map();
   for (const criterion of rubric.criteria || []) {
     criteriaMap.set(String(criterion._id), Number(criterion.weight || 0));
   }
   let weightedSum = 0;
-  let weightSum = 0;
   for (const scoreEntry of scores || []) {
     const weight = criteriaMap.get(String(scoreEntry.criterionId)) ?? 0;
-    weightedSum += Number(scoreEntry.score || 0) * weight;
-    weightSum += weight;
+    weightedSum += (Number(scoreEntry.score || 0) * weight) / 100;
   }
-  return weightSum > 0 ? Math.round((weightedSum / weightSum) * 100) / 100 : 0;
+  return Math.round(weightedSum * 100) / 100;
 };
 
 /** Lấy giá trị điểm của một criterion trong mảng scores của phiếu chấm */
@@ -110,6 +109,20 @@ const notifyAndEmail = async ({ userId, title, message, link = '', metadata = {}
   return user;
 };
 
+/** Kiểm tra đợt đánh giá chưa được đóng (chặn thao tác trên round CLOSED, trừ khi có cờ bypass) */
+const assertRoundNotClosed = async (evaluationRoundId, allowClosedRoundOverride = false) => {
+  if (!evaluationRoundId) return;
+  const EvaluationRound = require('../models/EvaluationRound');
+  const round = await EvaluationRound.findById(evaluationRoundId).lean();
+  if (round && round.status === 'CLOSED' && !allowClosedRoundOverride) {
+    throw ApiError.conflict(
+      'Đợt đánh giá đã được đóng, không thể thực hiện thao tác này.',
+      'EVALUATION_ROUND_CLOSED',
+    );
+  }
+  return round;
+};
+
 /** Tạo Score Override (Admin / Judge điều chỉnh điểm trên phiếu chấm thực) */
 const createScoreOverride = async ({
   rubricId,
@@ -121,6 +134,7 @@ const createScoreOverride = async ({
   overriddenScore,
   reason,
   overriddenBy,
+  allowClosedRoundOverride = false,
   _req,
 }) => {
   assertObjectId(rubricId, 'rubricId');
@@ -185,6 +199,9 @@ const createScoreOverride = async ({
       'FORBIDDEN_OVERRIDE_OWN_EVALUATION',
     );
   }
+
+  // Chốt trạng thái cuối: không cho phép thao tác trên round đã CLOSED (trừ khi admin bypass)
+  await assertRoundNotClosed(evaluation.evaluationRoundId, allowClosedRoundOverride);
 
   // Lấy originalScore trực tiếp từ điểm tiêu chí đang lưu trong DB (không tin client gửi)
   const scoreEntry = findScoreEntry(evaluation.scores, criterionId);
@@ -311,8 +328,8 @@ const getScoreOverrides = async ({ projectId, rubricId, status, page = 1, limit 
   if (rubricId) query.rubricId = rubricId;
   if (status) query.status = status;
 
-  const pageNum = Math.max(1, parseInt(page, 10));
-  const limitNum = Math.max(1, Math.min(100, parseInt(limit, 10)));
+  const pageNum = Math.max(1, Number(page) || 1);
+  const limitNum = Math.max(1, Math.min(100, Number(limit) || 20));
   const skip = (pageNum - 1) * limitNum;
 
   const [overrides, total] = await Promise.all([
@@ -329,16 +346,12 @@ const getScoreOverrides = async ({ projectId, rubricId, status, page = 1, limit 
 
   return {
     overrides,
-    pagination: {
-      currentPage: pageNum,
-      totalPages: Math.ceil(total / limitNum),
-      totalRecords: total,
-    },
+    pagination: buildPagination({ page: pageNum, limit: limitNum, total }),
   };
 };
 
 /** Thu hồi (revoke) một Score Override: khôi phục originalScore vào phiếu chấm và tính lại totalScore */
-const revokeScoreOverride = async ({ overrideId, revokedBy, revokeReason, req }) => {
+const revokeScoreOverride = async ({ overrideId, revokedBy, revokeReason, req, allowClosedRoundOverride = false }) => {
   assertRequired(revokeReason, 'revokeReason');
 
   const actor = await assertOverridePermission(revokedBy);
@@ -366,6 +379,9 @@ const revokeScoreOverride = async ({ overrideId, revokedBy, revokeReason, req })
   if (!activeRubric) {
     throw ApiError.notFound('Không tìm thấy bộ tiêu chí liên kết', 'RUBRIC_NOT_FOUND');
   }
+
+  // Chốt trạng thái cuối: không cho phép thu hồi trên round đã CLOSED (trừ khi admin bypass)
+  await assertRoundNotClosed(evaluation.evaluationRoundId, allowClosedRoundOverride);
 
   const oldScores = JSON.parse(JSON.stringify(evaluation.scores));
   const oldTotalScore = evaluation.totalScore;

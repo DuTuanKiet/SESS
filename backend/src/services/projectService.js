@@ -44,6 +44,7 @@ const {
   assertOptionalString,
   assertOptionalUrl,
   assertEnum,
+  escapeRegex,
 } = require('../utils/validation');
 const projectStateMachine = require('../utils/projectStateMachine');
 
@@ -89,10 +90,10 @@ async function getUnassignedProjects({ page = 1, limit = 10, field, keyword } = 
   };
 
   if (field) {
-    query.field = { $regex: field, $options: 'i' };
+    query.field = { $regex: escapeRegex(String(field).trim()), $options: 'i' };
   }
   if (keyword) {
-    query.name = { $regex: keyword, $options: 'i' };
+    query.name = { $regex: escapeRegex(String(keyword).trim()), $options: 'i' };
   }
 
   const skip = (pageNum - 1) * limitNum;

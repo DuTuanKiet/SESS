@@ -9,6 +9,7 @@ const { createAuditLog } = require('./auditService');
 const { AUDIT_ACTIONS, AUDIT_ENTITIES, RUBRIC_STATUS, PROJECT_STATUS } = require('../utils/constants');
 const { assertNoJudgeConflictOfInterest } = require('./coiService');
 const { logAuditAction } = require('../utils/audit');
+const { buildPagination } = require('../utils/pagination');
 const queueService = require('./queueService');
 
 function isJudgeUser(user) {
@@ -113,6 +114,13 @@ async function assertAssignableProject(project) {
     throw ApiError.conflict(
       `Không thể phân công giám khảo cho dự án ở trạng thái ${project.status}.`,
       'PROJECT_NOT_EVALUABLE',
+    );
+  }
+  // Chốt trạng thái cuối: không phân công BGK cho dự án đã kết thúc hoặc bị từ chối
+  if (project.status === PROJECT_STATUS.COMPLETED || project.status === PROJECT_STATUS.REJECTED) {
+    throw ApiError.conflict(
+      `Không thể phân công giám khảo cho dự án đã ở trạng thái ${project.status}.`,
+      'PROJECT_TERMINAL_STATE',
     );
   }
 }
@@ -274,7 +282,7 @@ const bulkAssignJudges = async ({
       errors.push({ projectId: pid, reason: 'PROJECT_NOT_FOUND' });
       continue;
     }
-    if (project.status === PROJECT_STATUS.DRAFT || project.status === 'CANCELLED') {
+    if (project.status === PROJECT_STATUS.DRAFT || project.status === 'CANCELLED' || project.status === PROJECT_STATUS.COMPLETED || project.status === PROJECT_STATUS.REJECTED) {
       errors.push({ projectId: pid, reason: 'PROJECT_NOT_EVALUABLE', status: project.status });
       continue;
     }
@@ -436,8 +444,8 @@ const listEvaluations = async ({
   if (evaluatorId) q.evaluatorId = evaluatorId;
   if (status) q.status = status;
 
-  const pageNum = Math.max(1, parseInt(page, 10));
-  const limitNum = Math.max(1, Math.min(100, parseInt(limit, 10)));
+  const pageNum = Math.max(1, Number(page) || 1);
+  const limitNum = Math.max(1, Math.min(100, Number(limit) || 20));
   const skip = (pageNum - 1) * limitNum;
 
   const [evaluations, total] = await Promise.all([
@@ -476,11 +484,7 @@ const listEvaluations = async ({
 
   return {
     evaluations: resultEvaluations,
-    pagination: {
-      currentPage: pageNum,
-      totalPages: Math.ceil(finalTotal / limitNum),
-      totalRecords: finalTotal,
-    },
+    pagination: buildPagination({ page: pageNum, limit: limitNum, total: finalTotal }),
   };
 };
 

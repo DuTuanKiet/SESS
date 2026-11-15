@@ -4,7 +4,7 @@ const { assertRequired } = require('../utils/validation');
 /** POST /api/v1/emergency-judge-reassignments - Tạo điều chuyển khẩn cấp BGK (Admin) */
 const handleCreateEmergencyReassignment = async (req, res, next) => {
   try {
-    const { projectId, originalJudgeId, replacementJudgeId, reason, faculty } = req.body;
+    const { projectId, originalJudgeId, replacementJudgeId, reason, faculty, allowClosedRoundOverride } = req.body;
 
     assertRequired(projectId, 'projectId');
     assertRequired(originalJudgeId, 'originalJudgeId');
@@ -19,6 +19,7 @@ const handleCreateEmergencyReassignment = async (req, res, next) => {
       faculty,
       reassignedBy: req.user.id,
       req,
+      allowClosedRoundOverride: Boolean(allowClosedRoundOverride),
     });
 
     return res.status(201).json({
@@ -70,7 +71,7 @@ const handleGetEmergencyReassignments = async (req, res, next) => {
 const handleCompleteEmergencyReassignment = async (req, res, next) => {
   try {
     const { reassignmentId } = req.params;
-    const { preserveDraft } = req.body;
+    const { preserveDraft, allowClosedRoundOverride } = req.body;
 
     assertRequired(reassignmentId, 'reassignmentId');
 
@@ -79,6 +80,7 @@ const handleCompleteEmergencyReassignment = async (req, res, next) => {
       completedBy: req.user.id,
       preserveDraft,
       req,
+      allowClosedRoundOverride: Boolean(allowClosedRoundOverride),
     });
 
     return res.status(200).json({

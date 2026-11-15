@@ -13,15 +13,13 @@ const {
   resetUserPasswordBodySchema,
 } = require('../validations/userValidation');
 const {
-  studentWhitelistIdParamsSchema,
-} = require('../validations/studentWhitelistValidation');
-const {
   listUsersQuerySchema,
   listProjectsQuerySchema,
   listAuditLogsQuerySchema,
   listMemberChangeRequestsQuerySchema,
   listEmailLogsQuerySchema,
   exportAuditLogsQuerySchema,
+  objectIdParamsSchema,
 } = require('../validations/adminQueryValidation');
 
 const router = express.Router();
@@ -34,20 +32,20 @@ router.use(authenticate, checkRole(USER_ROLES.ADMIN));
 // ---------------------------------------------------------------------------
 router.get('/users', validate({ query: listUsersQuerySchema }), adminDashboardController.handleListUsers);
 router.post('/users', validate({ body: createUserBodySchema }), userController.createUser);
-router.get('/users/:id', validate({ params: studentWhitelistIdParamsSchema }), userController.getUserDetail);
+router.get('/users/:id', validate({ params: objectIdParamsSchema }), userController.getUserDetail);
 router.patch(
   '/users/:id/role',
-  validate({ params: studentWhitelistIdParamsSchema, body: updateUserRoleBodySchema }),
+  validate({ params: objectIdParamsSchema, body: updateUserRoleBodySchema }),
   userController.updateUserRole,
 );
 router.patch(
   '/users/:id/status',
-  validate({ params: studentWhitelistIdParamsSchema, body: updateUserStatusBodySchema }),
+  validate({ params: objectIdParamsSchema, body: updateUserStatusBodySchema }),
   userController.updateUserStatus,
 );
 router.post(
   '/users/:id/reset-password',
-  validate({ params: studentWhitelistIdParamsSchema, body: resetUserPasswordBodySchema }),
+  validate({ params: objectIdParamsSchema, body: resetUserPasswordBodySchema }),
   userController.resetUserPassword,
 );
 
@@ -60,7 +58,7 @@ router.get(
 );
 router.patch(
   '/assignment-cancellation-requests/:id/review',
-  validate({ params: studentWhitelistIdParamsSchema, body: mentorController.reviewCancellationBodySchema }),
+  validate({ params: objectIdParamsSchema, body: mentorController.reviewCancellationBodySchema }),
   mentorController.handleReviewAssignmentCancellation,
 );
 
@@ -70,7 +68,7 @@ router.patch(
 router.get('/mentors', mentorController.handleGetAdminMentors);
 router.patch(
   '/mentors/:id/status',
-  validate({ params: studentWhitelistIdParamsSchema, body: mentorController.updateMentorStatusBodySchema }),
+  validate({ params: objectIdParamsSchema, body: mentorController.updateMentorStatusBodySchema }),
   mentorController.handleUpdateMentorStatus,
 );
 
@@ -86,7 +84,7 @@ router.post('/honor-histories', validate({ body: mentorController.createHonorHis
 router.get('/reward-claims', rewardClaimController.getAdminRewardClaims);
 router.patch(
   '/reward-claims/:id/review',
-  validate({ params: studentWhitelistIdParamsSchema, body: rewardClaimController.reviewRewardClaimBodySchema }),
+  validate({ params: objectIdParamsSchema, body: rewardClaimController.reviewRewardClaimBodySchema }),
   rewardClaimController.reviewRewardClaim,
 );
 

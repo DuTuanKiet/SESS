@@ -7,6 +7,7 @@ const { logAuditAction } = require('../utils/audit');
 const { AUDIT_ACTIONS, AUDIT_ENTITIES, USER_ROLES } = require('../utils/constants');
 const { assertRequired, assertObjectId } = require('../utils/validation');
 const { assertNoJudgeConflictOfInterest } = require('./coiService');
+const { buildPagination } = require('../utils/pagination');
 const queueService = require('./queueService');
 const Notification = require('../models/Notification');
 
@@ -72,6 +73,20 @@ const notifyAndEmail = async ({ userId, title, message, link = '', metadata = {}
   return user;
 };
 
+/** Chốt trạng thái cuối: chận thao tác khi đợt đã CLOSED (trừ khi có cờ bypass) */
+const assertRoundNotClosed = async (evaluationRoundId, allowClosedRoundOverride = false) => {
+  if (!evaluationRoundId) return;
+  const EvaluationRound = require('../models/EvaluationRound');
+  const round = await EvaluationRound.findById(evaluationRoundId).lean();
+  if (round && round.status === 'CLOSED' && !allowClosedRoundOverride) {
+    throw ApiError.conflict(
+      'Đợt đánh giá đã được đóng, không thể thực hiện thao tác này.',
+      'EVALUATION_ROUND_CLOSED',
+    );
+  }
+  return round;
+};
+
 /**
  * Tạo yêu cầu điều chuyển khẩn cấp BGK.
  * Admin chọn dự án của Giám khảo vắng mặt và gán sang Giám khảo dự phòng cùng tiểu ban.
@@ -85,6 +100,7 @@ const createEmergencyReassignment = async ({
   faculty,
   reassignedBy,
   req,
+  allowClosedRoundOverride = false,
 }) => {
   assertObjectId(projectId, 'projectId');
   assertObjectId(originalJudgeId, 'originalJudgeId');
@@ -101,6 +117,8 @@ const createEmergencyReassignment = async ({
   if (!round) {
     throw ApiError.notFound('Không tìm thấy đợt đánh giá', 'EVALUATION_ROUND_NOT_FOUND');
   }
+  // Chốt trạng thái cuối: chận tạo reassignment trên round đã CLOSED (trừ khi admin bypass)
+  await assertRoundNotClosed(evaluationRoundId, allowClosedRoundOverride);
 
   // Kiểm tra dự án tồn tại
   const project = await Project.findById(projectId);
@@ -176,7 +194,7 @@ const createEmergencyReassignment = async ({
 };
 
 /** Hoàn thành điều chuyển: gán phiếu chấm của Giám khảo cũ sang Giám khảo mới (thực thi thật) */
-const completeEmergencyReassignment = async ({ reassignmentId, completedBy, preserveDraft, req }) => {
+const completeEmergencyReassignment = async ({ reassignmentId, completedBy, preserveDraft, req, allowClosedRoundOverride = false }) => {
   const admin = await assertAdmin(completedBy);
   assertObjectId(reassignmentId, 'reassignmentId');
 
@@ -190,6 +208,8 @@ const completeEmergencyReassignment = async ({ reassignmentId, completedBy, pres
       'REASSIGNMENT_NOT_PENDING',
     );
   }
+  // Chốt trạng thái cuối: chận hoàn thành reassignment khi round đã CLOSED (trừ khi admin bypass)
+  await assertRoundNotClosed(reassignment.evaluationRoundId, allowClosedRoundOverride);
 
   const [project, originalJudge, replacementJudge, evaluation] = await Promise.all([
     Project.findById(reassignment.projectId),
@@ -456,8 +476,8 @@ const getEmergencyReassignments = async ({ projectId, status, page = 1, limit = 
   if (projectId) query.projectId = projectId;
   if (status) query.status = status;
 
-  const pageNum = Math.max(1, parseInt(page, 10));
-  const limitNum = Math.max(1, Math.min(100, parseInt(limit, 10)));
+  const pageNum = Math.max(1, Number(page) || 1);
+  const limitNum = Math.max(1, Math.min(100, Number(limit) || 20));
   const skip = (pageNum - 1) * limitNum;
 
   const [reassignments, total] = await Promise.all([
@@ -476,11 +496,7 @@ const getEmergencyReassignments = async ({ projectId, status, page = 1, limit = 
 
   return {
     reassignments,
-    pagination: {
-      currentPage: pageNum,
-      totalPages: Math.ceil(total / limitNum),
-      totalRecords: total,
-    },
+    pagination: buildPagination({ page: pageNum, limit: limitNum, total }),
   };
 };
 

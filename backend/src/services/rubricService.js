@@ -4,6 +4,7 @@ const { createAuditLog } = require('./auditService');
 const { createError } = require('../middlewares/errorHandler');
 const { calcTotalWeight, validateScoreRange } = require('../validations/rubricValidation');
 const { RUBRIC_STATUS, AUDIT_ACTIONS, AUDIT_ENTITIES } = require('../utils/constants');
+const { escapeRegex } = require('../utils/validation');
 
 // Tìm kiếm bộ tiêu chí theo ID, ném lỗi 404 nếu không tìm thấy.
 async function _findRubricById(rubricId, session = null) {
@@ -209,7 +210,7 @@ async function activateRubric({ rubricId, adminId }) {
 async function getRubrics({ page = 1, limit = 10, status, keyword } = {}) {
   const query = {
     ...(status && { status }),
-    ...(keyword && { name: { $regex: keyword, $options: 'i' } }),
+    ...(keyword && { name: { $regex: escapeRegex(String(keyword).trim()), $options: 'i' } }),
   };
   const skip = (page - 1) * limit;
   const [rubrics, totalRecords] = await Promise.all([

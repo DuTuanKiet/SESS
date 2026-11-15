@@ -5,6 +5,7 @@ const ProjectMember = require('../models/ProjectMember');
 const ApiError = require('../utils/apiError');
 const { normalizeEmail, escapeRegex } = require('../utils/validation');
 const { logAuditAction } = require('../utils/audit');
+const { buildPagination } = require('../utils/pagination');
 const {
   STUDENT_NOT_IN_WHITELIST_MESSAGE,
   AUDIT_ACTIONS,
@@ -70,8 +71,8 @@ const getStudentWhitelist = async ({
   className,
   isActivated,
 } = {}) => {
-  const pageNum = Math.max(1, parseInt(page, 10));
-  const limitNum = Math.max(1, Math.min(100, parseInt(limit, 10)));
+  const pageNum = Math.max(1, Number(page) || 1);
+  const limitNum = Math.max(1, Math.min(100, Number(limit) || 20));
   const skip = (pageNum - 1) * limitNum;
   const conditions = [];
 
@@ -106,11 +107,7 @@ const getStudentWhitelist = async ({
 
   return {
     records,
-    pagination: {
-      currentPage: pageNum,
-      totalPages: Math.ceil(total / limitNum),
-      totalRecords: total,
-    },
+    pagination: buildPagination({ page: pageNum, limit: limitNum, total }),
   };
 };
 

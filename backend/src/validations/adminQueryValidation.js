@@ -66,8 +66,12 @@ const exportAuditLogsQuerySchema = z.object({
   severity: z.string().trim().optional(),
 }).passthrough();
 
+/** Schema params chung dùng cho các route admin có :id (không cụ thể entity) */
+const objectIdParamsSchema = z.object({ id: objectIdSchema });
+
 module.exports = {
   objectIdSchema,
+  objectIdParamsSchema,
   adminListQuerySchema,
   listUsersQuerySchema,
   listProjectsQuerySchema,

@@ -63,7 +63,11 @@ async function handleExportAuditLogs(req, res, next) {
     const escape = (v) => {
       if (v === null || v === undefined) return '';
       const s = String(v);
-      return s.includes(',') || s.includes('"') || s.includes('\n') ? `"${s.replace(/"/g, '""')}"` : s;
+      // Chống CSV Formula Injection: nếu giá trị bắt đầu bằng ký tự công thức (=, +, -, @, tab, CR)
+      // thì thêm dấu nháy đơn ở đầu để Workbook/Excel coi là text thay vì công thức.
+      const needsFormulaPrefix = /^(=|\+|-|@|\t|\r)/.test(s);
+      const body = s.includes(',') || s.includes('"') || s.includes('\n') ? `"${s.replace(/"/g, '""')}"` : s;
+      return needsFormulaPrefix ? `'${body}` : body;
     };
     const rows = [header.join(',')];
     for (const it of items) {
