@@ -29,6 +29,9 @@ const reviewAppealBodySchema = z.object({
   status: z.string().trim().min(1, 'Trạng thái phúc khảo là bắt buộc.'),
   adminResponse: z.string().trim().max(2000).optional(),
   response: z.string().trim().max(2000).optional(),
+  adjustedScore: z.coerce.number().min(0).optional(),
+  criterionAdjustments: z.record(z.coerce.number().min(0)).optional(),
+  reopenEvaluation: z.boolean().optional(),
 }).strict().refine((d) => d.adminResponse || d.response, {
   message: 'Thiếu nội dung phản hồi (adminResponse/response).',
   path: ['adminResponse'],

@@ -6,9 +6,10 @@ const HumanEvaluation = require('../models/HumanEvaluation');
 const Notification = require('../models/Notification');
 const ApiError = require('../utils/apiError');
 const { createAuditLog } = require('./auditService');
-const { AUDIT_ACTIONS, AUDIT_ENTITIES, RUBRIC_STATUS } = require('../utils/constants');
+const { AUDIT_ACTIONS, AUDIT_ENTITIES, RUBRIC_STATUS, PROJECT_STATUS } = require('../utils/constants');
 const { assertNoJudgeConflictOfInterest } = require('./coiService');
 const { logAuditAction } = require('../utils/audit');
+const queueService = require('./queueService');
 
 function isJudgeUser(user) {
   const role = String(user?.role || user?.systemRole || '').toLowerCase();
@@ -52,7 +53,7 @@ function buildJudgeNotificationContent({ project, round, rubric }) {
   return `Bạn được phân công chấm điểm cho ${projectLabel} trong ${roundLabel}${rubricLabel}. Vui lòng truy cập workspace để bắt đầu/tiếp tục chấm điểm.`;
 }
 
-async function createJudgeAssignmentNotification({ evaluation, project, round, rubric, force = false }) {
+async function createJudgeNotification({ evaluation, project, round, rubric, force = false }) {
   if (!evaluation?._id || !evaluation?.evaluatorId) return null;
 
   const link = `/judge/evaluations/${String(evaluation._id)}`;
@@ -81,6 +82,23 @@ async function createJudgeAssignmentNotification({ evaluation, project, round, r
       relatedEvaluationId: evaluation._id,
       relatedProjectId: project?._id || evaluation.projectId || null,
     });
+
+    // Đẩy job Email thông báo phân công cho Giám khảo
+    const evaluatorUser = await User.findById(evaluation.evaluatorId).select('email fullName').lean();
+    if (evaluatorUser && evaluatorUser.email) {
+      try {
+        await queueService.enqueueGenericEmail({
+          to: evaluatorUser.email,
+          subject: title,
+          text: content,
+          html: null,
+          userId: evaluatorUser._id,
+        });
+      } catch (error) {
+        console.warn('[adminEvaluationService] Đẩy job Email phân công thất bại:', error.message);
+      }
+    }
+
     return notification;
   } catch (error) {
     // Assignment must succeed even if notification delivery fails.
@@ -89,15 +107,107 @@ async function createJudgeAssignmentNotification({ evaluation, project, round, r
   }
 }
 
-async function assignJudgeToProject({
-  adminId,
+async function assertAssignableProject(project) {
+  if (!project) throw ApiError.notFound('Không tìm thấy dự án.', 'PROJECT_NOT_FOUND');
+  if (project.status === PROJECT_STATUS.DRAFT || project.status === 'CANCELLED') {
+    throw ApiError.conflict(
+      `Không thể phân công giám khảo cho dự án ở trạng thái ${project.status}.`,
+      'PROJECT_NOT_EVALUABLE',
+    );
+  }
+}
+
+async function createEvaluationAssignment({ round, project, evaluator, rubric, req, adminUser }) {
+  await assertNoJudgeConflictOfInterest({ projectId: project._id, judgeId: evaluator._id, actor: adminUser, req, logAudit: logAuditAction });
+
+  let evaluation = await HumanEvaluation.findOne({
+    evaluationRoundId: round._id,
+    projectId: project._id,
+    evaluatorId: evaluator._id,
+  });
+
+  let created = false;
+  let auditOldValues = null;
+  if (!evaluation) {
+    try {
+      evaluation = await HumanEvaluation.create({
+        evaluationRoundId: round._id,
+        projectId: project._id,
+        evaluatorId: evaluator._id,
+        rubricVersionId: rubric._id,
+        scores: [],
+        totalScore: 0,
+        generalFeedback: '',
+        status: 'DRAFT',
+        submittedAt: null,
+      });
+      created = true;
+    } catch (error) {
+      if (error.code === 11000) {
+        evaluation = await HumanEvaluation.findOne({
+          evaluationRoundId: round._id,
+          projectId: project._id,
+          evaluatorId: evaluator._id,
+        });
+        if (evaluation) {
+          created = false;
+        } else {
+          throw ApiError.conflict('Giám khảo đã được phân công cho dự án này trong đợt này.', 'JUDGE_ALREADY_ASSIGNED');
+        }
+      } else {
+        throw error;
+      }
+    }
+  } else {
+    auditOldValues = { status: evaluation.status, rubricVersionId: evaluation.rubricVersionId };
+    if (evaluation.status !== 'SUBMITTED' && String(evaluation.rubricVersionId) !== String(rubric._id)) {
+      evaluation.rubricVersionId = rubric._id;
+      await evaluation.save();
+    }
+  }
+
+  await createAuditLog({
+    userId: adminUser?._id || adminUser || null,
+    action: AUDIT_ACTIONS.ASSIGN_JUDGE_EVALUATION,
+    targetEntity: AUDIT_ENTITIES.EVALUATION_SUBMISSIONS,
+    targetId: evaluation._id,
+    oldValues: auditOldValues,
+    newValues: {
+      evaluationRoundId: round._id,
+      projectId: project._id,
+      evaluatorId: evaluator._id,
+      rubricVersionId: rubric._id,
+      evaluationStatus: evaluation.status,
+      created,
+    },
+    req,
+  });
+
+  await createJudgeNotification({ evaluation, project, round, rubric });
+
+  const populated = await HumanEvaluation.findById(evaluation._id)
+    .populate({ path: 'projectId', select: 'title name code status level category field' })
+    .populate({ path: 'evaluatorId', select: 'fullName name email role systemRole' })
+    .populate({ path: 'evaluationRoundId', select: 'roundNumber roundName status rubricId' })
+    .populate({ path: 'rubricVersionId', select: 'name version status totalWeight' })
+    .lean();
+
+  return { evaluation: populated, created };
+}
+
+/**
+ * Phân công một Giám khảo cho một Dự án trong một Đợt đánh giá.
+ * Chặn dự án DRAFT/CANCELLED, bắt lỗi trùng khóa 11000 -> 409, gửi Notification + Email.
+ */
+const assignJudgeToProject = async ({
+  _adminId,
   adminUser = null,
   evaluationRoundId,
   projectId,
   evaluatorId,
   rubricVersionId,
   req = null,
-}) {
+}) => {
   ensureObjectId(evaluationRoundId, 'evaluationRoundId');
   ensureObjectId(projectId, 'projectId');
   ensureObjectId(evaluatorId, 'evaluatorId');
@@ -112,77 +222,116 @@ async function assignJudgeToProject({
   if (round.status !== 'OPEN') {
     throw ApiError.badRequest('Chỉ có thể phân công giám khảo khi đợt đánh giá đang OPEN.', 'EVALUATION_ROUND_CLOSED');
   }
-  if (!project) throw ApiError.notFound('Không tìm thấy dự án.', 'PROJECT_NOT_FOUND');
+  await assertAssignableProject(project);
   if (!evaluator) throw ApiError.notFound('Không tìm thấy giám khảo.', 'JUDGE_NOT_FOUND');
   if (!isJudgeUser(evaluator)) {
     throw ApiError.badRequest('Người được phân công phải có vai trò giám khảo.', 'INVALID_JUDGE_ROLE');
   }
 
-  await assertNoJudgeConflictOfInterest({ projectId: project._id, judgeId: evaluator._id, actor: adminUser, req, logAudit: logAuditAction });
+  const rubric = await resolveRubricVersion({ rubricVersionId, evaluationRound: round });
+  const result = await createEvaluationAssignment({ round, project, evaluator, rubric, req, adminUser });
+
+  return { evaluation: result.evaluation, created: result.created, notificationId: null };
+};
+
+/**
+ * Phân công hàng loạt danh sách projectIds và judgeIds trong 1 vòng thi.
+ * Chặn dự án DRAFT/CANCELLED, bắt lỗi 11000 -> 409 rõ ràng, gửi Notification + Email mỗi phân công thành công.
+ */
+const bulkAssignJudges = async ({
+  _adminId,
+  adminUser = null,
+  evaluationRoundId,
+  projectIds = [],
+  judgeIds = [],
+  rubricVersionId,
+  req = null,
+}) => {
+  ensureObjectId(evaluationRoundId, 'evaluationRoundId');
+  if (!Array.isArray(projectIds) || !projectIds.length) {
+    throw ApiError.badRequest('Thiếu danh sách projectIds.', 'MISSING_PROJECT_IDS');
+  }
+  if (!Array.isArray(judgeIds) || !judgeIds.length) {
+    throw ApiError.badRequest('Thiếu danh sách judgeIds.', 'MISSING_JUDGE_IDS');
+  }
+
+  const round = await EvaluationRound.findById(evaluationRoundId);
+  if (!round) throw ApiError.notFound('Không tìm thấy đợt đánh giá.', 'EVALUATION_ROUND_NOT_FOUND');
+  if (round.status !== 'OPEN') {
+    throw ApiError.badRequest('Chỉ có thể phân công khi đợt đánh giá đang OPEN.', 'EVALUATION_ROUND_CLOSED');
+  }
 
   const rubric = await resolveRubricVersion({ rubricVersionId, evaluationRound: round });
 
-  let evaluation = await HumanEvaluation.findOne({
-    evaluationRoundId: round._id,
-    projectId: project._id,
-    evaluatorId: evaluator._id,
-  });
+  const validProjects = [];
+  const validJudges = [];
+  const errors = [];
 
-  let created = false;
-  if (!evaluation) {
-    evaluation = await HumanEvaluation.create({
-      evaluationRoundId: round._id,
-      projectId: project._id,
-      evaluatorId: evaluator._id,
-      rubricVersionId: rubric._id,
-      scores: [],
-      totalScore: 0,
-      generalFeedback: '',
-      status: 'DRAFT',
-      submittedAt: null,
-    });
-    created = true;
-  } else if (evaluation.status !== 'SUBMITTED' && String(evaluation.rubricVersionId) !== String(rubric._id)) {
-    // If not submitted, align to requested/active rubric version for consistent judging.
-    evaluation.rubricVersionId = rubric._id;
-    await evaluation.save();
+  for (const pid of projectIds) {
+    ensureObjectId(pid, 'projectId');
+    const project = await Project.findById(pid);
+    if (!project) {
+      errors.push({ projectId: pid, reason: 'PROJECT_NOT_FOUND' });
+      continue;
+    }
+    if (project.status === PROJECT_STATUS.DRAFT || project.status === 'CANCELLED') {
+      errors.push({ projectId: pid, reason: 'PROJECT_NOT_EVALUABLE', status: project.status });
+      continue;
+    }
+    validProjects.push(project);
   }
 
-  await createAuditLog({
-    userId: adminId || adminUser?._id || adminUser || null,
-    action: AUDIT_ACTIONS.ASSIGN_JUDGE_EVALUATION,
-    targetEntity: AUDIT_ENTITIES.EVALUATION_SUBMISSIONS,
-    targetId: evaluation._id,
-    oldValues: created ? null : { status: evaluation.status, rubricVersionId: evaluation.rubricVersionId },
-    newValues: {
-      evaluationRoundId: round._id,
-      projectId: project._id,
-      evaluatorId: evaluator._id,
-      rubricVersionId: rubric._id,
-      evaluationStatus: evaluation.status,
-      created,
-    },
-    req,
-  });
+  for (const jid of judgeIds) {
+    ensureObjectId(jid, 'judgeId');
+    const evaluator = await User.findById(jid);
+    if (!evaluator || !isJudgeUser(evaluator)) {
+      errors.push({ judgeId: jid, reason: 'INVALID_JUDGE_ROLE' });
+      continue;
+    }
+    validJudges.push(evaluator);
+  }
 
-  const notification = await createJudgeAssignmentNotification({
-    evaluation,
-    project,
-    round,
-    rubric,
-  });
+  const assigned = [];
+  const conflicts = [];
 
-  const populated = await HumanEvaluation.findById(evaluation._id)
-    .populate({ path: 'projectId', select: 'title name code status level category field' })
-    .populate({ path: 'evaluatorId', select: 'fullName name email role systemRole' })
-    .populate({ path: 'evaluationRoundId', select: 'roundNumber roundName status rubricId' })
-    .populate({ path: 'rubricVersionId', select: 'name version status totalWeight' })
-    .lean();
+  for (const project of validProjects) {
+    for (const evaluator of validJudges) {
+      try {
+        const result = await createEvaluationAssignment({ round, project, evaluator, rubric, req, adminUser });
+        assigned.push({
+          projectId: project._id,
+          projectCode: project.code || project.title || project.name,
+          judgeId: evaluator._id,
+          judgeName: evaluator.fullName || evaluator.email,
+          evaluationId: result.evaluation._id,
+          created: result.created,
+        });
+      } catch (error) {
+        if (error.code === 11000 || error.code === 'JUDGE_ALREADY_ASSIGNED') {
+          conflicts.push({ projectId: project._id, judgeId: evaluator._id });
+          continue;
+        }
+        if (error.isOperational) {
+          errors.push({ projectId: project._id, judgeId: evaluator._id, reason: error.message });
+          continue;
+        }
+        throw error;
+      }
+    }
+  }
 
-  return { evaluation: populated, created, notificationId: notification?._id || null };
-}
+  if (conflicts.length) {
+    throw ApiError.conflict(
+      'Một số phân công bị trùng khóa (giám khảo đã có phiếu chấm cho dự án trong đợt này).',
+      'JUDGE_ALREADY_ASSIGNED',
+      { conflicts, assigned },
+    );
+  }
 
-async function listRoundAssignments(evaluationRoundId) {
+  return { assigned, conflicts, errors, totalAssigned: assigned.length, evaluationRoundId: round._id };
+};
+
+const listRoundAssignments = async (evaluationRoundId) => {
   ensureObjectId(evaluationRoundId, 'evaluationRoundId');
   const items = await HumanEvaluation.find({ evaluationRoundId })
     .populate({ path: 'projectId', select: 'title name code status level' })
@@ -191,9 +340,154 @@ async function listRoundAssignments(evaluationRoundId) {
     .sort({ updatedAt: -1 })
     .lean();
   return items;
-}
+};
+
+/**
+ * Tổng hợp kết quả vòng thi: tiến độ chấm, bảng điểm trung bình & xếp hạng dự án,
+ * các dự án có độ lệch điểm lớn giữa các Giám khảo.
+ */
+const getRoundResults = async (evaluationRoundId) => {
+  ensureObjectId(evaluationRoundId, 'evaluationRoundId');
+  const round = await EvaluationRound.findById(evaluationRoundId).lean();
+  if (!round) throw ApiError.notFound('Không tìm thấy đợt đánh giá.', 'EVALUATION_ROUND_NOT_FOUND');
+
+  const evaluations = await HumanEvaluation.find({ evaluationRoundId })
+    .populate({ path: 'projectId', select: 'title name code status' })
+    .populate({ path: 'evaluatorId', select: 'fullName email' })
+    .lean();
+
+  const totalAssigned = evaluations.length;
+  const submittedCount = evaluations.filter((e) => e.status === 'SUBMITTED').length;
+  const draftCount = evaluations.filter((e) => e.status === 'DRAFT').length;
+
+  const byProject = new Map();
+  for (const e of evaluations) {
+    if (!e.projectId) continue;
+    const key = String(e.projectId._id);
+    if (!byProject.has(key)) byProject.set(key, { project: e.projectId, scores: [] });
+    if (e.status === 'SUBMITTED' && Number.isFinite(e.totalScore)) {
+      byProject.get(key).scores.push({
+        evaluatorId: e.evaluatorId._id || e.evaluatorId,
+        evaluatorName: e.evaluatorId.fullName || e.evaluatorId.email,
+        score: e.totalScore,
+      });
+    }
+  }
+
+  const rankings = [];
+  const deviationCases = [];
+  for (const { project, scores } of byProject.values()) {
+    const judgeCount = scores.length;
+    const averageScore = judgeCount
+      ? Math.round((scores.reduce((sum, x) => sum + x.score, 0) / judgeCount) * 100) / 100
+      : 0;
+    rankings.push({
+      projectId: project._id,
+      project: { code: project.code, title: project.title || project.name, status: project.status },
+      averageScore,
+      submittedCount: judgeCount,
+      judgeCount,
+    });
+    if (judgeCount >= 2) {
+      const maxScore = Math.max(...scores.map((x) => x.score));
+      const minScore = Math.min(...scores.map((x) => x.score));
+      const deviation = Math.round((maxScore - minScore) * 100) / 100;
+      if (deviation > 3) {
+        deviationCases.push({
+          projectId: project._id,
+          project: { code: project.code, title: project.title || project.name, status: project.status },
+          deviation,
+          maxScore,
+          minScore,
+          evaluations: scores,
+        });
+      }
+    }
+  }
+
+  rankings.sort((a, b) => b.averageScore - a.averageScore || String(a.project.code || '').localeCompare(String(b.project.code || '')));
+  rankings.forEach((r, index) => { r.rank = index + 1; });
+
+  return {
+    round: { id: round._id, roundName: round.roundName, roundNumber: round.roundNumber, status: round.status },
+    totalAssigned,
+    submittedCount,
+    draftCount,
+    rankings,
+    deviationCases,
+  };
+};
+
+/**
+ * Danh sách toàn bộ phiếu chấm HumanEvaluation (phân trang + lọc).
+ */
+const listEvaluations = async ({
+  page = 1,
+  limit = 20,
+  evaluationRoundId,
+  projectId,
+  evaluatorId,
+  status,
+  hasDeviation,
+} = {}) => {
+  const q = {};
+  if (evaluationRoundId) q.evaluationRoundId = evaluationRoundId;
+  if (projectId) q.projectId = projectId;
+  if (evaluatorId) q.evaluatorId = evaluatorId;
+  if (status) q.status = status;
+
+  const pageNum = Math.max(1, parseInt(page, 10));
+  const limitNum = Math.max(1, Math.min(100, parseInt(limit, 10)));
+  const skip = (pageNum - 1) * limitNum;
+
+  const [evaluations, total] = await Promise.all([
+    HumanEvaluation.find(q)
+      .populate({ path: 'projectId', select: 'title name code status' })
+      .populate({ path: 'evaluatorId', select: 'fullName email role systemRole' })
+      .populate({ path: 'evaluationRoundId', select: 'roundNumber roundName status' })
+      .populate({ path: 'rubricVersionId', select: 'name version' })
+      .sort({ updatedAt: -1 })
+      .skip(skip)
+      .limit(limitNum)
+      .lean(),
+    HumanEvaluation.countDocuments(q),
+  ]);
+
+  let resultEvaluations = evaluations;
+  if (hasDeviation === 'true' || hasDeviation === true) {
+    const submitted = await HumanEvaluation.find({ status: 'SUBMITTED' }).lean();
+    const byProject = new Map();
+    for (const e of submitted) {
+      const key = String(e.projectId);
+      if (!byProject.has(key)) byProject.set(key, []);
+      if (Number.isFinite(e.totalScore)) byProject.get(key).push(e.totalScore);
+    }
+    const deviatedProjectIds = new Set();
+    for (const [projectIdKey, scores] of byProject) {
+      if (scores.length >= 2) {
+        const deviation = Math.max(...scores) - Math.min(...scores);
+        if (deviation > 3) deviatedProjectIds.add(projectIdKey);
+      }
+    }
+    resultEvaluations = evaluations.filter((e) => deviatedProjectIds.has(String(e.projectId)));
+  }
+
+  const finalTotal = hasDeviation === 'true' || hasDeviation === true ? resultEvaluations.length : total;
+
+  return {
+    evaluations: resultEvaluations,
+    pagination: {
+      currentPage: pageNum,
+      totalPages: Math.ceil(finalTotal / limitNum),
+      totalRecords: finalTotal,
+    },
+  };
+};
 
 module.exports = {
   assignJudgeToProject,
+  bulkAssignJudges,
   listRoundAssignments,
+  getRoundResults,
+  listEvaluations,
 };

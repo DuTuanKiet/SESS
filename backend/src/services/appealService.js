@@ -1,10 +1,71 @@
 const Appeal = require('../models/Appeal');
+const HumanEvaluation = require('../models/HumanEvaluation');
 const Project = require('../models/Project');
 const EvaluationRound = require('../models/EvaluationRound');
+const EvaluationRubric = require('../models/EvaluationRubric');
+const User = require('../models/User');
 const { logAuditAction } = require('../utils/audit');
 const { AUDIT_ACTIONS, AUDIT_ENTITIES, PROJECT_STATUS } = require('../utils/constants');
 const ApiError = require('../utils/apiError');
 const projectMemberService = require('./projectMemberService');
+const queueService = require('./queueService');
+const Notification = require('../models/Notification');
+
+const APPEAL_CLOSED_STATUSES = ['APPROVED', 'REJECTED', 'RESOLVED'];
+
+const isValidTransition = (from, to) => {
+  if (from === 'PENDING') return ['IN_REVIEW', 'APPROVED', 'REJECTED'].includes(to);
+  if (from === 'IN_REVIEW') return ['APPROVED', 'REJECTED', 'RESOLVED'].includes(to);
+  return false;
+};
+
+/** Tính lại totalScore theo trọng số Rubric */
+const computeTotalScore = (scores, rubric) => {
+  const criteriaMap = new Map();
+  for (const criterion of rubric.criteria || []) {
+    criteriaMap.set(String(criterion._id), Number(criterion.weight || 0));
+  }
+  let weightedSum = 0;
+  let weightSum = 0;
+  for (const scoreEntry of scores || []) {
+    const weight = criteriaMap.get(String(scoreEntry.criterionId)) ?? 0;
+    weightedSum += Number(scoreEntry.score || 0) * weight;
+    weightSum += weight;
+  }
+  return weightSum > 0 ? Math.round((weightedSum / weightSum) * 100) / 100 : 0;
+};
+
+/** Ghi thông báo in-app + đẩy job Email (không làm hỏng luồng nghiệp vụ) */
+const notifyAndEmail = async ({ userId, title, message, link = '', metadata = {} }) => {
+  const user = await User.findById(userId).select('email fullName role systemRole').lean();
+  if (!user) return null;
+  const recipientRole = user.systemRole || user.role || 'student';
+  try {
+    await Notification.create({
+      recipientId: user._id,
+      recipientRole,
+      title,
+      content: message,
+      type: 'info',
+      link,
+      metadata,
+    });
+  } catch (error) {
+    console.error('[Appeal] Tạo Notification thất bại:', error.message);
+  }
+  try {
+    await queueService.enqueueGenericEmail({
+      to: user.email,
+      subject: title,
+      text: message,
+      html: null,
+      userId: user._id,
+    });
+  } catch (error) {
+    console.error('[Appeal] Đẩy job Email thất bại:', error.message);
+  }
+  return user;
+};
 
 async function createAppeal({ projectId, evaluationRoundId, roundId, reason, evidenceUrls, evidenceFiles, actor, req }) {
   if (!reason || String(reason).trim().length < 10) {
@@ -24,7 +85,7 @@ async function createAppeal({ projectId, evaluationRoundId, roundId, reason, evi
     evaluationRoundId: evaluationRoundId || roundId || null,
     submittedBy: actor.id || actor._id,
     reason: String(reason).trim(),
-    evidenceUrls: Array.isArray(evidenceFiles) ? evidenceFiles.map((f)=>typeof f==='string'?f:f?.url||f?.fileUrl).filter(Boolean).slice(0,10) : (Array.isArray(evidenceUrls) ? evidenceUrls.filter(Boolean).slice(0,10) : []),
+    evidenceUrls: Array.isArray(evidenceFiles) ? evidenceFiles.map((f) => typeof f === 'string' ? f : f?.url || f?.fileUrl).filter(Boolean).slice(0, 10) : (Array.isArray(evidenceUrls) ? evidenceUrls.filter(Boolean).slice(0, 10) : []),
     status: 'PENDING',
   });
   await logAuditAction({
@@ -52,28 +113,137 @@ async function listAppeals({ status, projectId, page = 1, limit = 20, actor, req
   return { items, pagination: { page: p, limit: l, total, totalPages: Math.ceil(total / l) } };
 }
 
-async function reviewAppeal({ appealId, status, adminResponse, actor, req }) {
-  const allowed = ['PENDING', 'IN_REVIEW', 'APPROVED', 'REJECTED', 'RESOLVED'];
-  if (!allowed.includes(status)) throw ApiError.badRequest('Trang thai phuc khao khong hop le.', 'INVALID_APPEAL_STATUS');
-  if (!adminResponse || String(adminResponse).trim().length < 5) throw ApiError.badRequest('Phan hoi Admin la bat buoc.', 'APPEAL_RESPONSE_REQUIRED');
+async function reviewAppeal({ appealId, status, adminResponse, actor, req, adjustedScore, criterionAdjustments, reopenEvaluation }) {
+  const allowedStatuses = ['PENDING', 'IN_REVIEW', 'APPROVED', 'REJECTED', 'RESOLVED'];
+  if (!allowedStatuses.includes(status)) throw ApiError.badRequest('Trang thai phuc khao khong hop le.', 'INVALID_APPEAL_STATUS');
+  if (!adminResponse || String(adminResponse).trim().length < 5) throw ApiError.badRequest('Phan hoi Admin la bat buot.', 'APPEAL_RESPONSE_REQUIRED');
   const appeal = await Appeal.findById(appealId);
   if (!appeal) throw ApiError.notFound('Khong tim thay yeu cau phuc khao', 'APPEAL_NOT_FOUND');
+
+  // Máy trạng thái: chặn thao tác trên đơn đã đóng
+  if (APPEAL_CLOSED_STATUSES.includes(appeal.status)) {
+    throw ApiError.conflict('Don phuc khao da duoc xu ly, khong the thao tac lai.', 'APPEAL_ALREADY_CLOSED');
+  }
+  // Chặn reset ngược về PENDING
+  if (status === 'PENDING') {
+    throw ApiError.conflict('Khong the reset phuc khao ve trang thai PENDING.', 'APPEAL_CANNOT_RESET_TO_PENDING');
+  }
+  // Chặn chuyển trạng thái không theo quy tắc
+  if (!isValidTransition(appeal.status, status)) {
+    throw ApiError.conflict('Chuyen trang thai phuc khao khong hop le.', 'INVALID_APPEAL_TRANSITION');
+  }
+
   const old = { status: appeal.status, adminResponse: appeal.adminResponse };
   appeal.status = status;
   appeal.adminResponse = String(adminResponse).trim();
   appeal.reviewedBy = actor.id || actor._id;
   appeal.reviewedAt = new Date();
   await appeal.save();
+
+  // Khi Admin duyet APPROVED (hoac RESOLVED): cap nhat diem / mo lai phieu chiam neu co yeu cau
+  let evaluationResults = [];
+  if (status === 'APPROVED' || status === 'RESOLVED') {
+    const project = await Project.findById(appeal.projectId).lean();
+    let rubric = null;
+    if (appeal.evaluationRoundId) {
+      const round = await EvaluationRound.findById(appeal.evaluationRoundId).lean();
+      if (round?.rubricId) {
+        rubric = await EvaluationRubric.findById(round.rubricId).lean();
+      }
+    }
+
+    const evaluations = await HumanEvaluation.find({
+      projectId: appeal.projectId,
+      ...(appeal.evaluationRoundId ? { evaluationRoundId: appeal.evaluationRoundId } : {}),
+    });
+
+    for (const evaluation of evaluations) {
+      const oldScores = JSON.parse(JSON.stringify(evaluation.scores));
+      const oldTotalScore = evaluation.totalScore;
+      let changed = false;
+
+      // Mo lai trang thai DRAFT de Giam khảo chiem lai
+      if (reopenEvaluation === true) {
+        evaluation.status = 'DRAFT';
+        evaluation.submittedAt = null;
+        changed = true;
+      }
+
+      // Cap nhat diem theo criterionAdjustments hoac adjustedScore
+      if (criterionAdjustments && typeof criterionAdjustments === 'object' && !Array.isArray(criterionAdjustments)) {
+        for (const [criterionId, newScore] of Object.entries(criterionAdjustments)) {
+          const n = Number(newScore);
+          if (!Number.isFinite(n) || n < 0) continue;
+          const idx = evaluation.scores.findIndex((entry) => String(entry.criterionId) === String(criterionId));
+          if (idx >= 0) {
+            evaluation.scores[idx].score = n;
+          } else {
+            evaluation.scores.push({ criterionId, score: n });
+          }
+          changed = true;
+        }
+      }
+
+      if (adjustedScore !== undefined) {
+        const n = Number(adjustedScore);
+        if (!Number.isFinite(n) || n < 0) {
+          throw ApiError.badRequest('adjustedScore khong hop le', 'INVALID_ADJUSTED_SCORE');
+        }
+        evaluation.totalScore = n;
+        changed = true;
+      } else if (changed && criterionAdjustments) {
+        evaluation.totalScore = computeTotalScore(evaluation.scores, rubric);
+      }
+
+      if (changed) {
+        await evaluation.save();
+        evaluationResults.push({
+          evaluationId: evaluation._id,
+          evaluatorId: evaluation.evaluatorId,
+          projectId: evaluation.projectId,
+          oldScores,
+          oldTotalScore,
+          newScores: evaluation.scores,
+          newTotalScore: evaluation.totalScore,
+          reopened: reopenEvaluation === true,
+        });
+
+        await logAuditAction({
+          actor,
+          action: AUDIT_ACTIONS.REVIEW_APPEAL,
+          targetEntity: AUDIT_ENTITIES.EVALUATION_SUBMISSIONS,
+          targetId: evaluation._id,
+          oldValues: { status: evaluation.status === 'DRAFT' && reopenEvaluation === true ? 'SUBMITTED' : evaluation.status, scores: oldScores, totalScore: oldTotalScore },
+          newValues: { status: evaluation.status, scores: evaluation.scores, totalScore: evaluation.totalScore, adjustedScore, criterionAdjustments, reopenEvaluation },
+          req,
+        });
+      }
+    }
+
+    // Thong bao ket qua phuc khao cho sinh vien
+    const projectLabel = project ? (project.title || project.code || 'De tai') : 'De tai';
+    await notifyAndEmail({
+      userId: appeal.submittedBy,
+      title: `Ket qua phuc khao: ${status}`,
+      message: `Yeu cau phuc khao cua ban ve de tai “${projectLabel}” da duoc ${status === 'APPROVED' ? 'duyet' : 'hoan tat'}. Phan hoi: ${appeal.adminResponse}. ${
+        evaluationResults.length ? `Diem phieu chiem da duoc cap nhat lai cho ${evaluationResults.length} phieu.` : ''
+      }`,
+      link: `/projects/${appeal.projectId}/appeals/${appeal._id}`,
+      metadata: { projectId: appeal.projectId, appealId: appeal.id, status, evaluationResults },
+    });
+  }
+
   await logAuditAction({
     actor,
     action: AUDIT_ACTIONS.REVIEW_APPEAL,
     targetEntity: AUDIT_ENTITIES.APPEALS,
     targetId: appeal._id,
     oldValues: old,
-    newValues: { status: appeal.status, adminResponse: appeal.adminResponse },
+    newValues: { status: appeal.status, adminResponse: appeal.adminResponse, adjustedScore, criterionAdjustments, reopenEvaluation },
     req,
   });
-  return appeal;
+
+  return { appeal, evaluationResults };
 }
 
 module.exports = { createAppeal, listAppeals, reviewAppeal };

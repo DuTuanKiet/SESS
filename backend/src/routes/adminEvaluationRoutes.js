@@ -7,6 +7,8 @@ const adminEvaluationController = require('../controllers/adminEvaluationControl
 const evaluationRoundController = require('../controllers/evaluationRoundController');
 const {
   assignJudgeBodySchema,
+  bulkAssignBodySchema,
+  evaluationsQuerySchema,
   roundParamsSchema,
   migrateLegacyEvaluationsBodySchema,
   createRoundBodySchema,
@@ -23,11 +25,22 @@ router.patch('/rounds/:evaluationRoundId', validate({ params: roundParamsSchema,
 router.post('/rounds/:evaluationRoundId/publish', validate({ params: roundParamsSchema }), evaluationRoundController.handlePublishRound);
 router.post('/rounds/:evaluationRoundId/close', validate({ params: roundParamsSchema }), evaluationRoundController.handleCloseRound);
 
+router.get(
+  '/',
+  validate({ query: evaluationsQuerySchema }),
+  adminEvaluationController.listEvaluations,
+);
 router.post('/assign', validate({ body: assignJudgeBodySchema }), adminEvaluationController.assignJudge);
+router.post('/bulk-assign', validate({ body: bulkAssignBodySchema }), adminEvaluationController.bulkAssignJudges);
 router.get(
   '/rounds/:evaluationRoundId/assignments',
   validate({ params: roundParamsSchema }),
   adminEvaluationController.listRoundAssignments,
+);
+router.get(
+  '/rounds/:evaluationRoundId/results',
+  validate({ params: roundParamsSchema }),
+  adminEvaluationController.getRoundResults,
 );
 router.post(
   '/migrations/evaluation-submissions/dry-run',

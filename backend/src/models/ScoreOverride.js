@@ -32,6 +32,22 @@ const scoreOverrideSchema = new mongoose.Schema(
       index: true,
     },
 
+    /** Phiếu chấm HumanEvaluation bị tác động */
+    evaluationId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'HumanEvaluation',
+      required: true,
+      index: true,
+    },
+
+    /** Giám khảo sở hữu phiếu chấm (để kiểm soát quyền Judge) */
+    evaluatorId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+      index: true,
+    },
+
     /** Điểm số gốc trước khi override (theo rubric) */
     originalScore: { type: Number, required: true, min: 0 },
     /** Điểm số sau khi override */
@@ -80,9 +96,9 @@ const scoreOverrideSchema = new mongoose.Schema(
   },
 );
 
-/** Một override duy nhất cho mỗi (rubricId, criterionId, projectId) ở trạng thái APPLIED */
+/** Một override duy nhất cho mỗi (rubricId, criterionId, projectId, evaluationId) ở trạng thái APPLIED */
 scoreOverrideSchema.index(
-  { rubricId: 1, criterionId: 1, projectId: 1, status: 1 },
+  { rubricId: 1, criterionId: 1, projectId: 1, evaluationId: 1, status: 1 },
   { unique: true, partialFilterExpression: { status: 'APPLIED' } },
 );
 

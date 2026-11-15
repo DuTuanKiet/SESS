@@ -9,6 +9,16 @@ const scoreSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const reassignmentHistorySchema = new mongoose.Schema(
+  {
+    action: { type: String, enum: ['REASSIGNED', 'REVERTED'], required: true },
+    originalJudgeId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    reassignmentId: { type: mongoose.Schema.Types.ObjectId, ref: 'EmergencyJudgeReassignment', required: true },
+    at: { type: Date, default: Date.now },
+  },
+  { _id: false }
+);
+
 const humanEvaluationSchema = new mongoose.Schema(
   {
     evaluationRoundId: { type: mongoose.Schema.Types.ObjectId, ref: 'EvaluationRound', required: true, index: true },
@@ -20,6 +30,8 @@ const humanEvaluationSchema = new mongoose.Schema(
     generalFeedback: { type: String, default: '', trim: true },
     status: { type: String, enum: ['DRAFT', 'SUBMITTED'], default: 'DRAFT' },
     submittedAt: { type: Date, default: null },
+    reassignmentHistory: [reassignmentHistorySchema],
+    metadata: { type: mongoose.Schema.Types.Mixed, default: {} },
   },
   { timestamps: true }
 );

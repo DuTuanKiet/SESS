@@ -1,4 +1,5 @@
 const ScoreOverride = require('../models/ScoreOverride');
+const HumanEvaluation = require('../models/HumanEvaluation');
 const EvaluationRubric = require('../models/EvaluationRubric');
 const Project = require('../models/Project');
 const User = require('../models/User');
@@ -6,9 +7,14 @@ const ApiError = require('../utils/apiError');
 const { logAuditAction } = require('../utils/audit');
 const { AUDIT_ACTIONS, AUDIT_ENTITIES, USER_ROLES } = require('../utils/constants');
 const { assertRequired, assertObjectId } = require('../utils/validation');
+const queueService = require('./queueService');
+const Notification = require('../models/Notification');
 
 /** Các role được phép thực hiện Score Override */
 const OVERRIDE_ALLOWED_ROLES = [USER_ROLES.ADMIN, USER_ROLES.JUDGE];
+
+/** Biên độ điều chỉnh điểm cho phép (tối đa ±2 điểm từ điểm gốc) */
+const MAX_OVERRIDE_POINTS = 2;
 
 /** Kiểm tra user có quyền override điểm (Admin hoặc Judge) */
 const assertOverridePermission = async (userId) => {
@@ -51,13 +57,68 @@ const findCriterionInRubric = (rubric, criterionId) => {
   return criterion;
 };
 
-/** Tạo Score Override (Admin / Judge điều chỉnh điểm) */
+/** Tính lại totalScore theo trọng số Rubric: trung trọng các tiêu chí đã chấm */
+const computeTotalScore = (scores, rubric) => {
+  const criteriaMap = new Map();
+  for (const criterion of rubric.criteria || []) {
+    criteriaMap.set(String(criterion._id), Number(criterion.weight || 0));
+  }
+  let weightedSum = 0;
+  let weightSum = 0;
+  for (const scoreEntry of scores || []) {
+    const weight = criteriaMap.get(String(scoreEntry.criterionId)) ?? 0;
+    weightedSum += Number(scoreEntry.score || 0) * weight;
+    weightSum += weight;
+  }
+  return weightSum > 0 ? Math.round((weightedSum / weightSum) * 100) / 100 : 0;
+};
+
+/** Lấy giá trị điểm của một criterion trong mảng scores của phiếu chấm */
+const findScoreEntry = (scores, criterionId) => {
+  return (scores || []).find((entry) => String(entry.criterionId) === String(criterionId));
+};
+
+/** Thông báo in-app + đẩy job Email cho một người nhận (không làm hỏng luồng nghiệp vụ) */
+const notifyAndEmail = async ({ userId, title, message, link = '', metadata = {} }) => {
+  const user = await User.findById(userId).select('email fullName role systemRole').lean();
+  if (!user) return null;
+  const recipientRole = user.systemRole || user.role || USER_ROLES.STUDENT;
+  try {
+    await Notification.create({
+      recipientId: user._id,
+      recipientRole,
+      title,
+      content: message,
+      type: 'info',
+      link,
+      metadata,
+    });
+  } catch (error) {
+    console.error('[ScoreOverride] Tạo Notification thất bại:', error.message);
+  }
+  try {
+    await queueService.enqueueGenericEmail({
+      to: user.email,
+      subject: title,
+      text: message,
+      html: null,
+      userId: user._id,
+    });
+  } catch (error) {
+    console.error('[ScoreOverride] Đẩy job Email thất bại:', error.message);
+  }
+  return user;
+};
+
+/** Tạo Score Override (Admin / Judge điều chỉnh điểm trên phiếu chấm thực) */
 const createScoreOverride = async ({
   rubricId,
   criterionId,
   projectId,
+  evaluationId,
+  evaluationRoundId,
+  evaluatorId,
   overriddenScore,
-  originalScore: requestedOriginalScore,
   reason,
   overriddenBy,
   _req,
@@ -88,37 +149,72 @@ const createScoreOverride = async ({
     throw ApiError.notFound('Không tìm thấy dự án', 'PROJECT_NOT_FOUND');
   }
 
-  // Điểm gốc: do người chấm báo lại (mặc định lấy maxScore của tiêu chí khi chưa có hệ thống chấm điểm)
-  const originalScore =
-    requestedOriginalScore === undefined || requestedOriginalScore === null
-      ? criterion.maxScore
-      : Number(requestedOriginalScore);
-
-  if (!Number.isFinite(originalScore) || originalScore < 0) {
-    throw ApiError.badRequest('Điểm gốc không hợp lệ', 'INVALID_ORIGINAL_SCORE');
+  // Tra cứu chính xác phiếu chấm HumanEvaluation
+  let evaluation;
+  if (evaluationId) {
+    assertObjectId(evaluationId, 'evaluationId');
+    evaluation = await HumanEvaluation.findById(evaluationId);
+    if (!evaluation) {
+      throw ApiError.notFound('Không tìm thấy phiếu chấm', 'HUMAN_EVALUATION_NOT_FOUND');
+    }
+    if (String(evaluation.projectId) !== String(projectId)) {
+      throw ApiError.badRequest('Phiếu chấm không thuộc dự án này', 'EVALUATION_PROJECT_MISMATCH');
+    }
+  } else {
+    assertObjectId(evaluationRoundId, 'evaluationRoundId');
+    const effEvaluatorId =
+      evaluatorId || (actor.role === USER_ROLES.JUDGE ? overriddenBy : null);
+    if (!effEvaluatorId) {
+      throw ApiError.badRequest('Thiếu evaluatorId', 'MISSING_EVALUATOR_ID');
+    }
+    assertObjectId(effEvaluatorId, 'evaluatorId');
+    evaluation = await HumanEvaluation.findOne({
+      evaluationRoundId,
+      projectId,
+      evaluatorId: effEvaluatorId,
+    });
+    if (!evaluation) {
+      throw ApiError.notFound('Không tìm thấy phiếu chấm theo project/round/evaluator', 'HUMAN_EVALUATION_NOT_FOUND');
+    }
   }
 
-  const overridePoints = score - originalScore;
-  const maxOverridePoints = 2; // Tiêu chuẩn Enterprise: cho phép điều chỉnh ±2 điểm
+  // Judge chỉ được override phiếu chấm của chính mình
+  if (actor.role === USER_ROLES.JUDGE && String(evaluation.evaluatorId) !== String(actor._id)) {
+    throw ApiError.forbidden(
+      'Giám khảo chỉ được điều chỉnh điểm trên phiếu chấm của chính mình.',
+      'FORBIDDEN_OVERRIDE_OWN_EVALUATION',
+    );
+  }
 
-  // Kiểm tra biên độ cho phép: |overridePoints| <= maxOverridePoints
-  if (Math.abs(overridePoints) > maxOverridePoints) {
+  // Lấy originalScore trực tiếp từ điểm tiêu chí đang lưu trong DB (không tin client gửi)
+  const scoreEntry = findScoreEntry(evaluation.scores, criterionId);
+  if (!scoreEntry) {
     throw ApiError.badRequest(
-      `Điều chỉnh điểm vượt quá giới hạn cho phép (±${maxOverridePoints} điểm). Chênh lệch hiện tại: ${overridePoints} điểm.`,
+      'Tiêu chí này chưa có điểm lưu trong phiếu chấm, không thể override.',
+      'CRITERION_NOT_SCORED',
+    );
+  }
+  const originalScore = Number(scoreEntry.score);
+
+  const overridePoints = score - originalScore;
+  if (Math.abs(overridePoints) > MAX_OVERRIDE_POINTS) {
+    throw ApiError.badRequest(
+      `Điều chỉnh điểm vượt quá giới hạn cho phép (±${MAX_OVERRIDE_POINTS} điểm). Chênh lệch hiện tại: ${overridePoints} điểm.`,
       'OVERRIDE_EXCEEDS_LIMIT',
     );
   }
 
-  // Kiểm tra không có override APPLIED đang tồn tại
+  // Kiểm tra không có override APPLIED đang tồn tại cho tiêu chí này trên phiếu chấm
   const existingOverride = await ScoreOverride.findOne({
     rubricId: activeRubric._id,
     criterionId,
     projectId,
+    evaluationId: evaluation._id,
     status: 'APPLIED',
   });
   if (existingOverride) {
     throw ApiError.conflict(
-      'Đã tồn tại bản override điểm cho tiêu chí này trên dự án này.',
+      'Đã tồn tại bản override điểm cho tiêu chí này trên phiếu chấm này.',
       'OVERRIDE_ALREADY_EXISTS',
     );
   }
@@ -128,15 +224,29 @@ const createScoreOverride = async ({
     criterionId,
     criterionName: criterion.name,
     projectId,
+    evaluationId: evaluation._id,
+    evaluatorId: evaluation.evaluatorId,
     originalScore,
     overriddenScore: score,
     overridePoints,
-    maxOverridePoints,
+    maxOverridePoints: MAX_OVERRIDE_POINTS,
     reason,
     overriddenBy: actor._id,
     overriddenAt: new Date(),
     status: 'APPLIED',
   });
+
+  // Cập nhật điểm mới vào đúng tiêu chí trong HumanEvaluation.scores và tính lại totalScore
+  const oldScores = JSON.parse(JSON.stringify(evaluation.scores));
+  const oldTotalScore = evaluation.totalScore;
+  const index = evaluation.scores.findIndex((entry) => String(entry.criterionId) === String(criterionId));
+  if (index >= 0) {
+    evaluation.scores[index].score = score;
+  } else {
+    evaluation.scores.push({ criterionId, score });
+  }
+  evaluation.totalScore = computeTotalScore(evaluation.scores, activeRubric);
+  await evaluation.save();
 
   await logAuditAction({
     actor,
@@ -149,19 +259,49 @@ const createScoreOverride = async ({
       criterionId,
       criterionName: criterion.name,
       originalScore,
+      evaluationId: evaluation._id,
+      evaluatorId: evaluation.evaluatorId,
+      scores: oldScores,
+      totalScore: oldTotalScore,
     },
     newValues: {
-      overriddenScore,
+      overriddenScore: score,
       overridePoints,
+      maxOverridePoints: MAX_OVERRIDE_POINTS,
       reason,
       overriddenBy: actor.id,
       overriddenAt: new Date(),
       status: 'APPLIED',
+      scores: evaluation.scores,
+      totalScore: evaluation.totalScore,
     },
     req: _req,
   });
 
-  return { scoreOverride, project, rubric: activeRubric, criterion };
+  // Thông báo + Email cho Giám khảo và Chủ nhiệm dự án
+  const judgeUser = await User.findById(evaluation.evaluatorId).select('email fullName role systemRole').lean();
+  const leaderUser = project.ownerId ? await User.findById(project.ownerId).select('email fullName role systemRole').lean() : null;
+  const projectLabel = project.title || project.code || 'Dự án';
+  await Promise.all([
+    judgeUser &&
+      notifyAndEmail({
+        userId: judgeUser._id,
+        title: 'Điều chỉnh điểm số rubric',
+        message: `Điểm tiêu chí “${criterion.name}” của phiếu chấm dự án “${projectLabel}” đã được điều chỉnh từ ${originalScore} thành ${score} bởi ${actor.fullName || actor.email}. Total score mới: ${evaluation.totalScore}.`,
+        link: `/judge/evaluations/${evaluation._id}`,
+        metadata: { projectId: project.id, evaluationId: evaluation._id, overrideId: scoreOverride._id, criterionId },
+      }),
+    leaderUser &&
+      notifyAndEmail({
+        userId: leaderUser._id,
+        title: 'Cảnh báo điều chỉnh điểm số dự án',
+        message: `Điểm phiếu chấm dự án “${projectLabel}” của Giám khảo ${judgeUser ? judgeUser.fullName || judgeUser.email : ''} đã được điều chỉnh (${originalScore} -> ${score}). Total score mới: ${evaluation.totalScore}. Lý do: ${reason}.`,
+        link: `/admin/evaluations/${evaluation._id}`,
+        metadata: { projectId: project.id, evaluationId: evaluation._id, overrideId: scoreOverride._id, criterionId },
+      }),
+  ]);
+
+  return { scoreOverride, evaluation, project, rubric: activeRubric, criterion };
 };
 
 /** Lấy danh sách override của dự án (hoặc theo rubric) */
@@ -179,6 +319,7 @@ const getScoreOverrides = async ({ projectId, rubricId, status, page = 1, limit 
     ScoreOverride.find(query)
       .populate('overriddenBy', 'email fullName role')
       .populate('revokedBy', 'email fullName role')
+      .populate('evaluationId', 'projectId evaluatorId status totalScore')
       .sort({ overriddenAt: -1 })
       .skip(skip)
       .limit(limitNum)
@@ -196,11 +337,11 @@ const getScoreOverrides = async ({ projectId, rubricId, status, page = 1, limit 
   };
 };
 
-/** Thu hồi (revoke) một Score Override */
+/** Thu hồi (revoke) một Score Override: khôi phục originalScore vào phiếu chấm và tính lại totalScore */
 const revokeScoreOverride = async ({ overrideId, revokedBy, revokeReason, req }) => {
   assertRequired(revokeReason, 'revokeReason');
 
-  const actor = await assertOverridePermission(revokedBy, req);
+  const actor = await assertOverridePermission(revokedBy);
 
   const scoreOverride = await ScoreOverride.findById(overrideId);
   if (!scoreOverride) {
@@ -212,6 +353,32 @@ const revokeScoreOverride = async ({ overrideId, revokedBy, revokeReason, req })
       'OVERRIDE_NOT_APPLIED',
     );
   }
+  // Judge chỉ được thu hồi override do chính mình tạo
+  if (actor.role === USER_ROLES.JUDGE && String(scoreOverride.evaluatorId) !== String(actor._id)) {
+    throw ApiError.forbidden('Chỉ người tạo bản override mới được thu hồi.', 'FORBIDDEN_REVOKE_OVERRIDE');
+  }
+
+  const evaluation = await HumanEvaluation.findById(scoreOverride.evaluationId);
+  if (!evaluation) {
+    throw ApiError.notFound('Không tìm thấy phiếu chấm liên kết', 'HUMAN_EVALUATION_NOT_FOUND');
+  }
+  const activeRubric = await EvaluationRubric.findById(scoreOverride.rubricId).lean();
+  if (!activeRubric) {
+    throw ApiError.notFound('Không tìm thấy bộ tiêu chí liên kết', 'RUBRIC_NOT_FOUND');
+  }
+
+  const oldScores = JSON.parse(JSON.stringify(evaluation.scores));
+  const oldTotalScore = evaluation.totalScore;
+
+  // Khôi phục originalScore vào đúng tiêu chí
+  const index = evaluation.scores.findIndex((entry) => String(entry.criterionId) === String(scoreOverride.criterionId));
+  if (index >= 0) {
+    evaluation.scores[index].score = scoreOverride.originalScore;
+  } else {
+    evaluation.scores.push({ criterionId: scoreOverride.criterionId, score: scoreOverride.originalScore });
+  }
+  evaluation.totalScore = computeTotalScore(evaluation.scores, activeRubric);
+  await evaluation.save();
 
   scoreOverride.status = 'REVOKED';
   scoreOverride.revokedBy = actor._id;
@@ -227,18 +394,49 @@ const revokeScoreOverride = async ({ overrideId, revokedBy, revokeReason, req })
     oldValues: {
       overrideId: scoreOverride._id,
       status: 'APPLIED',
+      evaluationId: evaluation._id,
+      evaluatorId: evaluation.evaluatorId,
       overriddenScore: scoreOverride.overriddenScore,
+      originalScore: scoreOverride.originalScore,
+      scores: oldScores,
+      totalScore: oldTotalScore,
     },
     newValues: {
       status: 'REVOKED',
       revokedBy: actor.id,
       revokedAt: new Date(),
       revokeReason,
+      scores: evaluation.scores,
+      totalScore: evaluation.totalScore,
     },
     req,
   });
 
-  return { scoreOverride };
+  // Thông báo + Email cho Giám khảo và Chủ nhiệm dự án
+  const judgeUser = await User.findById(evaluation.evaluatorId).select('email fullName role systemRole').lean();
+  const project = await Project.findById(scoreOverride.projectId).select('title code ownerId').lean();
+  const leaderUser = project && project.ownerId ? await User.findById(project.ownerId).select('email fullName role systemRole').lean() : null;
+  const projectLabel = (project && (project.title || project.code)) || 'Dự án';
+  await Promise.all([
+    judgeUser &&
+      notifyAndEmail({
+        userId: judgeUser._id,
+        title: 'Thu hồi điều chỉnh điểm số rubric',
+        message: `Bản override điểm tiêu chí “${scoreOverride.criterionName}” trên dự án “${projectLabel}” đã bị thu hồi. Điểm đã khôi phục về ${scoreOverride.originalScore}; total score: ${evaluation.totalScore}.`,
+        link: `/judge/evaluations/${evaluation._id}`,
+        metadata: { projectId: scoreOverride.projectId, evaluationId: evaluation._id, overrideId: scoreOverride._id },
+      }),
+    leaderUser &&
+      notifyAndEmail({
+        userId: leaderUser._id,
+        title: 'Thu hồi điều chỉnh điểm số dự án',
+        message: `Điều chỉnh điểm số cho dự án “${projectLabel}” do ${actor.fullName || actor.email} đã bị thu hồi. Điểm đã khôi phục về ${scoreOverride.originalScore}; total score: ${evaluation.totalScore}.`,
+        link: `/admin/evaluations/${evaluation._id}`,
+        metadata: { projectId: scoreOverride.projectId, evaluationId: evaluation._id, overrideId: scoreOverride._id },
+      }),
+  ]);
+
+  return { scoreOverride, evaluation, project };
 };
 
 module.exports = {
@@ -247,4 +445,5 @@ module.exports = {
   revokeScoreOverride,
   assertOverridePermission,
   OVERRIDE_ALLOWED_ROLES,
+  computeTotalScore,
 };

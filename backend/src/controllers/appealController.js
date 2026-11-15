@@ -28,6 +28,9 @@ async function handleReviewAppeal(req, res, next) {
       appealId: req.params.appealId,
       status: req.body.status,
       adminResponse: req.body.adminResponse || req.body.response,
+      adjustedScore: req.body.adjustedScore,
+      criterionAdjustments: req.body.criterionAdjustments,
+      reopenEvaluation: req.body.reopenEvaluation,
       actor: req.user,
       req,
     });

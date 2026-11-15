@@ -16,6 +16,14 @@ const emergencyJudgeReassignmentSchema = new mongoose.Schema(
       index: true,
     },
 
+    /** Đợt đánh giá chứa phiếu chấm cần điều chuyển */
+    evaluationRoundId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'EvaluationRound',
+      required: true,
+      index: true,
+    },
+
     /** Giám khảo vắng mặt (bị thay thế) */
     originalJudgeId: {
       type: mongoose.Schema.Types.ObjectId,
@@ -63,6 +71,20 @@ const emergencyJudgeReassignmentSchema = new mongoose.Schema(
     /** Ghi chú về dữ liệu nháp đã được bảo tồn (dành cho hệ thống chấm điểm sau này) */
     draftDataPreserved: { type: Boolean, default: false },
     draftDataNote: { type: String, trim: true, default: '', maxlength: 500 },
+
+    /** Admin đã hoàn thành / thu hồi yêu cầu */
+    completedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    completedAt: { type: Date, default: null },
+
+    /** Lịch sử thay đổi phiếu chấm kèm theo điều chuyển này */
+    reassignmentHistory: [
+      {
+        action: { type: String, enum: ['REASSIGNED', 'REVERTED'], required: true },
+        originalJudgeId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+        evaluationId: { type: mongoose.Schema.Types.ObjectId, ref: 'HumanEvaluation', default: null },
+        at: { type: Date, default: Date.now },
+      },
+    ],
   },
   {
     timestamps: true,
@@ -77,9 +99,9 @@ const emergencyJudgeReassignmentSchema = new mongoose.Schema(
   },
 );
 
-/** Chỉ có 1 reassignment đang PENDING cho mỗi projectId */
+/** Chỉ có 1 reassignment đang PENDING cho mỗi (projectId, evaluationRoundId) */
 emergencyJudgeReassignmentSchema.index(
-  { projectId: 1, status: 1 },
+  { projectId: 1, evaluationRoundId: 1, status: 1 },
   { unique: true, partialFilterExpression: { status: 'PENDING' } },
 );
 

@@ -14,6 +14,7 @@ const {
   createEmergencyReassignmentBodySchema,
   emergencyReassignmentQuerySchema,
   emergencyReassignmentParamsSchema,
+  completeEmergencyReassignmentBodySchema,
   revokeEmergencyReassignmentBodySchema,
 } = require('../validations/emergencyJudgeReassignmentValidation');
 const { SYSTEM_ROLES } = require('../utils/constants');
@@ -38,7 +39,7 @@ router.post(
   '/:reassignmentId/complete',
   authMiddleware,
   authorizeRoles(SYSTEM_ROLES.ADMIN),
-  validate({ params: emergencyReassignmentParamsSchema }),
+  validate({ params: emergencyReassignmentParamsSchema, body: completeEmergencyReassignmentBodySchema }),
   handleCompleteEmergencyReassignment,
 );
 

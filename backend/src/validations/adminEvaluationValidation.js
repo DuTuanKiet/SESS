@@ -9,6 +9,23 @@ const assignJudgeBodySchema = z.object({
   rubricVersionId: objectIdSchema.optional(),
 });
 
+const bulkAssignBodySchema = z.object({
+  evaluationRoundId: objectIdSchema,
+  projectIds: z.array(objectIdSchema).min(1, 'Thiếu danh sách projectIds.'),
+  judgeIds: z.array(objectIdSchema).min(1, 'Thiếu danh sách judgeIds.'),
+  rubricVersionId: objectIdSchema.optional(),
+});
+
+const evaluationsQuerySchema = z.object({
+  page: z.string().optional(),
+  limit: z.string().optional(),
+  evaluationRoundId: objectIdSchema.optional(),
+  projectId: objectIdSchema.optional(),
+  evaluatorId: objectIdSchema.optional(),
+  status: z.string().trim().optional(),
+  hasDeviation: z.string().optional(),
+}).passthrough();
+
 const roundParamsSchema = z.object({
   evaluationRoundId: objectIdSchema,
 });

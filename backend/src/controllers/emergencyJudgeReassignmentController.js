@@ -70,20 +70,22 @@ const handleGetEmergencyReassignments = async (req, res, next) => {
 const handleCompleteEmergencyReassignment = async (req, res, next) => {
   try {
     const { reassignmentId } = req.params;
+    const { preserveDraft } = req.body;
 
     assertRequired(reassignmentId, 'reassignmentId');
 
     const result = await emergencyJudgeReassignmentService.completeEmergencyReassignment({
       reassignmentId,
       completedBy: req.user.id,
+      preserveDraft,
       req,
     });
 
     return res.status(200).json({
       success: true,
       code: 'EMERGENCY_REASSIGNMENT_COMPLETED',
-      message: 'Đã hoàn thành điều chuyển khẩn cấp Ban Giám khảo.',
-      data: { reassignment: result.reassignment },
+      message: 'Đã hoàn thành điều chuyển khẩn cấp Ban Giám khảo và gán phiếu chấm thực.',
+      data: { reassignment: result.reassignment, evaluation: result.evaluation },
     });
   } catch (error) {
     next(error);

@@ -4,7 +4,7 @@ const { assertRequired } = require('../utils/validation');
 /** POST /api/v1/score-overrides - Tạo Score Override (Admin / Judge) */
 const handleCreateScoreOverride = async (req, res, next) => {
   try {
-    const { rubricId, criterionId, projectId, overriddenScore, originalScore, reason } = req.body;
+    const { rubricId, criterionId, projectId, evaluationId, evaluationRoundId, evaluatorId, overriddenScore, originalScore, reason } = req.body;
 
     assertRequired(rubricId, 'rubricId');
     assertRequired(criterionId, 'criterionId');
@@ -14,6 +14,9 @@ const handleCreateScoreOverride = async (req, res, next) => {
       rubricId,
       criterionId,
       projectId,
+      evaluationId,
+      evaluationRoundId,
+      evaluatorId,
       overriddenScore,
       originalScore,
       reason,

@@ -6,6 +6,7 @@ const objectIdSchema = z
 
 const createEmergencyReassignmentBodySchema = z.object({
   projectId: objectIdSchema,
+  evaluationRoundId: objectIdSchema,
   originalJudgeId: objectIdSchema,
   replacementJudgeId: objectIdSchema,
   reason: z.string().trim().min(10, 'Lý do điều chuyển khẩn cấp là bắt buộc.').max(1000),
@@ -21,6 +22,10 @@ const emergencyReassignmentQuerySchema = z.object({
 
 const emergencyReassignmentParamsSchema = z.object({ reassignmentId: objectIdSchema });
 
+const completeEmergencyReassignmentBodySchema = z.object({
+  preserveDraft: z.boolean().optional(),
+}).passthrough();
+
 const revokeEmergencyReassignmentBodySchema = z.object({
   revokeReason: z.string().trim().min(5, 'Lý do thu hồi là bắt buộc.').max(1000),
 }).passthrough();
@@ -29,5 +34,6 @@ module.exports = {
   createEmergencyReassignmentBodySchema,
   emergencyReassignmentQuerySchema,
   emergencyReassignmentParamsSchema,
+  completeEmergencyReassignmentBodySchema,
   revokeEmergencyReassignmentBodySchema,
 };
