@@ -9,6 +9,8 @@ const { USER_ROLES } = require('../utils/constants');
 const {
   judgeWhitelistIdParamsSchema,
   getJudgeWhitelistQuerySchema,
+  createJudgeWhitelistBodySchema,
+  updateJudgeWhitelistBodySchema,
 } = require('../validations/judgeWhitelistValidation');
 
 const router = express.Router();
@@ -42,7 +44,21 @@ const whitelistImportLimiter = createPublicEndpointLimiter({
   code: 'WHITELIST_IMPORT_RATE_LIMIT_EXCEEDED',
 });
 
-router.get('/', validate({ query: getJudgeWhitelistQuerySchema }), judgeWhitelistController.getJudgeWhitelist);
+router.get(
+  '/',
+  validate({ query: getJudgeWhitelistQuerySchema }),
+  judgeWhitelistController.getJudgeWhitelist,
+);
+router.post(
+  '/',
+  validate({ body: createJudgeWhitelistBodySchema }),
+  judgeWhitelistController.createJudgeWhitelist,
+);
+router.patch(
+  '/:id',
+  validate({ params: judgeWhitelistIdParamsSchema, body: updateJudgeWhitelistBodySchema }),
+  judgeWhitelistController.updateJudgeWhitelist,
+);
 router.post(
   '/import',
   whitelistImportLimiter,

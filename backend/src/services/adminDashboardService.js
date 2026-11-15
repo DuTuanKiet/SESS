@@ -58,7 +58,10 @@ async function listUsers(query = {}) {
   const { page, limit, skip } = paged(query);
   const { role, status, search, keyword, faculty, className } = query;
   const q = {};
-  if (role) q.role = String(role).trim().toUpperCase();
+  if (role) {
+    const roleValue = String(role).trim();
+    q.role = { $in: [roleValue.toLowerCase(), roleValue.toUpperCase()] };
+  }
   if (status) q.status = String(status).toUpperCase();
   if (faculty) q.department = new RegExp(String(faculty).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
   if (className) q.className = new RegExp(String(className).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');

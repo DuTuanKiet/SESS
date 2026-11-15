@@ -2,6 +2,25 @@ const mentorService = require('../services/mentorService');
 const User = require('../models/User');
 const StudentWhitelist = require('../models/StudentWhitelist');
 const { createError } = require('../middlewares/errorHandler');
+const { z } = require('zod');
+
+const objectIdSchema = z.string().regex(/^[0-9a-fA-F]{24}$/, { message: 'ID không đúng định dạng ObjectId (24 ký tự hex).' });
+
+const reviewCancellationBodySchema = z.object({
+  status: z.enum(['APPROVED', 'REJECTED']),
+  reviewNote: z.string().trim().optional().default(''),
+}).strict();
+
+const updateMentorStatusBodySchema = z.object({
+  status: z.enum(['ACTIVE', 'INACTIVE']),
+}).strict();
+
+const createHonorHistoryBodySchema = z.object({
+  mentorId: objectIdSchema,
+  title: z.string().trim().min(1).max(200),
+  description: z.string().trim().max(1000).optional().default(''),
+  date: z.string().datetime({ offset: true }).optional(),
+}).strict();
 
 //Lấy danh sách mentor với số dự án đang cố vấn và trạng thái tải.
 // @route GET /api/v1/mentors
@@ -155,7 +174,15 @@ async function handleGetMyMentorProfile(req, res, next) {
 async function handleUpdateMyMentorProfile(req, res, next) {
   try {
     const Mentor = require('../models/Mentor');
-    const mentor = await Mentor.findOneAndUpdate({ userId: req.user._id }, { $set: req.body }, { new: true });
+    const ALLOWED_FIELDS = ['expertise', 'fields', 'bio', 'maxProjects', 'availableTimeSlots'];
+    const data = {};
+    for (const field of ALLOWED_FIELDS) {
+      if (req.body[field] !== undefined) data[field] = req.body[field];
+    }
+    if (!Object.keys(data).length) {
+      throw createError('Không có trường nào được phép cập nhật.', 400, 'NOTHING_TO_UPDATE');
+    }
+    const mentor = await Mentor.findOneAndUpdate({ userId: req.user._id }, { $set: data }, { new: true });
     res.status(200).json({ success: true, data: mentor });
   } catch (e) { next(e); }
 }
@@ -252,6 +279,71 @@ async function handleGetHonorHistory(req, res, next) {
   } catch (e) { next(e); }
 }
 
+/** GET /admin/assignment-cancellation-requests - danh sách yêu cầu hủy phân công (Admin) */
+async function handleListAssignmentCancellationRequests(req, res, next) {
+  try {
+    const data = await mentorService.listAssignmentCancellationRequests(req.query || {});
+    return res.status(200).json({ success: true, data });
+  } catch (error) { next(error); }
+}
+
+/** PATCH /admin/assignment-cancellation-requests/:id/review - Admin duyệt yêu cầu hủy phân công */
+async function handleReviewAssignmentCancellation(req, res, next) {
+  try {
+    const data = await mentorService.reviewAssignmentCancellationRequest({
+      cancellationId: req.params.id,
+      status: req.body.status,
+      reviewNote: req.body.reviewNote,
+      actor: req.user,
+      req,
+    });
+    return res.status(200).json({ success: true, message: 'Đã xem xét yêu cầu hủy phân công mentor.', data });
+  } catch (error) { next(error); }
+}
+
+/** GET /admin/mentors - danh sách hồ sơ Mentor (Admin) */
+async function handleGetAdminMentors(req, res, next) {
+  try {
+    const data = await mentorService.getAdminMentors(req.query || {});
+    return res.status(200).json({ success: true, data });
+  } catch (error) { next(error); }
+}
+
+/** PATCH /admin/mentors/:id/status - cập nhật trạng thái Mentor (Admin) */
+async function handleUpdateMentorStatus(req, res, next) {
+  try {
+    const data = await mentorService.updateMentorStatus({
+      mentorId: req.params.id,
+      status: req.body.status,
+      actor: req.user,
+      req,
+    });
+    return res.status(200).json({ success: true, message: 'Đã cập nhật trạng thái Mentor.', data });
+  } catch (error) { next(error); }
+}
+
+/** GET /admin/honor-histories - danh sách vinh danh (Admin) */
+async function handleListHonorHistories(req, res, next) {
+  try {
+    const data = await mentorService.listHonorHistories(req.query || {});
+    return res.status(200).json({ success: true, data });
+  } catch (error) { next(error); }
+}
+
+/** POST /admin/honor-histories - tạo vinh danh mentor (Admin) */
+async function handleCreateHonorHistory(req, res, next) {
+  try {
+    const data = await mentorService.createHonorHistory({
+      mentorId: req.body.mentorId,
+      title: req.body.title,
+      description: req.body.description,
+      date: req.body.date,
+      actor: req.user,
+      req,
+    });
+    return res.status(201).json({ success: true, message: 'Đã tạo vinh danh mentor.', data });
+  } catch (error) { next(error); }
+}
 
 async function handleListMentorAssignments(req, res, next) {
   try {
@@ -275,4 +367,13 @@ module.exports = {
   handleRequestCancelAssignment,
   handleGetHonorHistory,
   handleUpdateMyMentorProfile,
+  handleListAssignmentCancellationRequests,
+  handleReviewAssignmentCancellation,
+  handleGetAdminMentors,
+  handleUpdateMentorStatus,
+  handleListHonorHistories,
+  handleCreateHonorHistory,
+  reviewCancellationBodySchema,
+  updateMentorStatusBodySchema,
+  createHonorHistoryBodySchema,
 };

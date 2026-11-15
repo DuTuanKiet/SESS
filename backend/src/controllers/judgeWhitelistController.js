@@ -14,7 +14,25 @@ const getJudgeWhitelistQuerySchema = z.object({
   faculty: z.string().optional(),
 });
 
-/** GET /admin/judge-whitelist - danh sách whitelist BGK (chỉ Admin) */
+/** Schema body thêm mới whitelist BGK */
+const createJudgeWhitelistBodySchema = z.object({
+  fullName: z.string().trim().min(1, 'Họ tên giám khảo là bắt buộc.').max(100),
+  staffCode: z.string().trim().min(1, 'Mã số cán bộ là bắt buộc.').max(50),
+  email: z.string().trim().email('Email không hợp lệ.'),
+  phone: z.string().trim().optional().default(''),
+  faculty: z.string().trim().optional().default(''),
+}).strict();
+
+/** Schema body cập nhật whitelist BGK */
+const updateJudgeWhitelistBodySchema = z.object({
+  fullName: z.string().trim().min(1).max(100).optional(),
+  staffCode: z.string().trim().min(1).max(50).optional(),
+  email: z.string().trim().email('Email không hợp lệ.').optional(),
+  phone: z.string().trim().optional().default(''),
+  faculty: z.string().trim().optional().default(''),
+}).strict();
+
+/** GET /admin/judge-whitelist - danh sách whitelist Ban Giám khảo (chỉ Admin) */
 const getJudgeWhitelist = async (req, res) => {
   const { page, limit, keyword, faculty } = req.query;
   const data = await judgeWhitelistService.getJudgeWhitelist({ page, limit, keyword, faculty });
@@ -22,6 +40,26 @@ const getJudgeWhitelist = async (req, res) => {
     success: true,
     message: 'Lấy danh sách whitelist Ban Giám khảo thành công.',
     data,
+  });
+};
+
+/** POST /admin/judge-whitelist - thêm lẻ 1 giám khảo vào whitelist (chỉ Admin) */
+const createJudgeWhitelist = async (req, res) => {
+  const record = await judgeWhitelistService.createJudgeWhitelist(req.body, { actor: req.user, req });
+  res.status(201).json({
+    success: true,
+    message: 'Đã thêm giám khảo vào danh sách trắng.',
+    data: record,
+  });
+};
+
+/** PATCH /admin/judge-whitelist/:id - cập nhật thông tin giám khảo (chỉ Admin) */
+const updateJudgeWhitelist = async (req, res) => {
+  const record = await judgeWhitelistService.updateJudgeWhitelist(req.params.id, req.body, { actor: req.user, req });
+  res.status(200).json({
+    success: true,
+    message: 'Đã cập nhật bản ghi whitelist Ban Giám khảo.',
+    data: record,
   });
 };
 
@@ -37,7 +75,7 @@ const importJudgeWhitelistExcel = async (req, res) => {
   const worksheet = workbook.Sheets[sheetName];
   const rows = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
 
-  const result = await judgeWhitelistService.importJudgeWhitelistFromRows(rows, req.user.id);
+  const result = await judgeWhitelistService.importJudgeWhitelistFromRows(rows, { actor: req.user, req });
 
   res.status(201).json({
     success: true,
@@ -48,7 +86,7 @@ const importJudgeWhitelistExcel = async (req, res) => {
 
 /** DELETE /admin/judge-whitelist/:id - xóa bản ghi whitelist (chỉ Admin) */
 const removeJudgeWhitelist = async (req, res) => {
-  await judgeWhitelistService.removeJudgeWhitelist(req.params.id);
+  await judgeWhitelistService.removeJudgeWhitelist(req.params.id, { actor: req.user, req });
   res.status(200).json({
     success: true,
     message: 'Đã xoá bản ghi whitelist Ban Giám khảo.',
@@ -57,8 +95,12 @@ const removeJudgeWhitelist = async (req, res) => {
 
 module.exports = {
   getJudgeWhitelist,
+  createJudgeWhitelist,
+  updateJudgeWhitelist,
   importJudgeWhitelistExcel,
   removeJudgeWhitelist,
   judgeWhitelistIdParamsSchema,
   getJudgeWhitelistQuerySchema,
+  createJudgeWhitelistBodySchema,
+  updateJudgeWhitelistBodySchema,
 };

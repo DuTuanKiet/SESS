@@ -1,4 +1,9 @@
 const userService = require('../services/userService');
+const { z } = require('zod');
+
+const idParamsSchema = z.object({
+  id: z.string().regex(/^[0-9a-fA-F]{24}$/, { message: 'ID không đúng định dạng ObjectId.' }),
+});
 
 /** GET /users/me - authenticate middleware đã nạp user mới nhất nên không query lại DB */
 const getMyProfile = (req, res) => {
@@ -14,6 +19,8 @@ const updateUserStatus = async (req, res) => {
   const { user, changed } = await userService.updateStatus({
     targetUserId: req.params.id,
     status: req.body?.status,
+    reason: req.body?.reason,
+    force: req.body?.force,
     actor: req.user,
     req,
   });
@@ -45,6 +52,8 @@ const updateUserRole = async (req, res) => {
   const { user, mentor, changed } = await userService.updateRole({
     targetUserId: req.params.id,
     role: req.body?.role,
+    reason: req.body?.reason,
+    force: req.body?.force,
     actor: req.user,
     req,
   });
@@ -55,6 +64,38 @@ const updateUserRole = async (req, res) => {
       ? `Đã đổi vai trò tài khoản thành ${user.role}.${mentor ? ' Hồ sơ Mentor đã được khởi tạo.' : ''}`
       : `Tài khoản đã ở vai trò ${user.role}, không có thay đổi nào.`,
     data: { user, mentorProfileReady: Boolean(mentor) },
+  });
+};
+
+/** GET /admin/users/:id - xem chi tiết hồ sơ, trạng thái whitelist, công việc liên quan */
+const getUserDetail = async (req, res) => {
+  idParamsSchema.parse(req.params);
+  const data = await userService.getUserDetail(req.params.id);
+  res.status(200).json({
+    success: true,
+    message: 'Lấy chi tiết tài khoản thành công.',
+    data,
+  });
+};
+
+/** POST /admin/users/:id/reset-password - admin đặt lại mật khẩu hoặc gửi mail reset */
+const resetUserPassword = async (req, res) => {
+  idParamsSchema.parse(req.params);
+  const { user, resetLink } = await userService.resetUserPassword({
+    targetUserId: req.params.id,
+    password: req.body?.password,
+    sendResetEmail: req.body?.sendResetEmail,
+    reason: req.body?.reason,
+    actor: req.user,
+    req,
+  });
+
+  res.status(200).json({
+    success: true,
+    message: resetLink
+      ? 'Đã gửi liên kết đặt lại mật khẩu qua email và thu hồi toàn bộ phiên đăng nhập.'
+      : 'Đã đặt lại mật khẩu và thu hồi toàn bộ phiên đăng nhập.',
+    data: { user, resetLink },
   });
 };
 
@@ -86,6 +127,8 @@ module.exports = {
   updateUserStatus,
   createUser,
   updateUserRole,
+  getUserDetail,
+  resetUserPassword,
   getMyProfileDetail,
   updateMyProfileDetail,
   acceptNda,

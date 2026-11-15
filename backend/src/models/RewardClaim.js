@@ -27,6 +27,9 @@ const rewardClaimSchema = new mongoose.Schema(
     idCardNumber: { type: String, trim: true, default: '', maxlength: 32 },
     submittedAt: { type: Date, required: true, default: Date.now },
     note: { type: String, trim: true, default: '', maxlength: 2000 },
+    reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    reviewedAt: { type: Date, default: null },
+    reviewNote: { type: String, trim: true, default: '', maxlength: 1000 },
   },
   {
     timestamps: true,

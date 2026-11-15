@@ -1,9 +1,18 @@
 const User = require('../models/User');
 const UserProfile = require('../models/UserProfile');
+const StudentWhitelist = require('../models/StudentWhitelist');
+const JudgeWhitelist = require('../models/JudgeWhitelist');
+const Project = require('../models/Project');
+const MentorAssignment = require('../models/MentorAssignment');
+const HumanEvaluation = require('../models/HumanEvaluation');
 const tokenService = require('./tokenService');
 const whitelistService = require('./whitelistService');
 const judgeWhitelistService = require('./judgeWhitelistService');
 const mentorService = require('./mentorService');
+const notificationService = require('./notificationService');
+const queueService = require('./queueService');
+const mailerService = require('./mailerService');
+const env = require('../config/env');
 const ApiError = require('../utils/apiError');
 const { logAuditAction } = require('../utils/audit');
 const {
@@ -12,6 +21,7 @@ const {
   AUTH_PROVIDERS,
   AUDIT_ACTIONS,
   AUDIT_TARGETS,
+  ASSIGNMENT_STATUS,
 } = require('../utils/constants');
 const {
   assertEnum,
@@ -28,7 +38,7 @@ const normalizeRoleInput = (role) => String(role ?? '').trim().toLowerCase();
 const normalizeStatusInput = (status) => String(status ?? '').trim().toUpperCase();
 
 /** Admin khoá / mở khoá tài khoản (có ghi AuditLog - FR14) */
-const updateStatus = async ({ targetUserId, status, actor, req }) => {
+const updateStatus = async ({ targetUserId, status, actor, req, reason = '', force = false }) => {
   assertEnum(normalizeStatusInput(status), Object.values(USER_STATUS), 'status');
 
   // ObjectId sai định dạng sẽ được Error Middleware trả về 400 INVALID_ID
@@ -40,6 +50,31 @@ const updateStatus = async ({ targetUserId, status, actor, req }) => {
   }
   if (user.status === status) return { user, changed: false };
 
+  // Chặn khóa Admin cuối cùng đang ACTIVE trong hệ thống
+  if (
+    status === USER_STATUS.SUSPENDED &&
+    (user.role === USER_ROLES.ADMIN || user.systemRole === USER_ROLES.ADMIN)
+  ) {
+    const activeAdminCount = await User.countDocuments({
+      $or: [{ role: USER_ROLES.ADMIN }, { systemRole: USER_ROLES.ADMIN }],
+      status: USER_STATUS.ACTIVE,
+      _id: { $ne: user._id },
+    });
+    if (activeAdminCount === 0) {
+      throw ApiError.conflict('Không thể khóa Admin cuối cùng đang hoạt động trong hệ thống', 'CANNOT_SUSPEND_LAST_ADMIN');
+    }
+  }
+
+  // Kiểm tra công việc đang dở của MENTOR/JUDGE trước khi khóa
+  const activeWork = await countActiveWork(user);
+  if (status === USER_STATUS.SUSPENDED && activeWork.blocked && !force) {
+    throw ApiError.conflict(
+      `Tài khoản đang có ${activeWork.total} công việc chưa hoàn thành. Vui lòng bàn giao trước hoặc xác nhận force=true.`,
+      'HAS_ACTIVE_WORK',
+      activeWork.counts,
+    );
+  }
+
   const previousStatus = user.status;
   user.status = status;
   await user.save();
@@ -49,22 +84,43 @@ const updateStatus = async ({ targetUserId, status, actor, req }) => {
 
   await logAuditAction({
     actor,
-    action: AUDIT_ACTIONS.CHANGE_USER_STATUS,
+    action: status === USER_STATUS.SUSPENDED ? AUDIT_ACTIONS.SUSPEND_USER : AUDIT_ACTIONS.ACTIVATE_USER,
     targetEntity: AUDIT_TARGETS.USER,
     targetId: user._id,
-    oldValues: { status: previousStatus },
-    newValues: { status: user.status },
+    oldValues: { status: previousStatus, reason },
+    newValues: { status: user.status, reason },
     req,
   });
 
+  await notifyAccountStatusChange({ actor, user, previousStatus, reason, req });
+
   return { user, changed: true };
+};
+
+/** Đếm công việc chưa hoàn thành gắn với tài khoản MENTOR / JUDGE */
+const countActiveWork = async (user) => {
+  const counts = {};
+  if (user.role === USER_ROLES.MENTOR || user.systemRole === USER_ROLES.MENTOR) {
+    counts.mentorAssignments = await MentorAssignment.countDocuments({
+      mentorId: user._id,
+      status: ASSIGNMENT_STATUS.ASSIGNED,
+    });
+  }
+  if (user.role === USER_ROLES.JUDGE || user.systemRole === USER_ROLES.JUDGE) {
+    counts.draftEvaluations = await HumanEvaluation.countDocuments({
+      evaluatorId: user._id,
+      status: 'DRAFT',
+    });
+  }
+  const total = Object.values(counts).reduce((sum, value) => sum + value, 0);
+  return { blocked: total > 0, total, counts };
 };
 
 /**
  * Admin đổi vai trò hệ thống (systemRole) của user.
  * FR-MENTOR-01: khi vai trò là MENTOR -> tự động upsert hồ sơ Mentor (default expertise/fields/maxProjects/status).
  */
-const updateRole = async ({ targetUserId, role, actor, req }) => {
+const updateRole = async ({ targetUserId, role, actor, req, reason = '', force = false }) => {
   const normalizedRole = normalizeRoleInput(role);
   assertEnum(normalizedRole, Object.values(USER_ROLES), 'role');
 
@@ -81,20 +137,65 @@ const updateRole = async ({ targetUserId, role, actor, req }) => {
     return { user, mentor, changed: false };
   }
 
+  // Chặn hạ quyền Admin cuối cùng đang ACTIVE trong hệ thống
+  if (previousRole === USER_ROLES.ADMIN && normalizedRole !== USER_ROLES.ADMIN) {
+    const activeAdminCount = await User.countDocuments({
+      $or: [{ role: USER_ROLES.ADMIN }, { systemRole: USER_ROLES.ADMIN }],
+      status: USER_STATUS.ACTIVE,
+      _id: { $ne: user._id },
+    });
+    if (activeAdminCount === 0) {
+      throw ApiError.conflict('Không thể hạ quyền Admin cuối cùng đang hoạt động trong hệ thống', 'CANNOT_SUSPEND_LAST_ADMIN');
+    }
+  }
+
+  // Kiểm tra công việc đang dở trước khi đổi role khỏi MENTOR/JUDGE
+  const activeWork = await countActiveWork(user);
+  if (activeWork.blocked && !force) {
+    throw ApiError.conflict(
+      `Tài khoản đang có ${activeWork.total} công việc chưa hoàn thành. Vui lòng bàn giao trước hoặc xác nhận force=true.`,
+      'HAS_ACTIVE_WORK',
+      activeWork.counts,
+    );
+  }
+
   user.role = normalizedRole;
   await user.save();
 
   const mentor = await mentorService.ensureMentorProfile(user);
+
+  // Đồng bộ bản ghi JudgeWhitelist khi chuyển sang vai trò JUDGE
+  if (normalizedRole === USER_ROLES.JUDGE) {
+    const inWhitelist = await judgeWhitelistService.isJudgeInWhitelist(user.email);
+    if (!inWhitelist) {
+      let staffCode = String(user.email)
+        .split('@')[0]
+        .toUpperCase()
+        .replace(/[^A-Z0-9]/g, '');
+      if (!staffCode) staffCode = `JUDGE${String(user._id).slice(-6)}`;
+      try {
+        await JudgeWhitelist.create({
+          fullName: user.fullName || String(user.email).split('@')[0],
+          staffCode,
+          email: user.email,
+        });
+      } catch (error) {
+        if (error.code !== 11000) throw error;
+      }
+    }
+  }
 
   await logAuditAction({
     actor,
     action: AUDIT_ACTIONS.CHANGE_USER_ROLE,
     targetEntity: AUDIT_TARGETS.USER,
     targetId: user._id,
-    oldValues: { role: previousRole },
-    newValues: { role: user.role, mentorProfileReady: Boolean(mentor) },
+    oldValues: { role: previousRole, reason },
+    newValues: { role: user.role, reason, mentorProfileReady: Boolean(mentor) },
     req,
   });
+
+  await notifyAccountRoleChange({ actor, user, previousRole, reason, req });
 
   return { user, mentor, changed: true };
 };
@@ -146,6 +247,143 @@ const createUser = async ({ payload = {}, actor, req }) => {
   });
 
   return { user, mentor };
+};
+
+/**
+ * Admin đặt lại mật khẩu của tài khoản:
+ * - Nếu có password -> ghi trực tiếp rồi thu hồi phiên.
+ * - Nếu sendResetEmail -> sinh token reset, gửi mail, thu hồi phiên.
+ */
+const resetUserPassword = async ({ targetUserId, actor, req, password, sendResetEmail = false, reason = '' }) => {
+  const user = await User.findById(targetUserId);
+  if (!user) throw ApiError.notFound('Không tìm thấy người dùng cần đặt lại mật khẩu', 'USER_NOT_FOUND');
+
+  let resetLink = null;
+  if (password) {
+    user.password = password;
+    user.authProvider = AUTH_PROVIDERS.LOCAL;
+    await user.save();
+  } else if (sendResetEmail) {
+    const resetToken = tokenService.signPasswordResetToken(user._id);
+    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+    resetLink = `${frontendUrl}/auth/reset-password?token=${resetToken}`;
+  }
+
+  // Thu hồi toàn bộ phiên đăng nhập sau khi thay đổi mật khẩu
+  await tokenService.revokeAllSessions(user._id);
+
+  if (resetLink) {
+    await mailerService.sendResetPasswordEmail(
+      user.email,
+      { fullName: user.fullName },
+      resetLink,
+      env.otp.expiresInMinutes,
+      user._id,
+    );
+  }
+
+  await logAuditAction({
+    actor,
+    action: AUDIT_ACTIONS.RESET_USER_PASSWORD,
+    targetEntity: AUDIT_TARGETS.USER,
+    targetId: user._id,
+    oldValues: {},
+    newValues: { passwordChanged: Boolean(password), sendResetEmail, reason },
+    req,
+  });
+
+  await notificationService.createForRecipients({
+    eventName: AUDIT_ACTIONS.RESET_USER_PASSWORD,
+    eventId: `${user._id}:${Date.now()}`,
+    recipients: [user._id],
+    title: 'Mật khẩu tài khoản đã được đặt lại',
+    message: `Mật khẩu của tài khoản ${user.email} đã được quản trị viên đặt lại. Tất cả phiên đăng nhập hiện tại đã bị thu hồi.`,
+    type: 'warning',
+    metadata: { userId: user._id, reason },
+  });
+
+  return { user, resetLink };
+};
+
+/** Chi tiết hồ sơ người dùng cho Admin (trạng thái whitelist, số lượng công việc liên quan) */
+const getUserDetail = async (targetUserId) => {
+  const user = await User.findById(targetUserId).select('-password -passwordHash -refreshTokens').lean();
+  if (!user) throw ApiError.notFound('Không tìm thấy người dùng', 'USER_NOT_FOUND');
+
+  const [studentWhitelist, judgeWhitelist, projectCount, assignmentCount, evaluationCount] = await Promise.all([
+    StudentWhitelist.findOne({ email: user.email }).lean(),
+    JudgeWhitelist.findOne({ email: user.email }).lean(),
+    Project.countDocuments({ $or: [{ ownerId: user._id }, { 'members.userId': user._id }] }),
+    MentorAssignment.countDocuments({ mentorId: user._id }),
+    HumanEvaluation.countDocuments({ evaluatorId: user._id }),
+  ]);
+
+  return {
+    user,
+    studentWhitelist,
+    judgeWhitelist,
+    stats: {
+      projectCount,
+      assignmentCount,
+      evaluationCount,
+      totalRelated: projectCount + assignmentCount + evaluationCount,
+    },
+  };
+};
+
+/** Thông báo + email khi tài khoản bị khóa/mở khóa */
+const notifyAccountStatusChange = async ({ actor, user, previousStatus, reason, _req }) => {
+  const isSuspended = user.status === USER_STATUS.SUSPENDED;
+  const title = isSuspended ? 'Tài khoản đã bị tạm khoá' : 'Tài khoản đã được mở khóa';
+  const message = isSuspended
+    ? `Tài khoản ${user.email} đã bị tạm khoá.${reason ? ` Lý do: ${reason}` : ''}`
+    : `Tài khoản ${user.email} đã được mở khóa.${reason ? ` Lý do: ${reason}` : ''}`;
+
+  await notificationService.createForRecipients({
+    eventName: user.status === USER_STATUS.SUSPENDED ? AUDIT_ACTIONS.SUSPEND_USER : AUDIT_ACTIONS.ACTIVATE_USER,
+    eventId: `${user._id}:${Date.now()}`,
+    recipients: [user._id],
+    title,
+    message,
+    type: 'warning',
+    actionUrl: '/profile',
+    metadata: { userId: user._id, previousStatus, currentStatus: user.status, reason },
+  });
+
+  await queueService.enqueueGenericEmail({
+    to: user.email,
+    subject: title,
+    text: message,
+    html: `<p>${message}</p>`,
+    userId: actor.id,
+    recipients: [user.email],
+  });
+};
+
+/** Thông báo + email khi tài khoản đổi vai trò */
+const notifyAccountRoleChange = async ({ actor, user, previousRole, reason, _req }) => {
+  const title = 'Vai trò tài khoản đã được thay đổi';
+  const message = `Vai trò của tài khoản ${user.email} đã được thay đổi từ "${previousRole}" sang "${user.role}".${reason ? ` Lý do: ${reason}` : ''}`;
+
+  await notificationService.createForRecipients({
+    eventName: AUDIT_ACTIONS.CHANGE_USER_ROLE,
+    eventId: `${user._id}:${Date.now()}`,
+    recipients: [user._id],
+    title,
+    message,
+    type: 'info',
+    actionUrl: '/profile',
+    metadata: { userId: user._id, previousRole, currentRole: user.role, reason },
+  });
+
+  await queueService.enqueueGenericEmail({
+    to: user.email,
+    subject: title,
+    text: message,
+    html: `<p>${message}</p>`,
+    userId: actor.id,
+    recipients: [user.email],
+  });
 };
 
 /** Trường do nhà trường quản lý - sinh viên KHÔNG được sửa */
@@ -272,7 +510,9 @@ module.exports = {
   updateStatus,
   updateRole,
   createUser,
+  resetUserPassword,
   getMyProfileDetail,
   updateMyProfileDetail,
   acceptNda,
+  getUserDetail,
 };

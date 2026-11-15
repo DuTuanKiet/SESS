@@ -2,9 +2,14 @@ const mongoose = require('mongoose');
 const User = require('../models/User');
 const Mentor = require('../models/Mentor');
 const MentorAssignment = require('../models/MentorAssignment');
+const Project = require('../models/Project');
+const HonorHistory = require('../models/HonorHistory');
+const AssignmentCancellationRequest = require('../models/AssignmentCancellationRequest');
 const AuditLog = require('../models/AuditLog');
 const { createAuditLog } = require('./auditService');
 const projectService = require('./projectService');
+const notificationService = require('./notificationService');
+const queueService = require('./queueService');
 const { createError } = require('../middlewares/errorHandler');
 const {
   SYSTEM_ROLES,
@@ -14,11 +19,13 @@ const {
   ASSIGNMENT_STATUS,
   AUDIT_ACTIONS,
   AUDIT_ENTITIES,
+  AUDIT_TARGETS,
   MAX_PROJECTS_PER_MENTOR,
   MENTOR_STATUS,
   MENTOR_DEFAULT_MAX_PROJECTS,
   MENTORSHIP_ELIGIBLE_STATUSES,
 } = require('../utils/constants');
+const { escapeRegex } = require('../utils/validation');
 /**
  * Lấy danh sách mentor trực tiếp từ bảng Mentor với số lượng dự án đang phát triển (UnderMentorship).
  * Hỗ trợ phân trang, lọc theo lĩnh vực/chuyên môn, tìm kiếm tên/email và lọc theo tình trạng tải.
@@ -571,12 +578,204 @@ async function listMentorAssignments(query = {}) {
   return { items: mapped, pagination: { page, limit, total, totalPages: Math.ceil(total / limit) } };
 }
 
+/** ---------------------------------------------------------------------------
+ *  QUẢN TRÍ YÊU CẦU HỦY PHÂN CÔNG MENTOR (Admin)
+ *  --------------------------------------------------------------------------*/
+
+/** Danh sách yêu cầu hủy phân công mentor (phân trang, lọc status) */
+async function listAssignmentCancellationRequests(query = {}) {
+  const page = Math.max(1, Number(query.page) || 1);
+  const limit = Math.min(100, Math.max(1, Number(query.limit) || 20));
+  const skip = (page - 1) * limit;
+  const q = {};
+  if (query.status) q.status = String(query.status).toLowerCase();
+  const [items, total] = await Promise.all([
+    AssignmentCancellationRequest.find(q)
+      .populate('mentorId', 'fullName email role')
+      .populate('projectId', 'title name code status ownerId')
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean(),
+    AssignmentCancellationRequest.countDocuments(q),
+  ]);
+  return { items, pagination: { page, limit, total, totalPages: Math.ceil(total / limit) } };
+}
+
+/** Admin duyệt yêu cầu hủy phân công mentor */
+async function reviewAssignmentCancellationRequest({ cancellationId, status, reviewNote, actor, req }) {
+  const request = await AssignmentCancellationRequest.findById(cancellationId);
+  if (!request) throw createError('Không tìm thấy yêu cầu hủy phân công', 404, 'CANCELLATION_REQUEST_NOT_FOUND');
+  if (request.status !== 'pending') {
+    throw createError('Yêu cầu đã được xem xét trước đó', 400, 'REQUEST_ALREADY_REVIEWED');
+  }
+
+  const decision = String(status).toLowerCase();
+  if (!['approved', 'rejected'].includes(decision)) {
+    throw createError('Trạng thái duyệt không hợp lệ', 400, 'INVALID_REVIEW_STATUS');
+  }
+
+  if (decision === 'approved') {
+    // Đóng phân công mentor hiện tại của dự án
+    await MentorAssignment.findOneAndUpdate(
+      { projectId: request.projectId, status: ASSIGNMENT_STATUS.ASSIGNED },
+      { status: ASSIGNMENT_STATUS.COMPLETED, endedAt: new Date(), note: String(reviewNote ?? '').trim() },
+    );
+    // Chuyển dự án từ UNDER_MENTORSHIP về chờ phân công lại
+    await Project.updateOne(
+      { _id: request.projectId, status: PROJECT_STATUS.UNDER_MENTORSHIP },
+      { status: PROJECT_STATUS.SUBMITTED },
+    );
+  }
+
+  request.status = decision;
+  request.reviewedBy = actor.id;
+  request.reviewedAt = new Date();
+  request.reviewNote = String(reviewNote ?? '').trim();
+  await request.save();
+
+  await createAuditLog({
+    userId: actor.id,
+    action: AUDIT_ACTIONS.REVIEW_ASSIGNMENT_CANCELLATION,
+    targetEntity: AUDIT_TARGETS.ASSIGNMENT_CANCELLATION,
+    targetId: request._id,
+    oldValues: { status: 'pending' },
+    newValues: { status: decision, reviewNote: request.reviewNote },
+    req,
+  });
+
+  // Thông báo + email cho Mentor và Chủ nhiệm dự án
+  const [project, mentor] = await Promise.all([
+    Project.findById(request.projectId).lean(),
+    User.findById(request.mentorId).select('fullName email').lean(),
+  ]);
+  const recipientEmails = [];
+  const recipientIds = [];
+  if (mentor) {
+    recipientIds.push(mentor._id);
+    recipientEmails.push(mentor.email);
+  }
+  const leader = project && (project.ownerId ? await User.findById(project.ownerId).select('fullName email').lean() : null);
+  if (leader && leader.email) {
+    recipientIds.push(leader._id);
+    recipientEmails.push(leader.email);
+  }
+
+  const actionText = decision === 'approved' ? 'đã được duyệt' : 'đã bị từ chối';
+  await notificationService.createForRecipients({
+    eventName: 'assignment-cancellation-reviewed',
+    eventId: `${request._id}:${Date.now()}`,
+    recipients: recipientIds,
+    title: `Yêu cầu hủy phân công ${actionText}`,
+    message: `Yêu cầu hủy phân công mentor của đề tài "${project?.title || project?.name || ''}" ${actionText}.${request.reviewNote ? ` Ghi chú: ${request.reviewNote}` : ''}`,
+    type: decision === 'approved' ? 'success' : 'warning',
+    metadata: { projectId: request.projectId, requestId: request._id, decision },
+  });
+
+  await queueService.enqueueGenericEmail({
+    to: recipientEmails.join(','),
+    subject: `Yêu cầu hủy phân công mentor ${actionText}`,
+    text: `Yêu cầu hủy phân công mentor của đề tài "${project?.title || project?.name || ''}" ${actionText}.`,
+    html: `<p>Yêu cầu hủy phân công mentor của đề tài <strong>${project?.title || project?.name || ''}</strong> ${actionText}.</p>`,
+    userId: actor.id,
+    recipients: recipientEmails,
+  });
+
+  return { request };
+}
+
+/** ---------------------------------------------------------------------------
+ *  QUẢN TRÍ HỒ SƠ MENTOR (Admin)
+ *  --------------------------------------------------------------------------*/
+
+/** Danh sách hồ sơ Mentor kèm thông tin tài khoản (Admin) */
+async function getAdminMentors(query = {}) {
+  const page = Math.max(1, Number(query.page) || 1);
+  const limit = Math.min(100, Math.max(1, Number(query.limit) || 20));
+  const skip = (page - 1) * limit;
+  const match = {};
+  if (query.status) match.status = String(query.status);
+  if (query.keyword) {
+    const re = new RegExp(escapeRegex(String(query.keyword).trim()), 'i');
+    match.$or = [{ fullName: re }, { email: re }];
+  }
+  const [items, total] = await Promise.all([
+    Mentor.find(match)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean(),
+    Mentor.countDocuments(match),
+  ]);
+  return { items, pagination: { page, limit, total, totalPages: Math.ceil(total / limit) } };
+}
+
+/** Cập nhật trạng thái hồ sơ Mentor (ACTIVE/INACTIVE) */
+async function updateMentorStatus({ mentorId, status, actor, req }) {
+  const mentor = await Mentor.findById(mentorId);
+  if (!mentor) throw createError('Không tìm thấy hồ sơ Mentor', 404, 'MENTOR_NOT_FOUND');
+  const previousStatus = mentor.status;
+  mentor.status = status;
+  await mentor.save();
+
+  await createAuditLog({
+    userId: actor.id,
+    action: AUDIT_ACTIONS.UPDATE_MENTOR_STATUS,
+    targetEntity: AUDIT_TARGETS.MENTOR,
+    targetId: mentor._id,
+    oldValues: { status: previousStatus },
+    newValues: { status },
+    req,
+  });
+
+  return mentor;
+}
+
+/** ---------------------------------------------------------------------------
+ *  QUẢN TRÍ VINH DANH MENTOR (Admin)
+ *  --------------------------------------------------------------------------*/
+
+/** Danh sách vinh danh mentor (phân trang, lọc theo mentorId) */
+async function listHonorHistories(query = {}) {
+  const page = Math.max(1, Number(query.page) || 1);
+  const limit = Math.min(100, Math.max(1, Number(query.limit) || 20));
+  const skip = (page - 1) * limit;
+  const q = {};
+  if (query.mentorId) q.mentorId = query.mentorId;
+  const [items, total] = await Promise.all([
+    HonorHistory.find(q).sort({ date: -1, createdAt: -1 }).skip(skip).limit(limit).lean(),
+    HonorHistory.countDocuments(q),
+  ]);
+  return { items, pagination: { page, limit, total, totalPages: Math.ceil(total / limit) } };
+}
+
+/** Tạo vinh danh mentor (Admin) */
+async function createHonorHistory({ mentorId, title, description, date, actor, req }) {
+  const honor = await HonorHistory.create({
+    mentorId,
+    title: String(title).trim(),
+    description: String(description ?? '').trim(),
+    date: date ? new Date(date) : new Date(),
+  });
+
+  await createAuditLog({
+    userId: actor.id,
+    action: AUDIT_ACTIONS.CREATE_HONOR_HISTORY,
+    targetEntity: AUDIT_TARGETS.HONOR_HISTORY,
+    targetId: honor._id,
+    newValues: { mentorId, title: honor.title, description: honor.description, date: honor.date },
+    req,
+  });
+
+  return honor;
+}
+
 module.exports = {
-  // --- FR-MENTOR-01 (FR01-FR04): há»“ sÆ¡ Mentor ---
+  // --- FR-MENTOR-01 (FR01-FR04): hồ sơ Mentor ---
   ensureMentorProfile,
   findMentorByUserId,
 
-  // --- FR05-FR08: danh sÃ¡ch mentor, phÃ¢n cÃ´ng / phÃ¢n cÃ´ng láº¡i, lá»‹ch sá»­ ---
+  // --- FR05-FR08: danh sách mentor, phân công / phân công lại, lịch sử ---
   getMentors,
   getMentorById,
   assignMentorToProject,
@@ -585,4 +784,16 @@ module.exports = {
   getAuditHistory,
   completeAssignmentByProjectId,
   listMentorAssignments,
+
+  // --- Quản trị yêu cầu hủy phân công mentor ---
+  listAssignmentCancellationRequests,
+  reviewAssignmentCancellationRequest,
+
+  // --- Quản trị hồ sơ Mentor ---
+  getAdminMentors,
+  updateMentorStatus,
+
+  // --- Quản trị vinh danh mentor ---
+  listHonorHistories,
+  createHonorHistory,
 };

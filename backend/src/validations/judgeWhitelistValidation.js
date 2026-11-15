@@ -13,4 +13,25 @@ const getJudgeWhitelistQuerySchema = z.object({
   faculty: z.string().optional(),
 }).passthrough();
 
-module.exports = { judgeWhitelistIdParamsSchema, getJudgeWhitelistQuerySchema };
+const createJudgeWhitelistBodySchema = z.object({
+  fullName: z.string().trim().min(1, 'Họ tên giám khảo là bắt buộc.').max(100),
+  staffCode: z.string().trim().min(1, 'Mã số cán bộ là bắt buộc.').toUpperCase().max(50),
+  email: z.string().trim().toLowerCase().email('Email không hợp lệ.'),
+  phone: z.string().trim().optional().default(''),
+  faculty: z.string().trim().optional().default(''),
+}).strict();
+
+const updateJudgeWhitelistBodySchema = z.object({
+  fullName: z.string().trim().min(1).max(100).optional(),
+  staffCode: z.string().trim().min(1).toUpperCase().max(50).optional(),
+  email: z.string().trim().toLowerCase().email('Email không hợp lệ.').optional(),
+  phone: z.string().trim().optional().default(''),
+  faculty: z.string().trim().optional().default(''),
+}).strict();
+
+module.exports = {
+  judgeWhitelistIdParamsSchema,
+  getJudgeWhitelistQuerySchema,
+  createJudgeWhitelistBodySchema,
+  updateJudgeWhitelistBodySchema,
+};
