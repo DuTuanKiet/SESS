@@ -17,6 +17,7 @@ router.patch('/users/:id/status', userController.updateUserStatus);
 
 // Quản lý dự án / yêu cầu thành viên (toàn hệ thống)
 router.get('/projects', adminDashboardController.handleListProjects);
+router.patch('/projects/:id/award', adminDashboardController.handleSetProjectAward);
 router.get('/member-change-requests', adminDashboardController.handleListMemberChangeRequests);
 
 // Dashboard & Audit (Admin)

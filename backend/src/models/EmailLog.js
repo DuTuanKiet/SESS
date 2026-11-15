@@ -2,6 +2,8 @@ const mongoose = require('mongoose');
 
 const emailLogSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', index: true },
+  mentorId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', index: true },
+  projectId: { type: mongoose.Schema.Types.ObjectId, ref: 'Project', index: true },
   recipients: [{ type: String }],
   subject: { type: String, required: true },
   content: { type: String, default: '' },

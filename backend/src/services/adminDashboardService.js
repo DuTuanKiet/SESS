@@ -56,10 +56,12 @@ async function getSummary() {
 
 async function listUsers(query = {}) {
   const { page, limit, skip } = paged(query);
-  const { role, status, search, keyword } = query;
+  const { role, status, search, keyword, faculty, className } = query;
   const q = {};
-  if (role) q.role = String(role).toUpperCase();
+  if (role) q.role = String(role).trim().toUpperCase();
   if (status) q.status = String(status).toUpperCase();
+  if (faculty) q.department = new RegExp(String(faculty).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+  if (className) q.className = new RegExp(String(className).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
   const term = search || keyword;
   if (term) {
     const re = new RegExp(String(term).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');

@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+﻿const mongoose = require('mongoose');
 const Project = require('../models/Project');
 const ProjectRevision = require('../models/ProjectRevision');
 const EvaluationRound = require('../models/EvaluationRound');
@@ -48,8 +48,8 @@ const {
 const projectStateMachine = require('../utils/projectStateMachine');
 
 /**
- * MongoDB standalone (bản cài local/dev) KHÔNG hỗ trợ transaction:
- * lỗi code 20 (IllegalOperation) hoặc thông báo liên quan tới retryable writes/replica set.
+ * MongoDB standalone (báº£n cÃ i local/dev) KHÃ”NG há»— trá»£ transaction:
+ * lá»—i code 20 (IllegalOperation) hoáº·c thÃ´ng bÃ¡o liÃªn quan tá»›i retryable writes/replica set.
  */
 const isTransactionUnsupportedError = (error) => {
   const message = String(error?.message ?? '');
@@ -62,21 +62,21 @@ const isTransactionUnsupportedError = (error) => {
 };
 
 /**
- * Lấy danh sách các dự án đủ điều kiện cần mentor nhưng hiện chưa được phân công.
- * Điều kiện: status thuộc [Submitted, InReview, NeedRevision] VÀ không có assignment 'Assigned'.
+ * Láº¥y danh sÃ¡ch cÃ¡c dá»± Ã¡n Ä‘á»§ Ä‘iá»u kiá»‡n cáº§n mentor nhÆ°ng hiá»‡n chÆ°a Ä‘Æ°á»£c phÃ¢n cÃ´ng.
+ * Äiá»u kiá»‡n: status thuá»™c [Submitted, InReview, NeedRevision] VÃ€ khÃ´ng cÃ³ assignment 'Assigned'.
  */
 async function getUnassignedProjects({ page = 1, limit = 10, field, keyword } = {}) {
   // Validate pagination
   const pageNum = Number(page);
   const limitNum = Number(limit);
   if (!Number.isInteger(pageNum) || pageNum < 1) {
-    throw ApiError.badRequest('"page" phải là số nguyên lớn hơn hoặc bằng 1', 'INVALID_PAGE');
+    throw ApiError.badRequest('"page" pháº£i lÃ  sá»‘ nguyÃªn lá»›n hÆ¡n hoáº·c báº±ng 1', 'INVALID_PAGE');
   }
   if (!Number.isInteger(limitNum) || limitNum < 1 || limitNum > 100) {
-    throw ApiError.badRequest('"limit" phải là số nguyên từ 1 đến 100', 'INVALID_LIMIT');
+    throw ApiError.badRequest('"limit" pháº£i lÃ  sá»‘ nguyÃªn tá»« 1 Ä‘áº¿n 100', 'INVALID_LIMIT');
   }
 
-  // Lấy tất cả projectId đang có mentor kích hoạt
+  // Láº¥y táº¥t cáº£ projectId Ä‘ang cÃ³ mentor kÃ­ch hoáº¡t
   const activeAssignments = await MentorAssignment.find(
     { status: ASSIGNMENT_STATUS.ASSIGNED },
     { projectId: 1, _id: 0 }
@@ -114,15 +114,15 @@ async function getUnassignedProjects({ page = 1, limit = 10, field, keyword } = 
   };
 }
 
-// Lấy thông tin dự án theo ID và kiểm tra sự tồn tại (Fail-fast).
+// Láº¥y thÃ´ng tin dá»± Ã¡n theo ID vÃ  kiá»ƒm tra sá»± tá»“n táº¡i (Fail-fast).
 async function getProjectById(projectId, projection = null) {
   const project = await Project.findById(projectId, projection).lean();
   if (!project) {
-    throw createError('Không tìm thấy dự án.', 404, 'PROJECT_NOT_FOUND');
+    throw createError('KhÃ´ng tÃ¬m tháº¥y dá»± Ã¡n.', 404, 'PROJECT_NOT_FOUND');
   }
   return project;
 }
-//Cập nhật trạng thái của dự án
+//Cáº­p nháº­t tráº¡ng thÃ¡i cá»§a dá»± Ã¡n
 async function updateProjectStatus(
   projectId,
   status,
@@ -138,13 +138,13 @@ async function updateProjectStatus(
   } = {},
 ) {
   if (!Object.values(PROJECT_STATUS).includes(status)) {
-    throw createError('Tr?ng thđi d? đn khđng h?p l?.', 400, 'INVALID_PROJECT_STATUS');
+    throw createError('Tr?ng thÄ‘i d? Ä‘n khÄ‘ng h?p l?.', 400, 'INVALID_PROJECT_STATUS');
   }
 
   const executeStatusUpdate = async (session) => {
     const project = await Project.findById(projectId).session(session || null);
     if (!project) {
-      throw createError('Khđng tđm th?y d? đn d? c?p nh?t tr?ng thđi.', 404, 'PROJECT_NOT_FOUND');
+      throw createError('KhÄ‘ng tÄ‘m th?y d? Ä‘n d? c?p nh?t tr?ng thÄ‘i.', 404, 'PROJECT_NOT_FOUND');
     }
 
     const resolvedStatuses = new Set([PROJECT_STATUS.EVALUATED, PROJECT_STATUS.APPROVED, PROJECT_STATUS.COMPLETED, PROJECT_STATUS.REJECTED]);
@@ -165,7 +165,7 @@ async function updateProjectStatus(
         }
         return { project: project.toObject(), completedAssignment: null, forced: false, allowedTransitions: projectStateMachine.getAllowedTransitions(project.status) };
       }
-      throw createError('D? đn đ ? tr?ng thđi nđy.', 400, 'PROJECT_STATUS_UNCHANGED');
+      throw createError('D? Ä‘n Ä‘ ? tr?ng thÄ‘i nÄ‘y.', 400, 'PROJECT_STATUS_UNCHANGED');
     }
 
     const transition = projectStateMachine.assertValidTransition({
@@ -221,7 +221,7 @@ async function updateProjectStatus(
       return result;
     } catch (error) {
       if (!isTransactionUnsupportedError(error)) throw error;
-      console.warn('[Project] MongoDB khđng h? tr? transaction (standalone) -> c?p nh?t tr?ng thđi khđng transaction.');
+      console.warn('[Project] MongoDB khÄ‘ng h? tr? transaction (standalone) -> c?p nh?t tr?ng thÄ‘i khÄ‘ng transaction.');
       return await executeStatusUpdate(null);
     }
   } finally {
@@ -232,12 +232,12 @@ async function updateProjectStatus(
 async function verifyProjectOwner(studentId, projectId) {
   const project = await Project.findById(projectId).lean();
   if (!project) {
-    throw createError('Không tìm thấy dự án.', 404, 'PROJECT_NOT_FOUND');
+    throw createError('KhÃ´ng tÃ¬m tháº¥y dá»± Ã¡n.', 404, 'PROJECT_NOT_FOUND');
   }
 
   const studentIdStr = studentId.toString();
 
-  // 1. Chuẩn FR01-FR04: Kiểm tra trực tiếp bảng ProjectMember độc lập
+  // 1. Chuáº©n FR01-FR04: Kiá»ƒm tra trá»±c tiáº¿p báº£ng ProjectMember Ä‘á»™c láº­p
   const membership = await ProjectMember.findOne({
     projectId,
     userId: studentId,
@@ -249,12 +249,12 @@ async function verifyProjectOwner(studentId, projectId) {
     return project;
   }
 
-  // 2. Chuẩn FR01-FR04: Kiểm tra trường ownerId trực tiếp trên Project
+  // 2. Chuáº©n FR01-FR04: Kiá»ƒm tra trÆ°á»ng ownerId trá»±c tiáº¿p trÃªn Project
   if (project.ownerId && project.ownerId.toString() === studentIdStr) {
     return project;
   }
 
-  // 3. Fallback FR05-FR08: Kiểm tra mảng nhúng members trong Project (an toàn khi mảng bị xóa)
+  // 3. Fallback FR05-FR08: Kiá»ƒm tra máº£ng nhÃºng members trong Project (an toÃ n khi máº£ng bá»‹ xÃ³a)
   const isEmbeddedOwner = Boolean(
     (project.members || []).some(
       (m) =>
@@ -270,13 +270,13 @@ async function verifyProjectOwner(studentId, projectId) {
   }
 
   throw createError(
-    'Chỉ Owner của dự án mới có quyền thực hiện thao tác này.',
+    'Chá»‰ Owner cá»§a dá»± Ã¡n má»›i cÃ³ quyá»n thá»±c hiá»‡n thao tÃ¡c nÃ y.',
     403,
     'NOT_PROJECT_OWNER'
   );
 }
 
-//Kiểm tra mentor có đang phụ trách dự án với trạng thái 'Assigned'. Ném lỗi 403 nếu không phải mentor active của dự án.
+//Kiá»ƒm tra mentor cÃ³ Ä‘ang phá»¥ trÃ¡ch dá»± Ã¡n vá»›i tráº¡ng thÃ¡i 'Assigned'. NÃ©m lá»—i 403 náº¿u khÃ´ng pháº£i mentor active cá»§a dá»± Ã¡n.
 async function verifyMentorOfProject(mentorId, projectId) {
   const activeAssignment = await MentorAssignment.findOne({
     projectId,
@@ -286,7 +286,7 @@ async function verifyMentorOfProject(mentorId, projectId) {
 
   if (!activeAssignment) {
     throw createError(
-      'Bạn không phải là mentor đang phụ trách dự án này.',
+      'Báº¡n khÃ´ng pháº£i lÃ  mentor Ä‘ang phá»¥ trÃ¡ch dá»± Ã¡n nÃ y.',
       403,
       'NOT_PROJECT_MENTOR'
     );
@@ -294,24 +294,24 @@ async function verifyMentorOfProject(mentorId, projectId) {
   return activeAssignment;
 }
 
-//Kiểm tra quyền truy cập dự án (Admin, Mentor phụ trách, Giám khảo được phân công và Thành viên nhóm).
-//Ngăn chặn lỗ hổng IDOR khi đọc thông tin nhạy cảm của dự án (FR05/FR07).
+//Kiá»ƒm tra quyá»n truy cáº­p dá»± Ã¡n (Admin, Mentor phá»¥ trÃ¡ch, GiÃ¡m kháº£o Ä‘Æ°á»£c phÃ¢n cÃ´ng vÃ  ThÃ nh viÃªn nhÃ³m).
+//NgÄƒn cháº·n lá»— há»•ng IDOR khi Ä‘á»c thÃ´ng tin nháº¡y cáº£m cá»§a dá»± Ã¡n (FR05/FR07).
 async function verifyProjectAccess(userId, projectId, userRole) {
-  // 1. Kiểm tra sự tồn tại của dự án (áp dụng mọi role)
+  // 1. Kiá»ƒm tra sá»± tá»“n táº¡i cá»§a dá»± Ã¡n (Ã¡p dá»¥ng má»i role)
   const project = await Project.findById(projectId).lean();
   if (!project) {
-    throw createError('Không tìm thấy dự án.', 404, 'PROJECT_NOT_FOUND');
+    throw createError('KhÃ´ng tÃ¬m tháº¥y dá»± Ã¡n.', 404, 'PROJECT_NOT_FOUND');
   }
 
   const userRoleNorm = String(userRole || '').toLowerCase();
   const userIdStr = String(userId);
 
-  // 2. Quản trị viên (Admin) luôn có quyền truy cập đầy đủ
+  // 2. Quáº£n trá»‹ viÃªn (Admin) luÃ´n cÃ³ quyá»n truy cáº­p Ä‘áº§y Ä‘á»§
   if (userRoleNorm === SYSTEM_ROLES.ADMIN) {
     return { hasAccess: true, role: 'Admin', project, scope: 'full' };
   }
 
-  // 3. Giám khảo: chỉ xem dự án được phân công (tồn tại bản ghi HumanEvaluation)
+  // 3. GiÃ¡m kháº£o: chá»‰ xem dá»± Ã¡n Ä‘Æ°á»£c phÃ¢n cÃ´ng (tá»“n táº¡i báº£n ghi HumanEvaluation)
   if (userRoleNorm === SYSTEM_ROLES.JUDGE) {
     const assigned = await HumanEvaluation.findOne({
       projectId: project._id,
@@ -320,10 +320,10 @@ async function verifyProjectAccess(userId, projectId, userRole) {
     if (assigned) {
       return { hasAccess: true, role: 'Judge', project, scope: 'assigned' };
     }
-    throw createError('Bạn không được phân công chấm điểm dự án này.', 403, 'JUDGE_NOT_ASSIGNED');
+    throw createError('Báº¡n khÃ´ng Ä‘Æ°á»£c phÃ¢n cÃ´ng cháº¥m Ä‘iá»ƒm dá»± Ã¡n nÃ y.', 403, 'JUDGE_NOT_ASSIGNED');
   }
 
-  // 4. Mentor / Teacher: phải là mentor đang phụ trách (Assignment_status = Assigned)
+  // 4. Mentor / Teacher: pháº£i lÃ  mentor Ä‘ang phá»¥ trÃ¡ch (Assignment_status = Assigned)
   if (userRoleNorm === SYSTEM_ROLES.MENTOR || userRoleNorm === SYSTEM_ROLES.TEACHER) {
     const activeAssignment = await MentorAssignment.findOne({
       projectId,
@@ -334,10 +334,10 @@ async function verifyProjectAccess(userId, projectId, userRole) {
     if (activeAssignment) {
       return { hasAccess: true, role: 'Mentor', project, scope: 'assigned' };
     }
-    throw createError('Bạn không phải là giảng viên hướng dẫn của dự án này.', 403, 'NOT_PROJECT_MENTOR');
+    throw createError('Báº¡n khÃ´ng pháº£i lÃ  giáº£ng viÃªn hÆ°á»›ng dáº«n cá»§a dá»± Ã¡n nÃ y.', 403, 'NOT_PROJECT_MENTOR');
   }
 
-  // 5. Sinh viên: owner / thành viên đã chấp nhận / lời mời đang chờ (xem cơ bản)
+  // 5. Sinh viÃªn: owner / thÃ nh viÃªn Ä‘Ã£ cháº¥p nháº­n / lá»i má»i Ä‘ang chá» (xem cÆ¡ báº£n)
   const isOwner = project.ownerId && String(project.ownerId) === userIdStr;
   if (isOwner) {
     return { hasAccess: true, role: PROJECT_MEMBER_ROLES.OWNER, project, scope: 'full' };
@@ -363,21 +363,21 @@ async function verifyProjectAccess(userId, projectId, userRole) {
     return { hasAccess: true, role: 'INVITEE', project, scope: 'basic' };
   }
 
-  // Không thuộc bất kỳ nhóm nào trên -> Từ chối truy cập
-  throw createError('Bạn không có quyền truy cập thông tin của dự án này.', 403, 'FORBIDDEN');
+  // KhÃ´ng thuá»™c báº¥t ká»³ nhÃ³m nÃ o trÃªn -> Tá»« chá»‘i truy cáº­p
+  throw createError('Báº¡n khÃ´ng cÃ³ quyá»n truy cáº­p thÃ´ng tin cá»§a dá»± Ã¡n nÃ y.', 403, 'FORBIDDEN');
 }
 
 /**
- * Chuẩn hóa quyền ĐỌC dự án (dùng cho getProject / getProjectRevisions / getProjectSubmissions ...).
- * project là document đã được tải trước; user là { id/_id, role, systemRole }.
- * Trả về { hasAccess, role, scope }:
- *   - 'full': xem toàn bộ chi tiết (owner, thành viên ACCEPTED, admin, mentor/judge được phân công)
- *   - 'assigned': judge/mentor xem dự án được phân công
- *   - 'basic': sinh viên được mời (INVITED) chỉ xem thông tin cơ bản để nhận lời mời
+ * Chuáº©n hÃ³a quyá»n Äá»ŒC dá»± Ã¡n (dÃ¹ng cho getProject / getProjectRevisions / getProjectSubmissions ...).
+ * project lÃ  document Ä‘Ã£ Ä‘Æ°á»£c táº£i trÆ°á»›c; user lÃ  { id/_id, role, systemRole }.
+ * Tráº£ vá» { hasAccess, role, scope }:
+ *   - 'full': xem toÃ n bá»™ chi tiáº¿t (owner, thÃ nh viÃªn ACCEPTED, admin, mentor/judge Ä‘Æ°á»£c phÃ¢n cÃ´ng)
+ *   - 'assigned': judge/mentor xem dá»± Ã¡n Ä‘Æ°á»£c phÃ¢n cÃ´ng
+ *   - 'basic': sinh viÃªn Ä‘Æ°á»£c má»i (INVITED) chá»‰ xem thÃ´ng tin cÆ¡ báº£n Ä‘á»ƒ nháº­n lá»i má»i
  */
 async function assertProjectReadAccess(project, user) {
-  if (!project) throw createError('Không tìm thấy dự án.', 404, 'PROJECT_NOT_FOUND');
-  if (!user) throw createError('Yêu cầu xác thực.', 401, 'UNAUTHORIZED');
+  if (!project) throw createError('KhÃ´ng tÃ¬m tháº¥y dá»± Ã¡n.', 404, 'PROJECT_NOT_FOUND');
+  if (!user) throw createError('YÃªu cáº§u xÃ¡c thá»±c.', 401, 'UNAUTHORIZED');
 
   const userId = user.id || user._id;
   const userRoleNorm = String(user.systemRole || user.role || '').toLowerCase();
@@ -388,7 +388,7 @@ async function assertProjectReadAccess(project, user) {
     return { hasAccess: true, role: 'Admin', scope: 'full' };
   }
 
-  // 2. JUDGE: chỉ nếu được phân công (tồn tại bản ghi HumanEvaluation)
+  // 2. JUDGE: chá»‰ náº¿u Ä‘Æ°á»£c phÃ¢n cÃ´ng (tá»“n táº¡i báº£n ghi HumanEvaluation)
   if (userRoleNorm === SYSTEM_ROLES.JUDGE) {
     const assigned = await HumanEvaluation.findOne({
       projectId: project._id,
@@ -397,7 +397,7 @@ async function assertProjectReadAccess(project, user) {
     if (assigned) {
       return { hasAccess: true, role: 'Judge', scope: 'assigned' };
     }
-    throw createError('Bạn không được phân công chấm điểm dự án này.', 403, 'JUDGE_NOT_ASSIGNED');
+    throw createError('Báº¡n khÃ´ng Ä‘Æ°á»£c phÃ¢n cÃ´ng cháº¥m Ä‘iá»ƒm dá»± Ã¡n nÃ y.', 403, 'JUDGE_NOT_ASSIGNED');
   }
 
   // 3. MENTOR / TEACHER: active assignment
@@ -410,7 +410,7 @@ async function assertProjectReadAccess(project, user) {
     if (activeAssignment) {
       return { hasAccess: true, role: 'Mentor', scope: 'assigned' };
     }
-    throw createError('Bạn không phải là giảng viên hướng dẫn của dự án này.', 403, 'NOT_PROJECT_MENTOR');
+    throw createError('Báº¡n khÃ´ng pháº£i lÃ  giáº£ng viÃªn hÆ°á»›ng dáº«n cá»§a dá»± Ã¡n nÃ y.', 403, 'NOT_PROJECT_MENTOR');
   }
 
   // 4. STUDENT
@@ -435,21 +435,21 @@ async function assertProjectReadAccess(project, user) {
     if (pending) {
       return { hasAccess: true, role: 'INVITEE', scope: 'basic' };
     }
-    throw createError('Bạn không có quyền truy cập thông tin của dự án này.', 403, 'FORBIDDEN');
+    throw createError('Báº¡n khÃ´ng cÃ³ quyá»n truy cáº­p thÃ´ng tin cá»§a dá»± Ã¡n nÃ y.', 403, 'FORBIDDEN');
   }
 
-  throw createError('Vai trò không được hỗ trợ.', 403, 'INSUFFICIENT_ROLE');
+  throw createError('Vai trÃ² khÃ´ng Ä‘Æ°á»£c há»— trá»£.', 403, 'INSUFFICIENT_ROLE');
 }
 
 /**
- * Chuẩn hóa quyền GHI / CHỈNH SỬA dự án.
- * Chỉ SINH VIÊN là owner hoặc thành viên đã chấp nhận được sửa;
- * dự án phải ở trạng thái cho phép chỉnh sửa (DRAFT / NEED_REVISION).
- * ADMIN / JUDGE / MENTOR chỉ ĐỌC, KHÔNG được sửa thông tin gốc dự án sinh viên.
+ * Chuáº©n hÃ³a quyá»n GHI / CHá»ˆNH Sá»¬A dá»± Ã¡n.
+ * Chá»‰ SINH VIÃŠN lÃ  owner hoáº·c thÃ nh viÃªn Ä‘Ã£ cháº¥p nháº­n Ä‘Æ°á»£c sá»­a;
+ * dá»± Ã¡n pháº£i á»Ÿ tráº¡ng thÃ¡i cho phÃ©p chá»‰nh sá»­a (DRAFT / NEED_REVISION).
+ * ADMIN / JUDGE / MENTOR chá»‰ Äá»ŒC, KHÃ”NG Ä‘Æ°á»£c sá»­a thÃ´ng tin gá»‘c dá»± Ã¡n sinh viÃªn.
  */
 async function assertProjectWriteAccess(project, user) {
-  if (!project) throw createError('Không tìm thấy dự án.', 404, 'PROJECT_NOT_FOUND');
-  if (!user) throw createError('Yêu cầu xác thực.', 401, 'UNAUTHORIZED');
+  if (!project) throw createError('KhÃ´ng tÃ¬m tháº¥y dá»± Ã¡n.', 404, 'PROJECT_NOT_FOUND');
+  if (!user) throw createError('YÃªu cáº§u xÃ¡c thá»±c.', 401, 'UNAUTHORIZED');
 
   const userRoleNorm = String(user.systemRole || user.role || '').toLowerCase();
   const userId = user.id || user._id;
@@ -457,7 +457,7 @@ async function assertProjectWriteAccess(project, user) {
 
   if (userRoleNorm !== SYSTEM_ROLES.STUDENT) {
     throw createError(
-      'Chỉ thành viên dự án (Sinh viên) được phép chỉnh sửa thông tin dự án.',
+      'Chá»‰ thÃ nh viÃªn dá»± Ã¡n (Sinh viÃªn) Ä‘Æ°á»£c phÃ©p chá»‰nh sá»­a thÃ´ng tin dá»± Ã¡n.',
       403,
       'WRITE_FORBIDDEN_FOR_ROLE'
     );
@@ -473,7 +473,7 @@ async function assertProjectWriteAccess(project, user) {
     }).lean();
     if (!membership) {
       throw createError(
-        'Chỉ Trưởng nhóm hoặc thành viên đã chấp nhận được chỉnh sửa dự án.',
+        'Chá»‰ TrÆ°á»Ÿng nhÃ³m hoáº·c thÃ nh viÃªn Ä‘Ã£ cháº¥p nháº­n Ä‘Æ°á»£c chá»‰nh sá»­a dá»± Ã¡n.',
         403,
         'NOT_PROJECT_MEMBER'
       );
@@ -489,10 +489,10 @@ async function assertProjectWriteAccess(project, user) {
 }
 
 
-/** Trường cốt lõi bắt buộc phải có trước khi nộp dự án (fail fast) */
+/** TrÆ°á»ng cá»‘t lÃµi báº¯t buá»™c pháº£i cÃ³ trÆ°á»›c khi ná»™p dá»± Ã¡n (fail fast) */
 const REQUIRED_SUBMIT_FIELDS = ['title', 'category', 'abstract', 'objectives'];
 
-/** Các trường được ghi vào snapshot khi nộp dự án */
+/** CÃ¡c trÆ°á»ng Ä‘Æ°á»£c ghi vÃ o snapshot khi ná»™p dá»± Ã¡n */
 const SNAPSHOT_FIELDS = [
   'title',
   'code',
@@ -511,14 +511,14 @@ const SNAPSHOT_FIELDS = [
   'milestones',
 ];
 
-/** Số lần thử lại khi mã dự án bị trùng (race condition) */
+/** Sá»‘ láº§n thá»­ láº¡i khi mÃ£ dá»± Ã¡n bá»‹ trÃ¹ng (race condition) */
 const MAX_CODE_RETRY = 3;
 
-/** Validate danh sách mốc tiến độ */
+/** Validate danh sÃ¡ch má»‘c tiáº¿n Ä‘á»™ */
 const assertMilestones = (value) => {
   if (value === undefined) return undefined;
-  if (!Array.isArray(value)) throw ApiError.badRequest('"milestones" phải là mảng', 'INVALID_FIELD');
-  if (value.length > 20) throw ApiError.badRequest('"milestones" chỉ được tối đa 20 phần tử', 'INVALID_FIELD');
+  if (!Array.isArray(value)) throw ApiError.badRequest('"milestones" pháº£i lÃ  máº£ng', 'INVALID_FIELD');
+  if (value.length > 20) throw ApiError.badRequest('"milestones" chá»‰ Ä‘Æ°á»£c tá»‘i Ä‘a 20 pháº§n tá»­', 'INVALID_FIELD');
 
   return value.map((milestone) => ({
     name: assertRequired(milestone?.name, 'milestones[].name'),
@@ -533,7 +533,7 @@ const assertMilestones = (value) => {
 const assertAdvisorInfo = (value) => {
   if (value === undefined) return undefined;
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    throw ApiError.badRequest('Thông tin giảng viên hướng dẫn là bắt buộc', 'INVALID_FIELD');
+    throw ApiError.badRequest('ThÃ´ng tin giáº£ng viÃªn hÆ°á»›ng dáº«n lÃ  báº¯t buá»™c', 'INVALID_FIELD');
   }
 
   const fullName = assertRequired(value.fullName, 'advisorInfo.fullName');
@@ -565,14 +565,14 @@ const FIELD_VALIDATORS = {
   milestones: assertMilestones,
 };
 
-/** Chỉ nhận các trường được phép sửa và validate từng trường */
+/** Chá»‰ nháº­n cÃ¡c trÆ°á»ng Ä‘Æ°á»£c phÃ©p sá»­a vÃ  validate tá»«ng trÆ°á»ng */
 const buildProjectData = (payload = {}) =>
   Object.entries(FIELD_VALIDATORS).reduce((data, [field, validate]) => {
     if (payload[field] !== undefined) data[field] = validate(payload[field]);
     return data;
   }, {});
 
-/** Sinh mã dự án dạng SESS-<năm>-<số thứ tự 3 chữ số>, VD: SESS-2026-001 */
+/** Sinh mÃ£ dá»± Ã¡n dáº¡ng SESS-<nÄƒm>-<sá»‘ thá»© tá»± 3 chá»¯ sá»‘>, VD: SESS-2026-001 */
 const generateProjectCode = async (session) => {
   const year = new Date().getFullYear();
   const prefix = `${PROJECT_CODE_PREFIX}-${year}-`;
@@ -588,7 +588,7 @@ const generateProjectCode = async (session) => {
   return `${prefix}${String(nextNumber).padStart(3, '0')}`;
 };
 
-/** Tạo dự án kèm mã tự sinh; tự thử lại nếu mã bị trùng */
+/** Táº¡o dá»± Ã¡n kÃ¨m mÃ£ tá»± sinh; tá»± thá»­ láº¡i náº¿u mÃ£ bá»‹ trÃ¹ng */
 const createWithGeneratedCode = async (data, { session } = {}) => {
   for (let attempt = 0; attempt < MAX_CODE_RETRY; attempt += 1) {
     const code = await generateProjectCode(session);
@@ -600,18 +600,18 @@ const createWithGeneratedCode = async (data, { session } = {}) => {
       }
       return await Project.create({ ...data, code });
     } catch (error) {
-      // Trùng mã dự án -> sinh mã khác; lỗi khác đẩy cho Error Middleware xử lý
+      // TrÃ¹ng mÃ£ dá»± Ã¡n -> sinh mÃ£ khÃ¡c; lá»—i khÃ¡c Ä‘áº©y cho Error Middleware xá»­ lÃ½
       if (error?.code !== 11000 || session) throw error;
     }
   }
 
-  throw ApiError.conflict('Không thể khởi tạo mã dự án, vui lòng thử lại sau', 'PROJECT_CODE_CONFLICT');
+  throw ApiError.conflict('KhÃ´ng thá»ƒ khá»Ÿi táº¡o mÃ£ dá»± Ã¡n, vui lÃ²ng thá»­ láº¡i sau', 'PROJECT_CODE_CONFLICT');
 };
 
 /**
- * Làm sạch dữ liệu dự án trước khi gửi cho AI (chuẩn bị cho FR09/FR10).
- * CHỈ giữ: title, domain, description, currentVersion, milestones.
- * Loại bỏ tận gốc PII: fullName, email, studentId, phoneNumber, userId...
+ * LÃ m sáº¡ch dá»¯ liá»‡u dá»± Ã¡n trÆ°á»›c khi gá»­i cho AI (chuáº©n bá»‹ cho FR09/FR10).
+ * CHá»ˆ giá»¯: title, domain, description, currentVersion, milestones.
+ * Loáº¡i bá» táº­n gá»‘c PII: fullName, email, studentId, phoneNumber, userId...
  */
 const sanitizeProjectDataForAI = (project) => {
   const source = typeof project?.toObject === 'function' ? project.toObject() : (project ?? {});
@@ -631,15 +631,15 @@ const sanitizeProjectDataForAI = (project) => {
 };
 
 /**
- * Tạo dự án mới (FR03).
- * Người tạo tự động trở thành OWNER (status ACCEPTED), dự án bắt đầu ở trạng thái DRAFT.
+ * Táº¡o dá»± Ã¡n má»›i (FR03).
+ * NgÆ°á»i táº¡o tá»± Ä‘á»™ng trá»Ÿ thÃ nh OWNER (status ACCEPTED), dá»± Ã¡n báº¯t Ä‘áº§u á»Ÿ tráº¡ng thÃ¡i DRAFT.
  */
 const createProject = async ({ owner, payload = {}, req } = {}) => {
   if (!isNonEmptyString(payload.title)) {
-    throw ApiError.badRequest('Thiếu thông tin bắt buộc: "title"', 'MISSING_FIELD');
+    throw ApiError.badRequest('Thiáº¿u thÃ´ng tin báº¯t buá»™c: "title"', 'MISSING_FIELD');
   }
 
-  // Ràng buộc: chỉ được tham gia 1 dự án đang hoạt động
+  // RÃ ng buá»™c: chá»‰ Ä‘Æ°á»£c tham gia 1 dá»± Ã¡n Ä‘ang hoáº¡t Ä‘á»™ng
   await projectMemberService.assertNoActiveProject(owner._id);
 
   const project = await createWithGeneratedCode({
@@ -671,9 +671,9 @@ const createProject = async ({ owner, payload = {}, req } = {}) => {
 };
 
 /**
- * Cập nhật dự án (FR03).
- * RÀNG BUỘC: chỉ OWNER/MEMBER (đã chấp nhận lời mời) được sửa VÀ dự án phải ở
- * trạng thái DRAFT hoặc NEED_REVISION. Các trạng thái khác -> 403 Forbidden.
+ * Cáº­p nháº­t dá»± Ã¡n (FR03).
+ * RÃ€NG BUá»˜C: chá»‰ OWNER/MEMBER (Ä‘Ã£ cháº¥p nháº­n lá»i má»i) Ä‘Æ°á»£c sá»­a VÃ€ dá»± Ã¡n pháº£i á»Ÿ
+ * tráº¡ng thÃ¡i DRAFT hoáº·c NEED_REVISION. CÃ¡c tráº¡ng thÃ¡i khÃ¡c -> 403 Forbidden.
  */
 const assertOptimisticVersion = (doc, payload = {}) => {
   if (!payload || typeof payload !== 'object') return;
@@ -682,7 +682,7 @@ const assertOptimisticVersion = (doc, payload = {}) => {
     const currentV = Number(doc?.__v);
     const givenV = Number(expectedV);
     if (Number.isFinite(currentV) && Number.isFinite(givenV) && currentV !== givenV) {
-      throw ApiError.conflict('D? li?u d? đn đ thay d?i ? phiđn khđc. Vui lđng t?i l?i tru?c khi c?p nh?t.', 'CONFLICT', { currentVersion: currentV, expectedVersion: givenV });
+      throw ApiError.conflict('D? li?u d? Ä‘n Ä‘ thay d?i ? phiÄ‘n khÄ‘c. Vui lÄ‘ng t?i l?i tru?c khi c?p nh?t.', 'CONFLICT', { currentVersion: currentV, expectedVersion: givenV });
     }
   }
   const expectedAt = payload.lastKnownUpdatedAt ?? payload.expectedUpdatedAt;
@@ -690,7 +690,7 @@ const assertOptimisticVersion = (doc, payload = {}) => {
     const currentAt = doc?.updatedAt ? new Date(doc.updatedAt).getTime() : NaN;
     const givenAt = new Date(expectedAt).getTime();
     if (Number.isFinite(currentAt) && Number.isFinite(givenAt) && currentAt !== givenAt) {
-      throw ApiError.conflict('D? li?u d? đn đ thay d?i ? phiđn khđc. Vui lđng t?i l?i tru?c khi c?p nh?t.', 'CONFLICT', { currentUpdatedAt: doc?.updatedAt, expectedUpdatedAt: expectedAt });
+      throw ApiError.conflict('D? li?u d? Ä‘n Ä‘ thay d?i ? phiÄ‘n khÄ‘c. Vui lÄ‘ng t?i l?i tru?c khi c?p nh?t.', 'CONFLICT', { currentUpdatedAt: doc?.updatedAt, expectedUpdatedAt: expectedAt });
     }
   }
 };
@@ -703,7 +703,7 @@ const updateProject = async ({ projectId, user, payload = {} }) => {
 
   const data = buildProjectData(payload);
   if (!Object.keys(data).length) {
-    throw ApiError.badRequest('Không có thông tin cần cập nhật', 'NOTHING_TO_UPDATE');
+    throw ApiError.badRequest('KhÃ´ng cÃ³ thÃ´ng tin cáº§n cáº­p nháº­t', 'NOTHING_TO_UPDATE');
   }
 
   project.set(data);
@@ -712,15 +712,15 @@ const updateProject = async ({ projectId, user, payload = {} }) => {
 };
 
 /**
- * Nộp dự án (FR03).
- * Fail fast nếu thiếu trường cốt lõi; nộp thành công -> lưu snapshot ProjectRevision
- * cho phiên bản hiện tại, chuyển trạng thái SUBMITTED và tăng version lên 1.
+ * Ná»™p dá»± Ã¡n (FR03).
+ * Fail fast náº¿u thiáº¿u trÆ°á»ng cá»‘t lÃµi; ná»™p thÃ nh cÃ´ng -> lÆ°u snapshot ProjectRevision
+ * cho phiÃªn báº£n hiá»‡n táº¡i, chuyá»ƒn tráº¡ng thÃ¡i SUBMITTED vÃ  tÄƒng version lÃªn 1.
  */
 const submitProject = async ({ projectId, actor, req, expectedVersion, lastKnownUpdatedAt } = {}) => {
   const project = await getProjectById(projectId);
   await assertProjectWriteAccess(project, actor);
 
-  // Đóng băng dự án: không nộp/dang xét duyệt thì không nộp lại
+  // ÄÃ³ng bÄƒng dá»± Ã¡n: khÃ´ng ná»™p/dang xÃ©t duyá»‡t thÃ¬ khÃ´ng ná»™p láº¡i
   projectMemberService.assertProjectEditable(project);
   assertOptimisticVersion(project, { expectedVersion, __v: expectedVersion, lastKnownUpdatedAt });
   // Deadline enforcement: if an active round defines submission window, enforce it
@@ -751,7 +751,7 @@ const submitProject = async ({ projectId, actor, req, expectedVersion, lastKnown
   const missingFields = REQUIRED_SUBMIT_FIELDS.filter((field) => !isNonEmptyString(project[field]));
   if (missingFields.length) {
     throw ApiError.badRequest(
-      `Dự án chưa đủ thông tin để nộp. Vui lòng bổ sung: ${missingFields.join(', ')}`,
+      `Dá»± Ã¡n chÆ°a Ä‘á»§ thÃ´ng tin Ä‘á»ƒ ná»™p. Vui lÃ²ng bá»• sung: ${missingFields.join(', ')}`,
       'MISSING_REQUIRED_FIELDS',
       { missingFields },
     );
@@ -773,7 +773,7 @@ const submitProject = async ({ projectId, actor, req, expectedVersion, lastKnown
   const previousStatus = project.status;
   const previousVersion = project.version;
 
-  // Sinh biên nhận số (Digital Receipt)
+  // Sinh biÃªn nháº­n sá»‘ (Digital Receipt)
   const receipt = digitalReceiptService.createDigitalReceipt({
     projectCode: project.code,
     version: project.version,
@@ -786,11 +786,11 @@ const submitProject = async ({ projectId, actor, req, expectedVersion, lastKnown
   project.digitalReceiptTimestamp = receipt.timestamp;
   await project.save();
 
-  // Lấy email Owner để gửi biên nhận số
+  // Láº¥y email Owner Ä‘á»ƒ gá»­i biÃªn nháº­n sá»‘
   const ownerUser = project.ownerId ? await User.findById(project.ownerId).select('email').lean() : null;
   const ownerEmail = ownerUser?.email ?? '';
 
-  // Lấy danh sách email thành viên dự án để gửi biên nhận
+  // Láº¥y danh sÃ¡ch email thÃ nh viÃªn dá»± Ã¡n Ä‘á»ƒ gá»­i biÃªn nháº­n
   const memberships = await ProjectMember.find({
     projectId: project._id,
     status: PROJECT_MEMBER_STATUS.ACCEPTED,
@@ -802,8 +802,8 @@ const submitProject = async ({ projectId, actor, req, expectedVersion, lastKnown
     if (user?.email) memberEmails.push(user.email);
   }
 
-  // Gửi email biên nhận số qua BullMQ (fallback inline khi không có Redis).
-  // Tác vụ nền: không chặn request nộp bài, không làm nghẽn MongoDB.
+  // Gá»­i email biÃªn nháº­n sá»‘ qua BullMQ (fallback inline khi khÃ´ng cÃ³ Redis).
+  // TÃ¡c vá»¥ ná»n: khÃ´ng cháº·n request ná»™p bÃ i, khÃ´ng lÃ m ngháº½n MongoDB.
   try {
     await queueService.enqueueDigitalReceiptEmail({
       to: ownerEmail,
@@ -819,10 +819,10 @@ const submitProject = async ({ projectId, actor, req, expectedVersion, lastKnown
 userId: ownerUser?._id,
     });
   } catch (emailError) {
-    console.error('[DigitalReceipt] Gửi email biên nhận thất bại:', emailError.message);
+    console.error('[DigitalReceipt] Gá»­i email biÃªn nháº­n tháº¥t báº¡i:', emailError.message);
   }
 
-  // Thông báo in-app cho toàn bộ Admin: có đề tài mới được nộp.
+  // ThÃ´ng bÃ¡o in-app cho toÃ n bá»™ Admin: cÃ³ Ä‘á» tÃ i má»›i Ä‘Æ°á»£c ná»™p.
   await notificationService.notifyProjectSubmitted({ project, revision });
 
   await logAuditAction({
@@ -844,7 +844,7 @@ userId: ownerUser?._id,
   return { project, revision, digitalReceipt: receipt };
 };
 
-/** Lịch sử các phiên bản đã nộp của dự án (mới nhất trước) */
+/** Lá»‹ch sá»­ cÃ¡c phiÃªn báº£n Ä‘Ã£ ná»™p cá»§a dá»± Ã¡n (má»›i nháº¥t trÆ°á»›c) */
 const getProjectRevisions = async ({ projectId, user }) => {
   const project = await getProjectById(projectId);
   await assertProjectReadAccess(project, user);
@@ -852,10 +852,10 @@ const getProjectRevisions = async ({ projectId, user }) => {
   return { project, revisions };
 };
 
-/** Lấy danh sách dự án của user (phân trang, lọc status) */
+/** Láº¥y danh sÃ¡ch dá»± Ã¡n cá»§a user (phÃ¢n trang, lá»c status) */
 const isCompletedMilestone = (status) => ['Completed', MILESTONE_STATUS.DONE, MILESTONE_STATUS.COMPLETED].includes(status);
 
-/** Làm giàu dữ liệu dự án bằng vai trò, tiến độ và trạng thái yêu cầu phía server. */
+/** LÃ m giÃ u dá»¯ liá»‡u dá»± Ã¡n báº±ng vai trÃ², tiáº¿n Ä‘á»™ vÃ  tráº¡ng thÃ¡i yÃªu cáº§u phÃ­a server. */
 const enrichProjectsForUser = async ({ projects = [], userId }) => {
   if (!projects.length) return [];
 
@@ -926,7 +926,7 @@ const enrichProjectsForUser = async ({ projects = [], userId }) => {
   });
 };
 
-/** Lấy danh sách dự án của user (phân trang, lọc status và quota gốc). */
+/** Láº¥y danh sÃ¡ch dá»± Ã¡n cá»§a user (phÃ¢n trang, lá»c status vÃ  quota gá»‘c). */
 const getProjects = async ({ userId, page = 1, limit = 10, status }) => {
   const userMemberships = await ProjectMember.find({ userId, status: PROJECT_MEMBER_STATUS.ACCEPTED })
     .select('projectId role')
@@ -973,13 +973,13 @@ const getProjects = async ({ userId, page = 1, limit = 10, status }) => {
   };
 };
 
-/** Lấy chi tiết dự án. Quyền đọc chuẩn: Admin, Giám khảo được phân công, Mentor phụ trách,
- *  Chủ đề tài / thành viên đã chấp nhận (full); sinh viên được mời đang chờ (basic - chỉ thông tin cơ bản). */
+/** Láº¥y chi tiáº¿t dá»± Ã¡n. Quyá»n Ä‘á»c chuáº©n: Admin, GiÃ¡m kháº£o Ä‘Æ°á»£c phÃ¢n cÃ´ng, Mentor phá»¥ trÃ¡ch,
+ *  Chá»§ Ä‘á» tÃ i / thÃ nh viÃªn Ä‘Ã£ cháº¥p nháº­n (full); sinh viÃªn Ä‘Æ°á»£c má»i Ä‘ang chá» (basic - chá»‰ thÃ´ng tin cÆ¡ báº£n). */
 const getProject = async ({ projectId, user }) => {
   const project = await getProjectById(projectId);
   const access = await assertProjectReadAccess(project, user);
 
-  // Sinh viên được mời (pending): chỉ trả thông tin cơ bản để nhận lời mời, không lộ dữ liệu nhạy cảm.
+  // Sinh viÃªn Ä‘Æ°á»£c má»i (pending): chá»‰ tráº£ thÃ´ng tin cÆ¡ báº£n Ä‘á»ƒ nháº­n lá»i má»i, khÃ´ng lá»™ dá»¯ liá»‡u nháº¡y cáº£m.
   if (access.scope === 'basic') {
     return {
       project: {
@@ -996,8 +996,8 @@ const getProject = async ({ projectId, user }) => {
     };
   }
 
-  // Đồng bộ danh sách thành viên từ bảng ProjectMember (nguồn dữ liệu chính thức FR04)
-  // vào trường members của object project trả về, đảm bảo API không bao giờ trả mảng rỗng khi DB có dữ liệu.
+  // Äá»“ng bá»™ danh sÃ¡ch thÃ nh viÃªn tá»« báº£ng ProjectMember (nguá»“n dá»¯ liá»‡u chÃ­nh thá»©c FR04)
+  // vÃ o trÆ°á»ng members cá»§a object project tráº£ vá», Ä‘áº£m báº£o API khÃ´ng bao giá» tráº£ máº£ng rá»—ng khi DB cÃ³ dá»¯ liá»‡u.
   const projectMembers = await ProjectMember.find({ projectId: project._id, status: PROJECT_MEMBER_STATUS.ACCEPTED })
     .populate('userId', 'fullName email studentId')
     .lean();
@@ -1013,7 +1013,7 @@ const getProject = async ({ projectId, user }) => {
       status: pm.status,
     }));
   } else if (Array.isArray(project.members)) {
-    // Giữ nguyên mảng members nhúng sẵn trong document Project khi ProjectMember trống
+    // Giá»¯ nguyÃªn máº£ng members nhÃºng sáºµn trong document Project khi ProjectMember trá»‘ng
     project.members = project.members.map((m) => ({
       _id: m._id || m.userId,
       userId: m.userId || m._id,
@@ -1026,7 +1026,7 @@ const getProject = async ({ projectId, user }) => {
     }));
   }
 
-  // Enrich Nhóm trưởng từ collection users hoặc student_whitelists dựa trên leaderEmail
+  // Enrich NhÃ³m trÆ°á»Ÿng tá»« collection users hoáº·c student_whitelists dá»±a trÃªn leaderEmail
   if (project.leaderEmail) {
     let leaderDoc = await User.findOne({ email: project.leaderEmail }).select('fullName email studentId phoneNumber role').lean();
     if (!leaderDoc) {
@@ -1040,7 +1040,7 @@ const getProject = async ({ projectId, user }) => {
         studentId: leaderDoc.studentId || '',
         studentCode: leaderDoc.studentId || '',
         phone: leaderDoc.phoneNumber || leaderDoc.phone || '',
-        role: leaderDoc.role || 'Thành viên',
+        role: leaderDoc.role || 'ThÃ nh viÃªn',
       };
     }
   }
@@ -1059,6 +1059,48 @@ const getProject = async ({ projectId, user }) => {
   };
 };
 
+
+async function setProjectAward(projectId, payload, actor, req) {
+  const project = await Project.findById(projectId);
+  if (!project) throw ApiError.notFound('KhÃ´ng tÃ¬m tháº¥y dá»± Ã¡n', 'PROJECT_NOT_FOUND');
+  const oldAward = project.award && typeof project.award.toObject === 'function' ? project.award.toObject() : (project.award || null);
+  project.award = {
+    rank: payload.rank || '',
+    prizeName: payload.prizeName || '',
+    cashAmount: payload.cashAmount ?? null,
+    certificateCode: payload.certificateCode || '',
+    awardedAt: payload.awardedAt ? new Date(payload.awardedAt) : new Date(),
+    decisionNumber: payload.decisionNumber || '',
+  };
+  await project.save();
+  await auditService.createAuditLog({
+    userId: actor?.id || actor?._id,
+    action: AUDIT_ACTIONS.CHANGE_PROJECT_STATUS || 'UPDATE_PROJECT_AWARD',
+    targetEntity: AUDIT_ENTITIES.PROJECTS || 'Projects',
+    targetId: project._id,
+    oldValues: { award: oldAward },
+    newValues: { award: project.award },
+    req,
+  }).catch(() => {});
+  try {
+    const memberIds = await ProjectMember.distinct('userId', { projectId: project._id, status: PROJECT_MEMBER_STATUS.ACCEPTED });
+    const recipients = [project.ownerId, ...memberIds].filter(Boolean);
+    await notificationService.createForRecipients({
+      eventName: 'project-awarded',
+      eventId: String(project._id) + ':' + Date.now(),
+      recipients,
+      title: 'Dá»± Ã¡n Ä‘Æ°á»£c gÃ¡n giáº£i thÆ°á»Ÿng',
+      message: 'Dá»± Ã¡n ' + (project.code || project.title || project.name || '') + ' Ä‘Ã£ Ä‘Æ°á»£c cáº­p nháº­t giáº£i thÆ°á»Ÿng.',
+      type: 'success',
+      actionUrl: '/student/projects/' + String(project._id),
+      metadata: { projectId: String(project._id) },
+    });
+  } catch {
+    // non-blocking notification
+  }
+  return project;
+}
+
 module.exports = {
   createProject,
   updateProject,
@@ -1067,12 +1109,12 @@ module.exports = {
   getProjects,
   getProject,
   enrichProjectsForUser,
-  // Guard dùng chung được định nghĩa ở projectMemberService (tránh circular dependency)
+  // Guard dÃ¹ng chung Ä‘Æ°á»£c Ä‘á»‹nh nghÄ©a á»Ÿ projectMemberService (trÃ¡nh circular dependency)
   assertProjectEditable: projectMemberService.assertProjectEditable,
   assertNoActiveProject: projectMemberService.assertNoActiveProject,
   sanitizeProjectDataForAI,
 
-  // --- FR05-FR08: điều kiện phân công mentor, cập nhật trạng thái, kiểm tra quyền ---
+  // --- FR05-FR08: Ä‘iá»u kiá»‡n phÃ¢n cÃ´ng mentor, cáº­p nháº­t tráº¡ng thÃ¡i, kiá»ƒm tra quyá»n ---
   getUnassignedProjects,
   getProjectById,
   updateProjectStatus,
@@ -1081,6 +1123,8 @@ module.exports = {
   verifyProjectAccess,
   assertProjectReadAccess,
   assertProjectWriteAccess,
-  // Dùng lại cho luồng thi vượt cấp (tạo dự án con có mã tự sinh)
+  // DÃ¹ng láº¡i cho luá»“ng thi vÆ°á»£t cáº¥p (táº¡o dá»± Ã¡n con cÃ³ mÃ£ tá»± sinh)
   createProjectWithGeneratedCode: createWithGeneratedCode,
+  setProjectAward,
 };
+

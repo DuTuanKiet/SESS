@@ -16,7 +16,7 @@ const rewardClaimSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ['PENDING'],
+      enum: ['PENDING', 'APPROVED', 'REJECTED', 'PAID'],
       default: 'PENDING',
       required: true,
     },

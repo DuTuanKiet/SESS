@@ -122,8 +122,6 @@ const ProjectMember = require('../models/ProjectMember');
 const Notification = require('../models/Notification');
 const HonorHistory = require('../models/HonorHistory');
 const AssignmentCancellationRequest = require('../models/AssignmentCancellationRequest');
-const EmailLog = require('../models/EmailLog');
-const mailerService = require('../services/mailerService');
 const Project = require('../models/Project');
 
 async function handleGetMyMentorProfile(req, res, next) {
@@ -226,9 +224,18 @@ async function handleSendEmail(req, res, next) {
     const members = await ProjectMember.find({ projectId, status: 'ACCEPTED' }).populate('userId', 'email').lean();
     const list = [...new Set(members.map((m) => m.userId?.email).filter(Boolean))];
     if (list.length === 0) throw createError('Chưa có sinh viên accepted trong dự án.', 400, 'NO_RECIPIENTS');
-    await mailerService.sendMail({ to: list.join(','), subject, text: content, html: content });
-    await EmailLog.create({ mentorId: req.user._id, recipients: list, subject, content, projectId });
-    res.status(200).json({ success: true, data: { success: true, sentTo: list.length, recipients: list } });
+    const queueService = require('../services/queueService');
+    await queueService.enqueueGenericEmail({
+      to: list.join(','),
+      subject,
+      text: content,
+      html: content,
+      userId: req.user._id,
+      mentorId: req.user._id,
+      projectId,
+      recipients: list,
+    });
+    res.status(200).json({ success: true, data: { success: true, sentTo: list.length, recipients: list, queued: true } });
   } catch (e) { next(e); }
 }
 async function handleRequestCancelAssignment(req, res, next) {
@@ -245,6 +252,14 @@ async function handleGetHonorHistory(req, res, next) {
   } catch (e) { next(e); }
 }
 
+
+async function handleListMentorAssignments(req, res, next) {
+  try {
+    const data = await mentorService.listMentorAssignments(req.query || {});
+    return res.status(200).json({ success: true, data });
+  } catch (error) { next(error); }
+}
+
 module.exports = {
   handleGetMentors,
   handleGetMentorById,
@@ -252,6 +267,7 @@ module.exports = {
   handleReassignMentor,
   handleGetProjectAssignmentHistory,
   handleGetAuditHistory,
+  handleListMentorAssignments,
   handleGetMyMentorProfile,
   handleGetMyAssignedProjects,
   handleGetMyNotifications,

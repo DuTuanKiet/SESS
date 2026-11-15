@@ -543,12 +543,40 @@ const ensureMentorProfile = async (user) => {
 /** Lấy hồ sơ Mentor theo userId */
 const findMentorByUserId = (userId) => Mentor.findOne({ userId });
 
+
+async function listMentorAssignments(query = {}) {
+  const page = Math.max(1, Number(query.page) || 1);
+  const limit = Math.min(100, Math.max(1, Number(query.limit) || 20));
+  const skip = (page - 1) * limit;
+  const q = {};
+  if (query.status) q.status = String(query.status).toUpperCase();
+  if (query.mentorId) q.mentorId = query.mentorId;
+  if (query.projectId) q.projectId = query.projectId;
+  const [items, total] = await Promise.all([
+    MentorAssignment.find(q)
+      .populate({ path: 'projectId', select: 'title name code status field faculty ownerId leaderInfo', populate: { path: 'ownerId', select: 'fullName email studentId role' } })
+      .populate('mentorId', 'fullName email role department avatarUrl')
+      .populate('assignedBy', 'fullName email role')
+      .sort({ updatedAt: -1, createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean(),
+    MentorAssignment.countDocuments(q),
+  ]);
+  const mapped = items.map((a) => ({
+    ...a,
+    project: a.projectId && typeof a.projectId === 'object' ? a.projectId : null,
+    mentor: a.mentorId && typeof a.mentorId === 'object' ? a.mentorId : null,
+  }));
+  return { items: mapped, pagination: { page, limit, total, totalPages: Math.ceil(total / limit) } };
+}
+
 module.exports = {
-  // --- FR-MENTOR-01 (FR01-FR04): hồ sơ Mentor ---
+  // --- FR-MENTOR-01 (FR01-FR04): há»“ sÆ¡ Mentor ---
   ensureMentorProfile,
   findMentorByUserId,
 
-  // --- FR05-FR08: danh sách mentor, phân công / phân công lại, lịch sử ---
+  // --- FR05-FR08: danh sÃ¡ch mentor, phÃ¢n cÃ´ng / phÃ¢n cÃ´ng láº¡i, lá»‹ch sá»­ ---
   getMentors,
   getMentorById,
   assignMentorToProject,
@@ -556,4 +584,5 @@ module.exports = {
   getAssignmentHistoryByProject,
   getAuditHistory,
   completeAssignmentByProjectId,
+  listMentorAssignments,
 };

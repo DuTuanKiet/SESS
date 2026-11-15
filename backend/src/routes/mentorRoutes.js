@@ -1,4 +1,4 @@
-const express = require('express');
+﻿const express = require('express');
 const { SYSTEM_ROLES } = require('../utils/constants');
 const router = express.Router();
 
@@ -20,6 +20,7 @@ const {
   handleReassignMentor,
   handleGetProjectAssignmentHistory,
   handleGetAuditHistory,
+  handleListMentorAssignments,
   handleGetMyMentorProfile,
   handleGetMyAssignedProjects,
   handleGetMyNotifications,
@@ -40,7 +41,7 @@ router.get('/mentors/me/honor-history', authMiddleware, authorizeRoles(SYSTEM_RO
 
 /**
  * GET /api/v1/mentors
- * Lấy danh sách mentor. Yêu cầu đăng nhập.
+ * Láº¥y danh sÃ¡ch mentor. YÃªu cáº§u Ä‘Äƒng nháº­p.
  */
 router.get(
   '/mentors',
@@ -51,7 +52,7 @@ router.get(
 
 /**
  * GET /api/v1/mentors/:mentorId
- * Lấy chi tiết hồ sơ mentor. Yêu cầu đăng nhập.
+ * Láº¥y chi tiáº¿t há»“ sÆ¡ mentor. YÃªu cáº§u Ä‘Äƒng nháº­p.
  */
 router.get(
   '/mentors/:mentorId',
@@ -61,9 +62,20 @@ router.get(
 );
 
 
+
+ /**
+  * GET /api/v1/mentor-assignments
+  * Danh sách phân công mentor (Admin)
+  */
+ router.get(
+   '/mentor-assignments',
+   authMiddleware,
+   authorizeRoles(SYSTEM_ROLES.ADMIN),
+   handleListMentorAssignments
+ );
 /**
  * GET /api/v1/mentor-assignments/audit-history
- * Lấy lịch sử Audit Log phân công mentor. Chỉ Admin.
+ * Láº¥y lá»‹ch sá»­ Audit Log phÃ¢n cÃ´ng mentor. Chá»‰ Admin.
  */
 router.get(
   '/mentor-assignments/audit-history',
@@ -75,7 +87,7 @@ router.get(
 
 /**
  * GET /api/v1/mentor-assignments/project/:projectId
- * Lấy lịch sử phân công mentor của một dự án. Yêu cầu đăng nhập.
+ * Láº¥y lá»‹ch sá»­ phÃ¢n cÃ´ng mentor cá»§a má»™t dá»± Ã¡n. YÃªu cáº§u Ä‘Äƒng nháº­p.
  */
 router.get(
   '/mentor-assignments/project/:projectId',
@@ -86,7 +98,7 @@ router.get(
 
 /**
  * POST /api/v1/mentor-assignments
- * Phân công mentor cho dự án. Chỉ Admin.
+ * PhÃ¢n cÃ´ng mentor cho dá»± Ã¡n. Chá»‰ Admin.
  */
 router.post(
   '/mentor-assignments',
@@ -98,7 +110,7 @@ router.post(
 
 /**
  * POST /api/v1/mentor-assignments/reassign
- * Phân công lại mentor cho dự án. Chỉ Admin.
+ * PhÃ¢n cÃ´ng láº¡i mentor cho dá»± Ã¡n. Chá»‰ Admin.
  */
 router.post(
   '/mentor-assignments/reassign',
@@ -109,3 +121,4 @@ router.post(
 );
 
 module.exports = router;
+

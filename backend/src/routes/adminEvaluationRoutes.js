@@ -20,6 +20,8 @@ router.use(authenticate, authorizeRoles(USER_ROLES.ADMIN));
 router.get('/rounds', evaluationRoundController.handleListRounds);
 router.post('/rounds', validate({ body: createRoundBodySchema }), evaluationRoundController.handleCreateRound);
 router.patch('/rounds/:evaluationRoundId', validate({ params: roundParamsSchema, body: updateRoundBodySchema }), evaluationRoundController.handleUpdateRound);
+router.post('/rounds/:evaluationRoundId/publish', validate({ params: roundParamsSchema }), evaluationRoundController.handlePublishRound);
+router.post('/rounds/:evaluationRoundId/close', validate({ params: roundParamsSchema }), evaluationRoundController.handleCloseRound);
 
 router.post('/assign', validate({ body: assignJudgeBodySchema }), adminEvaluationController.assignJudge);
 router.get(

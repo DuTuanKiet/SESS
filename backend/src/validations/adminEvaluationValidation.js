@@ -18,6 +18,16 @@ const migrateLegacyEvaluationsBodySchema = z.object({
   limit: z.number().int().min(0).max(5000).optional().default(0),
 });
 
+const roundDateFields = (data) => {
+  const subOpen = data.submissionOpenAt ? new Date(data.submissionOpenAt) : null;
+  const subClose = data.submissionCloseAt ? new Date(data.submissionCloseAt) : null;
+  const scoreClose = data.scoringCloseAt ? new Date(data.scoringCloseAt) : null;
+  const valid = (d) => d && !Number.isNaN(d.getTime());
+  if (valid(subOpen) && valid(subClose) && !(subOpen < subClose)) return false;
+  if (valid(subClose) && valid(scoreClose) && !(subClose < scoreClose)) return false;
+  return true;
+};
+
 const createRoundBodySchema = z.object({
   roundNumber: z.number().int().min(1),
   roundName: z.string().min(1),
@@ -30,9 +40,30 @@ const createRoundBodySchema = z.object({
   scoringOpenAt: z.string().datetime().nullable().optional().or(z.string().optional()),
   scoringCloseAt: z.string().datetime().nullable().optional().or(z.string().optional()),
   isActive: z.boolean().optional(),
+  isPublished: z.boolean().optional(),
+}).refine(roundDateFields, {
+  message: 'Thoi gian khong hop le: submissionOpenAt < submissionCloseAt < scoringCloseAt',
+  path: ['submissionOpenAt'],
 });
 
-const updateRoundBodySchema = createRoundBodySchema.partial().refine((v)=>Object.keys(v).length>0,{message:'Khong co du lieu cap nhat'});
+const updateRoundBodySchema = z.object({
+  roundNumber: z.number().int().min(1).optional(),
+  roundName: z.string().min(1).optional(),
+  rubricId: objectIdSchema.optional(),
+  status: z.enum(['OPEN','CLOSED']).optional(),
+  stageType: z.enum(['PRELIM','SEMI','FINAL','OTHER']).optional(),
+  description: z.string().optional(),
+  submissionOpenAt: z.string().datetime().nullable().optional().or(z.string().optional()),
+  submissionCloseAt: z.string().datetime().nullable().optional().or(z.string().optional()),
+  scoringOpenAt: z.string().datetime().nullable().optional().or(z.string().optional()),
+  scoringCloseAt: z.string().datetime().nullable().optional().or(z.string().optional()),
+  isActive: z.boolean().optional(),
+  isPublished: z.boolean().optional(),
+}).refine((v)=>Object.keys(v).length>0,{message:'Khong co du lieu cap nhat'})
+  .refine(roundDateFields, {
+    message: 'Thoi gian khong hop le: submissionOpenAt < submissionCloseAt < scoringCloseAt',
+    path: ['submissionOpenAt'],
+  });
 
 module.exports = {
   assignJudgeBodySchema,

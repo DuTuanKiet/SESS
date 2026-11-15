@@ -97,10 +97,20 @@ const getQueueStatus = async () => {
   };
 };
 
+/** Äáº©y email chung (mentor/admin) */
+const enqueueGenericEmail = async ({ to, subject, text, html, userId, mentorId, projectId, recipients }) => {
+  const data = { to, subject, text, html, userId, mentorId, projectId, recipients };
+  const job = await pushJob(QUEUE_NAMES.EMAIL, JOB_NAMES.GENERIC_SEND, data);
+  if (job) return { queued: true, jobId: job.id };
+  await runInline(processEmailJob, JOB_NAMES.GENERIC_SEND, data);
+  return { queued: false, inline: true };
+};
+
 module.exports = {
   enqueueDigitalReceiptEmail,
   enqueueBulkDigitalReceiptEmail,
   enqueueProjectInvitationEmail,
+  enqueueGenericEmail,
   enqueueConfirmUpload,
   enqueueAuditBatch,
   getQueueStatus,

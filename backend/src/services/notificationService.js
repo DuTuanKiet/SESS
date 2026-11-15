@@ -307,6 +307,7 @@ const markAllNotificationsRead = async ({ userId }) => {
 };
 
 module.exports = {
+  createForRecipients,
   notifyInvitationCreated,
   notifyInvitationResponded,
   notifyProjectSubmitted,

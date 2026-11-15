@@ -1,5 +1,16 @@
 const adminDashboardService = require('../services/adminDashboardService');
+const projectService = require('../services/projectService');
 const AuditLog = require('../models/AuditLog');
+const { z } = require('zod');
+
+const awardSchema = z.object({
+  rank: z.string().trim().max(100).optional().default(''),
+  prizeName: z.string().trim().max(200).optional().default(''),
+  cashAmount: z.number().min(0).nullable().optional(),
+  certificateCode: z.string().trim().max(120).optional().default(''),
+  awardedAt: z.string().optional().nullable(),
+  decisionNumber: z.string().trim().max(120).optional().default(''),
+});
 
 async function handleDashboardSummary(req, res, next) {
   try {
@@ -52,10 +63,19 @@ async function handleListMemberChangeRequests(req, res, next) {
   } catch (e) { next(e); }
 }
 
+async function handleSetProjectAward(req, res, next) {
+  try {
+    const payload = awardSchema.parse(req.body || {});
+    const data = await projectService.setProjectAward(req.params.id, payload, req.user, req);
+    res.json({ success: true, data });
+  } catch (e) { next(e); }
+}
+
 module.exports = {
   handleDashboardSummary,
   handleAuditLogs,
   handleListUsers,
   handleListProjects,
   handleListMemberChangeRequests,
+  handleSetProjectAward,
 };

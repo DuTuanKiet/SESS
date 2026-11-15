@@ -1,5 +1,5 @@
 const EvaluationRound = require('../models/EvaluationRound');
-const Project = require('../models/Project');
+const HumanEvaluation = require('../models/HumanEvaluation');
 const ApiError = require('../utils/apiError');
 
 function fmtDate(d) {
@@ -29,7 +29,8 @@ function toLevel(round) {
 
 async function countProjectsForRound(roundId) {
   try {
-    return await Project.countDocuments({ evaluationRoundId: roundId });
+    const ids = await HumanEvaluation.distinct('projectId', { evaluationRoundId: roundId });
+    return Array.isArray(ids) ? ids.length : 0;
   } catch {
     return 0;
   }

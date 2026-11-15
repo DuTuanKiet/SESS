@@ -1,20 +1,21 @@
-const mailerService = require('../../services/mailerService');
+﻿const mailerService = require('../../services/mailerService');
+const EmailLog = require('../../models/EmailLog');
 const { JOB_NAMES } = require('../../queues/queueNames');
 
 /**
  * Processor cho Email Queue (BullMQ).
- * Mỗi processor là hàm thuần: nhận `data`, trả về kết quả (không throw để job retry).
- * Dùng chung cho cả 2 đường: (1) chạy qua BullMQ, (2) fallback inline khi thiếu Redis.
+ * Má»—i processor lÃ  hÃ m thuáº§n: nháº­n `data`, tráº£ vá» káº¿t quáº£ (khÃ´ng throw Ä‘á»ƒ job retry).
+ * DÃ¹ng chung cho cáº£ 2 Ä‘Æ°á»ng: (1) cháº¡y qua BullMQ, (2) fallback inline khi thiáº¿u Redis.
  */
 
-/** Gửi email biên nhận số cho 1 dự án */
+/** Gá»­i email biÃªn nháº­n sá»‘ cho 1 dá»± Ã¡n */
 const processDigitalReceiptEmail = async (data) => {
   const { to, payload, userId } = data;
   await mailerService.sendDigitalReceiptEmail(to, payload, userId);
   return { sent: true, to, projectCode: payload?.projectCode ?? '' };
 };
 
-/** Gửi email biên nhận số hàng loạt (nhiều dự án) - tách bạch để không nghẽn 1 lần gửi */
+/** Gá»­i email biÃªn nháº­n sá»‘ hÃ ng loáº¡t (nhiá»u dá»± Ã¡n) - tÃ¡ch báº¡ch Ä‘á»ƒ khÃ´ng ngháº½n 1 láº§n gá»­i */
 const processBulkDigitalReceiptEmail = async (data) => {
   const { items = [] } = data;
   const results = { total: items.length, sent: 0, failed: 0, errors: [] };
@@ -32,10 +33,31 @@ const processBulkDigitalReceiptEmail = async (data) => {
   return results;
 };
 
-/** Gửi email mời tham gia dự án */
+/** Gá»­i email má»i tham gia dá»± Ã¡n */
 const processProjectInvitationEmail = async (data) => {
   const { to, payload, userId } = data;
   await mailerService.sendProjectInvitationEmail(to, payload, userId);
+  return { sent: true, to };
+};
+
+/** Gửi email chung (mentor/admin) */
+const processGenericSend = async (data) => {
+  const { to, subject, text, html, userId, mentorId, projectId, recipients } = data;
+  await mailerService.sendMail({ to, subject, text, html, userId, metadata: { mentorId, projectId } });
+  if (mentorId || projectId) {
+    await EmailLog.create({
+      userId: userId || mentorId || null,
+      mentorId: mentorId || undefined,
+      projectId: projectId || undefined,
+      recipients: Array.isArray(recipients) ? recipients : (Array.isArray(to) ? to : [to]),
+      subject: subject || '',
+      content: text || html || '',
+      status: 'SENT',
+      provider: 'BULLMQ',
+      sentAt: new Date(),
+      metadata: { queued: true },
+    });
+  }
   return { sent: true, to };
 };
 
@@ -44,13 +66,14 @@ const EMAIL_PROCESSORS = {
   [JOB_NAMES.DIGITAL_RECEIPT]: processDigitalReceiptEmail,
   [JOB_NAMES.BULK_DIGITAL_RECEIPT]: processBulkDigitalReceiptEmail,
   [JOB_NAMES.PROJECT_INVITATION]: processProjectInvitationEmail,
+  [JOB_NAMES.GENERIC_SEND]: processGenericSend,
 };
 
-/** Hàm xử lý chung cho Worker */
+/** HÃ m xá»­ lÃ½ chung cho Worker */
 const processEmailJob = async (job) => {
   const processor = EMAIL_PROCESSORS[job.name];
   if (!processor) {
-    throw new Error(`Không có processor cho email job "${job.name}"`);
+    throw new Error(`KhÃ´ng cÃ³ processor cho email job "${job.name}"`);
   }
   return processor(job.data);
 };
@@ -60,5 +83,7 @@ module.exports = {
   processDigitalReceiptEmail,
   processBulkDigitalReceiptEmail,
   processProjectInvitationEmail,
+  processGenericSend,
   EMAIL_PROCESSORS,
 };
+
