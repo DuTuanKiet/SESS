@@ -27,9 +27,10 @@
           <p class="text-sm sm:text-base text-[#4B5B7A] leading-relaxed">
             Xin chào <strong class="text-[#0B1F4B]">{{ authStore.user?.fullName || 'Sinh viên CTUT' }}</strong>
             <span v-if="authStore.user?.studentId" class="text-[#1E56D9] font-medium">
-              ({{ authStore.user?.studentId }}<template v-if="authStore.user?.className"> • Lớp {{ authStore.user?.className }}</template>)
+              ({{ authStore.user?.studentId }}<template v-if="authStore.user?.className"></template>)
             </span>.
-            Chào mừng bạn đến với Cổng Đề tài Khởi nghiệp Sinh viên CTUT — nơi ươm mầm sáng kiến, kết nối đồng đội liên ngành và nhận sự cố vấn từ Giảng viên Nhà trường.
+            <br>
+            Chào mừng bạn đến với Cổng đề tài khởi nghiệp sinh viên CTUT - nơi ươm mầm sáng kiến, kết nối đồng đội liên ngành và nhận sự cố vấn từ Nhà trường.
           </p>
         </div>
       </div>

@@ -50,12 +50,15 @@
  * Đóng vai trò coordinator kết nối Thẻ hồ sơ sinh viên, Lịch sử đề tài và các modal thao tác.
  */
 import { ref, onMounted } from 'vue';
+import { useAuthStore } from '@/stores/authStore';
 import userService from '@/services/userService';
 import projectService from '@/services/projectService';
 import ChangePasswordModal from '@/components/auth/ChangePasswordModal.vue';
 import RewardClaimModal from '@/modules/student/components/RewardClaimModal.vue';
 import StudentProfileInfoCard from '@/modules/student/components/StudentProfileInfoCard.vue';
 import StudentProjectHistoryList from '@/modules/student/components/StudentProjectHistoryList.vue';
+
+const authStore = useAuthStore();
 
 // --- Trạng thái Modal ---
 const isChangePasswordOpen = ref(false);
@@ -69,6 +72,7 @@ const profileData = ref({
   className: '',
   faculty: '',
   email: '',
+  avatarUrl: authStore.user?.avatarUrl || '',
   bio: '',
   skills: [],
   phone: '',
@@ -86,6 +90,11 @@ function handleProfileUpdated(updatedData) {
   profileData.value = {
     ...profileData.value,
     ...updatedData,
+    avatarUrl:
+      updatedData?.avatarUrl ||
+      profileData.value.avatarUrl ||
+      authStore.user?.avatarUrl ||
+      '',
   };
 }
 
@@ -114,6 +123,8 @@ onMounted(async () => {
       profileData.value = {
         ...profileData.value,
         ...profileRes.data.profile,
+        // Ưu tiên avatarUrl trong hồ sơ, fallback về avatarUrl của tài khoản đăng nhập (User)
+        avatarUrl: profileRes.data.profile.avatarUrl || authStore.user?.avatarUrl || '',
       };
     } else {
       profileError.value = 'Hệ thống chưa trả về dữ liệu hồ sơ sinh viên.';

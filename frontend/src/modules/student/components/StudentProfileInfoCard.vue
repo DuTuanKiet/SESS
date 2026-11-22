@@ -4,8 +4,16 @@
     <div class="space-y-4 pb-5 border-b border-slate-100">
       <div class="flex items-start justify-between gap-3">
         <div class="flex items-center gap-4 min-w-0 flex-1">
-          <div class="w-14 h-14 rounded-2xl bg-blue-50 border border-blue-200 text-[#1E56D9] font-extrabold text-2xl flex items-center justify-center shrink-0 shadow-2xs">
-            {{ userInitial }}
+          <div class="w-14 h-14 rounded-2xl bg-blue-50 border border-blue-200 text-[#1E56D9] font-extrabold text-2xl flex items-center justify-center shrink-0 shadow-2xs overflow-hidden">
+            <img
+              v-if="avatarUrl && !hasAvatarError"
+              :src="avatarUrl"
+              :alt="profileData.fullName || 'Ảnh đại diện sinh viên'"
+              referrerpolicy="no-referrer"
+              class="w-full h-full object-cover"
+              @error="handleAvatarError"
+            />
+            <span v-else>{{ userInitial }}</span>
           </div>
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2 mb-1">
@@ -231,7 +239,7 @@
  * Thẻ hiển thị và cập nhật thông tin hồ sơ sinh viên
  * Quản lý chế độ xem hồ sơ học vụ, kỹ năng, liên kết xã hội và form chỉnh sửa.
  */
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { Pencil, KeyRound, Loader2 } from 'lucide-vue-next';
 import { useToastStore } from '@/stores/toast';
 import userService from '@/services/userService';
@@ -256,6 +264,17 @@ const editForm = ref({
   phone: '',
   socialLinks: { github: '', linkedin: '', facebook: '', website: '' },
 });
+
+const avatarUrl = computed(() => String(props.profileData?.avatarUrl || '').trim());
+const hasAvatarError = ref(false);
+
+watch(avatarUrl, () => {
+  hasAvatarError.value = false;
+});
+
+function handleAvatarError() {
+  hasAvatarError.value = true;
+}
 
 const userInitial = computed(() => {
   const name = props.profileData?.fullName || '';

@@ -60,6 +60,21 @@ const routes = [
       { path: '', name: 'home', component: HomePage },
       { path: 'about', name: 'about', component: AboutPage },
       { path: 'competitions', name: 'competitions', component: CompetitionsView },
+      {
+        path: 'voting',
+        children: [
+          {
+            path: '',
+            name: 'voting',
+            component: () => import('@/modules/voting/pages/VotingCampaignListPage.vue'),
+          },
+          {
+            path: ':competitionId',
+            name: 'voting-detail',
+            component: () => import('@/modules/voting/pages/VotingPage.vue'),
+          },
+        ],
+      },
       { path: 'rules', name: 'rules', component: RulesPage },
       { path: 'criteria', name: 'criteria', component: CriteriaPage },
       { path: 'news', name: 'news', component: NewsListPage },
@@ -231,6 +246,8 @@ router.beforeEach((to, from) => {
     home: 'Trang chủ | Cổng thông tin SESS - CTUT',
     about: 'Giới thiệu | Cổng thông tin SESS - CTUT',
     competitions: 'Cuộc thi | Cổng thông tin SESS - CTUT',
+    voting: 'Danh sách cuộc bình chọn | Cổng thông tin SESS - CTUT',
+    'voting-detail': 'Bình chọn đề tài | Cổng thông tin SESS - CTUT',
     rules: 'Thủ tục | Cổng thông tin SESS - CTUT',
     criteria: 'Tiêu chí đánh giá | Cổng thông tin SESS - CTUT',
     news: 'Tin tức & Sự kiện | Cổng thông tin SESS - CTUT',
