@@ -81,8 +81,12 @@ const emit = defineEmits(['create-emergency', 'revoke']);
 const store = useAdminJudgingStore();
 const toastStore = useToastStore();
 
-function handleComplete(emergency) {
-  if (!store.completeEmergency(emergency.id)) return;
-  toastStore.add({ type: 'success', message: `Đã hoàn tất điều chuyển giám khảo cho ${emergency.project}.` });
-}
+  async function handleComplete(emergency) {
+    const result = await store.completeEmergency(emergency.id);
+    if (!result.ok) {
+      toastStore.add({ type: 'warning', message: result.message || 'Hoàn tất điều chuyển thất bại.' });
+      return;
+    }
+    toastStore.add({ type: 'success', message: `Đã hoàn tất điều chuyển giám khảo cho ${emergency.project}.` });
+  }
 </script>

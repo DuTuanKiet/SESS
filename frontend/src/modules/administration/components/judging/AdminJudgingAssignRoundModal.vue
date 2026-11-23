@@ -216,20 +216,22 @@ watch([isSomeProjectsSelected, isAllProjectsSelected], () => {
   }
 }, { flush: 'post' });
 
-function handleSave() {
-  const result = store.assignRound({ ...draft, note: draft.note.trim() });
-  if (!result.ok) {
-    toastStore.add({ type: 'warning', message: result.message });
-    return;
+  async function handleSave() {
+    const result = await store.assignRound({ ...draft, note: draft.note.trim() });
+    if (!result.ok) {
+      let message = result.message || 'Phân công thất bại.';
+      if (result.conflicts && result.conflicts.length) {
+        message += '\n• ' + result.conflicts.map((c) => `${c.projectId || c.projectCode}:${c.judgeId}`).join('\n• ');
+      }
+      toastStore.add({ type: 'warning', message });
+      return;
+    }
+    toastStore.add({
+      type: 'success',
+      message: `Đã phân công ${result.createdCount} phiếu chấm${result.duplicateCount ? `; ${result.duplicateCount} phiếu trùng đã bỏ qua` : ''}.`,
+    });
+    emit('saved');
   }
-  toastStore.add({
-    type: result.createdCount ? 'success' : 'info',
-    message: result.createdCount
-      ? `Đã tạo ${result.createdCount} phiếu chấm${result.duplicateCount ? `; bỏ qua ${result.duplicateCount} phiếu trùng` : ''}.`
-      : `Không tạo phiếu mới; ${result.duplicateCount} phiếu đã tồn tại.`,
-  });
-  emit('saved');
-}
 </script>
 
 <style scoped>

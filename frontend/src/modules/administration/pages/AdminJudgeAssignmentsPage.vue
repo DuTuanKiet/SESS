@@ -80,7 +80,7 @@
 </template>
 
 <script setup>
-import { computed, ref, watch } from 'vue';
+import { computed, ref, watch, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useToastStore } from '@/stores/toast';
 import AdminProjectDetailModal from '@/modules/administration/common/components/projects/AdminProjectDetailModal.vue';
@@ -137,6 +137,20 @@ watch(
     activeTab.value = tabs.some((tab) => tab.key === queryTab) ? queryTab : defaultTab;
   },
   { immediate: true }
+);
+
+// Tải dữ liệu thật khi vào trang và lắng nghe lỗi từ BE để hiển thị cảnh báo rõ ràng.
+onMounted(() => {
+  judgingStore.loadJudgingData();
+});
+
+watch(
+  () => judgingStore.apiError,
+  (err) => {
+    if (err) {
+      toastStore.add({ type: 'error', message: err.message || 'Lỗi tải dữ liệu từ máy chủ.' });
+    }
+  }
 );
 
 function openModal(key, payload = {}) {

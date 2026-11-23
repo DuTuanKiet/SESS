@@ -45,15 +45,15 @@ watch(() => [props.isOpen, props.kind, props.recordId], ([isOpen]) => {
   if (isOpen) reason.value = '';
 }, { immediate: true });
 
-function handleRevoke() {
-  const result = store.revokeRecord(props.kind, props.recordId, reason.value);
-  if (!result.ok) {
-    toastStore.add({ type: 'warning', message: result.message });
-    return;
+  async function handleRevoke() {
+    const result = await store.revokeRecord(props.kind, props.recordId, reason.value);
+    if (!result.ok) {
+      toastStore.add({ type: 'warning', message: result.message });
+      return;
+    }
+    toastStore.add({ type: 'success', message: 'Đã thu hồi bản ghi.' });
+    emit('saved');
   }
-  toastStore.add({ type: 'success', message: 'Đã thu hồi bản ghi.' });
-  emit('saved');
-}
 </script>
 
 <style scoped>

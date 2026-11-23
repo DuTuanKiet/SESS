@@ -1,9 +1,9 @@
 import { computed, ref } from 'vue';
 import { defineStore } from 'pinia';
-import { useAuthStore } from '@/stores/authStore';
+import { useToastStore } from '@/stores/toast';
+import adminService from '@/modules/administration/services/adminService';
 import {
   getRoundProjects as filterRoundProjects,
-  isDuplicateEvaluation,
   paginateItems,
   summarizeCouncil,
 } from '@/modules/administration/utils/judgingHelpers';
@@ -37,7 +37,6 @@ function formatTimestamp(date = new Date()) {
 }
 
 export const useAdminJudgingStore = defineStore('adminJudging', () => {
-  const authStore = useAuthStore();
   const initialState = createEmptyJudgingState();
   const competitions = ref(initialState.competitions);
   const projects = ref(initialState.projects);
@@ -48,6 +47,12 @@ export const useAdminJudgingStore = defineStore('adminJudging', () => {
   const emergencies = ref(initialState.emergencies);
   const overrides = ref(initialState.overrides);
   const auditLogs = ref(initialState.auditLogs);
+
+  const appeals = ref([]);
+  const isLiveApiEnabled = ref(true);
+  const isLoading = ref(false);
+  const apiError = ref(null);
+  const roundResults = ref(null);
 
   const filters = ref({
     councilCompetitionId: '',
@@ -192,6 +197,162 @@ export const useAdminJudgingStore = defineStore('adminJudging', () => {
     return { competitionId, roundNumber: Number(roundNumber) };
   }
 
+  function extractList(response) {
+    if (!response) return [];
+    const payload = response && response.data !== undefined ? response.data : response;
+    if (Array.isArray(payload)) return payload;
+    if (payload && Array.isArray(payload.evaluations)) return payload.evaluations;
+    if (payload && Array.isArray(payload.items)) return payload.items;
+    return [];
+  }
+
+  function mapJudges(list) {
+    return (list || []).map((u) => ({
+      id: String(u._id || u.id || ''),
+      email: String(u.email || ''),
+      name: String(u.fullName || u.name || u.email || ''),
+      unit: String(u.unit || ''),
+      staffCode: String(u.staffCode || ''),
+      phone: String(u.phone || ''),
+    }));
+  }
+
+  function mapProjects(list) {
+    return (list || []).map((p) => ({
+      id: String(p._id || p.id || ''),
+      code: String(p.code || ''),
+      title: String(p.title || p.name || ''),
+      faculty: String(p.faculty || ''),
+      competitionId: 'GLOBAL',
+      status: p.status || 'ACTIVE',
+      currentRound: String(p.currentRound || ''),
+    }));
+  }
+
+  function mapEvaluations(list) {
+    return (list || []).map((e) => {
+      const round = e.evaluationRoundId || {};
+      const project = e.projectId || {};
+      const evaluator = e.evaluatorId || {};
+      const rubric = e.rubricVersionId || {};
+      return {
+        id: String(e._id || e.id || ''),
+        competitionId: 'GLOBAL',
+        roundNumber: Number(round.roundNumber || 1),
+        projectId: String(project._id || project.id || e.projectId || ''),
+        project: String(project.code || ''),
+        judgeEmail: String(evaluator.email || ''),
+        judge: String(evaluator.fullName || evaluator.name || evaluator.email || ''),
+        rubricId: String(rubric._id || rubric.id || rubric || ''),
+        rubric: String(rubric.name || ''),
+        status: e.status || 'DRAFT',
+        score: Number.isFinite(Number(e.totalScore)) ? Number(e.totalScore) : null,
+      };
+    });
+  }
+
+  function mapCompetitions(rounds) {
+    const competition = {
+      id: 'GLOBAL',
+      code: 'TAT_CA',
+      title: 'Tất cả đợt thi',
+      rounds: (rounds || []).map((r) => ({
+        roundNumber: Number(r.roundNumber || 1),
+        roundName: String(r.roundName || `Vòng ${r.roundNumber || 1}`),
+        status: r.status || 'OPEN',
+        id: String(r._id || r.id || ''),
+      })),
+    };
+    return [competition];
+  }
+
+  function mapOverrides(list) {
+    return (list || []).map((o) => {
+      const scoreOverride = o.scoreOverride || o;
+      const project = scoreOverride.project || {};
+      return {
+        id: String(scoreOverride._id || scoreOverride.id || o.id || ''),
+        competitionId: 'GLOBAL',
+        roundNumber: Number(scoreOverride.roundNumber || 1),
+        projectId: String(project._id || project.id || scoreOverride.projectId || ''),
+        project: String(project.code || scoreOverride.project || ''),
+        criterion: String(scoreOverride.criterion || scoreOverride.criterionId || 'Tổng điểm đánh giá'),
+        from: Number(scoreOverride.originalScore ?? scoreOverride.from ?? 0),
+        to: Number(scoreOverride.overriddenScore ?? scoreOverride.newScore ?? scoreOverride.to ?? 0),
+        reason: String(scoreOverride.reason || ''),
+        by: String(scoreOverride.overriddenBy || scoreOverride.by || 'Quản trị viên'),
+        date: String(scoreOverride.createdAt || scoreOverride.date || formatTodayDate()),
+        status: scoreOverride.status || 'ACTIVE',
+      };
+    });
+  }
+
+  function mapEmergencies(list) {
+    return (list || []).map((e) => {
+      const project = e.project || {};
+      return {
+        id: String(e._id || e.id || ''),
+        competitionId: 'GLOBAL',
+        roundNumber: Number(e.roundNumber || 1),
+        projectId: String(project._id || project.id || e.projectId || ''),
+        project: String(project.code || e.project || ''),
+        fromEmail: String(e.originalJudgeEmail || e.fromEmail || ''),
+        toEmail: String(e.replacementJudgeEmail || e.toEmail || ''),
+        from: String(e.originalJudge || e.from || ''),
+        to: String(e.replacementJudge || e.to || ''),
+        reason: String(e.reason || ''),
+        date: String(e.createdAt || e.date || formatTodayDate()),
+        status: e.status || 'PENDING',
+      };
+    });
+  }
+
+  function mapAppeals(list) {
+    return (list || []).map((a) => ({
+      id: String(a._id || a.id || a.appealId || ''),
+      projectId: String((a.project && a.project._id) || a.projectId || ''),
+      status: String(a.status || 'PENDING'),
+      reason: String(a.reason || a.content || ''),
+      adminResponse: String(a.adminResponse || a.response || ''),
+      createdAt: String(a.createdAt || a.date || formatTodayDate()),
+    }));
+  }
+
+  async function loadJudgingData() {
+    if (!isLiveApiEnabled.value) return;
+    isLoading.value = true;
+    apiError.value = null;
+    try {
+      const [roundsResp, evaluationsResp, judgesResp, projectsResp, overridesResp, emergenciesResp, appealsResp] = await Promise.allSettled([
+        adminService.listRounds(),
+        adminService.listAllEvaluations(),
+        adminService.listJudges(),
+        adminService.listAdminProjects(),
+        adminService.listScoreOverrides(),
+        adminService.listEmergencyJudgeReassignments(),
+        adminService.listAppeals(),
+      ]);
+
+      competitions.value = mapCompetitions(extractList(roundsResp.value));
+      evaluations.value = mapEvaluations(extractList(evaluationsResp.value));
+      judges.value = mapJudges(extractList(judgesResp.value));
+      projects.value = mapProjects(extractList(projectsResp.value));
+      overrides.value = mapOverrides(extractList(overridesResp.value));
+      emergencies.value = mapEmergencies(extractList(emergenciesResp.value));
+      appeals.value = mapAppeals(extractList(appealsResp.value));
+    } catch (err) {
+      apiError.value = err;
+      toastError(err);
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  function toastError(err) {
+    const toastStore = useToastStore();
+    toastStore.add({ type: 'error', message: err?.message || 'Không tải được dữ liệu từ máy chủ.' });
+  }
+
   function saveCouncil(councilId, draft) {
     const name = String(draft?.name || '').trim();
     const decisionNumber = String(draft?.decisionNumber || '').trim().toUpperCase();
@@ -258,107 +419,59 @@ export const useAdminJudgingStore = defineStore('adminJudging', () => {
     return true;
   }
 
-  function assignRound(payload) {
-    const competitionId = String(payload?.competitionId || '');
+  async function assignRound(payload) {
     const roundNumber = Number(payload?.roundNumber);
-    const council = councils.value.find(
-      (item) =>
-        item.id === payload?.councilId &&
-        item.competitionId === competitionId &&
-        Number(item.roundNumber) === roundNumber
-    );
     const judgeEmails = [...new Set(payload?.judgeEmails || [])];
     const projectIds = [...new Set(payload?.projectIds || [])];
-    const validRound = competitions.value
-      .find((item) => item.id === competitionId)
-      ?.rounds?.some((item) => Number(item.roundNumber) === roundNumber);
-
-    if (!validRound || !council || !judgeEmails.length || !projectIds.length) {
-      return { ok: false, message: 'Chọn cuộc thi, vòng, hội đồng, giám khảo và dự án trước khi lưu.' };
-    }
-
-    const availableJudges = new Set(council.memberEmails || []);
-    const selectedJudges = judgeEmails.filter(
-      (email) => availableJudges.has(email) && Boolean(getJudgeByEmail(email))
-    );
-    const availableProjects = new Set(
-      getRoundProjects(competitionId, roundNumber).map((project) => project.id)
-    );
-    const selectedProjects = projectIds
-      .filter((id) => availableProjects.has(id))
-      .map((id) => getProjectByIdOrCode(id));
     const rubric = rubrics.value.find((item) => item.id === payload.rubricId);
+    const round = competitions.value.flatMap((c) => c.rounds || []).find(
+      (r) => Number(r.roundNumber) === roundNumber
+    );
 
-    if (
-      !selectedJudges.length ||
-      selectedJudges.length !== judgeEmails.length ||
-      !selectedProjects.length ||
-      selectedProjects.length !== projectIds.length ||
-      !rubric
-    ) {
-      return { ok: false, message: 'Không còn giám khảo, dự án hoặc bộ tiêu chí phù hợp.' };
+    if (!round || !judgeEmails.length || !projectIds.length || !rubric) {
+      return { ok: false, message: 'Chọn vòng, giám khảo, dự án và bộ tiêu chí trước khi lưu.' };
     }
 
-    let createdCount = 0;
-    let duplicateCount = 0;
-    selectedProjects.forEach((project) => {
-      selectedJudges.forEach((judgeEmail) => {
-        const candidate = { competitionId, roundNumber, projectId: project.id, judgeEmail };
-        if (isDuplicateEvaluation(evaluations.value, candidate)) {
-          duplicateCount += 1;
-          return;
-        }
+    const judgeIds = judgeEmails
+      .map((email) => judges.value.find((j) => j.email === email)?.id)
+      .filter(Boolean);
+    if (judgeIds.length !== judgeEmails.length) {
+      return { ok: false, message: 'Không tìm thấy giám khảo cho một số email đã chọn.' };
+    }
 
-        const judge = getJudgeByEmail(judgeEmail);
-        evaluations.value.unshift({
-          id: createId('evaluation'),
-          ...candidate,
-          project: project.code,
-          judge: judge.name,
-          rubricId: rubric.id,
-          rubric: `${rubric.name} v${rubric.version}`,
-          status: 'DRAFT',
-          score: null,
-        });
-        createdCount += 1;
+    try {
+      const result = await adminService.bulkAssignJudges({
+        evaluationRoundId: round.id,
+        projectIds,
+        judgeIds,
+        rubricVersionId: rubric.id,
       });
-    });
-
-    filters.value.assignmentsRoundKey = `${competitionId}:${roundNumber}`;
-    pages.value.evaluations = 1;
-    if (createdCount) {
-      addAuditLog(
-        'ASSIGN_ROUND',
-        council.id,
-        `Tạo ${createdCount} phiếu chấm cho ${projectIds.length} dự án.`
-      );
+      filters.value.assignmentsRoundKey = `GLOBAL:${roundNumber}`;
+      pages.value.evaluations = 1;
+      addAuditLog('ASSIGN_ROUND', round.id, `Tạo ${result.totalAssigned || 0} phiếu chấm.`);
+      await loadJudgingData();
+      return { ok: true, createdCount: result.totalAssigned || 0, duplicateCount: 0, data: result };
+    } catch (err) {
+      if (err.status === 409) {
+        return {
+          ok: false,
+          message: err.message || 'Một số phân công đã tồn tại.',
+          conflicts: err.data?.conflicts,
+          assigned: err.data?.assigned,
+          code: err.code,
+        };
+      }
+      return { ok: false, message: err.message || 'Phân công giám khảo thất bại.' };
     }
-
-    return { ok: true, createdCount, duplicateCount };
   }
 
-  function createEmergency(draft) {
+  async function createEmergency(draft) {
     const project = getProjectByIdOrCode(draft?.projectId);
     const originalJudge = getJudgeByEmail(draft?.originalJudgeEmail);
     const replacementJudge = getJudgeByEmail(draft?.replacementJudgeEmail);
-    const competitionId = String(draft?.competitionId || project?.competitionId || '');
-    const roundNumber = Number(draft?.roundNumber);
-    const isValidRound = competitions.value
-      .find((item) => item.id === competitionId)
-      ?.rounds?.some((item) => Number(item.roundNumber) === roundNumber);
-    const isProjectInRound = getRoundProjects(competitionId, roundNumber).some(
-      (item) => item.id === project?.id
-    );
     const reason = String(draft?.reason || '').trim();
 
-    if (
-      !project ||
-      !originalJudge ||
-      !replacementJudge ||
-      project.competitionId !== competitionId ||
-      !isValidRound ||
-      !isProjectInRound
-    ) {
+    if (!project || !originalJudge || !replacementJudge) {
       return { ok: false, message: 'Vui lòng chọn dự án và hai giám khảo hợp lệ.' };
     }
     if (originalJudge.email === replacementJudge.email) {
@@ -368,131 +481,152 @@ export const useAdminJudgingStore = defineStore('adminJudging', () => {
       return { ok: false, message: 'Lý do điều chuyển cần có ít nhất 5 ký tự.' };
     }
 
-    const emergency = {
-      id: createId('emergency'),
-      competitionId,
-      roundNumber,
-      projectId: project.id,
-      project: project.code,
-      fromEmail: originalJudge.email,
-      toEmail: replacementJudge.email,
-      from: originalJudge.name,
-      to: replacementJudge.name,
-      reason,
-      date: formatTodayDate(),
-      status: 'PENDING',
-    };
-    emergencies.value.unshift(emergency);
-    addAuditLog('CREATE_EMERGENCY', emergency.id, `Tạo lệnh điều chuyển giám khảo ${project.code}.`);
-    return { ok: true, emergency };
-  }
-
-  function completeEmergency(emergencyId) {
-    const emergency = emergencies.value.find((item) => item.id === emergencyId);
-    if (!emergency || emergency.status !== 'PENDING') return false;
-
-    evaluations.value.forEach((evaluation) => {
-      if (
-        evaluation.projectId === emergency.projectId &&
-        evaluation.competitionId === emergency.competitionId &&
-        Number(evaluation.roundNumber) === Number(emergency.roundNumber) &&
-        evaluation.judgeEmail === emergency.fromEmail &&
-        evaluation.status === 'DRAFT'
-      ) {
-        evaluation.judgeEmail = emergency.toEmail;
-        evaluation.judge = emergency.to;
+    try {
+      const result = await adminService.createEmergencyJudgeReassignment({
+        projectId: project.id,
+        originalJudgeId: originalJudge.id,
+        replacementJudgeId: replacementJudge.id,
+        reason,
+      });
+      const reassignment = result.data?.reassignment || {};
+      addAuditLog('CREATE_EMERGENCY', String(reassignment._id || reassignment.id || ''), `Tạo lệnh điều chuyển giám khảo ${project.code}.`);
+      await loadJudgingData();
+      return { ok: true, emergency: reassignment };
+    } catch (err) {
+      if (err.status === 409) {
+        return { ok: false, message: err.message || 'Lệnh điều chuyển đã tồn tại hoặc xung đột.' };
       }
-    });
-    emergency.status = 'COMPLETED';
-    addAuditLog('COMPLETE_EMERGENCY', emergency.id, `Hoàn tất điều chuyển ${emergency.project}.`);
-    return true;
+      return { ok: false, message: err.message || 'Tạo lệnh điều chuyển thất bại.' };
+    }
   }
 
-  function createOverride(draft) {
+  async function completeEmergency(emergencyId) {
+    const emergency = emergencies.value.find((item) => item.id === emergencyId);
+    if (!emergency || emergency.status !== 'PENDING') return { ok: false };
+
+    try {
+      const result = await adminService.completeEmergencyJudgeReassignment(emergencyId, {
+        preserveDraft: true,
+      });
+      addAuditLog('COMPLETE_EMERGENCY', emergencyId, `Hoàn tất điều chuyển ${emergency.project || ''}.`);
+      await loadJudgingData();
+      return { ok: true, evaluation: result.data?.evaluation };
+    } catch (err) {
+      if (err.status === 409) {
+        return { ok: false, message: err.message || 'Không thể hoàn tất do xung đột.' };
+      }
+      return { ok: false, message: err.message || 'Hoàn tất điều chuyển thất bại.' };
+    }
+  }
+
+  async function createOverride(draft) {
     const project = getProjectByIdOrCode(draft?.projectId);
-    const competitionId = String(draft?.competitionId || project?.competitionId || '');
-    const roundNumber = Number(draft?.roundNumber);
-    const isValidRound = competitions.value
-      .find((item) => item.id === competitionId)
-      ?.rounds?.some((item) => Number(item.roundNumber) === roundNumber);
-    const isProjectInRound = getRoundProjects(competitionId, roundNumber).some(
-      (item) => item.id === project?.id
-    );
-    const hasEmptyScore =
-      String(draft?.originalScore ?? '').trim() === '' || String(draft?.newScore ?? '').trim() === '';
     const originalScore = Number(draft?.originalScore);
     const newScore = Number(draft?.newScore);
     const reason = String(draft?.reason || '').trim();
+    const rubric = rubrics.value.find((item) => item.status !== 'Deprecated') || rubrics.value[0];
+    const criterion = (rubric?.criteria || [])[0];
 
-    if (
-      !project ||
-      project.competitionId !== competitionId ||
-      !isValidRound ||
-      !isProjectInRound ||
-      hasEmptyScore ||
-      !Number.isFinite(originalScore) ||
-      !Number.isFinite(newScore)
-    ) {
-      return { ok: false, message: 'Vui lòng chọn dự án và nhập điểm hợp lệ.' };
+    if (!project || !rubric || !criterion) {
+      return { ok: false, message: 'Vui lòng chọn dự án và bộ tiêu chí hợp lệ.' };
     }
-    if (originalScore < 0 || originalScore > 10 || newScore < 0 || newScore > 10) {
+    if (!Number.isFinite(originalScore) || !Number.isFinite(newScore) || originalScore < 0 || originalScore > 10 || newScore < 0 || newScore > 10) {
       return { ok: false, message: 'Điểm phải nằm trong khoảng 0–10.' };
     }
     if (reason.length < 5) {
       return { ok: false, message: 'Lý do điều chỉnh cần có ít nhất 5 ký tự.' };
     }
 
-    const override = {
-      id: createId('override'),
-      competitionId,
-      roundNumber,
-      projectId: project.id,
-      project: project.code,
-      criterion: 'Tổng điểm đánh giá',
-      from: originalScore,
-      to: newScore,
-      reason,
-      by:
-        authStore.user?.fullName ||
-        authStore.user?.name ||
-        authStore.user?.email ||
-        'Quản trị viên',
-      date: formatTodayDate(),
-      status: 'ACTIVE',
-    };
-    overrides.value.unshift(override);
-    addAuditLog('SCORE_OVERRIDE', override.id, `Điều chỉnh điểm ${project.code}: ${originalScore} → ${newScore}.`);
-    return { ok: true, override };
+    try {
+      const result = await adminService.createScoreOverride({
+        rubricId: rubric.id,
+        criterionId: criterion.id,
+        projectId: project.id,
+        overriddenScore: newScore,
+        originalScore,
+        reason,
+      });
+      const scoreOverride = result.data?.scoreOverride || {};
+      addAuditLog('SCORE_OVERRIDE', String(scoreOverride._id || scoreOverride.id || ''), `Điều chỉnh điểm ${project.code}: ${originalScore} → ${newScore}.`);
+      await loadJudgingData();
+      return { ok: true, override: scoreOverride };
+    } catch (err) {
+      if (err.status === 409) {
+        return { ok: false, message: err.message || 'Điểm đã được điều chỉnh rồi.' };
+      }
+      return { ok: false, message: err.message || 'Điều chỉnh điểm thất bại.' };
+    }
   }
 
-  function revokeRecord(kind, recordId, reason) {
+  async function revokeRecord(kind, recordId, reason) {
     const cleanReason = String(reason || '').trim();
     if (cleanReason.length < 5) {
       return { ok: false, message: 'Lý do thu hồi cần có ít nhất 5 ký tự.' };
     }
 
-    if (kind === 'override') {
-      const override = overrides.value.find((item) => item.id === recordId);
-      if (!override || override.status !== 'ACTIVE') {
-        return { ok: false, message: 'Chỉ có thể thu hồi điều chỉnh đang còn hiệu lực.' };
+    try {
+      if (kind === 'override') {
+        const result = await adminService.revokeScoreOverride(recordId, { revokeReason: cleanReason });
+        addAuditLog('REVOKE_OVERRIDE', recordId, `Thu hồi điều chỉnh điểm.`);
+        await loadJudgingData();
+        return { ok: true, data: result.data };
       }
-      override.status = 'REVOKED';
-      addAuditLog('REVOKE_OVERRIDE', override.id, `Thu hồi điều chỉnh điểm ${override.project}.`);
-      return { ok: true };
+      if (kind === 'emergency') {
+        const result = await adminService.revokeEmergencyJudgeReassignment(recordId, { revokeReason: cleanReason });
+        addAuditLog('REVOKE_EMERGENCY', recordId, `Thu hồi lệnh điều chuyển.`);
+        await loadJudgingData();
+        return { ok: true, data: result.data };
+      }
+      return { ok: false, message: 'Loại bản ghi không hợp lệ.' };
+    } catch (err) {
+      if (err.status === 409) {
+        return { ok: false, message: err.message || 'Không thể thu hồi do xung đột.' };
+      }
+      return { ok: false, message: err.message || 'Thu hồi thất bại.' };
     }
+  }
 
-    if (kind === 'emergency') {
-      const index = emergencies.value.findIndex(
-        (item) => item.id === recordId && item.status === 'PENDING'
-      );
-      if (index < 0) return { ok: false, message: 'Lệnh không còn ở trạng thái chờ xử lý.' };
-      const [emergency] = emergencies.value.splice(index, 1);
-      addAuditLog('REVOKE_EMERGENCY', emergency.id, `Thu hồi lệnh điều chuyển ${emergency.project}.`);
-      setPage('emergencies', pages.value.emergencies);
-      return { ok: true };
+  async function assignJudge(payload) {
+    try {
+      const result = await adminService.assignJudge({
+        evaluationRoundId: payload.evaluationRoundId,
+        projectId: payload.projectId,
+        evaluatorId: payload.evaluatorId,
+        rubricVersionId: payload.rubricVersionId,
+      });
+      await loadJudgingData();
+      return { ok: true, data: result.data };
+    } catch (err) {
+      if (err.status === 409) {
+        return { ok: false, message: err.message || 'Giám khảo đã được phân công.', conflicts: err.data?.conflicts };
+      }
+      return { ok: false, message: err.message || 'Phân công giám khảo thất bại.' };
     }
+  }
 
-    return { ok: false, message: 'Loại bản ghi không hợp lệ.' };
+  async function fetchRoundResults(roundId) {
+    if (!roundId) return null;
+    try {
+      const result = await adminService.getRoundResults(roundId);
+      roundResults.value = result.data || result;
+      return roundResults.value;
+    } catch (err) {
+      roundResults.value = null;
+      throw err;
+    }
+  }
+
+  async function reviewAppeal(appealId, payload) {
+    try {
+      const result = await adminService.reviewAppeal(appealId, payload);
+      await loadJudgingData();
+      return { ok: true, data: result.data };
+    } catch (err) {
+      if (err.status === 409) {
+        return { ok: false, message: err.message || 'Không thể xem xét phúc khảo.' };
+      }
+      return { ok: false, message: err.message || 'Xem xét phúc khảo thất bại.' };
+    }
   }
 
   function runLegacyCheck(limit) {
@@ -517,7 +651,12 @@ export const useAdminJudgingStore = defineStore('adminJudging', () => {
     evaluations,
     emergencies,
     overrides,
+    appeals,
     auditLogs,
+    isLiveApiEnabled,
+    isLoading,
+    apiError,
+    roundResults,
     filters,
     pages,
     pageSizes,
@@ -547,6 +686,10 @@ export const useAdminJudgingStore = defineStore('adminJudging', () => {
     completeEmergency,
     createOverride,
     revokeRecord,
+    loadJudgingData,
+    fetchRoundResults,
+    assignJudge,
+    reviewAppeal,
     runLegacyCheck,
   };
 });

@@ -120,15 +120,15 @@ watch(() => props.isOpen, (isOpen) => {
   if (isOpen) resetDraft();
 }, { immediate: true });
 
-function handleSave() {
-  const result = store.createOverride(draft);
-  if (!result.ok) {
-    toastStore.add({ type: 'warning', message: result.message });
-    return;
+  async function handleSave() {
+    const result = await store.createOverride(draft);
+    if (!result.ok) {
+      toastStore.add({ type: 'warning', message: result.message });
+      return;
+    }
+    toastStore.add({ type: 'success', message: `Đã ghi nhận điều chỉnh điểm cho ${result.override?.project || draft.projectId}.` });
+    emit('saved');
   }
-  toastStore.add({ type: 'success', message: `Đã ghi nhận điều chỉnh điểm cho ${result.override.project}.` });
-  emit('saved');
-}
 </script>
 
 <style scoped>

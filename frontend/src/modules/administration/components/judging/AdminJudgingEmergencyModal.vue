@@ -131,15 +131,15 @@ watch(() => props.isOpen, (isOpen) => {
   if (isOpen) resetDraft();
 }, { immediate: true });
 
-function handleSave() {
-  const result = store.createEmergency(draft);
-  if (!result.ok) {
-    toastStore.add({ type: 'warning', message: result.message });
-    return;
+  async function handleSave() {
+    const result = await store.createEmergency(draft);
+    if (!result.ok) {
+      toastStore.add({ type: 'warning', message: result.message });
+      return;
+    }
+    toastStore.add({ type: 'success', message: `Đã tạo lệnh điều chuyển cho ${result.emergency?.project || draft.projectId}.` });
+    emit('saved');
   }
-  toastStore.add({ type: 'success', message: `Đã tạo lệnh điều chuyển cho ${result.emergency.project}.` });
-  emit('saved');
-}
 </script>
 
 <style scoped>
