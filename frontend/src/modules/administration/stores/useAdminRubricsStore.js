@@ -1,6 +1,7 @@
 import { computed, reactive, ref } from 'vue';
 import { defineStore } from 'pinia';
 import { useToastStore } from '@/stores/toast';
+import { adminService } from '@/modules/administration/services/adminService';
 
 /**
  * Store Pinia quản lý trạng thái nghiệp vụ Bộ tiêu chí đánh giá (Rubrics)
@@ -107,116 +108,166 @@ export const useAdminRubricsStore = defineStore('adminRubrics', () => {
     filters.status = 'ALL';
   }
 
-  // Thêm bộ tiêu chí mới
-  function createRubric({ name, description }) {
-    isSubmitting.value = true;
+  async function loadRubrics() {
+    isLoading.value = true;
+    errorMessage.value = '';
     try {
-      const newId = `r${Date.now()}`;
-      const newRubric = {
-        id: newId,
+      const res = await adminService.listRubrics();
+      rubrics.value = Array.isArray(res) ? res : (res.data || []);
+    } catch (err) {
+      errorMessage.value = err.message || 'Không tải được danh sách bộ tiêu chí.';
+      throw err;
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  async function getRubric(id) {
+    isLoading.value = true;
+    errorMessage.value = '';
+    try {
+      const res = await adminService.getRubric(id);
+      return res;
+    } catch (err) {
+      errorMessage.value = err.message || 'Không tải được chi tiết bộ tiêu chí.';
+      throw err;
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  async function getRubricVersions(id) {
+    isLoading.value = true;
+    errorMessage.value = '';
+    try {
+      const res = await adminService.getRubricVersions(id);
+      return res;
+    } catch (err) {
+      errorMessage.value = err.message || 'Không tải được danh sách phiên bản.';
+      throw err;
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  // Thêm bộ tiêu chí mới (gọi BE)
+  async function createRubric({ name, description }) {
+    isSubmitting.value = true;
+    errorMessage.value = '';
+    try {
+      const res = await adminService.createRubric({
         name: name.trim(),
-        version: 1,
-        status: 'Draft',
         description: (description || '').trim(),
-        criteria: [],
-      };
-      rubrics.value.unshift(newRubric);
-      notify(`Đã tạo mới bộ tiêu chí «${newRubric.name}» (Bản nháp).`);
-      return newRubric;
+      });
+      await loadRubrics();
+      notify(`Đã tạo mới bộ tiêu chí «${res.name}» (Bản nháp).`);
+      return res;
+    } catch (err) {
+      errorMessage.value = err.message || 'Không tạo được bộ tiêu chí.';
+      throw err;
     } finally {
       isSubmitting.value = false;
     }
   }
 
-  // Cập nhật thông tin cơ bản bộ tiêu chí
-  function updateRubric(id, { name, description }) {
+  // Cập nhật thông tin cơ bản bộ tiêu chí (gọi BE)
+  async function updateRubric(id, { name, description }) {
     isSubmitting.value = true;
+    errorMessage.value = '';
     try {
-      const target = rubrics.value.find((r) => r.id === id);
-      if (!target) return;
-      target.name = name.trim();
-      target.description = (description || '').trim();
-      notify(`Đã cập nhật thông tin bộ tiêu chí «${target.name}».`);
+      const res = await adminService.updateRubric(id, {
+        name: name.trim(),
+        description: (description || '').trim(),
+      });
+      // Nếu rubric đang ACTIVE, BE tự nhân bản sang Version mới → làm mới danh sách
+      await loadRubrics();
+      notify(`Đã cập nhật thông tin bộ tiêu chí «${res.name}».`);
+      return res;
+    } catch (err) {
+      errorMessage.value = err.message || 'Không cập nhật được bộ tiêu chí.';
+      throw err;
     } finally {
       isSubmitting.value = false;
     }
   }
 
-  // Kích hoạt áp dụng bộ tiêu chí
-  function activateRubric(id) {
-    const target = rubrics.value.find((r) => r.id === id);
-    if (!target) return false;
-
-    const total = (target.criteria || []).reduce(
-      (sum, c) => sum + (Number(c.weight) || 0),
-      0
-    );
-
-    if (total !== 100) {
-      notify('Tổng trọng số phải đạt đủ 100% trước khi kích hoạt.', 'error');
-      return false;
+  // Kích hoạt áp dụng bộ tiêu chí (gọi BE; hiển thị rõ lỗi từ BE nếu tổng trọng số != 100%)
+  async function activateRubric(id) {
+    isSubmitting.value = true;
+    errorMessage.value = '';
+    try {
+      const res = await adminService.activateRubric(id);
+      await loadRubrics();
+      notify(`Đã kích hoạt bộ tiêu chí thành công.`);
+      return res;
+    } catch (err) {
+      errorMessage.value = err.message || 'Không kích hoạt được bộ tiêu chí.';
+      throw err;
+    } finally {
+      isSubmitting.value = false;
     }
-
-    // Đánh dấu các phiên bản cùng tên trước đó là Deprecated
-    rubrics.value.forEach((r) => {
-      if (r.id !== target.id && r.name === target.name && r.status === 'Active') {
-        r.status = 'Deprecated';
-      }
-    });
-
-    target.status = 'Active';
-    notify(`Đã kích hoạt bộ tiêu chí «${target.name} v${target.version}» thành công.`);
-    return true;
   }
 
-  // Thêm tiêu chí con vào bộ tiêu chí
-  function addCriterion(rubricId, criterionData) {
-    const target = rubrics.value.find((r) => r.id === rubricId);
-    if (!target) return;
-
-    const newCriterion = {
-      id: `c-${Date.now()}`,
-      name: criterionData.name.trim(),
-      desc: (criterionData.desc || '').trim(),
-      weight: Number(criterionData.weight) || 0,
-      min: Number(criterionData.min) ?? 0,
-      max: Number(criterionData.max) ?? 10,
-    };
-
-    target.criteria.push(newCriterion);
-    notify(`Đã thêm tiêu chí «${newCriterion.name}».`);
+  // Thêm tiêu chí con vào bộ tiêu chí (gọi BE)
+  async function addCriterion(rubricId, criterionData) {
+    isSubmitting.value = true;
+    errorMessage.value = '';
+    try {
+      const res = await adminService.addCriterion(rubricId, {
+        name: criterionData.name.trim(),
+        desc: (criterionData.desc || '').trim(),
+        weight: Number(criterionData.weight) || 0,
+        min: Number.isFinite(Number(criterionData.min)) ? Number(criterionData.min) : 0,
+        max: Number.isFinite(Number(criterionData.max)) ? Number(criterionData.max) : 10,
+      });
+      await loadRubrics();
+      notify(`Đã thêm tiêu chí «${res.name || criterionData.name}».`);
+      return res;
+    } catch (err) {
+      errorMessage.value = err.message || 'Không thêm được tiêu chí.';
+      throw err;
+    } finally {
+      isSubmitting.value = false;
+    }
   }
 
-  // Cập nhật tiêu chí con
-  function updateCriterion(rubricId, criterionId, criterionData) {
-    const target = rubrics.value.find((r) => r.id === rubricId);
-    if (!target) return;
-
-    const cIdx = target.criteria.findIndex((c) => c.id === criterionId);
-    if (cIdx === -1) return;
-
-    target.criteria[cIdx] = {
-      ...target.criteria[cIdx],
-      name: criterionData.name.trim(),
-      desc: (criterionData.desc || '').trim(),
-      weight: Number(criterionData.weight) || 0,
-      min: Number(criterionData.min) ?? 0,
-      max: Number(criterionData.max) ?? 10,
-    };
-
-    notify(`Đã cập nhật tiêu chí «${criterionData.name}».`);
+  // Cập nhật tiêu chí con (gọi BE)
+  async function updateCriterion(rubricId, criterionId, criterionData) {
+    isSubmitting.value = true;
+    errorMessage.value = '';
+    try {
+      const res = await adminService.updateCriterion(rubricId, criterionId, {
+        name: criterionData.name.trim(),
+        desc: (criterionData.desc || '').trim(),
+        weight: Number(criterionData.weight) || 0,
+        min: Number.isFinite(Number(criterionData.min)) ? Number(criterionData.min) : 0,
+        max: Number.isFinite(Number(criterionData.max)) ? Number(criterionData.max) : 10,
+      });
+      await loadRubrics();
+      notify(`Đã cập nhật tiêu chí «${res.name || criterionData.name}».`);
+      return res;
+    } catch (err) {
+      errorMessage.value = err.message || 'Không cập nhật được tiêu chí.';
+      throw err;
+    } finally {
+      isSubmitting.value = false;
+    }
   }
 
-  // Xóa tiêu chí con
-  function deleteCriterion(rubricId, criterionId) {
-    const target = rubrics.value.find((r) => r.id === rubricId);
-    if (!target || target.status === 'Deprecated') return;
-
-    const cIdx = target.criteria.findIndex((c) => c.id === criterionId);
-    if (cIdx === -1) return;
-
-    const removed = target.criteria.splice(cIdx, 1)[0];
-    notify(`Đã xóa tiêu chí «${removed.name}».`);
+  // Xóa tiêu chí con (gọi BE)
+  async function deleteCriterion(rubricId, criterionId) {
+    isSubmitting.value = true;
+    errorMessage.value = '';
+    try {
+      await adminService.deleteCriterion(rubricId, criterionId);
+      await loadRubrics();
+      notify(`Đã xóa tiêu chí.`);
+    } catch (err) {
+      errorMessage.value = err.message || 'Không xóa được tiêu chí.';
+      throw err;
+    } finally {
+      isSubmitting.value = false;
+    }
   }
 
   // Tải file mẫu CSV
@@ -297,6 +348,9 @@ export const useAdminRubricsStore = defineStore('adminRubrics', () => {
     isSelectedRubricEditable,
     hasFilters,
     initialize,
+    loadRubrics,
+    getRubric,
+    getRubricVersions,
     openDetail,
     backToGrid,
     clearFilters,

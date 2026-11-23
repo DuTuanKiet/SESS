@@ -135,8 +135,8 @@ watch(
       form.name = props.item.name || '';
       form.desc = props.item.desc || '';
       form.weight = Number(props.item.weight) || 0;
-      form.min = Number(props.item.min) ?? 0;
-      form.max = Number(props.item.max) ?? 10;
+      form.min = Number.isFinite(Number(props.item.min)) ? Number(props.item.min) : 0;
+      form.max = Number.isFinite(Number(props.item.max)) ? Number(props.item.max) : 10;
     } else {
       form.name = '';
       form.desc = '';
