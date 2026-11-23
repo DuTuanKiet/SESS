@@ -6,12 +6,12 @@ const { z } = require('zod');
  */
 
 /** Slug URL -> typeParamSchema: map slug sang enum value */
-const typeParamSchema = z
-  .string({ required_error: 'Slug loại danh mục là bắt buộc' })
-  .trim()
-  .enum(['project-categories', 'evidence-types', 'faculties'], {
+const typeParamSchema = z.preprocess(
+  (v) => (typeof v === 'string' ? v.trim() : v),
+  z.enum(['project-categories', 'evidence-types', 'faculties'], {
     message: 'Slug không hợp lệ. Chỉ chấp nhận: project-categories, evidence-types, faculties',
-  });
+  }),
+);
 
 /** Schema query cho danh sách catalog */
 const listCatalogQuerySchema = z
