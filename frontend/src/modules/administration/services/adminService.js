@@ -15,6 +15,22 @@ async function request(config) {
     const res = await httpClient(config);
     return res.data;
   } catch (error) {
+    // For blob responses, error.response.data might be a Blob
+    if (error.response?.data instanceof Blob) {
+      const text = await error.response.data.text();
+      let parsed;
+      try {
+        parsed = JSON.parse(text);
+      } catch {
+        parsed = { message: text };
+      }
+      const e = new Error(parsed?.message || 'Đã xảy ra lỗi. Vui lòng thử lại.');
+      e.code = parsed?.code || error.code;
+      e.status = error.response?.status;
+      e.errors = parsed?.errors;
+      e.data = parsed?.data;
+      throw e;
+    }
     throw normalize(error);
   }
 }
@@ -23,7 +39,7 @@ export const adminService = {
   // Dashboard & audit
   getDashboardSummary: () => request({ method: 'GET', url: '/admin/dashboard/summary' }),
   getAuditLogs: (params = {}) => request({ method: 'GET', url: '/admin/audit-logs', params }),
-  exportAuditLogs: (params = {}) => request({ method: 'GET', url: '/admin/audit-logs/export', params }),
+  exportAuditLogs: (params = {}) => request({ method: 'GET', url: '/admin/audit-logs/export', params, responseType: 'blob' }),
   getEmailLogs: (params = {}) => request({ method: 'GET', url: '/admin/email-logs', params }),
 
   // Users (admin-scoped)
