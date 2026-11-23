@@ -129,7 +129,7 @@
 </template>
 
 <script setup>
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useToastStore } from '@/stores/toast';
 import { useAdminAwardsNewsStore } from '@/modules/administration/stores/useAdminAwardsNewsStore';
@@ -198,6 +198,26 @@ function handleTabChange(tabKey) {
   router.replace({ query: Object.keys(nextQuery).length ? nextQuery : undefined });
 }
 
+onMounted(() => {
+  awardsStore.loadReferenceData({ silent: true });
+  if (awardsStore.activeTab === 'awards-claims') {
+    awardsStore.loadRewardClaims({ silent: true });
+  } else if (awardsStore.activeTab === 'awards-votes') {
+    awardsStore.loadVotingCampaigns({ silent: true });
+  } else {
+    awardsStore.loadNews({ silent: true });
+  }
+});
+
+watch(
+  () => awardsStore.activeTab,
+  (tab) => {
+    if (tab === 'awards-claims') awardsStore.loadRewardClaims({ silent: true });
+    else if (tab === 'awards-votes') awardsStore.loadVotingCampaigns({ silent: true });
+    else if (tab === 'awards-news') awardsStore.loadNews({ silent: true });
+  }
+);
+
 function openRewardModal(claim) {
   if (!claim) return;
   rewardModal.claim = claim;
@@ -209,8 +229,8 @@ function closeRewardModal() {
   rewardModal.claim = null;
 }
 
-function handleRewardSubmit({ claimId, status, note }) {
-  const isSuccess = awardsStore.reviewRewardClaim(claimId, { status, note });
+async function handleRewardSubmit({ claimId, status, note }) {
+  const isSuccess = await awardsStore.reviewRewardClaim(claimId, { status, note });
   if (isSuccess) closeRewardModal();
 }
 
@@ -224,8 +244,8 @@ function closeVotingModal() {
   votingModal.campaign = null;
 }
 
-function handleVotingSubmit(payload) {
-  const isSuccess = awardsStore.saveVotingCampaign(payload.campaignId, payload);
+async function handleVotingSubmit(payload) {
+  const isSuccess = await awardsStore.saveVotingCampaign(payload.campaignId, payload);
   if (isSuccess) closeVotingModal();
 }
 
@@ -239,8 +259,8 @@ function closeNewsModal() {
   newsModal.item = null;
 }
 
-function handleNewsSubmit(payload) {
-  const isSuccess = awardsStore.saveNewsItem(payload.newsId, payload);
+async function handleNewsSubmit(payload) {
+  const isSuccess = await awardsStore.saveNewsItem(payload.newsId, payload);
   if (isSuccess) closeNewsModal();
 }
 

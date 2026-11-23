@@ -158,7 +158,7 @@ export const adminService = {
   // Voting admin campaigns
   listVotingCampaigns: (params = {}) => request({ method: 'GET', url: '/admin/voting-campaigns', params }),
   createVotingCampaign: (payload) => request({ method: 'POST', url: '/admin/voting-campaigns', data: payload }),
-  updateVotingCampaign: (id, payload) => request({ method: 'PATCH', url: `/admin/voting-campaigns/${id}`, data: payload }),
+  updateVotingCampaign: (id, payload) => request({ method: 'PUT', url: `/admin/voting-campaigns/${id}`, data: payload }),
   updateVotingCampaignStatus: (id, payload) => request({ method: 'PATCH', url: `/admin/voting-campaigns/${id}/status`, data: payload }),
 
   // System notification (Admin)
