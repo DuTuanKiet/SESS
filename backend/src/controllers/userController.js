@@ -1,4 +1,5 @@
 const userService = require('../services/userService');
+const ApiError = require('../utils/apiError');
 const { z } = require('zod');
 
 const idParamsSchema = z.object({
@@ -122,6 +123,29 @@ const getMyProfileDetail = async (req, res) => {
   res.status(200).json({ success: true, message: 'Lấy hồ sơ cá nhân thành công.', data });
 };
 
+/** POST /admin/users/import - import tài khoản hàng loạt từ Excel/CSV (chỉ Admin) */
+const importUsersExcel = async (req, res) => {
+  if (!req.file) {
+    throw ApiError.badRequest('Thiếu file Excel/CSV', 'MISSING_EXCEL_FILE');
+  }
+
+  const XLSX = require('xlsx');
+  const workbook = XLSX.read(req.file.buffer, { type: 'buffer' });
+  const sheetName = workbook.SheetNames[0];
+  const worksheet = workbook.Sheets[sheetName];
+  const rows = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
+
+  const result = await userService.importUsersFromRows(rows, { actor: req.user, req });
+
+  res.status(201).json({
+    success: true,
+    message: `Import thành công ${result.createdCount}/${result.totalRows} tài khoản${
+      result.skippedCount ? `, bỏ qua ${result.skippedCount}` : ''
+    }.`,
+    data: result,
+  });
+};
+
 module.exports = {
   getMyProfile,
   updateUserStatus,
@@ -132,4 +156,5 @@ module.exports = {
   getMyProfileDetail,
   updateMyProfileDetail,
   acceptNda,
+  importUsersExcel,
 };

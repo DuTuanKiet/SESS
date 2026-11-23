@@ -1,10 +1,13 @@
 const express = require('express');
+const multer = require('multer');
 const userController = require('../controllers/userController');
 const adminDashboardController = require('../controllers/adminDashboardController');
 const mentorController = require('../controllers/mentorController');
 const rewardClaimController = require('../controllers/rewardClaimController');
 const competitionController = require('../controllers/competitionController');
 const { authenticate, checkRole } = require('../middlewares/authMiddleware');
+const { requireRecaptcha } = require('../middlewares/recaptchaMiddleware');
+const { createPublicEndpointLimiter } = require('../middlewares/redisRateLimitMiddleware');
 const validate = require('../middlewares/validateMiddleware');
 const { USER_ROLES } = require('../utils/constants');
 const {
@@ -32,6 +35,33 @@ const {
 
 const router = express.Router();
 
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 10 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    const allowedMimes = [
+      'application/vnd.ms-excel',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'application/csv',
+      'text/csv',
+    ];
+    const allowedExts = ['.xls', '.xlsx', '.csv'];
+    const ext = file.originalname.toLowerCase().substring(file.originalname.lastIndexOf('.'));
+    const mimeOk = allowedMimes.includes(file.mimetype);
+    const extOk = allowedExts.includes(ext);
+    if (mimeOk || extOk) cb(null, true);
+    else cb(new Error('Chỉ chấp nhận file Excel (.xls, .xlsx) hoặc CSV (.csv)'));
+  },
+});
+
+const userImportLimiter = createPublicEndpointLimiter({
+  max: 5,
+  windowSeconds: 300,
+  scope: 'user-import',
+  message: 'Bạn đã import tài khoản quá nhiều lần. Vui lòng thử lại sau.',
+  code: 'USER_IMPORT_RATE_LIMIT_EXCEEDED',
+});
+
 // Toàn bộ API /admin yêu cầu đăng nhập + role admin
 router.use(authenticate, checkRole(USER_ROLES.ADMIN));
 
@@ -40,6 +70,13 @@ router.use(authenticate, checkRole(USER_ROLES.ADMIN));
 // ---------------------------------------------------------------------------
 router.get('/users', validate({ query: listUsersQuerySchema }), adminDashboardController.handleListUsers);
 router.post('/users', validate({ body: createUserBodySchema }), userController.createUser);
+router.post(
+  '/users/import',
+  userImportLimiter,
+  requireRecaptcha({ expectedAction: 'user_import' }),
+  upload.single('file'),
+  userController.importUsersExcel,
+);
 router.get('/users/:id', validate({ params: objectIdParamsSchema }), userController.getUserDetail);
 router.patch(
   '/users/:id/role',

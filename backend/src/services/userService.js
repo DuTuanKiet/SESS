@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const User = require('../models/User');
 const UserProfile = require('../models/UserProfile');
 const StudentWhitelist = require('../models/StudentWhitelist');
@@ -506,10 +507,154 @@ const acceptNda = async (user, version = '') => {
   return targetUser;
 };
 
+/** Vai trò hợp lệ khi import tài khoản hàng loạt */
+const IMPORTABLE_ROLES = Object.freeze([
+  USER_ROLES.STUDENT,
+  USER_ROLES.MENTOR,
+  USER_ROLES.JUDGE,
+  USER_ROLES.ADMIN,
+]);
+
+/** Sinh mật khẩu tạm mạnh ngẫu nhiên (có hoa/thường/số, đủ 8+ ký tự) */
+const generateTempPassword = () => {
+  const raw = crypto.randomBytes(18).toString('base64').replace(/[^a-zA-Z0-9]/g, '');
+  return `A1${raw}`.slice(0, 20);
+};
+
+/** Đồng bộ bản ghi Whitelist theo vai trò (Zero-Trust) - best-effort, không làm hỏng import */
+const syncWhitelistForImport = async (user) => {
+  if (user.role === USER_ROLES.STUDENT && user.studentId) {
+    await StudentWhitelist.findOneAndUpdate(
+      { email: user.email },
+      {
+        $setOnInsert: {
+          email: user.email,
+          studentId: user.studentId,
+          fullName: user.fullName || '',
+          className: user.className || '',
+          faculty: user.faculty || '',
+          isActivated: true,
+          activatedAt: new Date(),
+        },
+      },
+      { upsert: true, new: true, setDefaultsOnInsert: true },
+    );
+  }
+  if (user.role === USER_ROLES.JUDGE) {
+    let staffCode = String(user.email).split('@')[0].toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (!staffCode) staffCode = `JUDGE${String(user._id).slice(-6)}`;
+    await JudgeWhitelist.findOneAndUpdate(
+      { email: user.email },
+      {
+        $setOnInsert: {
+          fullName: user.fullName || String(user.email).split('@')[0],
+          staffCode,
+          email: user.email,
+          faculty: user.faculty || '',
+        },
+      },
+      { upsert: true, new: true, setDefaultsOnInsert: true },
+    );
+  }
+};
+
+/** Đẩy job email thông báo tài khoản mới (non-blocking, bắt lỗi) */
+const notifyNewImportedAccount = (user, plainPassword, actor) => {
+  try {
+    const message = `Tài khoản ${user.email} (vai trò ${user.role}) đã được tạo. Mật khẩu tạm thời: ${plainPassword}. Vui lòng đổi mật khẩu sau khi đăng nhập.`;
+    queueService
+      .enqueueGenericEmail({
+        to: user.email,
+        subject: 'Tài khoản SESS của bạn đã được tạo',
+        text: message,
+        html: `<p>${message}</p>`,
+        userId: actor?.id ?? actor?._id ?? null,
+        recipients: [user.email],
+      })
+      .catch((error) => console.error(`[ImportUsers] Không gửi được email cho ${user.email}: ${error.message}`));
+  } catch (error) {
+    console.error(`[ImportUsers] Lỗi khởi tạo email cho ${user.email}: ${error.message}`);
+  }
+};
+
+/** Admin import tài khoản hàng loạt từ rows Excel/CSV (kèm đồng bộ whitelist Zero-Trust) */
+const importUsersFromRows = async (rows, { actor, req } = {}) => {
+  const list = Array.isArray(rows) ? rows : [];
+  const result = { totalRows: list.length, createdCount: 0, skippedCount: 0, errors: [] };
+
+  for (let index = 0; index < list.length; index += 1) {
+    const raw = list[index] || {};
+    const rowNo = index + 1;
+    const emailRaw = raw.email ?? raw.Email ?? raw.email;
+    try {
+      const email = assertEmail(emailRaw);
+
+      const role = normalizeRoleInput(raw.role ?? raw['Vai trò'] ?? raw['vai trò'] ?? '');
+      if (!IMPORTABLE_ROLES.includes(role)) {
+        throw ApiError.badRequest(
+          `"role" không hợp lệ. Chỉ chấp nhận: ${IMPORTABLE_ROLES.join(', ')}`,
+          'INVALID_ROLE',
+        );
+      }
+
+      const existing = await User.findOne({ email }).select('_id').lean();
+      if (existing) {
+        result.skippedCount += 1;
+        result.errors.push({ row: rowNo, email, reason: 'Email already exists' });
+        continue;
+      }
+
+      let password = String(raw.password ?? raw.Password ?? '').trim();
+      if (password && password.length < 8) {
+        throw ApiError.badRequest('"password" phải có tối thiểu 8 ký tự', 'INVALID_PASSWORD');
+      }
+      if (!password) password = generateTempPassword();
+
+      const user = new User({
+        email,
+        password,
+        role,
+        fullName: String(raw.fullName ?? raw['Họ tên'] ?? raw['họ tên'] ?? '').trim(),
+        studentId: String(raw.studentId ?? raw.MSSV ?? '').trim() || undefined,
+        faculty: String(raw.faculty ?? raw['Khoa'] ?? raw.khoa ?? '').trim(),
+        className: String(raw.className ?? raw['Lớp'] ?? raw.lop ?? '').trim(),
+        status: USER_STATUS.ACTIVE,
+        authProvider: AUTH_PROVIDERS.LOCAL,
+      });
+      await user.save();
+
+      try {
+        await syncWhitelistForImport(user);
+      } catch (whitelistError) {
+        console.error(`[ImportUsers] Lỗi đồng bộ whitelist cho ${email}: ${whitelistError.message}`);
+      }
+
+      notifyNewImportedAccount(user, password, actor);
+
+      result.createdCount += 1;
+    } catch (error) {
+      result.skippedCount += 1;
+      result.errors.push({ row: rowNo, email: String(emailRaw ?? ''), reason: error.message });
+    }
+  }
+
+  await logAuditAction({
+    actor,
+    action: AUDIT_ACTIONS.IMPORT_USERS,
+    targetEntity: AUDIT_TARGETS.USER,
+    targetId: null,
+    newValues: { totalRows: result.totalRows, created: result.createdCount, skipped: result.skippedCount },
+    req,
+  });
+
+  return result;
+};
+
 module.exports = {
   updateStatus,
   updateRole,
   createUser,
+  importUsersFromRows,
   resetUserPassword,
   getMyProfileDetail,
   updateMyProfileDetail,
