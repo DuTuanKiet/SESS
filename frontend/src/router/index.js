@@ -96,14 +96,13 @@ const routes = [
     children: [
       { path: '', name: 'student-dashboard', component: () => import('@/modules/student/pages/StudentDashboardPage.vue') },
       { path: 'profile', name: 'student-profile', component: () => import('@/modules/student/pages/StudentProfilePage.vue') },
-      { path: 'account', name: 'student-account', component: () => import('@/modules/student/pages/StudentProfilePage.vue') },
       { path: 'projects', name: 'student-projects', component: () => import('@/modules/student/pages/StudentProjectsPage.vue') },
       { path: 'projects/:id', name: 'student-project-detail', component: () => import('@/modules/student/pages/StudentProjectDetailPage.vue') },
       { path: 'competitions', name: 'student-competitions', component: () => import('@/modules/student/pages/StudentDashboardPage.vue') },
       { path: 'teams', name: 'student-teams', component: () => import('@/modules/student/pages/StudentProjectsPage.vue') },
       { path: 'mentoring', name: 'student-mentoring', component: () => import('@/modules/student/pages/StudentDashboardPage.vue') },
       { path: 'progress', name: 'student-progress', component: () => import('@/modules/student/pages/StudentDashboardPage.vue') },
-      { path: 'notifications', name: 'student-notifications', component: () => import('@/modules/student/pages/StudentDashboardPage.vue') },
+      { path: 'notifications', name: 'student-notifications', component: () => import('@/modules/student/pages/StudentNotificationsPage.vue') },
     ],
   },
   {
@@ -146,10 +145,54 @@ const routes = [
     meta: { roles: ['admin', 'ADMIN'], requiresAuth: true },
     children: [
       { path: '', name: 'admin-dashboard', component: () => import('@/modules/administration/pages/AdminDashboardPage.vue') },
-      { path: 'competitions', name: 'admin-competitions', component: () => import('@/modules/administration/pages/AdminCompetitionsStagesPage.vue') },
+      {
+        path: 'competitions',
+        name: 'admin-competitions',
+        component: () => import('@/modules/administration/pages/AdminCompetitionsStagesPage.vue'),
+        beforeEnter: (to) => {
+          if (to.query?.section === 'catalogs') {
+            const nextQuery = { ...to.query };
+            delete nextQuery.section;
+            return {
+              path: '/admin/catalogs',
+              query: Object.keys(nextQuery).length ? nextQuery : undefined,
+              replace: true,
+            };
+          }
+          if (to.query?.section === 'awards') {
+            const nextQuery = { ...to.query };
+            delete nextQuery.section;
+            return {
+              path: '/admin/awards-news',
+              query: Object.keys(nextQuery).length ? nextQuery : undefined,
+              replace: true,
+            };
+          }
+          return true;
+        },
+      },
+      { path: 'catalogs', name: 'admin-catalogs', component: () => import('@/modules/administration/pages/AdminCatalogsPage.vue') },
+      { path: 'awards-news', name: 'admin-awards-news', component: () => import('@/modules/administration/pages/AdminAwardsNewsPage.vue') },
       { path: 'rubrics', name: 'admin-rubrics', component: () => import('@/modules/administration/pages/AdminRubricsPage.vue') },
       { path: 'judge-assignments', name: 'admin-judge-assignments', component: () => import('@/modules/administration/pages/AdminJudgeAssignmentsPage.vue') },
-      { path: 'projects', name: 'admin-projects', component: () => import('@/modules/administration/pages/AdminProjectsManagementPage.vue') },
+      {
+        path: 'projects',
+        name: 'admin-projects',
+        component: () => import('@/modules/administration/pages/AdminProjectsManagementPage.vue'),
+        beforeEnter: (to) => {
+          if (to.query?.section === 'mentors') {
+            const nextQuery = { ...to.query };
+            delete nextQuery.section;
+            return {
+              path: '/admin/mentor-assignments',
+              query: Object.keys(nextQuery).length ? nextQuery : undefined,
+              replace: true,
+            };
+          }
+          return true;
+        },
+      },
+      { path: 'mentor-assignments', name: 'admin-mentor-assignments', component: () => import('@/modules/administration/pages/AdminMentorAssignmentsPage.vue') },
       { path: 'users', name: 'admin-users', component: () => import('@/modules/administration/pages/AdminUsersPage.vue') },
       { path: 'audit-logs', name: 'admin-audit-logs', component: () => import('@/modules/administration/pages/AdminAuditLogsPage.vue') },
       { path: 'reports', name: 'admin-reports', component: () => import('@/modules/administration/pages/AdminAuditLogsPage.vue') },
@@ -197,7 +240,11 @@ router.beforeEach((to, from) => {
     resources: 'Tài nguyên | Cổng thông tin SESS - CTUT',
     login: 'Đăng nhập | Cổng thông tin SESS - CTUT',
     'admin-login': 'Đăng nhập Quản trị | Cổng thông tin SESS - CTUT',
-    'student-dashboard': 'Tổng quan Sinh viên | SESS - CTUT',
+    'student-dashboard': 'Trang chủ Sinh viên | SESS - CTUT',
+    'student-profile': 'Hồ sơ cá nhân | SESS - CTUT',
+    'student-projects': 'Dự án của tôi | SESS - CTUT',
+    'student-project-detail': 'Chi tiết dự án | SESS - CTUT',
+    'student-notifications': 'Thông báo | SESS - CTUT',
     'advisor-dashboard': 'Tổng quan Giảng viên | SESS - CTUT',
     'advisor-projects': 'Dự án phụ trách | SESS - CTUT',
     'advisor-timeline-global': 'Tiến độ | SESS - CTUT',
@@ -218,6 +265,14 @@ router.beforeEach((to, from) => {
     'judge-notifications': 'Thông báo | SESS - CTUT',
     'judge-account': 'Tài khoản & Bảo mật | SESS - CTUT',
     'admin-dashboard': 'Tổng quan Quản trị | SESS - CTUT',
+    'admin-competitions': 'Quản lý cuộc thi | SESS - CTUT',
+    'admin-catalogs': 'Danh mục dữ liệu | SESS - CTUT',
+    'admin-awards-news': 'Trao giải, Bình chọn & Tin tức | SESS - CTUT',
+    'admin-judge-assignments': 'Chấm điểm & Phúc khảo | SESS - CTUT',
+    'admin-mentor-assignments': 'Điều phối cố vấn | SESS - CTUT',
+    'admin-users': 'Tài khoản & Danh sách duyệt | SESS - CTUT',
+    'admin-audit-logs': 'Nhật ký kiểm toán | SESS - CTUT',
+    'admin-reports': 'Nhật ký kiểm toán | SESS - CTUT',
     'not-found': 'Không tìm thấy trang | SESS - CTUT',
   };
   const portalTitle = to.path.startsWith('/admin') ? 'Quản trị | SESS - CTUT'
