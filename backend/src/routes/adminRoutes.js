@@ -32,6 +32,14 @@ const {
   updateCompetitionBodySchema,
   updateCompetitionStatusBodySchema,
 } = require('../validations/competitionValidation');
+const votingController = require('../controllers/votingController');
+const {
+  listVotingCampaignsQuerySchema,
+  createVotingCampaignBodySchema,
+  updateVotingCampaignBodySchema,
+  updateVotingCampaignStatusBodySchema,
+  objectIdParamsSchema: votingCampaignIdParamsSchema,
+} = require('../validations/votingValidation');
 
 const router = express.Router();
 
@@ -160,5 +168,13 @@ router.get('/competitions/:id', validate({ params: competitionIdParamsSchema }),
 router.post('/competitions', validate({ body: createCompetitionBodySchema }), competitionController.handleCreateCompetition);
 router.put('/competitions/:id', validate({ params: competitionIdParamsSchema, body: updateCompetitionBodySchema }), competitionController.handleUpdateCompetition);
 router.patch('/competitions/:id/status', validate({ params: competitionIdParamsSchema, body: updateCompetitionStatusBodySchema }), competitionController.handleUpdateCompetitionStatus);
+
+// ---------------------------------------------------------------------------
+// Quản lý chiến dịch bình chọn (Admin)
+// ---------------------------------------------------------------------------
+router.get('/voting-campaigns', validate({ query: listVotingCampaignsQuerySchema }), votingController.handleListAdminVotingCampaigns);
+router.post('/voting-campaigns', validate({ body: createVotingCampaignBodySchema }), votingController.handleCreateVotingCampaign);
+router.put('/voting-campaigns/:id', validate({ params: votingCampaignIdParamsSchema, body: updateVotingCampaignBodySchema }), votingController.handleUpdateVotingCampaign);
+router.patch('/voting-campaigns/:id/status', validate({ params: votingCampaignIdParamsSchema, body: updateVotingCampaignStatusBodySchema }), votingController.handleUpdateVotingCampaignStatus);
 
 module.exports = router;

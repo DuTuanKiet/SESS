@@ -5,6 +5,7 @@ const objectIdSchema = z
   .regex(/^[0-9a-fA-F]{24}$/, { message: 'ID không đúng định dạng ObjectId (24 ký tự hex).' });
 
 const voteProjectParamsSchema = z.object({ projectId: objectIdSchema });
+const objectIdParamsSchema = z.object({ id: objectIdSchema });
 
 const castVoteBodySchema = z.object({
   projectId: objectIdSchema,
@@ -12,4 +13,95 @@ const castVoteBodySchema = z.object({
   comment: z.string().trim().max(1000).optional(),
 }).passthrough();
 
-module.exports = { voteProjectParamsSchema, castVoteBodySchema };
+const VOTING_CAMPAIGN_STATUSES = ['DRAFT', 'ACTIVE', 'PAUSED', 'CLOSED'];
+const VOTE_TYPES = ['VIDEO', 'POSTER', 'PROJECT'];
+
+const listVotingCampaignsQuerySchema = z
+  .object({
+    page: z.string().optional().default('1').transform(Number).pipe(z.number().int().min(1)),
+    limit: z.string().optional().default('20').transform(Number).pipe(z.number().int().min(1).max(100)),
+    keyword: z.string().trim().optional(),
+    status: z.string().trim().optional(),
+    voteType: z.string().trim().optional(),
+    competitionId: objectIdSchema.optional(),
+    isPublic: z.union([z.boolean(), z.string()]).optional(),
+    sortBy: z.string().trim().optional(),
+  })
+  .passthrough();
+
+const createVotingCampaignBodySchema = z
+  .object({
+    title: z.string().trim().min(1, 'Tiêu đề là bắt buộc').max(255),
+    slug: z.string().trim().max(200).optional().default(''),
+    description: z.string().trim().max(4000).optional().default(''),
+    competitionId: objectIdSchema.optional().nullable(),
+    projectIds: z.array(objectIdSchema).max(500).optional().default([]),
+    voteType: z.enum(VOTE_TYPES).optional().default('PROJECT'),
+    status: z.enum(VOTING_CAMPAIGN_STATUSES).optional().default('DRAFT'),
+    startAt: z.string().trim().datetime({ offset: true }),
+    endAt: z.string().trim().datetime({ offset: true }),
+    maxVotesPerVoter: z.number().int().min(1).optional().default(1),
+    showRealtimeResults: z.boolean().optional().default(true),
+    isPublic: z.boolean().optional().default(true),
+  })
+  .passthrough();
+
+const updateVotingCampaignBodySchema = z
+  .object({
+    title: z.string().trim().min(1).max(255).optional(),
+    slug: z.string().trim().max(200).optional(),
+    description: z.string().trim().max(4000).optional(),
+    competitionId: objectIdSchema.optional().nullable(),
+    projectIds: z.array(objectIdSchema).max(500).optional(),
+    voteType: z.enum(VOTE_TYPES).optional(),
+    startAt: z.string().trim().datetime({ offset: true }).optional(),
+    endAt: z.string().trim().datetime({ offset: true }).optional(),
+    maxVotesPerVoter: z.number().int().min(1).optional(),
+    showRealtimeResults: z.boolean().optional(),
+    isPublic: z.boolean().optional(),
+  })
+  .passthrough();
+
+const updateVotingCampaignStatusBodySchema = z
+  .object({
+    status: z.enum(VOTING_CAMPAIGN_STATUSES),
+    reason: z.string().trim().optional().default(''),
+  })
+  .passthrough();
+
+const publicCampaignListQuerySchema = z
+  .object({
+    page: z.string().optional().default('1').transform(Number).pipe(z.number().int().min(1)),
+    limit: z.string().optional().default('20').transform(Number).pipe(z.number().int().min(1).max(100)),
+    voteType: z.string().trim().optional(),
+    status: z.string().trim().optional(),
+  })
+  .passthrough();
+
+const publicLeaderboardQuerySchema = z
+  .object({
+    page: z.string().optional().default('1').transform(Number).pipe(z.number().int().min(1)),
+    limit: z.string().optional().default('20').transform(Number).pipe(z.number().int().min(1).max(100)),
+    sortBy: z.string().trim().optional(),
+  })
+  .passthrough();
+
+const votedStatusQuerySchema = z.object({
+  campaignId: objectIdSchema,
+  voterKey: z.string().trim().min(1).optional(),
+});
+
+module.exports = {
+  voteProjectParamsSchema,
+  objectIdParamsSchema,
+  castVoteBodySchema,
+  listVotingCampaignsQuerySchema,
+  createVotingCampaignBodySchema,
+  updateVotingCampaignBodySchema,
+  updateVotingCampaignStatusBodySchema,
+  publicCampaignListQuerySchema,
+  publicLeaderboardQuerySchema,
+  votedStatusQuerySchema,
+  VOTING_CAMPAIGN_STATUSES,
+  VOTE_TYPES,
+};

@@ -3,7 +3,12 @@ const votingController = require('../controllers/votingController');
 const { requireRecaptcha } = require('../middlewares/recaptchaMiddleware');
 const { createPublicEndpointLimiter } = require('../middlewares/redisRateLimitMiddleware');
 const validate = require('../middlewares/validateMiddleware');
-const { voteProjectParamsSchema, castVoteBodySchema } = require('../validations/votingValidation');
+const {
+  voteProjectParamsSchema,
+  castVoteBodySchema,
+  publicCampaignListQuerySchema,
+  publicLeaderboardQuerySchema,
+} = require('../validations/votingValidation');
 
 const router = express.Router();
 
@@ -25,7 +30,35 @@ router.post(
   votingController.handleCastVote,
 );
 
-/** GET /api/v1/public/votes/:projectId/summary */
+/** GET /api/v1/public/votes, /campaigns - Danh sách chiến dịch công khai */
+router.get(
+  '/',
+  validate({ query: publicCampaignListQuerySchema }),
+  votingController.handleListPublicCampaigns,
+);
+router.get(
+  '/campaigns',
+  validate({ query: publicCampaignListQuerySchema }),
+  votingController.handleListPublicCampaigns,
+);
+
+/** GET /api/v1/public/votes/campaigns/:campaignId - Chi tiết chiến dịch */
+router.get('/campaigns/:campaignId', votingController.handleGetPublicCampaignDetail);
+
+/** GET /api/v1/public/votes/voted-status - Trạng thái đã bình chọn (theo campaignId) */
+router.get('/voted-status', votingController.handleGetVotedStatus);
+
+/** GET /api/v1/public/votes/leaderboard - Bảng xếp hạng dự án */
+router.get(
+  '/leaderboard',
+  validate({ query: publicLeaderboardQuerySchema }),
+  votingController.handleGetLeaderboard,
+);
+
+/** GET /api/v1/public/votes/:projectId/voted-status - Trạng thái đã bình chọn 1 dự án */
+router.get('/:projectId/voted-status', votingController.handleGetVotedStatus);
+
+/** GET /api/v1/public/votes/:projectId/summary - Tổng hợp kết quả bình chọn */
 router.get(
   '/:projectId/summary',
   votingLimiter,

@@ -1,14 +1,21 @@
 const crypto = require('node:crypto');
 const env = require('../config/env');
+const VotingCampaign = require('../models/VotingCampaign');
 const ProjectVote = require('../models/ProjectVote');
 const Project = require('../models/Project');
+const Competition = require('../models/Competition');
 const ApiError = require('../utils/apiError');
+const { buildPagination } = require('../utils/pagination');
+const { escapeRegex } = require('../utils/validation');
 const { logAuditAction } = require('../utils/audit');
 const { AUDIT_ACTIONS, AUDIT_ENTITIES } = require('../utils/constants');
-const { assertRequired, assertOptionalString } = require('../utils/validation');
+const { assertRequired, assertOptionalString, assertObjectId } = require('../utils/validation');
 
 /** Salt dùng để hash voterKey (tránh rainbow table) */
 const VOTER_KEY_SALT = env.voteHashSalt;
+const ALL_CATEGORY_LABEL = 'Tất cả hạng mục';
+
+const isObjectIdLike = (value) => typeof value === 'string' && /^[0-9a-fA-F]{24}$/.test(value);
 
 /** Hash chuỗi nhận diện người bình chọn (IP + User-Agent) */
 const hashVoterKey = (raw) =>
@@ -34,6 +41,34 @@ const resolveVoterKey = (req) => {
   return `anon:${hashVoterKey(`${resolveClientIp(req)}|${userAgent}`)}`;
 };
 
+const findCampaignForProject = async (projectId) =>
+  VotingCampaign.findOne({ projectIds: projectId, isPublic: true, status: { $ne: 'DRAFT' } }).lean();
+
+const assertCampaignVotable = (campaign, { now = new Date() } = {}) => {
+  if (!campaign) return;
+  if (campaign.status !== 'ACTIVE') {
+    throw ApiError.conflict('Cuộc bình chọn hiện không mở.', 'VOTING_CAMPAIGN_NOT_ACTIVE');
+  }
+  if (campaign.startAt && now < new Date(campaign.startAt)) {
+    throw ApiError.conflict('Cuộc bình chọn chưa bắt đầu.', 'VOTING_CAMPAIGN_NOT_STARTED');
+  }
+  if (campaign.endAt && now > new Date(campaign.endAt)) {
+    throw ApiError.conflict('Cuộc bình chọn đã kết thúc.', 'VOTING_CAMPAIGN_ENDED');
+  }
+};
+
+const assertWithinVoteLimit = async (campaign, voterKey) => {
+  const max = campaign?.maxVotesPerVoter;
+  if (!max || max <= 1) return;
+  const total = await ProjectVote.countDocuments({ voterKey, projectId: { $in: campaign.projectIds } });
+  if (total >= max) {
+    throw ApiError.conflict(
+      `Bạn đã sử dụng hết ${max} lượt bình chọn cho cuộc bình chọn này.`,
+      'VOTE_LIMIT_EXCEEDED',
+    );
+  }
+};
+
 /**
  * Ghi nhận 1 lượt bình chọn công khai.
  * Đã được bảo vệ bởi: reCAPTCHA v3 (middleware) + rate limit Redis (middleware).
@@ -46,6 +81,10 @@ const castVote = async ({ projectId, voterKey, option, comment, recaptchaScore, 
   if (!project) {
     throw ApiError.notFound('Không tìm thấy dự án', 'PROJECT_NOT_FOUND');
   }
+
+  const campaign = await findCampaignForProject(projectId);
+  assertCampaignVotable(campaign);
+  await assertWithinVoteLimit(campaign, voterKey);
 
   const normalizedOption = String(option).trim();
   const normalizedComment = assertOptionalString(comment, 'comment', 1000) ?? '';
@@ -155,6 +194,317 @@ const listVotes = async ({ projectId, page = 1, limit = 50 }) => {
   };
 };
 
+const generateSlug = (title) => {
+  const base = String(title || '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  const suffix = Math.random().toString(36).substring(2, 8);
+  return `${base}-${suffix}`;
+};
+
+const validateCampaignDates = (payload) => {
+  const start = payload.startAt;
+  const end = payload.endAt;
+  if (start && end && new Date(start).getTime() >= new Date(end).getTime()) {
+    throw ApiError.badRequest('"startAt" phải trước "endAt"', 'INVALID_DATE_RANGE');
+  }
+};
+
+const listAdminVotingCampaigns = async (query = {}) => {
+  const page = Number(query.page) || 1;
+  const limit = Number(query.limit) || 20;
+  const filter = {};
+
+  if (query.status) filter.status = query.status;
+  if (query.voteType) filter.voteType = query.voteType;
+  if (query.competitionId) filter.competitionId = query.competitionId;
+  if (query.isPublic !== undefined) filter.isPublic = query.isPublic === 'true' || query.isPublic === true;
+  if (query.keyword) {
+    const rx = new RegExp(escapeRegex(query.keyword), 'i');
+    filter.$or = [{ title: rx }, { slug: rx }];
+  }
+
+  const [items, total] = await Promise.all([
+    VotingCampaign.find(filter).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
+    VotingCampaign.countDocuments(filter),
+  ]);
+
+  return { items, pagination: buildPagination({ page, limit, total }) };
+};
+
+const createVotingCampaign = async (payload = {}, actor) => {
+  validateCampaignDates(payload);
+
+  const slug = payload.slug?.trim() || generateSlug(payload.title);
+  if (await VotingCampaign.exists({ slug })) {
+    throw ApiError.conflict('Slug đã tồn tại, vui lòng chọn slug khác', 'SLUG_EXISTS');
+  }
+
+  if (payload.competitionId) {
+    const comp = await Competition.findById(payload.competitionId);
+    if (!comp) throw ApiError.notFound('Không tìm thấy cuộc thi', 'COMPETITION_NOT_FOUND');
+  }
+
+  const campaign = await VotingCampaign.create({
+    ...payload,
+    slug,
+    createdBy: actor?._id ?? actor ?? null,
+    updatedBy: actor?._id ?? actor ?? null,
+  });
+
+  await logAuditAction({
+    actor,
+    action: 'CREATE_VOTING_CAMPAIGN',
+    targetEntity: AUDIT_ENTITIES.COMPETITIONS,
+    targetId: campaign._id,
+    newValues: { title: campaign.title, slug: campaign.slug, status: campaign.status },
+  });
+
+  return campaign;
+};
+
+const updateVotingCampaign = async (id, payload = {}, actor) => {
+  assertObjectId(id, 'id');
+  const existing = await VotingCampaign.findById(id);
+  if (!existing) throw ApiError.notFound('Không tìm thấy chiến dịch bình chọn', 'VOTING_CAMPAIGN_NOT_FOUND');
+
+  validateCampaignDates({ ...existing.toObject(), ...payload });
+
+  const allowed = [
+    'title', 'slug', 'description', 'competitionId', 'projectIds', 'voteType',
+    'startAt', 'endAt', 'maxVotesPerVoter', 'showRealtimeResults', 'isPublic',
+  ];
+  for (const field of allowed) {
+    if (payload[field] !== undefined) existing.set(field, payload[field]);
+  }
+  existing.updatedBy = actor?._id ?? actor ?? null;
+  await existing.save();
+
+  await logAuditAction({
+    actor,
+    action: 'UPDATE_VOTING_CAMPAIGN',
+    targetEntity: AUDIT_ENTITIES.COMPETITIONS,
+    targetId: existing._id,
+    oldValues: { title: existing.title, status: existing.status },
+    newValues: { title: existing.title, status: existing.status },
+  });
+
+  return existing;
+};
+
+const updateVotingCampaignStatus = async (id, { status, reason } = {}, actor) => {
+  assertObjectId(id, 'id');
+  const campaign = await VotingCampaign.findById(id);
+  if (!campaign) throw ApiError.notFound('Không tìm thấy chiến dịch bình chọn', 'VOTING_CAMPAIGN_NOT_FOUND');
+
+  if (campaign.status === 'CLOSED') {
+    throw ApiError.conflict('Không thể chuyển trạng thái chiến dịch đã đóng', 'VOTING_CAMPAIGN_CLOSED');
+  }
+
+  const previousStatus = campaign.status;
+  campaign.status = status;
+  campaign.updatedBy = actor?._id ?? actor ?? null;
+  await campaign.save();
+
+  await logAuditAction({
+    actor,
+    action: 'CHANGE_VOTING_CAMPAIGN_STATUS',
+    targetEntity: AUDIT_ENTITIES.COMPETITIONS,
+    targetId: campaign._id,
+    oldValues: { status: previousStatus },
+    newValues: { status },
+    reason,
+  });
+
+  return campaign;
+};
+
+const decorateProjectVoteCount = async (projects, { hideCounts = false } = {}) => {
+  const ids = projects.map((p) => p._id);
+  const counts = await ProjectVote.aggregate([
+    { $match: { projectId: { $in: ids } } },
+    { $group: { _id: '$projectId', count: { $sum: 1 } } },
+  ]);
+  const countMap = new Map(counts.map((c) => [String(c._id), c.count]));
+  return projects.map((p) => {
+    const obj = p.toObject ? p.toObject() : { ...p };
+    obj.voteCount = hideCounts ? null : countMap.get(String(p._id)) ?? 0;
+    return obj;
+  });
+};
+
+const listPublicCampaigns = async (query = {}) => {
+  const page = Number(query.page) || 1;
+  const limit = Math.min(100, Number(query.limit) || 20);
+
+  const filter = { isPublic: true, status: { $ne: 'DRAFT' } };
+  if (query.status) filter.status = query.status;
+  if (query.voteType) filter.voteType = query.voteType;
+
+  const [campaigns, total] = await Promise.all([
+    VotingCampaign.find(filter).sort({ startAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
+    VotingCampaign.countDocuments(filter),
+  ]);
+
+  const decorated = await Promise.all(
+    campaigns.map(async (campaign) => {
+      const projects = await Project.find({ _id: { $in: campaign.projectIds } })
+        .select('title name code category field')
+        .lean();
+      const projectCount = projects.length;
+      const voteCount = await ProjectVote.countDocuments({ projectId: { $in: campaign.projectIds } });
+      return {
+        id: String(campaign._id),
+        name: campaign.title,
+        description: campaign.description,
+        status: campaign.status,
+        slug: campaign.slug,
+        competitionId: campaign.competitionId ? String(campaign.competitionId) : null,
+        startDate: campaign.startAt,
+        endDate: campaign.endAt,
+        projects: projects.map((p) => ({ id: String(p._id), voteCount: 0 })),
+        projectCount,
+        totalVotes: voteCount,
+      };
+    }),
+  );
+
+  return { items: decorated, pagination: buildPagination({ page, limit, total }) };
+};
+
+const findPublicCampaignOrThrow = async (campaignIdOrCompId) => {
+  const or = [{ slug: String(campaignIdOrCompId) }];
+  if (isObjectIdLike(String(campaignIdOrCompId))) {
+    or.unshift({ _id: campaignIdOrCompId }, { competitionId: campaignIdOrCompId });
+  }
+  const campaign = await VotingCampaign.findOne({ isPublic: true, status: { $ne: 'DRAFT' }, $or: or }).lean();
+  if (!campaign) {
+    throw ApiError.notFound('Không tìm thấy cuộc bình chọn', 'VOTING_CAMPAIGN_NOT_FOUND');
+  }
+  return campaign;
+};
+
+const getPublicCampaignDetail = async (campaignIdOrCompId, { category, keyword } = {}) => {
+  const campaign = await findPublicCampaignOrThrow(campaignIdOrCompId);
+
+  const projectFilter = { _id: { $in: campaign.projectIds } };
+  if (keyword) {
+    const rx = new RegExp(escapeRegex(String(keyword)), 'i');
+    projectFilter.$or = [{ title: rx }, { name: rx }, { code: rx }, { category: rx }];
+  }
+
+  const projects = await Project.find(projectFilter)
+    .select('title name code category field leaderInfo faculty')
+    .lean();
+
+  const hideCounts = campaign.showRealtimeResults === false && campaign.status !== 'CLOSED';
+  let decorated = await decorateProjectVoteCount(projects, { hideCounts });
+
+  if (category && category !== ALL_CATEGORY_LABEL) {
+    decorated = decorated.filter((p) => p.category === category || p.field === category);
+  }
+
+  const categories = [...new Set(decorated.map((p) => p.category || p.field).filter(Boolean))];
+
+  return {
+    id: String(campaign._id),
+    name: campaign.title,
+    description: campaign.description,
+    status: campaign.status,
+    slug: campaign.slug,
+    competitionId: campaign.competitionId ? String(campaign.competitionId) : null,
+    startDate: campaign.startAt,
+    endDate: campaign.endAt,
+    categories,
+    projects: decorated.map((p) => ({
+      id: String(p._id),
+      code: p.code,
+      title: p.title || p.name,
+      category: p.category || p.field,
+      leader: p.leaderInfo?.fullName || '',
+      voteCount: p.voteCount,
+    })),
+  };
+};
+
+const resolveVoterKeyFromReq = (req) => {
+  const header = req?.headers?.authorization || '';
+  if (header.startsWith('Bearer ')) {
+    try {
+      const tokenService = require('./tokenService');
+      const payload = tokenService.verifyAccessToken(header.slice(7));
+      if (payload?.sub) return `user:${payload.sub}`;
+    } catch {
+      // fall through to anon key
+    }
+  }
+  return resolveVoterKey(req);
+};
+
+const getVotedStatus = async (req, { campaignId, projectId } = {}) => {
+  const voterKey = resolveVoterKeyFromReq(req);
+
+  const filter = { voterKey };
+  if (projectId) filter.projectId = projectId;
+  else if (campaignId) {
+    const campaign = await findPublicCampaignOrThrow(campaignId);
+    filter.projectId = { $in: campaign.projectIds };
+  } else {
+    return { votedProjectIds: [], hasVoted: false };
+  }
+
+  const votes = await ProjectVote.find(filter).select('projectId').lean();
+  const votedProjectIds = [...new Set(votes.map((v) => String(v.projectId)))];
+  return { votedProjectIds, hasVoted: votedProjectIds.length > 0 };
+};
+
+const getPublicLeaderboard = async ({ campaignId, competitionId, limit = 20 } = {}) => {
+  let campaign = null;
+  if (campaignId) campaign = await findPublicCampaignOrThrow(campaignId);
+  else if (competitionId) campaign = await findPublicCampaignOrThrow(competitionId);
+
+  const topLimit = Math.min(100, Number(limit) || 20);
+
+  let projectIds;
+  if (campaign) {
+    projectIds = campaign.projectIds;
+  } else {
+    const projects = await Project.find({}).select('_id').limit(500).lean();
+    projectIds = projects.map((p) => p._id);
+  }
+
+  const hideCounts = campaign
+    ? campaign.showRealtimeResults === false && campaign.status !== 'CLOSED'
+    : false;
+
+  const grouped = await ProjectVote.aggregate([
+    { $match: { projectId: { $in: projectIds } } },
+    { $group: { _id: '$projectId', voteCount: { $sum: 1 } } },
+    { $sort: { voteCount: -1 } },
+    { $limit: topLimit },
+  ]);
+
+  const projects = await Project.find({ _id: { $in: grouped.map((g) => g._id) } })
+    .select('title name code category field leaderInfo')
+    .lean();
+  const projectMap = new Map(projects.map((p) => [String(p._id), p]));
+
+  return grouped.map((g, idx) => {
+    const p = projectMap.get(String(g._id));
+    return {
+      rank: idx + 1,
+      projectId: String(g._id),
+      code: p?.code,
+      title: p?.title || p?.name,
+      category: p?.category || p?.field,
+      leader: p?.leaderInfo?.fullName || '',
+      voteCount: hideCounts ? null : g.voteCount,
+    };
+  });
+};
+
 module.exports = {
   castVote,
   getVoteSummary,
@@ -162,4 +512,12 @@ module.exports = {
   resolveVoterKey,
   resolveIpHash,
   hashVoterKey,
+  listAdminVotingCampaigns,
+  createVotingCampaign,
+  updateVotingCampaign,
+  updateVotingCampaignStatus,
+  listPublicCampaigns,
+  getPublicCampaignDetail,
+  getVotedStatus,
+  getPublicLeaderboard,
 };
