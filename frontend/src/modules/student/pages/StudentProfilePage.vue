@@ -75,6 +75,7 @@ const profileData = ref({
   className: '',
   faculty: '',
   email: '',
+  avatarUrl: authStore.user?.avatarUrl || '',
   bio: '',
   skills: [],
   phone: '',
@@ -95,6 +96,11 @@ function handleProfileUpdated(updatedData) {
   profileData.value = {
     ...profileData.value,
     ...updatedData,
+    avatarUrl:
+      updatedData?.avatarUrl ||
+      profileData.value.avatarUrl ||
+      authStore.user?.avatarUrl ||
+      '',
   };
 }
 
@@ -123,6 +129,8 @@ onMounted(async () => {
       profileData.value = {
         ...profileData.value,
         ...profileRes.data.profile,
+        // Ưu tiên avatarUrl trong hồ sơ, fallback về avatarUrl của tài khoản đăng nhập (User)
+        avatarUrl: profileRes.data.profile.avatarUrl || authStore.user?.avatarUrl || '',
       };
     } else {
       profileError.value = 'Hệ thống chưa trả về dữ liệu hồ sơ sinh viên.';

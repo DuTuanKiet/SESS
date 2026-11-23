@@ -81,6 +81,10 @@
             </div>
           </div>
 
+          <router-link to="/voting" class="nav-link" active-class="is-active">
+            Bình chọn
+          </router-link>
+
           <div class="nav-drop group relative">
             <button
               type="button"
@@ -169,7 +173,17 @@
                 aria-haspopup="menu"
                 @click.stop="isProfileOpen = !isProfileOpen"
               >
-                <span class="avatar-ring">{{ initials }}</span>
+                <span class="avatar-ring">
+                  <img
+                    v-if="avatarUrl && !hasAvatarError"
+                    :src="avatarUrl"
+                    :alt="displayName"
+                    referrerpolicy="no-referrer"
+                    class="h-full w-full object-cover"
+                    @error="handleAvatarError"
+                  />
+                  <template v-else>{{ initials }}</template>
+                </span>
                 <span class="min-w-0 text-left">
                   <span class="block max-w-[116px] truncate text-[12px] font-semibold leading-tight text-slate-50">
                     {{ displayName }}
@@ -265,6 +279,9 @@
                 <router-link to="/criteria" class="m-link m-sub" active-class="m-link-active" @click="closeAll">
                   Tiêu chí đánh giá
                 </router-link>
+                <router-link to="/voting" class="m-link" active-class="m-link-active" @click="closeAll">
+                  Bình chọn
+                </router-link>
                 <router-link to="/news" class="m-link" active-class="m-link-active" @click="closeAll">
                   Tin tức &amp; Sự kiện
                 </router-link>
@@ -288,8 +305,25 @@
                 </p>
                 <template v-if="isAuthenticated && user">
                   <div class="mb-3 rounded-2xl border border-white/10 bg-white/[0.03] p-3">
-                    <p class="truncate text-sm font-semibold text-slate-100">{{ displayName }}</p>
-                    <p class="truncate text-[11px] text-slate-400">{{ user?.email || '' }}</p>
+                    <div class="flex items-center gap-3">
+                      <span
+                        class="inline-flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/15 bg-slate-800 text-xs font-bold text-slate-200"
+                      >
+                        <img
+                          v-if="avatarUrl && !hasAvatarError"
+                          :src="avatarUrl"
+                          :alt="displayName"
+                          referrerpolicy="no-referrer"
+                          class="h-full w-full object-cover"
+                          @error="handleAvatarError"
+                        />
+                        <template v-else>{{ initials }}</template>
+                      </span>
+                      <div class="min-w-0 flex-1">
+                        <p class="truncate text-sm font-semibold text-slate-100">{{ displayName }}</p>
+                        <p class="truncate text-[11px] text-slate-400">{{ user?.email || '' }}</p>
+                      </div>
+                    </div>
                     <span
                       class="mt-2 inline-flex rounded-full border border-cyan-300/20 bg-cyan-400/10 px-2 py-0.5 text-[10px] font-semibold text-cyan-100"
                     >
@@ -329,7 +363,7 @@
  * Thanh điều hướng riêng cho Không gian Sinh viên (StudentLayout).
  * Tái sử dụng NotificationDropdown dùng chung và giữ tách biệt lối tắt của sinh viên khỏi Public Navbar.
  */
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 import { ChevronDown, LogOut, Menu, Search, User, X } from 'lucide-vue-next';
 import { useAuthStore } from '@/stores/authStore';
@@ -424,6 +458,17 @@ const displayName = computed(
   () => user.value?.fullName || user.value?.name || user.value?.email || 'Sinh viên',
 );
 const studentSubtitle = computed(() => user.value?.studentId || 'Sinh viên CTUT');
+const avatarUrl = computed(() => String(user.value?.avatarUrl || '').trim());
+const hasAvatarError = ref(false);
+
+watch(avatarUrl, () => {
+  hasAvatarError.value = false;
+});
+
+function handleAvatarError() {
+  hasAvatarError.value = true;
+}
+
 const initials = computed(() => {
   const parts = String(displayName.value).trim().split(/\s+/).filter(Boolean);
   return parts.slice(-2).map((p) => p[0]?.toUpperCase() || '').join('') || 'SV';
@@ -731,6 +776,7 @@ const handleLogout = async () => {
   height: 28px;
   width: 28px;
   border-radius: 9999px;
+  overflow: hidden;
   font-size: 10px;
   font-weight: 700;
   color: #e2e8f0;

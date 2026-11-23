@@ -30,6 +30,8 @@
             </div>
           </div>
 
+          <router-link to="/voting" class="nav-link whitespace-nowrap" active-class="is-active">Bình chọn</router-link>
+
           <div class="nav-drop group relative">
             <button type="button" class="nav-link inline-flex items-center gap-1" @mouseenter="openDrop='news'" @mouseleave="openDrop=null" @focus="openDrop='news'">
               <span>Tin tức</span><ChevronDown class="h-3.5 w-3.5 opacity-70 transition duration-300 group-hover:rotate-180 group-focus-within:rotate-180" />
@@ -116,6 +118,7 @@
                 <router-link to="/competitions" class="m-link" @click="closeAll">Cuộc thi</router-link>
                 <router-link to="/rules" class="m-link m-sub" @click="closeAll">Thể lệ cuộc thi</router-link>
                 <router-link to="/criteria" class="m-link m-sub" @click="closeAll">Tiêu chí đánh giá</router-link>
+                <router-link to="/voting" class="m-link" @click="closeAll">Bình chọn</router-link>
                 <router-link to="/news" class="m-link" @click="closeAll">Tin tức &amp; Sự kiện</router-link>
                 <router-link to="/contact" class="m-link m-sub" @click="closeAll">Liên hệ</router-link>
                 <router-link v-if="isAuthenticated && userRole === 'student'" to="/student/projects" class="m-link" @click="closeAll">Dự án của tôi</router-link>
