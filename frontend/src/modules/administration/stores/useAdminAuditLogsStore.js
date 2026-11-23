@@ -1,37 +1,21 @@
 import { computed, reactive, ref, watch } from 'vue';
 import { defineStore } from 'pinia';
 import { adminService } from '@/modules/administration/services/adminService';
-import { useAuthStore } from '@/stores/authStore';
 import { useToastStore } from '@/stores/toast';
-import { AUDIT_ACTION_META, AUDIT_ENTITY_OPTIONS } from '@/modules/administration/constants/adminConstants';
-import { useAdminCatalogsStore } from '@/modules/administration/stores/useAdminCatalogsStore';
-import { useAdminJudgingStore } from '@/modules/administration/stores/useAdminJudgingStore';
-import { useAdminProjectsStore } from '@/modules/administration/stores/useAdminProjectsStore';
-import { useAdminUsersStore } from '@/modules/administration/stores/useAdminUsersStore';
+import { AUDIT_ACTION_META } from '@/modules/administration/constants/adminConstants';
 import {
-  DEFAULT_AUDIT_ACTOR,
-  buildAuditCsvContent,
   computeAuditStats,
   filterAuditLogs,
-  mergeAuditLogs,
 } from '@/modules/administration/utils/auditLogHelpers';
-import {
-  formatProjectTimestamp,
-  slicePaginatedItems,
-} from '@/modules/administration/utils/projectManagementHelpers';
+import { slicePaginatedItems } from '@/modules/administration/utils/projectManagementHelpers';
 
 /**
- * Pinia store quản lý Nhật ký kiểm toán (khởi tạo rỗng, sẵn sàng kết nối BE).
- * Gộp read-only các log mới phát sinh trong phiên từ các store admin khác.
+ * Pinia store quản lý Nhật ký kiểm toán (khởi tạo rỗng, chỉ đọc từ BE).
  */
 export const useAdminAuditLogsStore = defineStore('adminAuditLogs', () => {
-  const authStore = useAuthStore();
   const toastStore = useToastStore();
 
-const isLiveApiEnabled = ref(true);
-const liveLogs = ref([]);
-const localLogs = ref([]);
-let localSequence = 0;
+  const liveLogs = ref([]);
 
 const filters = reactive({
   keyword: '',
@@ -62,33 +46,7 @@ watch(filters, () => {
   pagination.page = 1;
 });
 
-// Lazy resolve trong computed để tránh vòng lặp khởi tạo Pinia giữa các store quản trị
-function resolveExternalAuditBatches() {
-  const projectsStore = useAdminProjectsStore();
-  const catalogsStore = useAdminCatalogsStore();
-  const judgingStore = useAdminJudgingStore();
-  const usersStore = useAdminUsersStore();
-
-  return [
-    { logs: projectsStore.localAuditLogs || [] },
-    { logs: catalogsStore.localAuditLogs || [] },
-    { logs: judgingStore.auditLogs || [] },
-    { logs: usersStore.auditLogs || [] },
-  ];
-}
-
-const currentActor = computed(() => ({
-  actorEmail: authStore.user?.email || DEFAULT_AUDIT_ACTOR.actorEmail,
-  actorRole: String(authStore.user?.role || DEFAULT_AUDIT_ACTOR.actorRole).toUpperCase(),
-  ipAddress: DEFAULT_AUDIT_ACTOR.ipAddress,
-}));
-
-const allLogs = computed(() => {
-  if (isLiveApiEnabled.value) {
-    return liveLogs.value;
-  }
-  return mergeAuditLogs(localLogs.value, resolveExternalAuditBatches(), currentActor.value);
-});
+const allLogs = computed(() => liveLogs.value);
 
 const kpiStats = computed(() => computeAuditStats(allLogs.value, AUDIT_ACTION_META));
 
@@ -149,13 +107,6 @@ const emailLogsPaginated = computed(() =>
   }
 
   async function loadAuditLogs({ silent = false } = {}) {
-    if (!isLiveApiEnabled.value) {
-      if (!silent) {
-        toastStore.add({ type: 'info', message: 'Đang dùng dữ liệu cục bộ.' });
-      }
-      return;
-    }
-
     isLoading.value = true;
     try {
       const res = await adminService.getAuditLogs({
@@ -183,12 +134,6 @@ const emailLogsPaginated = computed(() =>
   }
 
   async function downloadAuditCsv() {
-    if (!isLiveApiEnabled.value) {
-      // Fallback to local CSV export
-      exportCsv();
-      return;
-    }
-
     isExporting.value = true;
     try {
       const res = await adminService.exportAuditLogs({
@@ -223,13 +168,6 @@ const emailLogsPaginated = computed(() =>
   }
 
   async function fetchEmailLogs({ silent = false } = {}) {
-    if (!isLiveApiEnabled.value) {
-      if (!silent) {
-        toastStore.add({ type: 'info', message: 'Không có kết nối API thật cho nhật ký email.' });
-      }
-      return;
-    }
-
     isLoadingEmailLogs.value = true;
     try {
       const res = await adminService.getEmailLogs({
@@ -252,55 +190,7 @@ const emailLogsPaginated = computed(() =>
     }
   }
 
-  function appendAuditLog({
-    action,
-    targetEntity = '',
-    targetId = '',
-    summary = '',
-    oldValues = null,
-    newValues = null,
-  } = {}) {
-    localSequence += 1;
-    const entry = {
-      id: `al-${Date.now()}-${localSequence}`,
-      timestamp: formatProjectTimestamp(new Date()),
-      isToday: true,
-      actorEmail: currentActor.value.actorEmail,
-      actorRole: currentActor.value.actorRole,
-      ipAddress: currentActor.value.ipAddress,
-      action: String(action || 'SYSTEM_EVENT'),
-      targetEntity: String(targetEntity || ''),
-      targetId: String(targetId || '—'),
-      summary: String(summary || ''),
-      oldValues,
-      newValues,
-    };
-
-    localLogs.value.unshift(entry);
-    pagination.page = 1;
-    return entry;
-  }
-
-  function exportCsv() {
-    const csv = buildAuditCsvContent(filteredLogs.value);
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'sess-audit-logs.csv';
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
-
-    toastStore.add({
-      type: 'success',
-      message: 'Đã tải xuống tệp nhật ký kiểm toán CSV.',
-    });
-  }
-
   return {
-    isLiveApiEnabled,
     isLoading,
     isExporting,
     isLoadingEmailLogs,
@@ -320,10 +210,8 @@ const emailLogsPaginated = computed(() =>
     setPageSize,
     setEmailPage,
     setEmailPageSize,
-    appendAuditLog,
     loadAuditLogs,
     downloadAuditCsv,
     fetchEmailLogs,
-    exportCsv,
   };
 });

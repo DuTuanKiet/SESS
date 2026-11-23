@@ -49,7 +49,6 @@ export const useAdminJudgingStore = defineStore('adminJudging', () => {
   const auditLogs = ref(initialState.auditLogs);
 
   const appeals = ref([]);
-  const isLiveApiEnabled = ref(true);
   const isLoading = ref(false);
   const apiError = ref(null);
   const roundResults = ref(null);
@@ -319,7 +318,6 @@ export const useAdminJudgingStore = defineStore('adminJudging', () => {
   }
 
   async function loadJudgingData() {
-    if (!isLiveApiEnabled.value) return;
     isLoading.value = true;
     apiError.value = null;
     try {
@@ -653,7 +651,6 @@ export const useAdminJudgingStore = defineStore('adminJudging', () => {
     overrides,
     appeals,
     auditLogs,
-    isLiveApiEnabled,
     isLoading,
     apiError,
     roundResults,

@@ -2,8 +2,6 @@ import { computed, reactive, ref, watch } from 'vue';
 import { defineStore } from 'pinia';
 import { useToastStore } from '@/stores/toast';
 import { adminService } from '@/modules/administration/services/adminService';
-import { REWARD_CLAIM_STATUS } from '@/modules/administration/constants/adminConstants';
-import { useAdminAuditLogsStore } from '@/modules/administration/stores/useAdminAuditLogsStore';
 import { useAdminCompetitionsStore } from '@/modules/administration/stores/useAdminCompetitionsStore';
 import { useAdminProjectsStore } from '@/modules/administration/stores/useAdminProjectsStore';
 import {
@@ -22,8 +20,6 @@ const VALID_AWARDS_TABS = new Set(['awards-claims', 'awards-votes', 'awards-news
 
 function createEmptyAwardsNewsState() {
   return {
-    competitions: [],
-    projects: [],
     rewardClaims: [],
     votingCampaigns: [],
     newsItems: [],
@@ -36,7 +32,6 @@ function createEmptyAwardsNewsState() {
 export const useAdminAwardsNewsStore = defineStore('adminAwardsNews', () => {
   const toastStore = useToastStore();
 
-  const isLiveApiEnabled = ref(true);
   const rawState = ref(createEmptyAwardsNewsState());
   const isSubmitting = ref(false);
 
@@ -88,19 +83,15 @@ export const useAdminAwardsNewsStore = defineStore('adminAwardsNews', () => {
     toastStore.add({ message, type });
   }
 
-  function recordAudit(entry) {
-    useAdminAuditLogsStore().appendAuditLog(entry);
-  }
-
-  // Đọc danh sách cuộc thi & dự án theo phiên từ store tương ứng (fallback về snapshot mock nếu cần)
+  // Đọc danh sách cuộc thi & dự án trực tiếp từ store tương ứng
   const competitionOptions = computed(() => {
     const storeList = useAdminCompetitionsStore().competitions;
-    return storeList?.length ? storeList : rawState.value.competitions || [];
+    return Array.isArray(storeList) ? storeList : [];
   });
 
   const projectsLookup = computed(() => {
     const storeList = useAdminProjectsStore().projects;
-    return storeList?.length ? storeList : rawState.value.projects || [];
+    return Array.isArray(storeList) ? storeList : [];
   });
 
   const rewardClaims = computed(() => rawState.value.rewardClaims || []);
@@ -412,15 +403,6 @@ export const useAdminAwardsNewsStore = defineStore('adminAwardsNews', () => {
       target.status = String(status || target.status);
       target.note = String(note ?? '').trim();
 
-      recordAudit({
-        action: 'REWARD_REVIEW',
-        targetEntity: 'RewardClaims',
-        targetId: target.projectCode,
-        summary: `Cập nhật hồ sơ nhận giải ${target.projectCode} sang ${REWARD_CLAIM_STATUS[target.status]?.label || target.status}`,
-        oldValues: { status: target.status },
-        newValues: { status: target.status, note: target.note },
-      });
-
       notify(`Đã cập nhật hồ sơ nhận giải ${target.projectCode}.`);
       await loadRewardClaims({ silent: true });
       return true;
@@ -437,7 +419,6 @@ export const useAdminAwardsNewsStore = defineStore('adminAwardsNews', () => {
     if (!campaign) return false;
 
     const oldPublic = campaign.isPublic;
-    const oldStatus = campaign.status;
     const nextIsPublic = !campaign.isPublic;
 
     isSubmitting.value = true;
@@ -450,15 +431,6 @@ export const useAdminAwardsNewsStore = defineStore('adminAwardsNews', () => {
       }
       campaign.isPublic = nextIsPublic;
       campaign.status = nextIsPublic ? 'ACTIVE' : 'CLOSED';
-
-      recordAudit({
-        action: 'COMPETITION_UPDATE',
-        targetEntity: 'VotingCampaigns',
-        targetId: campaign.id,
-        summary: `${campaign.isPublic ? 'Công khai' : 'Đóng bình chọn'} cuộc bình chọn «${campaign.title}»`,
-        oldValues: { isPublic: oldPublic, status: oldStatus },
-        newValues: { isPublic: campaign.isPublic, status: campaign.status },
-      });
 
       notify(
         campaign.isPublic
@@ -533,25 +505,9 @@ export const useAdminAwardsNewsStore = defineStore('adminAwardsNews', () => {
         if (apiStatus) {
           await adminService.updateVotingCampaignStatus(campaignId, { status: apiStatus });
         }
-        recordAudit({
-          action: 'COMPETITION_UPDATE',
-          targetEntity: 'VotingCampaigns',
-          targetId: campaignId,
-          summary: `Cập nhật cuộc bình chọn «${title}»`,
-          oldValues: null,
-          newValues: { title, isPublic, projectCount: projectIds.length },
-        });
         notify(`Đã lưu cập nhật cuộc bình chọn «${title}».`);
       } else {
         await adminService.createVotingCampaign({ ...apiPayload, status: apiStatus });
-        recordAudit({
-          action: 'COMPETITION_CREATE',
-          targetEntity: 'VotingCampaigns',
-          targetId: title.slice(0, 36),
-          summary: `Tạo mới cuộc bình chọn «${title}»`,
-          oldValues: null,
-          newValues: { title, isPublic, projectCount: projectIds.length },
-        });
         notify(`Đã tạo thành công cuộc bình chọn «${title}».`);
       }
       await loadVotingCampaigns({ silent: true });
@@ -599,24 +555,8 @@ export const useAdminAwardsNewsStore = defineStore('adminAwardsNews', () => {
     try {
       if (newsId) {
         await adminService.updateNews(newsId, apiPayload);
-        recordAudit({
-          action: 'NEWS_PUBLISH',
-          targetEntity: 'News',
-          targetId: title.slice(0, 36),
-          summary: `Cập nhật bản tin «${title}»`,
-          oldValues: null,
-          newValues: { category: apiPayload.category, status: payload.status },
-        });
       } else {
         await adminService.createNews(apiPayload);
-        recordAudit({
-          action: 'NEWS_PUBLISH',
-          targetEntity: 'News',
-          targetId: title.slice(0, 36),
-          summary: `Đăng bản tin «${title}»`,
-          oldValues: null,
-          newValues: { category: apiPayload.category, status: payload.status },
-        });
       }
       await loadNews({ silent: true });
       notify(`Đã lưu bản tin «${title}».`);
@@ -636,14 +576,6 @@ export const useAdminAwardsNewsStore = defineStore('adminAwardsNews', () => {
     isSubmitting.value = true;
     try {
       await adminService.deleteNews(newsId);
-      recordAudit({
-        action: 'NEWS_PUBLISH',
-        targetEntity: 'News',
-        targetId: target.title.slice(0, 36),
-        summary: `Xóa bản tin «${target.title}»`,
-        oldValues: { title: target.title },
-        newValues: null,
-      });
       await loadNews({ silent: true });
       notify(`Đã xóa bản tin «${target.title}».`);
       return true;
@@ -665,7 +597,6 @@ export const useAdminAwardsNewsStore = defineStore('adminAwardsNews', () => {
   }
 
   return {
-    isLiveApiEnabled,
     isSubmitting,
     activeTab,
     selectedCampaignId,
