@@ -90,6 +90,10 @@ export const adminService = {
   listCatalogCategories: (params = {}) => request({ method: 'GET', url: '/admin/catalogs/project-categories', params }),
   listCatalogEvidenceTypes: (params = {}) => request({ method: 'GET', url: '/admin/catalogs/evidence-types', params }),
   listCatalogFaculties: (params = {}) => request({ method: 'GET', url: '/admin/catalogs/faculties', params }),
+  createCatalogItem: (type, payload) => request({ method: 'POST', url: `/admin/catalogs/${type}`, data: payload }),
+  updateCatalogItem: (type, id, payload) => request({ method: 'PUT', url: `/admin/catalogs/${type}/${id}`, data: payload }),
+  toggleCatalogItemStatus: (type, id, payload) => request({ method: 'PATCH', url: `/admin/catalogs/${type}/${id}`, data: payload }),
+  deleteCatalogItem: (type, id) => request({ method: 'DELETE', url: `/admin/catalogs/${type}/${id}` }),
 
   // Rubrics
   listRubrics: (params = {}) => request({ method: 'GET', url: '/evaluation-rubrics', params }),
