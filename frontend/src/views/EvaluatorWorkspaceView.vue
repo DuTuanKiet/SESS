@@ -4,7 +4,8 @@ import { useRoute, useRouter } from 'vue-router';
 import { useToastStore } from '@/stores/toast';
 import { useEvaluatorStore } from '@/stores/evaluatorStore';
 import { evaluatorService } from '@/services/evaluatorService';
-import { ArrowLeft, Clock, AlertCircle, FileText, Info } from 'lucide-vue-next';
+import userService from '@/services/userService';
+import { ArrowLeft, Clock, AlertCircle, FileText, Info, ShieldCheck } from 'lucide-vue-next';
 import ProjectInfoCard from '@/components/evaluator/ProjectInfoCard.vue';
 import RubricScoreTable from '@/components/evaluator/RubricScoreTable.vue';
 import ActionButtonBar from '@/components/evaluator/ActionButtonBar.vue';
@@ -20,6 +21,8 @@ const isLoading = ref(false);
 const confirmOpen = ref(false);
 const submitLoading = ref(false);
 const summaryLoading = ref(false);
+const ndaRequired = ref(false);
+const ndaLoading = ref(false);
 const scores = ref([]);
 const generalFeedback = ref('');
 const summary = ref(null);
@@ -116,10 +119,26 @@ async function loadWorkspace() {
   try {
     await evaluatorStore.fetchWorkspace(evaluationId.value);
     await loadSummary();
+    ndaRequired.value = false;
   } catch (e) {
+    if (e?.status === 403 || e?.response?.status === 403) ndaRequired.value = true;
     toastStore.add({ message: e?.message || 'Không tải được không gian chấm điểm.', type: 'error', duration: 5000 });
   } finally {
     isLoading.value = false;
+  }
+}
+
+async function acceptNda() {
+  ndaLoading.value = true;
+  try {
+    await userService.acceptNda({ version: 'v1' });
+    toastStore.add({ message: 'Đã xác nhận NDA. Đang tải lại không gian chấm điểm.', type: 'success', duration: 4000 });
+    ndaRequired.value = false;
+    await loadWorkspace();
+  } catch (e) {
+    toastStore.add({ message: e?.message || 'Xác nhận NDA thất bại.', type: 'error', duration: 5000 });
+  } finally {
+    ndaLoading.value = false;
   }
 }
 
@@ -196,6 +215,11 @@ watch(evaluationId, loadWorkspace);
 
     <div class="mx-auto max-w-[1440px]">
       <div v-if="loading" class="flex flex-col items-center justify-center rounded-2xl border border-slate-200/60 bg-white py-20 text-sm text-slate-500 shadow-sm"><Clock class="mb-2 h-6 w-6 animate-spin text-indigo-500" /><span>Đang tải không gian chấm điểm...</span></div>
+      <div v-else-if="ndaRequired" class="flex flex-col items-center justify-center rounded-2xl border border-amber-200/70 bg-amber-50/80 p-8 text-center text-sm text-amber-900 shadow-sm">
+        <ShieldCheck class="mb-3 h-8 w-8 text-amber-600" />
+        <p class="font-semibold">Bạn cần ký cam kết bảo mật (NDA) trước khi chấm điểm.</p>
+        <button type="button" :disabled="ndaLoading" class="mt-4 inline-flex items-center gap-2 rounded-xl bg-amber-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-amber-700 disabled:opacity-60" @click="acceptNda">{{ ndaLoading ? 'Đang xác nhận...' : 'Xác nhận NDA và tiếp tục' }}</button>
+      </div>
       <div v-else-if="storeError" role="alert" class="mb-6 flex items-start gap-3 rounded-2xl border border-red-200/70 bg-red-50/80 p-4 text-sm text-red-800"><AlertCircle class="mt-0.5 h-4 w-4 shrink-0 text-red-500" /><div><p class="font-semibold">Không thể tải dữ liệu phiếu chấm.</p><p>{{ storeError }}</p></div></div>
 
       <div v-else class="grid grid-cols-1 gap-6 lg:grid-cols-12">
