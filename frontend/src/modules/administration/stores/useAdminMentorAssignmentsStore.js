@@ -34,33 +34,45 @@ function sliceByPage(items, page, pageSize) {
 export const useAdminMentorAssignmentsStore = defineStore('adminMentorAssignments', () => {
   const toastStore = useToastStore();
 
-  const isLiveApiEnabled = ref(false);
+  const isLiveApiEnabled = ref(true);
   const rawState = ref(createEmptyMentorAssignmentsState());
   const liveUnassignedProjects = ref([]);
   const liveMentors = ref([]);
 
-  const isLoading = ref(false);
-  const isSubmitting = ref(false);
-  const isLoadingHistory = ref(false);
-  const errorMessage = ref('');
+const isLoading = ref(false);
+const isSubmitting = ref(false);
+const isLoadingHistory = ref(false);
+const isLoadingCancellation = ref(false);
+const isLoadingHonor = ref(false);
+const errorMessage = ref('');
 
-  const selectedProjectId = ref(null);
-  const availability = ref('all');
+const selectedProjectId = ref(null);
+const availability = ref('all');
 
-  const unassignedFilters = reactive({
-    keyword: '',
-    field: '',
-  });
+const unassignedFilters = reactive({
+  keyword: '',
+  field: '',
+});
 
-  const unassignedPagination = reactive({
-    page: 1,
-    pageSize: 5,
-  });
+const unassignedPagination = reactive({
+  page: 1,
+  pageSize: 5,
+});
 
-  const mentorsPagination = reactive({
-    page: 1,
-    pageSize: 5,
-  });
+const mentorsPagination = reactive({
+  page: 1,
+  pageSize: 5,
+});
+
+const cancellationPagination = reactive({
+  page: 1,
+  pageSize: 10,
+});
+
+const honorPagination = reactive({
+  page: 1,
+  pageSize: 10,
+});
 
   const projectsByCode = computed(() => {
     const map = new Map();
@@ -160,9 +172,27 @@ export const useAdminMentorAssignmentsStore = defineStore('adminMentorAssignment
     }
   );
 
-  function notify(message, type = 'success') {
-    toastStore.add({ message, type });
-  }
+function notify(message, type = 'success') {
+  toastStore.add({ message, type });
+}
+
+function setCancellationPage(nextPage) {
+  cancellationPagination.page = Math.max(1, Number(nextPage) || 1);
+}
+
+function setCancellationPageSize(nextSize) {
+  cancellationPagination.pageSize = Math.max(1, Number(nextSize) || 10);
+  cancellationPagination.page = 1;
+}
+
+function setHonorPage(nextPage) {
+  honorPagination.page = Math.max(1, Number(nextPage) || 1);
+}
+
+function setHonorPageSize(nextSize) {
+  honorPagination.pageSize = Math.max(1, Number(nextSize) || 10);
+  honorPagination.page = 1;
+}
 
   function setUnassignedFilter(key, value) {
     if (!(key in unassignedFilters)) return;
@@ -494,6 +524,135 @@ export const useAdminMentorAssignmentsStore = defineStore('adminMentorAssignment
     ];
   }
 
+  async function loadCancellationRequests({ silent = false } = {}) {
+    if (!isLiveApiEnabled.value) {
+      if (!silent) {
+        notify('Không có kết nối API thật cho đơn xin hủy phân công.', 'warning');
+      }
+      return [];
+    }
+
+    isLoadingCancellation.value = true;
+    errorMessage.value = '';
+    try {
+      const res = await adminService.listCancellationRequests({
+        page: cancellationPagination.page,
+        limit: cancellationPagination.pageSize,
+      });
+      const data = res?.data || res;
+      if (!silent) {
+        notify('Đã tải danh sách đơn xin hủy phân công.', 'success');
+      }
+      return data;
+    } catch (error) {
+      errorMessage.value = error?.message || 'Không thể tải danh sách đơn xin hủy phân công.';
+      notify(errorMessage.value, 'error');
+      return [];
+    } finally {
+      isLoadingCancellation.value = false;
+    }
+  }
+
+  async function reviewCancellationRequest(requestId, { status, reviewNote = '' }) {
+    if (!isLiveApiEnabled.value) {
+      notify('Không có kết nối API thật để duyệt đơn xin hủy.', 'warning');
+      return false;
+    }
+
+    isLoadingCancellation.value = true;
+    errorMessage.value = '';
+    try {
+      await adminService.reviewCancellationRequest(requestId, {
+        status: String(status).toUpperCase(),
+        reviewNote: String(reviewNote).trim(),
+      });
+      notify('Đã duyệt yêu cầu hủy phân công.', 'success');
+      return true;
+    } catch (error) {
+      errorMessage.value = error?.message || 'Không thể duyệt yêu cầu hủy phân công.';
+      notify(errorMessage.value, 'error');
+      return false;
+    } finally {
+      isLoadingCancellation.value = false;
+    }
+  }
+
+  async function loadHonorHistories({ silent = false } = {}) {
+    if (!isLiveApiEnabled.value) {
+      if (!silent) {
+        notify('Không có kết nối API thật cho lịch sử vinh danh.', 'warning');
+      }
+      return [];
+    }
+
+    isLoadingHonor.value = true;
+    errorMessage.value = '';
+    try {
+      const res = await adminService.listHonorHistories({
+        page: honorPagination.page,
+        limit: honorPagination.pageSize,
+      });
+      const data = res?.data || res;
+      if (!silent) {
+        notify('Đã tải lịch sử vinh danh cố vấn.', 'success');
+      }
+      return data;
+    } catch (error) {
+      errorMessage.value = error?.message || 'Không thể tải lịch sử vinh danh.';
+      notify(errorMessage.value, 'error');
+      return [];
+    } finally {
+      isLoadingHonor.value = false;
+    }
+  }
+
+  async function createHonorHistory({ mentorId, title, description = '', date }) {
+    if (!isLiveApiEnabled.value) {
+      notify('Không có kết nối API thật để tạo vinh danh.', 'warning');
+      return false;
+    }
+
+    isSubmitting.value = true;
+    errorMessage.value = '';
+    try {
+      await adminService.createHonorHistory({
+        mentorId,
+        title: String(title).trim(),
+        description: String(description).trim(),
+        date: date ? new Date(date).toISOString() : undefined,
+      });
+      notify('Đã tạo bản ghi vinh danh cố vấn.', 'success');
+      return true;
+    } catch (error) {
+      errorMessage.value = error?.message || 'Không thể tạo vinh danh cố vấn.';
+      notify(errorMessage.value, 'error');
+      return false;
+    } finally {
+      isSubmitting.value = false;
+    }
+  }
+
+  async function updateMentorStatus(mentorId, status) {
+    if (!isLiveApiEnabled.value) {
+      notify('Không có kết nối API thật để cập nhật trạng thái mentor.', 'warning');
+      return false;
+    }
+
+    isSubmitting.value = true;
+    errorMessage.value = '';
+    try {
+      await adminService.updateMentorStatus(mentorId, { status });
+      notify(`Đã cập nhật trạng thái mentor thành ${status}.`, 'success');
+      return true;
+    } catch (error) {
+      errorMessage.value = error?.message || 'Không thể cập nhật trạng thái mentor.';
+      notify(errorMessage.value, 'error');
+      return false;
+    } finally {
+      isSubmitting.value = false;
+    }
+  }
+
   function syncCatalogRename({ kind, oldName, newName } = {}) {
     if (!oldName || !newName || oldName === newName) return;
     const list = rawState.value.projects || [];
@@ -515,6 +674,8 @@ export const useAdminMentorAssignmentsStore = defineStore('adminMentorAssignment
     isLoading,
     isSubmitting,
     isLoadingHistory,
+    isLoadingCancellation,
+    isLoadingHonor,
     errorMessage,
     selectedProjectId,
     selectedProject,
@@ -523,6 +684,8 @@ export const useAdminMentorAssignmentsStore = defineStore('adminMentorAssignment
     hasUnassignedFilters,
     unassignedPagination,
     mentorsPagination,
+    cancellationPagination,
+    honorPagination,
     unassignedProjects,
     filteredUnassignedProjects,
     paginatedUnassignedProjects,
@@ -536,6 +699,10 @@ export const useAdminMentorAssignmentsStore = defineStore('adminMentorAssignment
     setAvailability,
     setMentorsPage,
     setMentorsPageSize,
+    setCancellationPage,
+    setCancellationPageSize,
+    setHonorPage,
+    setHonorPageSize,
     toggleSelectProject,
     clearSelectedProject,
     preselectProject,
@@ -544,6 +711,11 @@ export const useAdminMentorAssignmentsStore = defineStore('adminMentorAssignment
     assignMentor,
     reassignMentor,
     fetchProjectAssignmentHistory,
+    loadCancellationRequests,
+    reviewCancellationRequest,
+    loadHonorHistories,
+    createHonorHistory,
+    updateMentorStatus,
     syncCatalogRename,
   };
 });

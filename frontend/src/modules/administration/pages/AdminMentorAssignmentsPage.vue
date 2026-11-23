@@ -27,44 +27,95 @@
       {{ mentorStore.errorMessage }}
     </div>
 
-    <!-- Bố cục 2 cột: Dự án chờ phân công (trái) & Bảng cố vấn/chỉ tiêu (phải) -->
-    <div class="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
-      <div class="min-w-0 xl:col-span-5">
-        <AdminUnassignedProjectsPanel
-          :rows="mentorStore.paginatedUnassignedProjects"
-          :filtered-count="mentorStore.filteredUnassignedProjects.length"
-          :selected-project-id="mentorStore.selectedProjectId"
-          :filters="mentorStore.unassignedFilters"
-          :has-filters="mentorStore.hasUnassignedFilters"
-          :is-loading="mentorStore.isLoading"
-          :page="mentorStore.unassignedPagination.page"
-          :page-size="mentorStore.unassignedPagination.pageSize"
-          @update-filter="handleUnassignedFilterUpdate"
-          @reset-filters="mentorStore.resetUnassignedFilters()"
-          @toggle-select="mentorStore.toggleSelectProject"
-          @update:page="mentorStore.setUnassignedPage"
-          @update:page-size="mentorStore.setUnassignedPageSize"
-        />
-      </div>
+    <!-- Tab điều hướng các khu vực chức năng -->
+    <div
+      class="flex flex-wrap gap-2 border-b border-slate-200 px-1 pb-1"
+      role="tablist"
+      aria-label="Chức năng điều phối cố vấn"
+    >
+      <button
+        v-for="tab in tabs"
+        :key="tab.key"
+        type="button"
+        role="tab"
+        :aria-selected="activeTab === tab.key"
+        :class="[
+          'cursor-pointer whitespace-nowrap rounded-t-lg px-4 py-2 text-sm font-medium transition',
+          activeTab === tab.key
+            ? 'bg-white text-[#1E56D9] border-b-2 border-[#1E56D9] shadow-sm'
+            : 'text-slate-500 hover:text-slate-800 border-b-2 border-transparent',
+        ]"
+        @click="activeTab = tab.key"
+      >
+        {{ tab.label }}
+      </button>
+    </div>
 
-      <div class="min-w-0 xl:col-span-7">
-        <AdminMentorsQuotaTable
-          :rows="mentorStore.paginatedMentors"
-          :filtered-count="mentorStore.filteredMentors.length"
-          :availability="mentorStore.availability"
-          :selected-project="mentorStore.selectedProject"
-          :is-loading="mentorStore.isLoading"
-          :page="mentorStore.mentorsPagination.page"
-          :page-size="mentorStore.mentorsPagination.pageSize"
-          @update:availability="mentorStore.setAvailability"
-          @clear-selected-project="mentorStore.clearSelectedProject()"
-          @assign="openAssignModal"
-          @reassign="openReassignModal"
-          @view-history="openHistoryModal"
-          @update:page="mentorStore.setMentorsPage"
-          @update:page-size="mentorStore.setMentorsPageSize"
-        />
+    <!-- Nội dung theo tab đang chọn -->
+    <div v-if="activeTab === 'assignments'">
+      <!-- Bố cục 2 cột: Dự án chờ phân công (trái) & Bảng cố vấn/chỉ tiêu (phải) -->
+      <div class="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
+        <div class="min-w-0 xl:col-span-5">
+          <AdminUnassignedProjectsPanel
+            :rows="mentorStore.paginatedUnassignedProjects"
+            :filtered-count="mentorStore.filteredUnassignedProjects.length"
+            :selected-project-id="mentorStore.selectedProjectId"
+            :filters="mentorStore.unassignedFilters"
+            :has-filters="mentorStore.hasUnassignedFilters"
+            :is-loading="mentorStore.isLoading"
+            :page="mentorStore.unassignedPagination.page"
+            :page-size="mentorStore.unassignedPagination.pageSize"
+            @update-filter="handleUnassignedFilterUpdate"
+            @reset-filters="mentorStore.resetUnassignedFilters()"
+            @toggle-select="mentorStore.toggleSelectProject"
+            @update:page="mentorStore.setUnassignedPage"
+            @update:page-size="mentorStore.setUnassignedPageSize"
+          />
+        </div>
+
+        <div class="min-w-0 xl:col-span-7">
+          <AdminMentorsQuotaTable
+            :rows="mentorStore.paginatedMentors"
+            :filtered-count="mentorStore.filteredMentors.length"
+            :availability="mentorStore.availability"
+            :selected-project="mentorStore.selectedProject"
+            :is-loading="mentorStore.isLoading"
+            :page="mentorStore.mentorsPagination.page"
+            :page-size="mentorStore.mentorsPagination.pageSize"
+            @update:availability="mentorStore.setAvailability"
+            @clear-selected-project="mentorStore.clearSelectedProject()"
+            @assign="openAssignModal"
+            @reassign="openReassignModal"
+            @view-history="openHistoryModal"
+            @update:page="mentorStore.setMentorsPage"
+            @update:page-size="mentorStore.setMentorsPageSize"
+          />
+        </div>
       </div>
+    </div>
+
+    <div v-else-if="activeTab === 'cancellation'">
+      <AdminCancellationRequestsPanel
+        :is-loading="mentorStore.isLoadingCancellation"
+        :page="mentorStore.cancellationPagination.page"
+        :page-size="mentorStore.cancellationPagination.pageSize"
+        @update:page="mentorStore.setCancellationPage"
+        @update:page-size="mentorStore.setCancellationPageSize"
+        @review="handleReviewCancellation"
+        @load="loadCancellationRequests"
+      />
+    </div>
+
+    <div v-else-if="activeTab === 'honor'">
+      <AdminHonorHistoriesPanel
+        :is-loading="mentorStore.isLoadingHonor"
+        :page="mentorStore.honorPagination.page"
+        :page-size="mentorStore.honorPagination.pageSize"
+        @update:page="mentorStore.setHonorPage"
+        @update:page-size="mentorStore.setHonorPageSize"
+        @create="handleCreateHonor"
+        @load="loadHonorHistories"
+      />
     </div>
 
     <AdminAssignMentorModal
@@ -97,7 +148,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, watch } from 'vue';
+import { computed, onMounted, reactive, watch, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { useAdminMentorAssignmentsStore } from '@/modules/administration/stores/useAdminMentorAssignmentsStore';
 import AdminUnassignedProjectsPanel from '@/modules/administration/components/mentors/AdminUnassignedProjectsPanel.vue';
@@ -105,10 +156,20 @@ import AdminMentorsQuotaTable from '@/modules/administration/components/mentors/
 import AdminAssignMentorModal from '@/modules/administration/components/mentors/AdminAssignMentorModal.vue';
 import AdminReassignMentorModal from '@/modules/administration/components/mentors/AdminReassignMentorModal.vue';
 import AdminMentorHistoryModal from '@/modules/administration/components/mentors/AdminMentorHistoryModal.vue';
+import AdminCancellationRequestsPanel from '@/modules/administration/components/mentors/AdminCancellationRequestsPanel.vue';
+import AdminHonorHistoriesPanel from '@/modules/administration/components/mentors/AdminHonorHistoriesPanel.vue';
 
 // Trang điều phối cố vấn chuyển đổi từ StaticFE, điều phối dữ liệu qua Pinia store sẵn sàng cho Live API
 const route = useRoute();
 const mentorStore = useAdminMentorAssignmentsStore();
+
+const activeTab = ref('assignments');
+
+const tabs = [
+  { key: 'assignments', label: 'Phân công cố vấn' },
+  { key: 'cancellation', label: 'Đơn xin hủy phân công' },
+  { key: 'honor', label: 'Lịch sử vinh danh' },
+];
 
 const assignModal = reactive({
   isOpen: false,
@@ -189,6 +250,26 @@ function closeHistoryModal() {
   historyModal.isOpen = false;
   historyModal.project = null;
   historyModal.entries = [];
+}
+
+async function loadCancellationRequests() {
+  await mentorStore.loadCancellationRequests({ silent: true });
+}
+
+async function handleReviewCancellation({ requestId, status, reviewNote }) {
+  await mentorStore.reviewCancellationRequest(requestId, { status, reviewNote });
+  await loadCancellationRequests();
+}
+
+async function loadHonorHistories() {
+  await mentorStore.loadHonorHistories({ silent: true });
+}
+
+async function handleCreateHonor(payload) {
+  const isSuccess = await mentorStore.createHonorHistory(payload);
+  if (isSuccess) {
+    await loadHonorHistories();
+  }
 }
 
 watch(
