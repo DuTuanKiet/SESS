@@ -58,7 +58,7 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
     String(authStore.user?.id || authStore.user?._id || '')
   );
 
-  const isLiveApiEnabled = ref(false);
+  const isLiveApiEnabled = ref(true);
   const isLoading = ref(false);
   const isSubmitting = ref(false);
   const errorMessage = ref('');

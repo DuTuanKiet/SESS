@@ -174,6 +174,14 @@ defineProps({
     type: Number,
     default: 10,
   },
+  rows: {
+    type: Array,
+    default: () => [],
+  },
+  total: {
+    type: Number,
+    default: 0,
+  },
 });
 
 const emit = defineEmits(['update:page', 'update:pageSize', 'review', 'load']);
