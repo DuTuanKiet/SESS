@@ -7,13 +7,6 @@ import {
   EVIDENCE_SCOPE_META,
 } from '@/modules/administration/constants/adminConstants';
 
-function createEmptyCatalogsState() {
-  return {
-    projectCategories: [],
-    evidenceTypes: [],
-    faculties: [],
-  };
-}
 import {
   formatProjectTimestamp,
   slicePaginatedItems,
@@ -74,9 +67,10 @@ function normalizeFacultyFromApi(raw = {}) {
 export const useAdminCatalogsStore = defineStore('adminCatalogs', () => {
   const toastStore = useToastStore();
 
-  // Khởi tạo state rỗng chờ kết nối Backend
-  const isLiveApiEnabled = ref(true);
-  const rawState = ref(createEmptyCatalogsState());
+  // Khởi tạo state rỗng, luôn tải từ API thật
+  const projectCategories = ref([]);
+  const evidenceTypes = ref([]);
+  const faculties = ref([]);
 
   const isLoading = ref(false);
   const isSubmitting = ref(false);
@@ -123,10 +117,6 @@ export const useAdminCatalogsStore = defineStore('adminCatalogs', () => {
   function resolveMentorStore() {
     return useAdminMentorAssignmentsStore();
   }
-
-  const projectCategories = computed(() => rawState.value.projectCategories || []);
-  const evidenceTypes = computed(() => rawState.value.evidenceTypes || []);
-  const faculties = computed(() => rawState.value.faculties || []);
 
   const activeCategories = computed(() => projectCategories.value.filter((item) => item.isActive));
   const activeEvidenceTypes = computed(() => evidenceTypes.value.filter((item) => item.isActive));
@@ -385,7 +375,7 @@ export const useAdminCatalogsStore = defineStore('adminCatalogs', () => {
     const selectedSet = new Set(selectedCatIds || []);
     const allOtherIds = allCompetitions.map((c) => c.id).filter((id) => id !== compId);
 
-    rawState.value.projectCategories.forEach((cat) => {
+    projectCategories.value.forEach((cat) => {
       const isGlobal = !cat.competitionIds?.length && cat.isGlobal !== false;
       if (selectedSet.has(cat.id)) {
         if (isGlobal) return;
@@ -409,13 +399,13 @@ export const useAdminCatalogsStore = defineStore('adminCatalogs', () => {
     evidenceTypes: nextEvidences,
   } = {}) {
     if (Array.isArray(nextFaculties) && nextFaculties.length) {
-      rawState.value.faculties = nextFaculties;
+      faculties.value = nextFaculties;
     }
     if (Array.isArray(nextCategories) && nextCategories.length) {
-      rawState.value.projectCategories = nextCategories;
+      projectCategories.value = nextCategories;
     }
     if (Array.isArray(nextEvidences) && nextEvidences.length) {
-      rawState.value.evidenceTypes = nextEvidences;
+      evidenceTypes.value = nextEvidences;
     }
   }
 
@@ -423,8 +413,7 @@ export const useAdminCatalogsStore = defineStore('adminCatalogs', () => {
     isLoading.value = true;
     errorMessage.value = '';
     try {
-      if (isLiveApiEnabled.value) {
-        const [catsRes, evsRes, facsRes] = await Promise.allSettled([
+      const [catsRes, evsRes, facsRes] = await Promise.allSettled([
           adminService.listCatalogCategories({ limit: 500 }),
           adminService.listCatalogEvidenceTypes({ limit: 500 }),
           adminService.listCatalogFaculties({ limit: 500 }),
@@ -433,22 +422,21 @@ export const useAdminCatalogsStore = defineStore('adminCatalogs', () => {
         if (catsRes.status === 'fulfilled') {
           const items = extractItems(catsRes.value);
           if (items.length) {
-            rawState.value.projectCategories = items.map(normalizeCategoryFromApi);
+            projectCategories.value = items.map(normalizeCategoryFromApi);
           }
         }
         if (evsRes.status === 'fulfilled') {
           const items = extractItems(evsRes.value);
           if (items.length) {
-            rawState.value.evidenceTypes = items.map(normalizeEvidenceFromApi);
+            evidenceTypes.value = items.map(normalizeEvidenceFromApi);
           }
         }
         if (facsRes.status === 'fulfilled') {
           const items = extractItems(facsRes.value);
           if (items.length) {
-            rawState.value.faculties = items.map(normalizeFacultyFromApi);
+            faculties.value = items.map(normalizeFacultyFromApi);
           }
         }
-      }
       if (!silent) {
         notify('Đã đồng bộ danh mục dữ liệu từ hệ thống.', 'success');
       }
@@ -471,11 +459,11 @@ export const useAdminCatalogsStore = defineStore('adminCatalogs', () => {
     }
 
     const existing = categoryId
-      ? rawState.value.projectCategories.find((item) => item.id === categoryId)
+      ? projectCategories.value.find((item) => item.id === categoryId)
       : null;
 
     if (
-      rawState.value.projectCategories.some(
+      projectCategories.value.some(
         (item) => item.id !== (existing?.id || '') && item.code.toUpperCase() === code
       )
     ) {
@@ -492,57 +480,14 @@ export const useAdminCatalogsStore = defineStore('adminCatalogs', () => {
     isSubmitting.value = true;
     try {
       const apiPayload = { code, name, description, competitionIds, isGlobal };
-      if (isLiveApiEnabled.value) {
-        if (existing) {
+      if (existing) {
           const res = await adminService.updateCatalogItem('project-categories', existing.id, apiPayload);
           Object.assign(existing, normalizeCategoryFromApi(res?.data || res));
         } else {
           const res = await adminService.createCatalogItem('project-categories', apiPayload);
           const normalized = normalizeCategoryFromApi(res?.data || res);
-          rawState.value.projectCategories.unshift(normalized);
+          projectCategories.value.unshift(normalized);
           pagination.categories.page = 1;
-        }
-      } else {
-        if (existing) {
-          const oldName = existing.name;
-          const oldCode = existing.code;
-          existing.code = code;
-          existing.name = name;
-          existing.description = description;
-          existing.competitionIds = competitionIds;
-          existing.isGlobal = isGlobal;
-
-          if (oldName !== name) {
-            resolveProjectsStore().syncCatalogRename({ kind: 'category', oldName, newName: name });
-            resolveCompetitionsStore().syncCatalogRename({ kind: 'category', oldName, newName: name });
-            resolveMentorStore().syncCatalogRename({ kind: 'category', oldName, newName: name });
-          }
-
-          appendLocalAudit({
-            targetId: code,
-            summary: `Cập nhật thể loại đề tài «${name}»`,
-            oldValues: { code: oldCode, name: oldName },
-            newValues: { code, name, competitionIds, isGlobal },
-          });
-        } else {
-          rawState.value.projectCategories.unshift({
-            id: `cat-${Date.now()}`,
-            code,
-            name,
-            description,
-            competitionIds,
-            isGlobal,
-            isActive: true,
-          });
-          pagination.categories.page = 1;
-
-          appendLocalAudit({
-            targetId: code,
-            summary: `Thêm thể loại đề tài mới «${name}»`,
-            oldValues: null,
-            newValues: { code, name, competitionIds, isGlobal },
-          });
-        }
       }
 
       notify(`Đã lưu thể loại «${name}».`, 'success');
@@ -569,11 +514,11 @@ export const useAdminCatalogsStore = defineStore('adminCatalogs', () => {
     }
 
     const existing = evidenceId
-      ? rawState.value.evidenceTypes.find((item) => item.id === evidenceId)
+      ? evidenceTypes.value.find((item) => item.id === evidenceId)
       : null;
 
     if (
-      rawState.value.evidenceTypes.some(
+      evidenceTypes.value.some(
         (item) =>
           item.id !== (existing?.id || '') && item.code.toLowerCase() === code.toLowerCase()
       )
@@ -602,41 +547,15 @@ export const useAdminCatalogsStore = defineStore('adminCatalogs', () => {
 
     isSubmitting.value = true;
     try {
-      if (isLiveApiEnabled.value) {
-        if (existing) {
+      if (existing) {
           const res = await adminService.updateCatalogItem('evidence-types', existing.id, cleanPayload);
           Object.assign(existing, normalizeEvidenceFromApi(res?.data || res));
         } else {
           const res = await adminService.createCatalogItem('evidence-types', cleanPayload);
           const normalized = normalizeEvidenceFromApi(res?.data || res);
-          rawState.value.evidenceTypes.unshift(normalized);
+          evidenceTypes.value.unshift(normalized);
           pagination.evidences.page = 1;
         }
-      } else {
-        if (existing) {
-          const oldCode = existing.code;
-          const oldName = existing.name;
-          Object.assign(existing, cleanPayload);
-
-          if (oldCode !== code || oldName !== name) {
-            resolveCompetitionsStore().syncCatalogRename({
-              kind: 'evidence',
-              oldCode,
-              newCode: code,
-              oldName,
-              newName: name,
-            });
-          }
-        } else {
-          rawState.value.evidenceTypes.unshift({
-            id: `ev-${Date.now()}`,
-            ...cleanPayload,
-            isActive: true,
-          });
-          pagination.evidences.page = 1;
-        }
-      }
-
       appendLocalAudit({
         targetId: code,
         summary: `${existing ? 'Cập nhật' : 'Thêm'} loại minh chứng «${name}»`,
@@ -677,11 +596,11 @@ export const useAdminCatalogsStore = defineStore('adminCatalogs', () => {
     }
 
     const existing = facultyId
-      ? rawState.value.faculties.find((item) => item.id === facultyId)
+      ? faculties.value.find((item) => item.id === facultyId)
       : null;
 
     if (
-      rawState.value.faculties.some(
+      faculties.value.some(
         (item) => item.id !== (existing?.id || '') && item.code.toUpperCase() === code
       )
     ) {
@@ -690,7 +609,7 @@ export const useAdminCatalogsStore = defineStore('adminCatalogs', () => {
     }
 
     if (
-      rawState.value.faculties.some(
+      faculties.value.some(
         (item) =>
           item.id !== (existing?.id || '') &&
           item.name.trim().toLowerCase() === name.toLowerCase()
@@ -703,60 +622,15 @@ export const useAdminCatalogsStore = defineStore('adminCatalogs', () => {
     isSubmitting.value = true;
     try {
       const apiPayload = { code, name, contactEmail };
-      if (isLiveApiEnabled.value) {
-        if (existing) {
+      if (existing) {
           const res = await adminService.updateCatalogItem('faculties', existing.id, apiPayload);
           Object.assign(existing, normalizeFacultyFromApi(res?.data || res));
         } else {
           const res = await adminService.createCatalogItem('faculties', apiPayload);
           const normalized = normalizeFacultyFromApi(res?.data || res);
-          rawState.value.faculties.unshift(normalized);
+          faculties.value.unshift(normalized);
           pagination.faculties.page = 1;
         }
-      } else {
-        if (existing) {
-          const oldName = existing.name;
-          const oldCode = existing.code;
-          existing.code = code;
-          existing.name = name;
-          existing.contactEmail = contactEmail;
-
-          if (oldName !== name) {
-            resolveProjectsStore().syncCatalogRename({ kind: 'faculty', oldName, newName: name });
-            resolveCompetitionsStore().syncCatalogRename({
-              kind: 'faculty',
-              oldName,
-              newName: name,
-            });
-            resolveUsersStore().syncFacultyRename(oldName, name);
-            resolveMentorStore().syncCatalogRename({ kind: 'faculty', oldName, newName: name });
-          }
-
-          appendLocalAudit({
-            targetId: code,
-            summary: `Cập nhật khoa «${name}»`,
-            oldValues: { code: oldCode, name: oldName },
-            newValues: { code, name, contactEmail },
-          });
-        } else {
-          rawState.value.faculties.unshift({
-            id: `fac-${Date.now()}`,
-            code,
-            name,
-            contactEmail,
-            isActive: true,
-          });
-          pagination.faculties.page = 1;
-
-          appendLocalAudit({
-            targetId: code,
-            summary: `Thêm khoa «${name}»`,
-            oldValues: null,
-            newValues: { code, name, contactEmail },
-          });
-        }
-      }
-
       notify(`Đã lưu khoa «${name}».`, 'success');
       return true;
     } catch (error) {
@@ -776,9 +650,9 @@ export const useAdminCatalogsStore = defineStore('adminCatalogs', () => {
 
   async function toggleCatalogStatus(kind, id) {
     const listMap = {
-      category: rawState.value.projectCategories,
-      evidence: rawState.value.evidenceTypes,
-      faculty: rawState.value.faculties,
+      category: projectCategories.value,
+      evidence: evidenceTypes.value,
+      faculty: faculties.value,
     };
     const list = listMap[kind];
     const item = list?.find((entry) => entry.id === id);
@@ -795,17 +669,13 @@ export const useAdminCatalogsStore = defineStore('adminCatalogs', () => {
 
     isSubmitting.value = true;
     try {
-      if (isLiveApiEnabled.value) {
-        const res = await adminService.toggleCatalogItemStatus(typeMap[kind], item.id, { isActive: newStatus });
-        const normalized = kind === 'category'
-          ? normalizeCategoryFromApi(res?.data || res)
-          : kind === 'evidence'
-            ? normalizeEvidenceFromApi(res?.data || res)
-            : normalizeFacultyFromApi(res?.data || res);
-        Object.assign(item, normalized);
-      } else {
-        item.isActive = newStatus;
-      }
+      const res = await adminService.toggleCatalogItemStatus(typeMap[kind], item.id, { isActive: newStatus });
+      const normalized = kind === 'category'
+        ? normalizeCategoryFromApi(res?.data || res)
+        : kind === 'evidence'
+          ? normalizeEvidenceFromApi(res?.data || res)
+          : normalizeFacultyFromApi(res?.data || res);
+      Object.assign(item, normalized);
 
       appendLocalAudit({
         targetId: `${kind}:${item.code || item.name}`,
@@ -829,9 +699,9 @@ export const useAdminCatalogsStore = defineStore('adminCatalogs', () => {
 
   async function deleteCatalogItem(kind, id) {
     const listMap = {
-      category: rawState.value.projectCategories,
-      evidence: rawState.value.evidenceTypes,
-      faculty: rawState.value.faculties,
+      category: projectCategories.value,
+      evidence: evidenceTypes.value,
+      faculty: faculties.value,
     };
     const list = listMap[kind];
     const item = list?.find((entry) => entry.id === id);
@@ -845,9 +715,7 @@ export const useAdminCatalogsStore = defineStore('adminCatalogs', () => {
 
     isSubmitting.value = true;
     try {
-      if (isLiveApiEnabled.value) {
-        await adminService.deleteCatalogItem(typeMap[kind], item.id);
-      }
+      await adminService.deleteCatalogItem(typeMap[kind], item.id);
       const index = list.findIndex((entry) => entry.id === id);
       if (index !== -1) {
         list.splice(index, 1);
@@ -878,7 +746,6 @@ export const useAdminCatalogsStore = defineStore('adminCatalogs', () => {
   }
 
   return {
-    isLiveApiEnabled,
     isLoading,
     isSubmitting,
     errorMessage,

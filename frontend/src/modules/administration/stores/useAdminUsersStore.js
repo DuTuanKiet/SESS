@@ -48,17 +48,15 @@ import {
 
 const VALID_USER_TABS = new Set(['users-accounts', 'users-students', 'users-judges']);
 
-// Pinia store quản lý Tài khoản & Danh sách duyệt (khởi tạo rỗng và sẵn sàng chuyển Live API)
+// Pinia store quản lý Tài khoản & Danh sách duyệt (khởi tạo rỗng, luôn tải từ API thật)
 export const useAdminUsersStore = defineStore('admin-users', () => {
   const authStore = useAuthStore();
   const toastStore = useToastStore();
   const catalogsStore = useAdminCatalogsStore();
-  const initialState = createEmptyUsersState();
   const currentAdminUserId = computed(() =>
     String(authStore.user?.id || authStore.user?._id || '')
   );
 
-  const isLiveApiEnabled = ref(true);
   const isLoading = ref(false);
   const isSubmitting = ref(false);
   const errorMessage = ref('');
@@ -67,12 +65,12 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
   const activeTab = ref('users-accounts');
 
   const faculties = computed(() => catalogsStore.faculties);
-  const users = ref(initialState.users);
-  const studentWhitelist = ref(initialState.studentWhitelist);
-  const judges = ref(initialState.judges);
-  const mentors = ref(initialState.mentors);
-  const projects = ref(initialState.projects);
-  const auditLogs = ref(initialState.auditLogs);
+  const users = ref([]);
+  const studentWhitelist = ref([]);
+  const judges = ref([]);
+  const mentors = ref([]);
+  const projects = ref([]);
+  const auditLogs = ref([]);
 
   const accountFilters = reactive({
     keyword: '',
@@ -430,15 +428,7 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
     };
   }
 
-  async function loadDirectory({ useLiveApi = isLiveApiEnabled.value, silent = false } = {}) {
-    if (!useLiveApi) {
-      errorMessage.value = '';
-      if (!silent) {
-        notify('Đã làm mới danh sách tài khoản và whitelist.', 'info');
-      }
-      return;
-    }
-
+  async function loadDirectory({ silent = false } = {}) {
     isLoading.value = true;
     errorMessage.value = '';
     try {
@@ -456,6 +446,9 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
       }
       if (studentsRes.status === 'fulfilled') {
         studentWhitelist.value = extractItems(studentsRes.value).map(normalizeStudentWhitelistFromApi);
+      }
+      if (!silent) {
+        notify('Đã đồng bộ danh sách tài khoản và whitelist từ hệ thống.');
       }
     } catch (error) {
       errorMessage.value = error?.message || 'Không thể tải dữ liệu tài khoản từ máy chủ.';
@@ -507,37 +500,35 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
         extractStudentCodeFromEmail(email) ||
         `NV${String(users.value.length + 1).padStart(4, '0')}`;
 
-      if (isLiveApiEnabled.value) {
-        if (autoAddWhitelist && role === 'student') {
-          await adminService
-            .createStudentWhitelist({
-              studentId: finalCode,
-              fullName,
-              email,
-              faculty: unit,
-              phoneNumber: phoneCheck.value,
-            })
-            .catch(() => null);
-        } else if (autoAddWhitelist && role === 'judge') {
-          await adminService.createJudgeWhitelist({
-            staffCode: finalCode,
+      if (autoAddWhitelist && role === 'student') {
+        await adminService
+          .createStudentWhitelist({
+            studentId: finalCode,
             fullName,
             email,
             faculty: unit,
             phoneNumber: phoneCheck.value,
-          });
-        }
-        await adminService.createUser({
-          email,
+          })
+          .catch(() => null);
+      } else if (autoAddWhitelist && role === 'judge') {
+        await adminService.createJudgeWhitelist({
+          staffCode: finalCode,
           fullName,
-          role: role.toUpperCase(),
+          email,
           faculty: unit,
-          studentId: role === 'student' ? finalCode : undefined,
-          staffCode: role !== 'student' ? finalCode : undefined,
           phoneNumber: phoneCheck.value,
-          password,
         });
       }
+      await adminService.createUser({
+        email,
+        fullName,
+        role: role.toUpperCase(),
+        faculty: unit,
+        studentId: role === 'student' ? finalCode : undefined,
+        staffCode: role !== 'student' ? finalCode : undefined,
+        phoneNumber: phoneCheck.value,
+        password,
+      });
 
       const newUser = createLocalUserRecord({
         code: finalCode,
@@ -611,19 +602,17 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
     isSubmitting.value = true;
     try {
       const oldRole = target.role;
-      if (isLiveApiEnabled.value) {
-        if (oldRole !== nextRole) {
-          await adminService.updateUserRole(target.id, nextRole.toUpperCase());
-        }
-        await adminService
-          .updateUser(target.id, {
-            fullName,
-            code: code || target.code,
-            faculty: unit,
-            phoneNumber: phoneCheck.value,
-          })
-          .catch(() => null);
+      if (oldRole !== nextRole) {
+        await adminService.updateUserRole(target.id, nextRole.toUpperCase());
       }
+      await adminService
+        .updateUser(target.id, {
+          fullName,
+          code: code || target.code,
+          faculty: unit,
+          phoneNumber: phoneCheck.value,
+        })
+        .catch(() => null);
 
       target.name = fullName;
       target.code = code || target.code;
@@ -685,14 +674,12 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
       const mustChange = Boolean(payload?.mustChangeOnNextLogin);
       const notifyEmail = Boolean(payload?.notifyEmail);
 
-      if (isLiveApiEnabled.value) {
-        await adminService.resetUserPassword(target.id, {
-          newPassword,
-          mustChangeOnNextLogin: mustChange,
-          notifyEmail,
-          reason: String(payload?.reason || '').trim(),
-        });
-      }
+      await adminService.resetUserPassword(target.id, {
+        newPassword,
+        mustChangeOnNextLogin: mustChange,
+        notifyEmail,
+        reason: String(payload?.reason || '').trim(),
+      });
 
       target.mustChangePassword = mustChange;
       target.passwordUpdatedAt = formatNowTimestamp();
@@ -729,11 +716,9 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
 
     isSubmitting.value = true;
     try {
-      if (isLiveApiEnabled.value) {
-        await Promise.all(
-          eligible.map((u) => adminService.updateUserStatus(u.id, nextStatus, { reason }))
-        );
-      }
+      await Promise.all(
+        eligible.map((u) => adminService.updateUserStatus(u.id, nextStatus, { reason }))
+      );
 
       const cleanReason = String(reason || '').trim();
       eligible.forEach((user) => {
@@ -813,12 +798,10 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
         ? studentWhitelist.value.find((s) => s.id === existingId)
         : null;
 
-      if (isLiveApiEnabled.value) {
-        if (existing) {
-          await adminService.updateStudentWhitelist(existing.id, dto);
-        } else {
-          await adminService.createStudentWhitelist(dto);
-        }
+      if (existing) {
+        await adminService.updateStudentWhitelist(existing.id, dto);
+      } else {
+        await adminService.createStudentWhitelist(dto);
       }
 
       if (existing) {
@@ -894,12 +877,10 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
         unit,
       };
 
-      if (isLiveApiEnabled.value) {
-        if (existing) {
-          await adminService.updateJudgeWhitelist(existing.id, dto);
-        } else {
-          await adminService.createJudgeWhitelist(dto);
-        }
+      if (existing) {
+        await adminService.updateJudgeWhitelist(existing.id, dto);
+      } else {
+        await adminService.createJudgeWhitelist(dto);
       }
 
       if (existing) {
@@ -941,15 +922,13 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
 
     isSubmitting.value = true;
     try {
-      if (isLiveApiEnabled.value) {
-        await Promise.all(
-          ids.map((id) =>
-            isStudents
-              ? adminService.deleteStudentWhitelist(id)
-              : adminService.deleteWhitelist(id)
-          )
-        );
-      }
+      await Promise.all(
+        ids.map((id) =>
+          isStudents
+            ? adminService.deleteStudentWhitelist(id)
+            : adminService.deleteWhitelist(id)
+        )
+      );
 
       const sourceList = isStudents ? studentWhitelist.value : judges.value;
       const removed = sourceList.filter((item) => idSet.has(item.id));
@@ -1032,20 +1011,18 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
         };
       });
 
-      if (isLiveApiEnabled.value) {
-        await adminService.importUsers({
-          users: createdUsers.map((u) => ({
-            email: u.email,
-            fullName: u.name,
-            code: u.code,
-            faculty: u.unit,
-            role: u.role.toUpperCase(),
-            phoneNumber: u.phone,
-            password: u._rawPassword,
-            mustChangePassword: true,
-          })),
-        });
-      }
+      await adminService.importUsers({
+        users: createdUsers.map((u) => ({
+          email: u.email,
+          fullName: u.name,
+          code: u.code,
+          faculty: u.unit,
+          role: u.role.toUpperCase(),
+          phoneNumber: u.phone,
+          password: u._rawPassword,
+          mustChangePassword: true,
+        })),
+      });
 
       createdUsers
         .reverse()
@@ -1092,20 +1069,18 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
         return null;
       }
 
-      isSubmitting.value = true;
-      try {
-        let created = 0;
-        let updated = 0;
-        let syncedWhitelists = 0;
-        let createdMentors = 0;
-        const issuedCredentials = [];
+isSubmitting.value = true;
+    try {
+      let created = 0;
+      let updated = 0;
+      let syncedWhitelists = 0;
+      let createdMentors = 0;
+      const issuedCredentials = [];
 
-        if (isLiveApiEnabled.value) {
-          await adminService.importUsers({
-            duplicateMode: config.duplicateMode,
-            rows: toProcess,
-          });
-        }
+      await adminService.importUsers({
+        duplicateMode: config.duplicateMode,
+        rows: toProcess,
+      });
 
         toProcess.forEach((r) => {
           if (!ASSIGNABLE_ROLES[r.role]) return;
@@ -1196,7 +1171,7 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
 
     isSubmitting.value = true;
     try {
-      if (isLiveApiEnabled.value && config.file instanceof File) {
+      if (config.file instanceof File) {
         const fd = new FormData();
         fd.append('file', config.file);
         if (config.kind === 'students') {
@@ -1396,7 +1371,6 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
   }
 
   return {
-    isLiveApiEnabled,
     isLoading,
     isSubmitting,
     errorMessage,

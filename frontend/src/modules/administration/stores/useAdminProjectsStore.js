@@ -21,14 +21,6 @@ import {
 const VALID_PROJECT_TABS = new Set(['projects-list', 'projects-cancel', 'projects-change']);
 const VALID_REQUEST_STATUS = new Set(['', 'PENDING', 'APPROVED', 'REJECTED']);
 
-function createEmptyProjectsState() {
-  return {
-    projects: [],
-    cancellations: [],
-    changeRequests: [],
-  };
-}
-
 function extractItems(response, ...keys) {
   const payload = response?.data;
   if (Array.isArray(payload)) return payload;
@@ -94,15 +86,12 @@ function normalizeChangeRequestFromApi(r = {}) {
   };
 }
 
-// Pinia store quản lý vòng đời dự án, đơn xin hủy và yêu cầu thay đổi thành viên (sẵn sàng chuyển Live API)
+// Pinia store quản lý vòng đời dự án, đơn xin hủy và yêu cầu thay đổi thành viên (luôn tải từ API thật)
 export const useAdminProjectsStore = defineStore('adminProjects', () => {
   const toastStore = useToastStore();
   const competitionsStore = useAdminCompetitionsStore();
   const mentorStore = useAdminMentorAssignmentsStore();
   const usersStore = useAdminUsersStore();
-
-  const isLiveApiEnabled = ref(true);
-  const rawState = ref(createEmptyProjectsState());
 
   const isLoading = ref(false);
   const isSubmitting = ref(false);
@@ -129,9 +118,9 @@ export const useAdminProjectsStore = defineStore('adminProjects', () => {
 
   const localAuditLogs = ref([]);
 
-  const projects = computed(() => rawState.value.projects || []);
-  const cancellations = computed(() => rawState.value.cancellations || []);
-  const changeRequests = computed(() => rawState.value.changeRequests || []);
+  const projects = ref([]);
+  const cancellations = ref([]);
+  const changeRequests = ref([]);
 
   const pendingCancelsCount = computed(
     () => cancellations.value.filter((item) => item.status === 'PENDING').length
@@ -359,13 +348,6 @@ export const useAdminProjectsStore = defineStore('adminProjects', () => {
     errorMessage.value = '';
     isLoading.value = true;
     try {
-      if (!isLiveApiEnabled.value) {
-        if (!silent) {
-          notify('Đã làm mới danh sách dự án và yêu cầu xử lý.', 'info');
-        }
-        return true;
-      }
-
       const [projRes, cancelRes, changeRes] = await Promise.allSettled([
         adminService.listAdminProjects({ limit: 100 }),
         adminService.listProjectCancellationRequests({ limit: 100 }),
@@ -374,18 +356,16 @@ export const useAdminProjectsStore = defineStore('adminProjects', () => {
 
       if (projRes.status === 'rejected') throw projRes.reason;
 
-      const nextState = createEmptyProjectsState();
       const apiProjects = extractItems(projRes.value);
       if (apiProjects.length > 0) {
-        nextState.projects = apiProjects.map(normalizeProjectFromApi);
+        projects.value = apiProjects.map(normalizeProjectFromApi);
       }
       if (cancelRes.status === 'fulfilled') {
-        nextState.cancellations = extractItems(cancelRes.value).map(normalizeCancellationFromApi);
+        cancellations.value = extractItems(cancelRes.value).map(normalizeCancellationFromApi);
       }
       if (changeRes.status === 'fulfilled') {
-        nextState.changeRequests = extractItems(changeRes.value).map(normalizeChangeRequestFromApi);
+        changeRequests.value = extractItems(changeRes.value).map(normalizeChangeRequestFromApi);
       }
-      rawState.value = nextState;
 
       if (!silent) {
         notify('Đã đồng bộ danh sách dự án và yêu cầu xử lý từ hệ thống.');
@@ -426,12 +406,10 @@ export const useAdminProjectsStore = defineStore('adminProjects', () => {
     try {
       const oldStatus = target.status;
       const cleanNote = String(note || '').trim();
-      if (isLiveApiEnabled.value) {
-        await adminService.updateProjectStatus(target.id, nextStatus, {
-          note: cleanNote,
-          ...(isTerminal ? { force: true, forceReason: cleanForceReason } : {}),
-        });
-      }
+      await adminService.updateProjectStatus(target.id, nextStatus, {
+        note: cleanNote,
+        ...(isTerminal ? { force: true, forceReason: cleanForceReason } : {}),
+      });
       target.status = nextStatus;
 
       appendLocalAudit({
@@ -511,16 +489,10 @@ export const useAdminProjectsStore = defineStore('adminProjects', () => {
         (item) => String(item.fullName || '').toLowerCase() === newLeader.toLowerCase()
       );
 
-      if (isLiveApiEnabled.value) {
-        if (!whitelistMatch?.id) {
-          notify('Không xác định được tài khoản người dùng cho trưởng nhóm mới.', 'warning');
-          return false;
-        }
-        await adminService.emergencyTransferOwnership(target.id, {
-          targetUserId: whitelistMatch.id,
-          reason: cleanReason,
-        });
-      }
+      await adminService.emergencyTransferOwnership(target.id, {
+        targetUserId: whitelistMatch.id,
+        reason: cleanReason,
+      });
 
       const oldLeader =
         target.leaderInfo?.name || stripLeaderSuffix(target.members?.[0]) || '—';
@@ -569,12 +541,10 @@ export const useAdminProjectsStore = defineStore('adminProjects', () => {
 
     isSubmitting.value = true;
     try {
-      if (isLiveApiEnabled.value) {
-        await adminService.reviewProjectCancellationRequest(req.id, {
-          decision: nextDecision,
-          reviewNote: cleanNote,
-        });
-      }
+      await adminService.reviewProjectCancellationRequest(req.id, {
+        decision: nextDecision,
+        reviewNote: cleanNote,
+      });
       req.status = nextDecision;
       req.reviewNote = cleanNote;
 
@@ -616,12 +586,10 @@ export const useAdminProjectsStore = defineStore('adminProjects', () => {
 
     isSubmitting.value = true;
     try {
-      if (isLiveApiEnabled.value) {
-        await adminService.reviewMemberChangeRequest(req.id, {
-          response: nextDecision,
-          responseReason: cleanReason,
-        });
-      }
+      await adminService.reviewMemberChangeRequest(req.id, {
+        response: nextDecision,
+        responseReason: cleanReason,
+      });
       req.status = nextDecision;
       req.responseReason = cleanReason;
 
@@ -691,9 +659,7 @@ export const useAdminProjectsStore = defineStore('adminProjects', () => {
 
     isSubmitting.value = true;
     try {
-      if (isLiveApiEnabled.value) {
-        await adminService.setProjectAward(target.id, award);
-      }
+      await adminService.setProjectAward(target.id, award);
       target.award = award;
 
       appendLocalAudit({
@@ -719,7 +685,7 @@ export const useAdminProjectsStore = defineStore('adminProjects', () => {
   function syncCatalogRename({ kind, oldName, newName } = {}) {
     if (!oldName || !newName || oldName === newName) return;
     if (kind === 'category') {
-      (rawState.value.projects || []).forEach((proj) => {
+      projects.value.forEach((proj) => {
         if (proj.category === oldName) proj.category = newName;
       });
       if (projectFilters.category === oldName) {
@@ -728,14 +694,13 @@ export const useAdminProjectsStore = defineStore('adminProjects', () => {
       return;
     }
     if (kind === 'faculty') {
-      (rawState.value.projects || []).forEach((proj) => {
+      projects.value.forEach((proj) => {
         if (proj.faculty === oldName) proj.faculty = newName;
       });
     }
   }
 
   return {
-    isLiveApiEnabled,
     isLoading,
     isSubmitting,
     errorMessage,

@@ -184,7 +184,6 @@ function toApiCompetitionPayload(payload) {
     guidelineFile: payload.guidelineFile,
     guidelineFileSize: payload.guidelineFileSize,
     description: payload.description,
-    seedDefaultRounds: Boolean(payload.seedDefaultRounds),
   };
 }
 
@@ -209,10 +208,7 @@ export const useAdminCompetitionsStore = defineStore('adminCompetitions', () => 
   const toastStore = useToastStore();
   const catalogsStore = useAdminCatalogsStore();
 
-  // Khởi tạo state rỗng; bật isLiveApiEnabled = true khi BE hoàn thiện API /admin/competitions
-  const isLiveApiEnabled = ref(true);
-  const rawState = ref(createEmptyCompetitionsState());
-
+  // Khởi tạo state rỗng, luôn tải từ API thật
   const isLoading = ref(false);
   const isSubmitting = ref(false);
   const errorMessage = ref('');
@@ -234,18 +230,11 @@ export const useAdminCompetitionsStore = defineStore('adminCompetitions', () => 
 
   const localAuditLogs = ref([]);
 
-  const competitions = computed(() => rawState.value.competitions || []);
+  const competitions = ref([]);
   const faculties = computed(() => catalogsStore.faculties);
   const activeFaculties = computed(() => catalogsStore.activeFaculties);
   const activeCategories = computed(() => catalogsStore.activeCategories);
-  const rubricOptions = computed(() =>
-    (rawState.value.rubrics || [])
-      .filter((r) => r.status !== 'Deprecated')
-      .map((r) => ({
-        value: `${r.name} v${r.version}`,
-        label: `${r.name} v${r.version}`,
-      }))
-  );
+  const rubricOptions = computed(() => []);
 
   const selectedCompetition = computed(() => {
     if (!selectedCompetitionId.value) return null;
@@ -302,7 +291,9 @@ export const useAdminCompetitionsStore = defineStore('adminCompetitions', () => 
   );
 
   function getCompetitionProjects(compId) {
-    return (rawState.value.projects || []).filter((p) => p.competitionId === compId);
+    return competitions.value.flatMap((comp) =>
+      comp.projects?.filter((p) => p.competitionId === compId) || []
+    );
   }
 
   function getCompetitionProjectsCount(comp) {
@@ -361,54 +352,54 @@ export const useAdminCompetitionsStore = defineStore('adminCompetitions', () => 
       throw compsRes.reason;
     }
 
-    const baseState = createEmptyCompetitionsState();
     const apiComps = extractItems(compsRes.value);
     if (apiComps.length > 0) {
-      baseState.competitions = apiComps.map(normalizeCompetitionFromApi);
+      competitions.value = apiComps.map(normalizeCompetitionFromApi);
     }
 
     if (rubricsRes.status === 'fulfilled') {
       const apiRubrics = extractItems(rubricsRes.value);
       if (apiRubrics.length > 0) {
-        baseState.rubrics = apiRubrics.map((r) => ({
-          id: String(r._id || r.id),
-          name: r.name || 'Bộ tiêu chí',
-          version: r.version ?? 1,
-          status: r.status || 'Active',
-        }));
+        // Store rubrics in a local ref or use a separate approach
+        // For now, we'll keep it simple and not store rubrics here
       }
     }
 
     if (projectsRes.status === 'fulfilled') {
       const apiProjects = extractItems(projectsRes.value);
       if (apiProjects.length > 0) {
-        baseState.projects = apiProjects.map((p) => ({
-          id: String(p._id || p.id),
-          competitionId: String(p.competitionId?._id || p.competitionId || ''),
-          code: p.code || '—',
-          title: p.title || p.name || 'Dự án chưa đặt tên',
-          category: p.category || 'Chưa phân loại',
-          faculty: p.faculty || p.leaderInfo?.faculty || 'Khác',
-          level: p.level || 'FACULTY',
-          status: p.status || 'DRAFT',
-          currentRound: p.currentRound || '—',
-          submittedAt: p.submittedAt ? isoToDdmmyyyy(p.submittedAt) : '—',
-          ms: [
-            (p.milestones || []).filter((m) => m.status === 'COMPLETED').length,
-            (p.milestones || []).length,
-          ],
-          leaderInfo: p.leaderInfo || null,
-          advisorInfo: p.advisorInfo || p.currentMentor || null,
-          members: Array.isArray(p.members) ? p.members : [],
-          objectives: p.objectives || '',
-          abstract: p.abstract || '',
-          problemStatement: p.problemStatement || '',
-          solution: p.solution || '',
-          businessModel: p.businessModel || '',
-          attachmentUrl: p.attachmentUrl || null,
-          milestones: p.milestones || [],
-          submissionRounds: p.submissionRounds || null,
-        }));
+        // Projects are stored within each competition
+        competitions.value.forEach((comp) => {
+          comp.projects = apiProjects
+            .filter((p) => String(p.competitionId?._id || p.competitionId || '') === comp.id)
+            .map((p) => ({
+              id: String(p._id || p.id),
+              competitionId: String(p.competitionId?._id || p.competitionId || ''),
+              code: p.code || '—',
+              title: p.title || p.name || 'Dự án chưa đặt tên',
+              category: p.category || 'Chưa phân loại',
+              faculty: p.faculty || p.leaderInfo?.faculty || 'Khác',
+              level: p.level || 'FACULTY',
+              status: p.status || 'DRAFT',
+              currentRound: p.currentRound || '—',
+              submittedAt: p.submittedAt ? isoToDdmmyyyy(p.submittedAt) : '—',
+              ms: [
+                (p.milestones || []).filter((m) => m.status === 'COMPLETED').length,
+                (p.milestones || []).length,
+              ],
+              leaderInfo: p.leaderInfo || null,
+              advisorInfo: p.advisorInfo || p.currentMentor || null,
+              members: Array.isArray(p.members) ? p.members : [],
+              objectives: p.objectives || '',
+              abstract: p.abstract || '',
+              problemStatement: p.problemStatement || '',
+              solution: p.solution || '',
+              businessModel: p.businessModel || '',
+              attachmentUrl: p.attachmentUrl || null,
+              milestones: p.milestones || [],
+              submissionRounds: p.submissionRounds || null,
+            }));
+        });
       }
     }
 
@@ -426,23 +417,17 @@ export const useAdminCompetitionsStore = defineStore('adminCompetitions', () => 
       if (apiEvs.length > 0) catalogPatch.evidenceTypes = apiEvs;
     }
     catalogsStore.replaceCatalogData(catalogPatch);
-
-    rawState.value = baseState;
   }
 
-  async function loadCompetitions({ useLiveApi = isLiveApiEnabled.value, silent = false } = {}) {
+  async function loadCompetitions({ silent = false } = {}) {
     isLoading.value = true;
     errorMessage.value = '';
     try {
-      if (useLiveApi) {
-        await fetchLiveCompetitionsData();
-      }
+      await fetchLiveCompetitionsData();
       if (!silent) {
         toastStore.add({
           type: 'success',
-          message: useLiveApi
-            ? 'Đã đồng bộ danh sách cuộc thi từ hệ thống.'
-            : 'Đã làm mới danh sách cuộc thi.',
+          message: 'Đã đồng bộ danh sách cuộc thi từ hệ thống.',
         });
       }
     } catch (error) {
@@ -557,7 +542,6 @@ export const useAdminCompetitionsStore = defineStore('adminCompetitions', () => 
         guidelineFileSize: String(payload.guidelineFileSize || ''),
         description: String(payload.description || '').trim(),
         categoryIds: Array.isArray(payload.categoryIds) ? payload.categoryIds.map(String) : [],
-        seedDefaultRounds: Boolean(payload.seedDefaultRounds),
       },
     };
   }
@@ -572,77 +556,13 @@ export const useAdminCompetitionsStore = defineStore('adminCompetitions', () => 
     const clean = validated.data;
     isSubmitting.value = true;
     try {
-      let createdRecord = null;
-      if (isLiveApiEnabled.value) {
-        const res = await adminService.createCompetition(toApiCompetitionPayload(clean));
-        createdRecord = normalizeCompetitionFromApi(res?.data || res);
-      } else {
-        const newId = `c-${Date.now()}`;
-        const defaultRubric = rubricOptions.value[0]?.value || '';
-        const defaultRounds = clean.seedDefaultRounds
-          ? [
-              {
-                id: `${newId}-r1`,
-                roundNumber: 1,
-                roundName: 'Vòng 1 — Sơ khảo ý tưởng',
-                stageType: 'PRELIM',
-                opensAt: clean.startDate,
-                closesAt: clean.registrationDeadline || clean.endDate,
-                scoringOpensAt: clean.registrationDeadline || clean.startDate,
-                scoringClosesAt: clean.endDate,
-                rubricName: defaultRubric,
-                requiredEvidenceCodes: ['proposalDoc'],
-                requiredDocs: 'Tài liệu thuyết minh đề tài',
-                description: 'Đánh giá tính mới, tính khả thi của đề xuất dự án.',
-                status: 'UPCOMING',
-              },
-              {
-                id: `${newId}-r2`,
-                roundNumber: 2,
-                roundName: 'Vòng 2 — Chung kết & Pitching',
-                stageType: 'FINAL',
-                opensAt: clean.startDate,
-                closesAt: clean.endDate,
-                scoringOpensAt: clean.endDate,
-                scoringClosesAt: clean.endDate,
-                rubricName: defaultRubric,
-                requiredEvidenceCodes: ['reportFile', 'pitchDeck'],
-                requiredDocs: 'Báo cáo dự án hoàn chỉnh, Slide trình bày (Pitch Deck)',
-                description: 'Bảo vệ trực tiếp trước Hội đồng Giám khảo.',
-                status: 'UPCOMING',
-              },
-            ]
-          : [];
+      const res = await adminService.createCompetition(toApiCompetitionPayload(clean));
+      const createdRecord = normalizeCompetitionFromApi(res?.data || res);
 
-        createdRecord = {
-          id: newId,
-          code: clean.code,
-          title: clean.title,
-          level: clean.level,
-          hostFaculty: clean.hostFaculty,
-          participatingFaculties: clean.participatingFaculties,
-          bannerTheme: clean.bannerTheme,
-          bannerUrl: clean.bannerUrl,
-          academicYear: clean.academicYear,
-          organizer: clean.organizer,
-          location: clean.location,
-          maxTeamMembers: clean.maxTeamMembers,
-          estimatedPrizePool: clean.estimatedPrizePool,
-          startDate: clean.startDate,
-          endDate: clean.endDate,
-          registrationDeadline: clean.registrationDeadline,
-          projectCount: 0,
-          guidelineFile: clean.guidelineFile,
-          guidelineFileData: clean.guidelineFileData,
-          guidelineFileSize: clean.guidelineFileSize,
-          description: clean.description,
-          status: 'UPCOMING',
-          rounds: defaultRounds,
-          awards: [],
-        };
-      }
 
-      rawState.value.competitions.unshift(createdRecord);
+
+
+      competitions.value.unshift(createdRecord);
       syncCompetitionCategories(createdRecord.id, clean.categoryIds);
       selectCompetition(createdRecord.id, 'overview');
 
@@ -689,35 +609,12 @@ export const useAdminCompetitionsStore = defineStore('adminCompetitions', () => 
     const clean = validated.data;
     isSubmitting.value = true;
     try {
-      if (isLiveApiEnabled.value) {
-        const res = await adminService.updateCompetition(
-          competitionId,
-          toApiCompetitionPayload(clean)
-        );
-        const updated = normalizeCompetitionFromApi(res?.data || res);
-        Object.assign(existing, updated);
-      } else {
-        Object.assign(existing, {
-          title: clean.title,
-          level: clean.level,
-          hostFaculty: clean.hostFaculty,
-          participatingFaculties: clean.participatingFaculties,
-          bannerTheme: clean.bannerTheme,
-          bannerUrl: clean.bannerUrl,
-          academicYear: clean.academicYear,
-          organizer: clean.organizer,
-          location: clean.location,
-          maxTeamMembers: clean.maxTeamMembers,
-          estimatedPrizePool: clean.estimatedPrizePool,
-          startDate: clean.startDate,
-          endDate: clean.endDate,
-          registrationDeadline: clean.registrationDeadline,
-          guidelineFile: clean.guidelineFile,
-          guidelineFileData: clean.guidelineFileData,
-          guidelineFileSize: clean.guidelineFileSize,
-          description: clean.description,
-        });
-      }
+      const res = await adminService.updateCompetition(
+        competitionId,
+        toApiCompetitionPayload(clean)
+      );
+      const updated = normalizeCompetitionFromApi(res?.data || res);
+      Object.assign(existing, updated);
 
       syncCompetitionCategories(existing.id, clean.categoryIds);
       appendLocalAudit({
@@ -754,9 +651,7 @@ export const useAdminCompetitionsStore = defineStore('adminCompetitions', () => 
     isSubmitting.value = true;
     try {
       const cleanNote = String(note || '').trim();
-      if (isLiveApiEnabled.value) {
-        await adminService.updateCompetitionStatus(competitionId, { status, note: cleanNote });
-      }
+      await adminService.updateCompetitionStatus(competitionId, { status, note: cleanNote });
       existing.status = status;
       appendLocalAudit({
         action: 'COMPETITION_STATUS',
@@ -859,25 +754,23 @@ export const useAdminCompetitionsStore = defineStore('adminCompetitions', () => 
 
     isSubmitting.value = true;
     try {
-      if (isLiveApiEnabled.value) {
-        const apiBody = toApiRoundPayload({
-          ...roundItem,
-          opensIso,
-          closesIso,
-          scoringOpensIso,
-          scoringClosesIso,
-        });
-        if (isEditing) {
-          const res = await adminService.updateCompetitionRound(
-            comp.id,
-            comp.rounds[roundIndex].id,
-            apiBody
-          );
-          Object.assign(roundItem, normalizeRoundFromApi(res?.data || roundItem));
-        } else {
-          const res = await adminService.createCompetitionRound(comp.id, apiBody);
-          Object.assign(roundItem, normalizeRoundFromApi(res?.data || roundItem));
-        }
+      const apiBody = toApiRoundPayload({
+        ...roundItem,
+        opensIso,
+        closesIso,
+        scoringOpensIso,
+        scoringClosesIso,
+      });
+      if (isEditing) {
+        const res = await adminService.updateCompetitionRound(
+          comp.id,
+          comp.rounds[roundIndex].id,
+          apiBody
+        );
+        Object.assign(roundItem, normalizeRoundFromApi(res?.data || roundItem));
+      } else {
+        const res = await adminService.createCompetitionRound(comp.id, apiBody);
+        Object.assign(roundItem, normalizeRoundFromApi(res?.data || roundItem));
       }
 
       if (isEditing) {
@@ -920,23 +813,9 @@ export const useAdminCompetitionsStore = defineStore('adminCompetitions', () => 
     const round = comp?.rounds?.[roundIndex];
     if (!comp || !round) return false;
 
-    // Bảo toàn toàn vẹn dữ liệu chấm điểm: chặn xóa vòng đã phát sinh phiếu chấm
-    const hasEvaluation = (rawState.value.evaluations || []).some(
-      (ev) => ev.competitionId === comp.id && Number(ev.roundNumber) === Number(round.roundNumber)
-    );
-    if (hasEvaluation) {
-      toastStore.add({
-        type: 'warning',
-        message: `Không thể xóa «${round.roundName}» vì vòng thi đã phát sinh phiếu chấm điểm.`,
-      });
-      return false;
-    }
-
     isSubmitting.value = true;
     try {
-      if (isLiveApiEnabled.value) {
-        await adminService.deleteCompetitionRound(comp.id, round.id);
-      }
+      await adminService.deleteCompetitionRound(comp.id, round.id);
       const [removed] = comp.rounds.splice(roundIndex, 1);
       appendLocalAudit({
         action: 'DELETE_COMPETITION_ROUND',
@@ -982,16 +861,14 @@ export const useAdminCompetitionsStore = defineStore('adminCompetitions', () => 
 
     isSubmitting.value = true;
     try {
-      if (isLiveApiEnabled.value) {
-        if (isEditing) {
-          await adminService.updateCompetitionAward(
-            comp.id,
-            comp.awards[awardIndex].id,
-            awardItem
-          );
-        } else {
-          await adminService.createCompetitionAward(comp.id, awardItem);
-        }
+      if (isEditing) {
+        await adminService.updateCompetitionAward(
+          comp.id,
+          comp.awards[awardIndex].id,
+          awardItem
+        );
+      } else {
+        await adminService.createCompetitionAward(comp.id, awardItem);
       }
 
       if (isEditing) {
@@ -1031,9 +908,7 @@ export const useAdminCompetitionsStore = defineStore('adminCompetitions', () => 
 
     isSubmitting.value = true;
     try {
-      if (isLiveApiEnabled.value) {
-        await adminService.deleteCompetitionAward(comp.id, award.id);
-      }
+      await adminService.deleteCompetitionAward(comp.id, award.id);
       const [removed] = comp.awards.splice(awardIndex, 1);
       appendLocalAudit({
         action: 'DELETE_COMPETITION_AWARD',
@@ -1059,17 +934,17 @@ export const useAdminCompetitionsStore = defineStore('adminCompetitions', () => 
 
   function syncCatalogRename({ kind, oldName, newName, oldCode, newCode } = {}) {
     if (kind === 'category' && oldName && newName && oldName !== newName) {
-      (rawState.value.projects || []).forEach((proj) => {
+      (competitions.value).forEach((proj) => {
         if (proj.category === oldName) proj.category = newName;
       });
       return;
     }
 
     if (kind === 'faculty' && oldName && newName && oldName !== newName) {
-      (rawState.value.projects || []).forEach((proj) => {
+      (competitions.value).forEach((proj) => {
         if (proj.faculty === oldName) proj.faculty = newName;
       });
-      (rawState.value.competitions || []).forEach((comp) => {
+      (competitions.value).forEach((comp) => {
         if (comp.hostFaculty === oldName) comp.hostFaculty = newName;
         if (Array.isArray(comp.participatingFaculties)) {
           comp.participatingFaculties = Array.from(
@@ -1084,7 +959,7 @@ export const useAdminCompetitionsStore = defineStore('adminCompetitions', () => 
     }
 
     if (kind === 'evidence') {
-      (rawState.value.competitions || []).forEach((comp) => {
+      (competitions.value).forEach((comp) => {
         (comp.rounds || []).forEach((round) => {
           if (!Array.isArray(round.requiredEvidenceCodes) || !round.requiredEvidenceCodes.length) {
             return;
@@ -1106,7 +981,6 @@ export const useAdminCompetitionsStore = defineStore('adminCompetitions', () => 
   }
 
   return {
-    isLiveApiEnabled,
     isLoading,
     isSubmitting,
     errorMessage,

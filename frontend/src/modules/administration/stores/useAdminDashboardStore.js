@@ -201,7 +201,7 @@ function computeDashboardMetrics(rawState, backendSummary = null) {
       date: e.date || '-',
       sortKey: parseOverviewDateKey(e.date),
       targetNav: 'judging',
-      targetSub: 'judging-emergency',
+      targetSub: 'judging-emergy',
     })),
     ...pendingChanges.map((r) => ({
       id: `change-${r.id}`,
@@ -377,8 +377,7 @@ export const useAdminDashboardStore = defineStore('adminDashboard', () => {
   const toastStore = useToastStore();
   const judgingStore = useAdminJudgingStore();
 
-  // Bật Live API thật cho Dashboard Admin
-  const isLiveApiEnabled = ref(true);
+  // Luôn tải dữ liệu từ API thật cho Dashboard Admin
   const rawState = ref(createEmptyDashboardState());
   const backendSummary = ref(null);
 
@@ -398,15 +397,7 @@ export const useAdminDashboardStore = defineStore('adminDashboard', () => {
     queueName: 'bullmq',
   });
 
-  const dashboardMetricsState = computed(() => {
-    if (isLiveApiEnabled.value) return rawState.value;
-    return {
-      ...rawState.value,
-      evaluations: judgingStore.evaluations,
-      emergencies: judgingStore.emergencies,
-      auditLogs: [...judgingStore.auditLogs, ...rawState.value.auditLogs],
-    };
-  });
+  const dashboardMetricsState = computed(() => rawState.value);
   const metrics = computed(() =>
     computeDashboardMetrics(dashboardMetricsState.value, backendSummary.value)
   );
@@ -512,20 +503,16 @@ export const useAdminDashboardStore = defineStore('adminDashboard', () => {
     rawState.value = baseState;
   }
 
-  async function loadDashboard({ useLiveApi = isLiveApiEnabled.value, silent = false } = {}) {
+  async function loadDashboard({ silent = false } = {}) {
     isLoading.value = true;
     errorMessage.value = '';
     try {
-      if (useLiveApi) {
-        await fetchLiveDashboardData();
-      }
+      await fetchLiveDashboardData();
       lastSyncedAt.value = formatNowTimestamp();
       if (!silent) {
         toastStore.add({
           type: 'success',
-          message: useLiveApi
-            ? 'Đã đồng bộ dữ liệu tổng quan từ hệ thống.'
-            : 'Đã làm mới số liệu thống kê tổng quan.',
+          message: 'Đã đồng bộ dữ liệu tổng quan từ hệ thống.',
         });
       }
     } catch (error) {
@@ -556,9 +543,7 @@ export const useAdminDashboardStore = defineStore('adminDashboard', () => {
 
     target.isRead = true;
     try {
-      if (isLiveApiEnabled.value) {
-        await notificationService.markAsRead(notifId);
-      }
+      await notificationService.markAsRead(notifId);
       if (!silent) {
         toastStore.add({ type: 'success', message: 'Đã đánh dấu thông báo là đã đọc.' });
       }
@@ -579,9 +564,7 @@ export const useAdminDashboardStore = defineStore('adminDashboard', () => {
       n.isRead = true;
     });
     try {
-      if (isLiveApiEnabled.value) {
-        await notificationService.markAllAsRead();
-      }
+      await notificationService.markAllAsRead();
       toastStore.add({
         type: 'success',
         message: `Đã đánh dấu đã đọc ${unreadIds.length} thông báo.`,
@@ -642,7 +625,6 @@ export const useAdminDashboardStore = defineStore('adminDashboard', () => {
   }
 
   return {
-    isLiveApiEnabled,
     isLoading,
     isBroadcasting,
     errorMessage,

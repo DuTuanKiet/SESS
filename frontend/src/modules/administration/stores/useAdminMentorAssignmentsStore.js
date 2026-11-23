@@ -30,74 +30,51 @@ function sliceByPage(items, page, pageSize) {
   return items.slice(start, start + safeSize);
 }
 
-// Pinia store điều phối cố vấn: khởi tạo rỗng và sẵn sàng bật Live API
+// Pinia store điều phối cố vấn: khởi tạo rỗng, luôn tải từ API thật
 export const useAdminMentorAssignmentsStore = defineStore('adminMentorAssignments', () => {
   const toastStore = useToastStore();
 
-  const isLiveApiEnabled = ref(true);
-  const rawState = ref(createEmptyMentorAssignmentsState());
-  const liveUnassignedProjects = ref([]);
-  const liveMentors = ref([]);
+  const isLoading = ref(false);
+  const isSubmitting = ref(false);
+  const isLoadingHistory = ref(false);
+  const isLoadingCancellation = ref(false);
+  const isLoadingHonor = ref(false);
+  const errorMessage = ref('');
 
-const isLoading = ref(false);
-const isSubmitting = ref(false);
-const isLoadingHistory = ref(false);
-const isLoadingCancellation = ref(false);
-const isLoadingHonor = ref(false);
-const errorMessage = ref('');
+  const selectedProjectId = ref(null);
+  const availability = ref('all');
 
-const selectedProjectId = ref(null);
-const availability = ref('all');
+  const unassignedFilters = reactive({
+    keyword: '',
+    field: '',
+  });
 
-const unassignedFilters = reactive({
-  keyword: '',
-  field: '',
-});
+  const unassignedPagination = reactive({
+    page: 1,
+    pageSize: 5,
+  });
 
-const unassignedPagination = reactive({
-  page: 1,
-  pageSize: 5,
-});
+  const mentorsPagination = reactive({
+    page: 1,
+    pageSize: 5,
+  });
 
-const mentorsPagination = reactive({
-  page: 1,
-  pageSize: 5,
-});
+  const cancellationPagination = reactive({
+    page: 1,
+    pageSize: 10,
+  });
 
-const cancellationPagination = reactive({
-  page: 1,
-  pageSize: 10,
-});
+  const honorPagination = reactive({
+    page: 1,
+    pageSize: 10,
+  });
 
-const honorPagination = reactive({
-  page: 1,
-  pageSize: 10,
-});
+  const unassignedProjects = ref([]);
+  const mentors = ref([]);
 
   const projectsByCode = computed(() => {
     const map = new Map();
-    (rawState.value.projects || []).forEach((proj) => {
-      if (proj.code) map.set(proj.code, proj);
-    });
     return map;
-  });
-
-  const unassignedProjects = computed(() => {
-    if (isLiveApiEnabled.value) {
-      return liveUnassignedProjects.value;
-    }
-    return (rawState.value.projects || [])
-      .filter((p) => !p.advisorInfo && ELIGIBLE_STATUS_SET.has(p.status))
-      .map(normalizeUnassignedProject);
-  });
-
-  const mentors = computed(() => {
-    if (isLiveApiEnabled.value) {
-      return liveMentors.value;
-    }
-    return (rawState.value.mentors || []).map((m) =>
-      normalizeMentorRecord(m, projectsByCode.value)
-    );
   });
 
   const hasUnassignedFilters = computed(() =>
@@ -172,27 +149,27 @@ const honorPagination = reactive({
     }
   );
 
-function notify(message, type = 'success') {
-  toastStore.add({ message, type });
-}
+  function notify(message, type = 'success') {
+    toastStore.add({ message, type });
+  }
 
-function setCancellationPage(nextPage) {
-  cancellationPagination.page = Math.max(1, Number(nextPage) || 1);
-}
+  function setCancellationPage(nextPage) {
+    cancellationPagination.page = Math.max(1, Number(nextPage) || 1);
+  }
 
-function setCancellationPageSize(nextSize) {
-  cancellationPagination.pageSize = Math.max(1, Number(nextSize) || 10);
-  cancellationPagination.page = 1;
-}
+  function setCancellationPageSize(nextSize) {
+    cancellationPagination.pageSize = Math.max(1, Number(nextSize) || 10);
+    cancellationPagination.page = 1;
+  }
 
-function setHonorPage(nextPage) {
-  honorPagination.page = Math.max(1, Number(nextPage) || 1);
-}
+  function setHonorPage(nextPage) {
+    honorPagination.page = Math.max(1, Number(nextPage) || 1);
+  }
 
-function setHonorPageSize(nextSize) {
-  honorPagination.pageSize = Math.max(1, Number(nextSize) || 10);
-  honorPagination.page = 1;
-}
+  function setHonorPageSize(nextSize) {
+    honorPagination.pageSize = Math.max(1, Number(nextSize) || 10);
+    honorPagination.page = 1;
+  }
 
   function setUnassignedFilter(key, value) {
     if (!(key in unassignedFilters)) return;
@@ -276,26 +253,16 @@ function setHonorPageSize(nextSize) {
       adminService.listMentors({ page: 1, limit: 100, availability: 'all' }),
     ]);
 
-    liveUnassignedProjects.value = extractArrayPayload(unassignedRes, ['projects']).map(
+    unassignedProjects.value = extractArrayPayload(unassignedRes, ['projects']).map(
       normalizeUnassignedProject
     );
-    liveMentors.value = extractArrayPayload(mentorsRes, ['mentors']).map((m) =>
+    mentors.value = extractArrayPayload(mentorsRes, ['mentors']).map((m) =>
       normalizeMentorRecord(m)
     );
   }
 
-  async function loadMentorAssignments({
-    useLiveApi = isLiveApiEnabled.value,
-    silent = false,
-  } = {}) {
+  async function loadMentorAssignments({ silent = false } = {}) {
     errorMessage.value = '';
-
-    if (!useLiveApi) {
-      if (!silent) {
-        notify('Đã làm mới danh sách điều phối cố vấn.', 'info');
-      }
-      return true;
-    }
 
     isLoading.value = true;
     try {
@@ -331,57 +298,14 @@ function setHonorPageSize(nextSize) {
     isSubmitting.value = true;
     errorMessage.value = '';
     try {
-      if (isLiveApiEnabled.value) {
-        await adminService.assignMentor({
-          projectId: targetProject.id,
-          mentorId: targetMentor.id,
-          note: cleanNote,
-        });
-        selectedProjectId.value = null;
-        await fetchLiveMentorAssignments();
-        notify(`Đã phân công ${targetMentor.name} hướng dẫn dự án ${targetProject.code}.`);
-        return true;
-      }
-
-      const localMentor = rawState.value.mentors.find((m) => m.id === targetMentor.id);
-      const localProject = rawState.value.projects.find((p) => p.id === targetProject.id);
-      if (!localMentor || !localProject) {
-        notify('Không tìm thấy dữ liệu dự án hoặc cố vấn.', 'error');
-        return false;
-      }
-
-      if (!localMentor.active.includes(localProject.code)) {
-        localMentor.active.push(localProject.code);
-      }
-      localProject.advisorInfo = {
-        name: localMentor.name,
-        email: localMentor.email,
-        unit: localMentor.unit || '',
-        phone: localMentor.phone || '',
-      };
-      const oldStatus = localProject.status;
-      if (['SUBMITTED', 'IN_REVIEW', 'NEED_REVISION'].includes(localProject.status)) {
-        localProject.status = 'UNDER_MENTORSHIP';
-      }
-
-      rawState.value.auditLogs.unshift({
-        id: `al-${Date.now()}`,
-        timestamp: formatTimestamp(new Date()),
-        action: 'ASSIGN_MENTOR',
-        targetEntity: 'MentorAssignments',
-        targetId: localProject.code,
-        projectId: localProject.id,
-        summary: `Phân công cố vấn ${localMentor.name} đồng hành cùng dự án ${localProject.code}`,
-        oldValues: { mentor: null, status: oldStatus },
-        newValues: {
-          mentorEmail: localMentor.email,
-          status: localProject.status,
-          note: cleanNote || undefined,
-        },
+      await adminService.assignMentor({
+        projectId: targetProject.id,
+        mentorId: targetMentor.id,
+        note: cleanNote,
       });
-
       selectedProjectId.value = null;
-      notify(`Đã phân công ${localMentor.name} hướng dẫn dự án ${localProject.code}.`);
+      await fetchLiveMentorAssignments();
+      notify(`Đã phân công ${targetMentor.name} hướng dẫn dự án ${targetProject.code}.`);
       return true;
     } catch (error) {
       const msg = error?.message || 'Không thể phân công cố vấn cho dự án.';
@@ -417,56 +341,13 @@ function setHonorPageSize(nextSize) {
     isSubmitting.value = true;
     errorMessage.value = '';
     try {
-      if (isLiveApiEnabled.value) {
-        await adminService.reassignMentor({
-          projectId,
-          newMentorId: newMentor.id,
-          reason: cleanReason,
-        });
-        await fetchLiveMentorAssignments();
-        notify(`Đã đổi cố vấn dự án ${displayCode} sang ${newMentor.name}.`);
-        return true;
-      }
-
-      const currentLocalMentor = rawState.value.mentors.find((m) => m.id === currentMentorId);
-      const newLocalMentor = rawState.value.mentors.find((m) => m.id === newMentor.id);
-      if (!newLocalMentor) {
-        notify('Không tìm thấy cố vấn mới.', 'error');
-        return false;
-      }
-
-      if (currentLocalMentor) {
-        currentLocalMentor.active = currentLocalMentor.active.filter((c) => c !== displayCode);
-      }
-      if (!newLocalMentor.active.includes(displayCode)) {
-        newLocalMentor.active.push(displayCode);
-      }
-
-      const localProject = rawState.value.projects.find(
-        (p) => p.code === displayCode || p.id === projectId
-      );
-      if (localProject) {
-        localProject.advisorInfo = {
-          name: newLocalMentor.name,
-          email: newLocalMentor.email,
-          unit: newLocalMentor.unit || '',
-          phone: newLocalMentor.phone || '',
-        };
-      }
-
-      rawState.value.auditLogs.unshift({
-        id: `al-${Date.now()}`,
-        timestamp: formatTimestamp(new Date()),
-        action: 'REASSIGN_MENTOR',
-        targetEntity: 'MentorAssignments',
-        targetId: displayCode,
-        projectId: localProject?.id || projectId,
-        summary: `Điều chuyển cố vấn ${displayCode}${currentLocalMentor ? ` từ ${currentLocalMentor.name}` : ''} sang ${newLocalMentor.name}`,
-        oldValues: { mentorEmail: currentLocalMentor?.email || null },
-        newValues: { mentorEmail: newLocalMentor.email, reason: cleanReason },
+      await adminService.reassignMentor({
+        projectId,
+        newMentorId: newMentor.id,
+        reason: cleanReason,
       });
-
-      notify(`Đã đổi cố vấn dự án ${displayCode} sang ${newLocalMentor.name}.`);
+      await fetchLiveMentorAssignments();
+      notify(`Đã đổi cố vấn dự án ${displayCode} sang ${newMentor.name}.`);
       return true;
     } catch (error) {
       const msg = error?.message || 'Không thể điều chuyển cố vấn.';
@@ -480,58 +361,23 @@ function setHonorPageSize(nextSize) {
   async function fetchProjectAssignmentHistory(projectRef) {
     if (!projectRef) return [];
 
-    if (isLiveApiEnabled.value) {
-      isLoadingHistory.value = true;
-      try {
-        const res = await adminService.getProjectMentorAssignmentHistory(projectRef.projectId);
-        const rawList = extractArrayPayload(res);
-        // API trả về theo thứ tự thời gian tăng dần; đảo lại để mốc mới nhất hiện trên cùng
-        return [...rawList]
-          .reverse()
-          .map((item, idx) => normalizeAssignmentHistoryEntry(item, idx));
-      } catch (error) {
-        notify(error?.message || 'Không tải được lịch sử phân công cố vấn.', 'error');
-        return [];
-      } finally {
-        isLoadingHistory.value = false;
-      }
+    isLoadingHistory.value = true;
+    try {
+      const res = await adminService.getProjectMentorAssignmentHistory(projectRef.projectId);
+      const rawList = extractArrayPayload(res);
+      // API trả về theo thứ tự thời gian tăng dần; đảo lại để mốc mới nhất hiện trên cùng
+      return [...rawList]
+        .reverse()
+        .map((item, idx) => normalizeAssignmentHistoryEntry(item, idx));
+    } catch (error) {
+      notify(error?.message || 'Không tải được lịch sử phân công cố vấn.', 'error');
+      return [];
+    } finally {
+      isLoadingHistory.value = false;
     }
-
-    const code = projectRef.code || projectRef.displayLabel;
-    const logs = (rawState.value.auditLogs || []).filter(
-      (l) =>
-        (l.action === 'ASSIGN_MENTOR' || l.action === 'REASSIGN_MENTOR') &&
-        (l.targetId === code || (projectRef.projectId && l.projectId === projectRef.projectId))
-    );
-
-    if (logs.length) {
-      return logs.map((item, idx) => normalizeAssignmentHistoryEntry(item, idx));
-    }
-
-    const projectItem = (rawState.value.projects || []).find(
-      (p) => p.code === code || p.id === projectRef.projectId
-    );
-    return [
-      {
-        id: `fallback-${code}`,
-        summary: projectItem?.advisorInfo?.name || 'Chưa phân công',
-        timestamp: 'Chưa có biến động phân công trước đó',
-        reason: '',
-        badgeLabel: projectItem?.advisorInfo ? 'Đang phụ trách' : '',
-        badgeTone: 'blue',
-        isLatest: true,
-      },
-    ];
   }
 
   async function loadCancellationRequests({ silent = false } = {}) {
-    if (!isLiveApiEnabled.value) {
-      if (!silent) {
-        notify('Không có kết nối API thật cho đơn xin hủy phân công.', 'warning');
-      }
-      return [];
-    }
-
     isLoadingCancellation.value = true;
     errorMessage.value = '';
     try {
@@ -554,11 +400,6 @@ function setHonorPageSize(nextSize) {
   }
 
   async function reviewCancellationRequest(requestId, { status, reviewNote = '' }) {
-    if (!isLiveApiEnabled.value) {
-      notify('Không có kết nối API thật để duyệt đơn xin hủy.', 'warning');
-      return false;
-    }
-
     isLoadingCancellation.value = true;
     errorMessage.value = '';
     try {
@@ -578,13 +419,6 @@ function setHonorPageSize(nextSize) {
   }
 
   async function loadHonorHistories({ silent = false } = {}) {
-    if (!isLiveApiEnabled.value) {
-      if (!silent) {
-        notify('Không có kết nối API thật cho lịch sử vinh danh.', 'warning');
-      }
-      return [];
-    }
-
     isLoadingHonor.value = true;
     errorMessage.value = '';
     try {
@@ -607,11 +441,6 @@ function setHonorPageSize(nextSize) {
   }
 
   async function createHonorHistory({ mentorId, title, description = '', date }) {
-    if (!isLiveApiEnabled.value) {
-      notify('Không có kết nối API thật để tạo vinh danh.', 'warning');
-      return false;
-    }
-
     isSubmitting.value = true;
     errorMessage.value = '';
     try {
@@ -633,11 +462,6 @@ function setHonorPageSize(nextSize) {
   }
 
   async function updateMentorStatus(mentorId, status) {
-    if (!isLiveApiEnabled.value) {
-      notify('Không có kết nối API thật để cập nhật trạng thái mentor.', 'warning');
-      return false;
-    }
-
     isSubmitting.value = true;
     errorMessage.value = '';
     try {
@@ -655,7 +479,7 @@ function setHonorPageSize(nextSize) {
 
   function syncCatalogRename({ kind, oldName, newName } = {}) {
     if (!oldName || !newName || oldName === newName) return;
-    const list = rawState.value.projects || [];
+    const list = unassignedProjects.value || [];
     if (kind === 'category') {
       list.forEach((proj) => {
         if (proj.category === oldName) proj.category = newName;
@@ -670,7 +494,6 @@ function setHonorPageSize(nextSize) {
   }
 
   return {
-    isLiveApiEnabled,
     isLoading,
     isSubmitting,
     isLoadingHistory,
