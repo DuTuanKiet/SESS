@@ -23,6 +23,8 @@ export const adminService = {
   // Dashboard & audit
   getDashboardSummary: () => request({ method: 'GET', url: '/admin/dashboard/summary' }),
   getAuditLogs: (params = {}) => request({ method: 'GET', url: '/admin/audit-logs', params }),
+  exportAuditLogs: (params = {}) => request({ method: 'GET', url: '/admin/audit-logs/export', params }),
+  getEmailLogs: (params = {}) => request({ method: 'GET', url: '/admin/email-logs', params }),
 
   // Users (admin-scoped)
   listUsers: (params = {}) => request({ method: 'GET', url: '/admin/users', params }),
@@ -34,14 +36,15 @@ export const adminService = {
   importUsers: (payload) => request({ method: 'POST', url: '/admin/users/import', data: payload }),
   listStudentWhitelist: (params = {}) => request({ method: 'GET', url: '/admin/student-whitelist', params }),
   createStudentWhitelist: (payload) => request({ method: 'POST', url: '/admin/student-whitelist', data: payload }),
-  updateStudentWhitelist: (id, payload) => request({ method: 'PUT', url: `/admin/student-whitelist/${id}`, data: payload }),
+  updateStudentWhitelist: (id, payload) => request({ method: 'PATCH', url: `/admin/student-whitelist/${id}`, data: payload }),
   deleteStudentWhitelist: (id) => request({ method: 'DELETE', url: `/admin/student-whitelist/${id}` }),
   importStudentWhitelist: (formData) => request({ method: 'POST', url: '/admin/student-whitelist/import', data: formData, headers: { 'Content-Type': 'multipart/form-data' } }),
   getUserWhitelist: (params = {}) => request({ method: 'GET', url: '/admin/judge-whitelist', params }),
   createJudgeWhitelist: (payload) => request({ method: 'POST', url: '/admin/judge-whitelist', data: payload }),
-  updateJudgeWhitelist: (id, payload) => request({ method: 'PUT', url: `/admin/judge-whitelist/${id}`, data: payload }),
+  updateJudgeWhitelist: (id, payload) => request({ method: 'PATCH', url: `/admin/judge-whitelist/${id}`, data: payload }),
   importWhitelist: (formData) => request({ method: 'POST', url: '/admin/judge-whitelist/import', data: formData, headers: { 'Content-Type': 'multipart/form-data' } }),
-  deleteWhitelist: (id) => request({ method: 'DELETE', url: `/admin/judge-whitelist/${id}` }),
+  deleteJudgeWhitelist: (id) => request({ method: 'DELETE', url: `/admin/judge-whitelist/${id}` }),
+  // Judges / mentors / rounds lookups for dropdowns
 
   // Evaluation rounds / stages
   listRounds: (params = {}) => request({ method: 'GET', url: '/admin/evaluations/rounds', params }),
@@ -49,6 +52,11 @@ export const adminService = {
   updateRound: (id, payload) => request({ method: 'PATCH', url: `/admin/evaluations/rounds/${id}`, data: payload }),
   listRoundAssignments: (roundId) => request({ method: 'GET', url: `/admin/evaluations/rounds/${roundId}/assignments` }),
   assignJudge: (payload) => request({ method: 'POST', url: '/admin/evaluations/assign', data: payload }),
+  publishRound: (id) => request({ method: 'POST', url: `/admin/evaluations/rounds/${id}/publish` }),
+  closeRound: (id) => request({ method: 'POST', url: `/admin/evaluations/rounds/${id}/close` }),
+  getRoundResults: (id) => request({ method: 'GET', url: `/admin/evaluations/rounds/${id}/results` }),
+  bulkAssignJudges: (payload) => request({ method: 'POST', url: '/admin/evaluations/bulk-assign', data: payload }),
+  listAllEvaluations: (params = {}) => request({ method: 'GET', url: '/admin/evaluations', params }),
 
   // Competitions & Catalogs (admin-scoped — sẵn sàng khớp API backend khi mở rộng)
   listCompetitions: (params = {}) => request({ method: 'GET', url: '/admin/competitions', params }),
@@ -82,10 +90,13 @@ export const adminService = {
   listAdminProjects: (params = {}) => request({ method: 'GET', url: '/admin/projects', params }),
   listProjects: (params = {}) => request({ method: 'GET', url: '/projects', params }),
   getProject: (id) => request({ method: 'GET', url: `/projects/${id}` }),
+  setProjectAward: (projectId, payload) => request({ method: 'PATCH', url: `/admin/projects/${projectId}/award`, data: payload }),
   updateProjectStatus: (projectId, status, opts = {}) => request({ method: 'PATCH', url: `/projects/${projectId}/status`, data: { status, ...opts } }),
   listUnassignedMentorProjects: (params = {}) => request({ method: 'GET', url: '/projects/unassigned-mentor', params }),
-  listCancellationRequests: (params = {}) => request({ method: 'GET', url: '/projects/cancellation-requests', params }),
-  reviewCancellationRequest: (requestId, payload) => request({ method: 'PATCH', url: `/projects/cancellation-requests/${requestId}/review`, data: payload }),
+  listCancellationRequests: (params = {}) => request({ method: 'GET', url: '/admin/assignment-cancellation-requests', params }),
+  reviewCancellationRequest: (requestId, payload) => request({ method: 'PATCH', url: `/admin/assignment-cancellation-requests/${requestId}/review`, data: payload }),
+  listAssignmentCancellationRequests: (params = {}) => request({ method: 'GET', url: '/admin/assignment-cancellation-requests', params }),
+  reviewAssignmentCancellationRequest: (id, payload) => request({ method: 'PATCH', url: `/admin/assignment-cancellation-requests/${id}/review`, data: payload }),
   listAdminMemberChangeRequests: (params = {}) => request({ method: 'GET', url: '/admin/member-change-requests', params }),
   listMemberChangeRequests: (projectId, params = {}) => request({ method: 'GET', url: `/projects/${projectId}/members/change-requests`, params }),
   reviewMemberChangeRequest: (requestId, payload) => request({ method: 'POST', url: `/projects/change-requests/${requestId}/respond`, data: payload }),
@@ -109,8 +120,30 @@ export const adminService = {
   listAppeals: (params = {}) => request({ method: 'GET', url: '/admin/appeals', params }),
   reviewAppeal: (appealId, payload) => request({ method: 'PATCH', url: `/admin/appeals/${appealId}/review`, data: payload }),
 
+  // Honor histories & reward claims (admin)
+  listHonorHistories: (params = {}) => request({ method: 'GET', url: '/admin/honor-histories', params }),
+  createHonorHistory: (payload) => request({ method: 'POST', url: '/admin/honor-histories', data: payload }),
+  listRewardClaims: (params = {}) => request({ method: 'GET', url: '/admin/reward-claims', params }),
+  reviewRewardClaim: (id, payload) => request({ method: 'PATCH', url: `/admin/reward-claims/${id}/review`, data: payload }),
+  updateMentorStatus: (id, payload) => request({ method: 'PATCH', url: `/admin/mentors/${id}/status`, data: payload }),
+
+  // News (Admin)
+  listNews: (params = {}) => request({ method: 'GET', url: '/news', params }),
+  createNews: (payload) => request({ method: 'POST', url: '/news', data: payload }),
+  updateNews: (id, payload) => request({ method: 'PUT', url: `/news/${id}`, data: payload }),
+  deleteNews: (id) => request({ method: 'DELETE', url: `/news/${id}` }),
+
+  // Voting admin campaigns
+  listVotingCampaigns: (params = {}) => request({ method: 'GET', url: '/admin/voting-campaigns', params }),
+  createVotingCampaign: (payload) => request({ method: 'POST', url: '/admin/voting-campaigns', data: payload }),
+  updateVotingCampaign: (id, payload) => request({ method: 'PATCH', url: `/admin/voting-campaigns/${id}`, data: payload }),
+  updateVotingCampaignStatus: (id, payload) => request({ method: 'PATCH', url: `/admin/voting-campaigns/${id}/status`, data: payload }),
+
+  // System notification (Admin)
+  createSystemNotification: (payload) => request({ method: 'POST', url: '/notifications', data: payload }),
+
   // Judges / mentors / rounds lookups for dropdowns
   listJudges: (params = {}) => request({ method: 'GET', url: '/admin/users', params: { role: 'JUDGE', limit: 100, ...params } }),
-  listMentors: (params = {}) => request({ method: 'GET', url: '/mentors', params }),
+  listMentors: (params = {}) => request({ method: 'GET', url: '/admin/mentors', params }),
 };
 export default adminService;
