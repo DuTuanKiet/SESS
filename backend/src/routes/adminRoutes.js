@@ -3,6 +3,7 @@ const userController = require('../controllers/userController');
 const adminDashboardController = require('../controllers/adminDashboardController');
 const mentorController = require('../controllers/mentorController');
 const rewardClaimController = require('../controllers/rewardClaimController');
+const competitionController = require('../controllers/competitionController');
 const { authenticate, checkRole } = require('../middlewares/authMiddleware');
 const validate = require('../middlewares/validateMiddleware');
 const { USER_ROLES } = require('../utils/constants');
@@ -21,6 +22,13 @@ const {
   exportAuditLogsQuerySchema,
   objectIdParamsSchema,
 } = require('../validations/adminQueryValidation');
+const {
+  listCompetitionsQuerySchema,
+  competitionIdParamsSchema,
+  createCompetitionBodySchema,
+  updateCompetitionBodySchema,
+  updateCompetitionStatusBodySchema,
+} = require('../validations/competitionValidation');
 
 const router = express.Router();
 
@@ -106,5 +114,14 @@ router.get('/audit-logs/export', validate({ query: exportAuditLogsQuerySchema })
 // Giám sát Email (Admin)
 // ---------------------------------------------------------------------------
 router.get('/email-logs', validate({ query: listEmailLogsQuerySchema }), adminDashboardController.handleListEmailLogs);
+
+// ---------------------------------------------------------------------------
+// Quản lý cuộc thi (Admin)
+// ---------------------------------------------------------------------------
+router.get('/competitions', validate({ query: listCompetitionsQuerySchema }), competitionController.handleListAdminCompetitions);
+router.get('/competitions/:id', validate({ params: competitionIdParamsSchema }), competitionController.handleGetAdminCompetitionById);
+router.post('/competitions', validate({ body: createCompetitionBodySchema }), competitionController.handleCreateCompetition);
+router.put('/competitions/:id', validate({ params: competitionIdParamsSchema, body: updateCompetitionBodySchema }), competitionController.handleUpdateCompetition);
+router.patch('/competitions/:id/status', validate({ params: competitionIdParamsSchema, body: updateCompetitionStatusBodySchema }), competitionController.handleUpdateCompetitionStatus);
 
 module.exports = router;

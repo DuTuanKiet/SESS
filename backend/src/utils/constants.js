@@ -211,13 +211,22 @@ const AUDIT_ACTIONS = Object.freeze({
    UPDATE_MENTOR_STATUS: 'UPDATE_MENTOR_STATUS',
    CREATE_HONOR_HISTORY: 'CREATE_HONOR_HISTORY',
    REVIEW_REWARD_CLAIM: 'REVIEW_REWARD_CLAIM',
-   // Quản trị tin tức / thông báo / email
-   CREATE_NEWS: 'CREATE_NEWS',
-   UPDATE_NEWS: 'UPDATE_NEWS',
-   DELETE_NEWS: 'DELETE_NEWS',
-   SEND_NOTIFICATION: 'SEND_NOTIFICATION',
-   SEND_EMAIL: 'SEND_EMAIL',
-});
+// Quản trị tin tức / thông báo / email
+    CREATE_NEWS: 'CREATE_NEWS',
+    UPDATE_NEWS: 'UPDATE_NEWS',
+    DELETE_NEWS: 'DELETE_NEWS',
+    SEND_NOTIFICATION: 'SEND_NOTIFICATION',
+    SEND_EMAIL: 'SEND_EMAIL',
+    // Quản trị cuộc thi (Enterprise Edition)
+    CREATE_COMPETITION: 'CREATE_COMPETITION',
+    UPDATE_COMPETITION: 'UPDATE_COMPETITION',
+    CHANGE_COMPETITION_STATUS: 'CHANGE_COMPETITION_STATUS',
+    DELETE_COMPETITION: 'DELETE_COMPETITION',
+    // Quản trị danh mục hệ thống (Catalog)
+    CREATE_CATALOG: 'CREATE_CATALOG',
+    UPDATE_CATALOG: 'UPDATE_CATALOG',
+    DELETE_CATALOG: 'DELETE_CATALOG',
+  });
 
 /** Thực thể bị tác động bởi AuditLog - cách gọi của FR05-FR08 */
 const AUDIT_ENTITIES = Object.freeze({
@@ -243,6 +252,8 @@ const AUDIT_ENTITIES = Object.freeze({
   HONOR_HISTORIES: 'HonorHistories',
   REWARD_CLAIMS: 'RewardClaims',
   MENTOR_ASSIGNMENT_CANCELLATION_REQUESTS: 'MentorAssignmentCancellationRequests',
+  COMPETITIONS: 'Competitions',
+  CATALOGS: 'Catalogs',
 });
 
 /** Thực thể bị tác động bởi AuditLog - cách gọi của FR01-FR04 (alias tương thích backward) */
