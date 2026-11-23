@@ -70,9 +70,10 @@
               </div>
             </template>
             <template v-else>
-              <div class="rounded-2xl border border-slate-200/60 bg-slate-50/40 p-4"><div class="flex items-center gap-2"><span class="rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-100">Tiến độ</span><span class="text-[10px] text-slate-400">Hôm nay</span></div><p class="mt-2 text-sm text-slate-700">Rà soát kế hoạch thực hiện (Timeline) của các nhóm sinh viên.</p><RouterLink to="/advisor/timeline" class="mt-2 inline-block text-xs font-semibold text-indigo-700">Kiểm tra ngay</RouterLink></div>
-              <div class="rounded-2xl border border-slate-200/60 bg-slate-50/40 p-4"><div class="flex items-center gap-2"><span class="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700 ring-1 ring-inset ring-amber-100">Đánh giá</span><span class="text-[10px] text-slate-400">Tuần này</span></div><p class="mt-2 text-sm text-slate-700">Gửi nhận xét chuyên môn định kỳ trước hạn báo cáo giữa kỳ.</p><RouterLink to="/advisor/mentoring" class="mt-2 inline-block text-xs font-semibold text-indigo-700">Vào sổ đánh giá</RouterLink></div>
-              <div class="rounded-2xl border border-slate-200/60 bg-slate-50/40 p-4"><div class="flex items-center gap-2"><span class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-700 ring-1 ring-inset ring-slate-200/70">Hồ sơ</span><span class="text-[10px] text-slate-400">Đang chờ</span></div><p class="mt-2 text-sm text-slate-700">Cập nhật thông tin học hàm, học vị và lĩnh vực cố vấn.</p><RouterLink to="/advisor/profile" class="mt-2 inline-block text-xs font-semibold text-indigo-700">Cập nhật</RouterLink></div>
+              <div class="rounded-2xl border border-slate-200/60 bg-slate-50/40 p-4 text-center">
+                <p class="text-sm text-slate-600">Không có thông báo nào.</p>
+                <p class="mt-1 text-xs text-slate-500">Thông báo về bài nộp mới, nhắc nhở deadline sẽ xuất hiện tại đây.</p>
+              </div>
             </template>
           </div>
         </section>
@@ -109,7 +110,7 @@ const displayName = computed(() => {
   const name = u?.fullName || u?.name || (u?.email ? u.email.split("@")[0] : "Giảng viên")
   return name.startsWith("Thầy/Cô") ? name : `Thầy/Cô ${name}`
 })
-const avatarUrl = computed(() => user.value?.avatar || user.value?.photoURL || "")
+const avatarUrl = computed(() => user.value?.avatarUrl || user.value?.avatar || user.value?.photoURL || "")
 const avatarFailed = ref(false)
 const initials = computed(() => {
   const name = user.value?.fullName || user.value?.name || "GV"
