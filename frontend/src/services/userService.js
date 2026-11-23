@@ -112,12 +112,23 @@ export async function updateMyProfileDetailApi(payload = {}) {
   }
 }
 
+/** Chấp nhận Cam kết Bảo mật Thông tin (NDA) cho Giám khảo. */
+export async function acceptNdaApi({ version }) {
+  try {
+    const response = await httpClient.post('/users/accept-nda', { version });
+    return response.data;
+  } catch (httpError) {
+    throw toUserServiceError(httpError, 'Không thể chấp nhận NDA, vui lòng thử lại.', 'ACCEPT_NDA_FAILED');
+  }
+}
+
 export const userService = {
   changePassword: changePasswordApi,
   requestPasswordReset: requestPasswordResetApi,
   resetPassword: resetPasswordApi,
   getMyProfileDetail: getMyProfileDetailApi,
   updateMyProfileDetail: updateMyProfileDetailApi,
+  acceptNda: acceptNdaApi,
 };
 
 export default userService;

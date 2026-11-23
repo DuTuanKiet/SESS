@@ -7,6 +7,9 @@ export const authApi = {
   refreshToken: (data) => httpClient.post('/auth/refresh-token', data),
   logout: (data) => httpClient.post('/auth/logout', data),
   getMe: () => httpClient.get('/auth/me'),
+  changePassword: (data) => httpClient.put('/auth/change-password', data),
+  requestPasswordReset: (data) => httpClient.post('/auth/request-password-reset', data),
+  resetPassword: (data) => httpClient.post('/auth/reset-password', data),
 };
 
 export default authApi;

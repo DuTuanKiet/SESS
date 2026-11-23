@@ -93,6 +93,51 @@ export async function logoutApi(payload = {}) {
   }
 }
 
+export async function getMeApi() {
+  try {
+    const res = await httpClient.get('/auth/me');
+    return res.data;
+  } catch (error) {
+    throw normalizeError(error);
+  }
+}
+
+export async function changePasswordApi({ currentPassword, newPassword }) {
+  try {
+    const res = await httpClient.put('/auth/change-password', { currentPassword, newPassword });
+    return res.data;
+  } catch (error) {
+    throw normalizeError(error);
+  }
+}
+
+export async function requestPasswordResetApi({ email }) {
+  try {
+    const res = await httpClient.post('/auth/request-password-reset', { email });
+    return res.data;
+  } catch (error) {
+    throw normalizeError(error);
+  }
+}
+
+export async function resetPasswordApi({ token, newPassword }) {
+  try {
+    const res = await httpClient.post('/auth/reset-password', { token, newPassword });
+    return res.data;
+  } catch (error) {
+    throw normalizeError(error);
+  }
+}
+
+export async function acceptNdaApi({ version }) {
+  try {
+    const res = await httpClient.post('/users/accept-nda', { version });
+    return res.data;
+  } catch (error) {
+    throw normalizeError(error);
+  }
+}
+
 export default {
   loginApi,
   verifyOtpApi,
@@ -100,4 +145,9 @@ export default {
   googleLoginApi,
   refreshTokenApi,
   logoutApi,
+  getMeApi,
+  changePasswordApi,
+  requestPasswordResetApi,
+  resetPasswordApi,
+  acceptNdaApi,
 };

@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia';
 import { authApi } from '@/services/api/authApi';
+import { logoutApi } from '@/services/authService';
 import {
   ACCESS_TOKEN_KEY,
   REFRESH_TOKEN_KEY,
@@ -88,6 +89,7 @@ export const useAuthStore = defineStore('auth', {
       return role === 'judge';
     },
     role: (state) => state.user?.role || state.user?.systemRole || null,
+    ndaAccepted: (state) => state.user?.ndaAccepted === true,
   },
 
   actions: {
@@ -176,8 +178,13 @@ export const useAuthStore = defineStore('auth', {
       try { clearSessionAuth(); sessionStorage?.clear?.(); } catch {}
     },
 
-    logout() {
+    async logout() {
       resetUserScopedStores();
+      try {
+        await logoutApi({});
+      } catch {
+        // Best-effort: ignore backend logout errors, still clear local session
+      }
       this.clearAuth();
     },
 

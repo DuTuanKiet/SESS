@@ -6,6 +6,26 @@ const httpClient = axios.create({
   timeout: 30000,
 });
 
+let isRefreshing = false;
+let failedQueue = [];
+
+const processQueue = (error, token = null) => {
+  failedQueue.forEach((prom) => {
+    if (error) {
+      prom.reject(error);
+    } else {
+      prom.resolve(token);
+    }
+  });
+  failedQueue = [];
+};
+
+const isAuthEndpoint = (url) => {
+  if (!url) return false;
+  const normalized = url.replace(/^\/+/, '');
+  return normalized.startsWith('auth/login') || normalized.startsWith('auth/refresh-token');
+};
+
 httpClient.interceptors.request.use((config) => {
   if (hasSessionConflict()) {
     clearSessionAuth();
@@ -40,8 +60,22 @@ httpClient.interceptors.response.use(
       return Promise.reject(error);
     }
 
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    if (error.response?.status === 401 && !originalRequest._retry && !isAuthEndpoint(originalRequest.url)) {
       originalRequest._retry = true;
+
+      if (isRefreshing) {
+        return new Promise((resolve, reject) => {
+          failedQueue.push({ resolve, reject });
+        })
+          .then((token) => {
+            originalRequest.headers = originalRequest.headers || {};
+            originalRequest.headers.Authorization = `Bearer ${token}`;
+            return httpClient(originalRequest);
+          })
+          .catch((err) => Promise.reject(err));
+      }
+
+      isRefreshing = true;
 
       const refreshToken = getRefreshToken();
       if (refreshToken) {
@@ -52,16 +86,22 @@ httpClient.interceptors.response.use(
           const accessToken = res.data?.data?.accessToken || res.data?.accessToken || res.data?.data?.tokens?.accessToken;
           if (accessToken) {
             setAccessToken(accessToken);
+            processQueue(null, accessToken);
             originalRequest.headers = originalRequest.headers || {};
             originalRequest.headers.Authorization = `Bearer ${accessToken}`;
             return httpClient(originalRequest);
           }
+          throw new Error('No access token in refresh response');
         } catch (refreshError) {
+          processQueue(refreshError, null);
           clearSessionAuth();
           if (typeof window !== 'undefined') window.location.href = '/auth/login';
           return Promise.reject(refreshError);
+        } finally {
+          isRefreshing = false;
         }
       } else {
+        isRefreshing = false;
         clearSessionAuth();
       }
     }
