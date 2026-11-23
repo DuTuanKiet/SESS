@@ -306,11 +306,17 @@ function computeDashboardMetrics(rawState, backendSummary = null) {
   const totalProjects = backendSummary?.totals?.projects ?? projects.length;
   const completionRate = totalProjects ? Math.round((completedProjects / totalProjects) * 100) : 0;
 
+  const backendPending = backendSummary?.pending || {};
+  const pendingCancelsCount = backendPending.cancellationRequests ?? pendingCancels.length;
+  const pendingChangesCount = backendPending.memberChangeRequests ?? pendingChanges.length;
+  const pendingAppealsCount = backendPending.appeals ?? pendingAppeals.length;
+  const deviationCasesCount = backendPending.deviationCases ?? deviationProjects.length;
+
   const pendingGroupBuckets = [
-    pendingCancels.length,
-    pendingChanges.length,
+    pendingCancelsCount,
+    pendingChangesCount,
     unassignedProjects.length,
-    pendingEmergencies.length + pendingAppeals.length + deviationProjects.length,
+    pendingEmergencies.length + pendingAppealsCount + deviationCasesCount,
     pendingRewards.length + watchVotes.length,
   ].filter((count) => count > 0).length;
 
@@ -322,7 +328,7 @@ function computeDashboardMetrics(rawState, backendSummary = null) {
       completionRate,
     },
     pendingCounts: {
-      total: queueItems.length,
+      total: pendingCancelsCount + pendingChangesCount + unassignedProjects.length + pendingEmergencies.length + pendingAppealsCount + deviationCasesCount + pendingRewards.length + watchVotes.length,
       activeGroups: pendingGroupBuckets,
     },
     notifStats: {
@@ -371,8 +377,8 @@ export const useAdminDashboardStore = defineStore('adminDashboard', () => {
   const toastStore = useToastStore();
   const judgingStore = useAdminJudgingStore();
 
-  // Trạng thái khởi tạo sạch; khi kết nối BE chỉ cần bật useLiveApi = true
-  const isLiveApiEnabled = ref(false);
+  // Bật Live API thật cho Dashboard Admin
+  const isLiveApiEnabled = ref(true);
   const rawState = ref(createEmptyDashboardState());
   const backendSummary = ref(null);
 
