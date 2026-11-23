@@ -4,8 +4,8 @@
     <div>
       <p class="mb-2 text-xs font-medium text-slate-500">Chọn nhóm nhận</p>
       <div class="space-y-2">
-        <label v-for="g in groups" :key="g" class="flex items-center gap-2 text-sm text-slate-700">
-          <input type="checkbox" v-model="selected" :value="g" class="accent-[#1e3a8a]" /> {{ g }}
+        <label v-for="p in projects" :key="p.id || p._id" class="flex items-center gap-2 text-sm text-slate-700">
+          <input type="checkbox" v-model="selected" :value="p.id || p._id" class="accent-[#1e3a8a]" /> {{ p.title || p.name }}
         </label>
       </div>
     </div>
@@ -23,11 +23,48 @@
 </template>
 
 <script setup>
-import { ref } from "vue"
-const groups = ref(["Nhóm A", "Nhóm B", "Nhóm C"])
+import { ref, onMounted } from "vue"
+import mentorService from "../common/services/mentorService"
+
+const projects = ref([])
+const groups = ref([])
 const selected = ref([])
 const subject = ref("")
 const body = ref("")
 const status = ref("")
-const send = () => { status.value = "Đã gửi thành công"; }
+
+const normalizeList = (res) => {
+  if (Array.isArray(res)) return res
+  if (res && Array.isArray(res.data)) return res.data
+  if (res && Array.isArray(res.items)) return res.items
+  return []
+}
+
+const fetchData = async () => {
+  try {
+    const res = await mentorService.getAssignedProjects()
+    projects.value = normalizeList(res)
+    groups.value = projects.value.map((p) => p.id || p._id)
+  } catch (e) {
+    projects.value = []
+    groups.value = []
+  }
+}
+
+const send = async () => {
+  if (selected.value.length === 0) return
+  try {
+    const payload = {
+      projectIds: selected.value,
+      subject: subject.value,
+      content: body.value,
+    }
+    await mentorService.sendBulkEmail(payload)
+    status.value = "Đã gửi thành công"
+  } catch (e) {
+    status.value = "Gửi thất bại: " + (e.response?.data?.message || "")
+  }
+}
+
+onMounted(fetchData)
 </script>

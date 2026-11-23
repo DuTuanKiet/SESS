@@ -13,6 +13,14 @@ export const mentorService = {
     const res = await httpClient.post(`/projects/${projectId}/milestones`, payload);
     return res.data;
   },
+  async updateMilestone(projectId, milestoneId, payload) {
+    const res = await httpClient.put(`/projects/${projectId}/milestones/${milestoneId}`, payload);
+    return res.data;
+  },
+  async getMilestoneComments(projectId, milestoneId, params = {}) {
+    const res = await httpClient.get(`/projects/${projectId}/milestones/${milestoneId}/comments`, { params });
+    return res.data;
+  },
   async addMilestoneFeedback(projectId, milestoneId, payload) {
     const res = await httpClient.post(`/projects/${projectId}/milestones/${milestoneId}/comments`, payload);
     return res.data;
