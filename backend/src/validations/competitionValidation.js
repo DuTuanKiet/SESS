@@ -1,5 +1,4 @@
 const { z } = require('zod');
-const { escapeRegex } = require('../utils/validation');
 
 /** Schema query cho GET /admin/competitions */
 const listCompetitionsQuerySchema = z
