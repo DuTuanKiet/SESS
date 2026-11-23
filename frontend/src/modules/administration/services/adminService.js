@@ -92,6 +92,8 @@ export const adminService = {
   getProject: (id) => request({ method: 'GET', url: `/projects/${id}` }),
   setProjectAward: (projectId, payload) => request({ method: 'PATCH', url: `/admin/projects/${projectId}/award`, data: payload }),
   updateProjectStatus: (projectId, status, opts = {}) => request({ method: 'PATCH', url: `/projects/${projectId}/status`, data: { status, ...opts } }),
+  listProjectCancellationRequests: (params = {}) => request({ method: 'GET', url: '/projects/cancellation-requests', params }),
+  reviewProjectCancellationRequest: (requestId, payload) => request({ method: 'PATCH', url: `/projects/cancellation-requests/${requestId}/review`, data: payload }),
   listUnassignedMentorProjects: (params = {}) => request({ method: 'GET', url: '/projects/unassigned-mentor', params }),
   listCancellationRequests: (params = {}) => request({ method: 'GET', url: '/admin/assignment-cancellation-requests', params }),
   reviewCancellationRequest: (requestId, payload) => request({ method: 'PATCH', url: `/admin/assignment-cancellation-requests/${requestId}/review`, data: payload }),

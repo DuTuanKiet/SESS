@@ -8,6 +8,7 @@ import {
 import { useAdminCompetitionsStore } from '@/modules/administration/stores/useAdminCompetitionsStore';
 import { useAdminMentorAssignmentsStore } from '@/modules/administration/stores/useAdminMentorAssignmentsStore';
 import { useAdminUsersStore } from '@/modules/administration/stores/useAdminUsersStore';
+import { adminService } from '@/modules/administration/services/adminService';
 import {
   formatProjectTimestamp,
   getAllowedProjectTransitions,
@@ -28,6 +29,71 @@ function createEmptyProjectsState() {
   };
 }
 
+function extractItems(response, ...keys) {
+  const payload = response?.data;
+  if (Array.isArray(payload)) return payload;
+  for (const key of ['items', 'requests', 'cancellations', 'changes', 'projects', ...keys]) {
+    if (Array.isArray(payload?.[key])) return payload[key];
+  }
+  if (Array.isArray(response?.items)) return response.items;
+  return [];
+}
+
+function normalizeProjectFromApi(p = {}) {
+  return {
+    id: String(p._id || p.id || ''),
+    competitionId: String(p.competitionId?._id || p.competitionId || ''),
+    code: p.code || '—',
+    title: p.title || p.name || 'Dự án chưa đặt tên',
+    category: p.category || p.leaderInfo?.category || 'Chưa phân loại',
+    faculty: p.faculty || p.leaderInfo?.faculty || 'Khác',
+    level: p.level || 'FACULTY',
+    status: p.status || 'DRAFT',
+    currentRound: p.currentRound || '—',
+    submittedAt: p.submittedAt || '—',
+    ms: [
+      (p.milestones || []).filter((m) => m.status === 'COMPLETED').length,
+      (p.milestones || []).length,
+    ],
+    leaderInfo: p.leaderInfo || null,
+    advisorInfo: p.advisorInfo || p.currentMentor || null,
+    members: Array.isArray(p.members) ? p.members : [],
+    award: p.award || null,
+    objectives: p.objectives || '',
+    abstract: p.abstract || '',
+    attachmentUrl: p.attachmentUrl || null,
+    milestones: p.milestones || [],
+  };
+}
+
+function normalizeCancellationFromApi(r = {}) {
+  return {
+    id: String(r._id || r.id || ''),
+    project: r.projectCode || r.project?.code || '',
+    projectId: String(r.project?._id || r.projectId || r.project || ''),
+    reason: r.reason || '',
+    evidenceFiles: Array.isArray(r.evidenceFiles) ? r.evidenceFiles : [],
+    status: r.status || 'PENDING',
+    reviewNote: r.reviewNote || '',
+    requestedBy: r.requestedBy?.fullName || r.requestedByName || '',
+    createdAt: r.createdAt || '',
+  };
+}
+
+function normalizeChangeRequestFromApi(r = {}) {
+  return {
+    id: String(r._id || r.id || ''),
+    project: r.projectCode || r.project?.code || '',
+    projectId: String(r.project?._id || r.projectId || r.project || ''),
+    type: r.type || 'ADD',
+    student: r.studentName || r.student?.fullName || r.student || '',
+    studentId: r.studentId || r.student?.studentId || '',
+    reason: r.reason || '',
+    status: r.status || 'PENDING',
+    responseReason: r.responseReason || '',
+  };
+}
+
 // Pinia store quản lý vòng đời dự án, đơn xin hủy và yêu cầu thay đổi thành viên (sẵn sàng chuyển Live API)
 export const useAdminProjectsStore = defineStore('adminProjects', () => {
   const toastStore = useToastStore();
@@ -35,7 +101,7 @@ export const useAdminProjectsStore = defineStore('adminProjects', () => {
   const mentorStore = useAdminMentorAssignmentsStore();
   const usersStore = useAdminUsersStore();
 
-  const isLiveApiEnabled = ref(false);
+  const isLiveApiEnabled = ref(true);
   const rawState = ref(createEmptyProjectsState());
 
   const isLoading = ref(false);
@@ -291,13 +357,49 @@ export const useAdminProjectsStore = defineStore('adminProjects', () => {
 
   async function loadProjectsData({ silent = true } = {}) {
     errorMessage.value = '';
-    if (!isLiveApiEnabled.value) {
+    isLoading.value = true;
+    try {
+      if (!isLiveApiEnabled.value) {
+        if (!silent) {
+          notify('Đã làm mới danh sách dự án và yêu cầu xử lý.', 'info');
+        }
+        return true;
+      }
+
+      const [projRes, cancelRes, changeRes] = await Promise.allSettled([
+        adminService.listAdminProjects({ limit: 100 }),
+        adminService.listProjectCancellationRequests({ limit: 100 }),
+        adminService.listAdminMemberChangeRequests({ limit: 100 }),
+      ]);
+
+      if (projRes.status === 'rejected') throw projRes.reason;
+
+      const nextState = createEmptyProjectsState();
+      const apiProjects = extractItems(projRes.value);
+      if (apiProjects.length > 0) {
+        nextState.projects = apiProjects.map(normalizeProjectFromApi);
+      }
+      if (cancelRes.status === 'fulfilled') {
+        nextState.cancellations = extractItems(cancelRes.value).map(normalizeCancellationFromApi);
+      }
+      if (changeRes.status === 'fulfilled') {
+        nextState.changeRequests = extractItems(changeRes.value).map(normalizeChangeRequestFromApi);
+      }
+      rawState.value = nextState;
+
       if (!silent) {
-        notify('Đã làm mới danh sách dự án và yêu cầu xử lý.', 'info');
+        notify('Đã đồng bộ danh sách dự án và yêu cầu xử lý từ hệ thống.');
       }
       return true;
+    } catch (error) {
+      errorMessage.value = error?.message || 'Không tải được danh sách dự án từ máy chủ.';
+      if (!silent) {
+        notify(errorMessage.value, 'error');
+      }
+      return false;
+    } finally {
+      isLoading.value = false;
     }
-    return true;
   }
 
   async function changeProjectStatus(
@@ -324,6 +426,12 @@ export const useAdminProjectsStore = defineStore('adminProjects', () => {
     try {
       const oldStatus = target.status;
       const cleanNote = String(note || '').trim();
+      if (isLiveApiEnabled.value) {
+        await adminService.updateProjectStatus(target.id, nextStatus, {
+          note: cleanNote,
+          ...(isTerminal ? { force: true, forceReason: cleanForceReason } : {}),
+        });
+      }
       target.status = nextStatus;
 
       appendLocalAudit({
@@ -342,6 +450,10 @@ export const useAdminProjectsStore = defineStore('adminProjects', () => {
 
       notify(`Đã chuyển ${target.code} sang trạng thái «${PROJECT_STATUS[nextStatus].label}».`);
       return true;
+    } catch (error) {
+      errorMessage.value = error?.message || 'Không cập nhật được trạng thái dự án.';
+      notify(errorMessage.value, 'error');
+      return false;
     } finally {
       isSubmitting.value = false;
     }
@@ -395,15 +507,27 @@ export const useAdminProjectsStore = defineStore('adminProjects', () => {
 
     isSubmitting.value = true;
     try {
+      const whitelistMatch = (usersStore.studentWhitelist || []).find(
+        (item) => String(item.fullName || '').toLowerCase() === newLeader.toLowerCase()
+      );
+
+      if (isLiveApiEnabled.value) {
+        if (!whitelistMatch?.id) {
+          notify('Không xác định được tài khoản người dùng cho trưởng nhóm mới.', 'warning');
+          return false;
+        }
+        await adminService.emergencyTransferOwnership(target.id, {
+          targetUserId: whitelistMatch.id,
+          reason: cleanReason,
+        });
+      }
+
       const oldLeader =
         target.leaderInfo?.name || stripLeaderSuffix(target.members?.[0]) || '—';
       const cleanedMembers = (target.members || []).map(stripLeaderSuffix).filter(Boolean);
       const others = cleanedMembers.filter((member) => member !== newLeader);
       target.members = [`${newLeader} (Trưởng nhóm)`, ...others];
 
-      const whitelistMatch = (usersStore.studentWhitelist || []).find(
-        (item) => String(item.fullName || '').toLowerCase() === newLeader.toLowerCase()
-      );
       target.leaderInfo = {
         name: newLeader,
         studentId: whitelistMatch?.studentId || '—',
@@ -423,6 +547,10 @@ export const useAdminProjectsStore = defineStore('adminProjects', () => {
 
       notify(`Đã chuyển quyền trưởng nhóm ${target.code} sang ${newLeader}.`);
       return true;
+    } catch (error) {
+      errorMessage.value = error?.message || 'Không chuyển được quyền trưởng nhóm.';
+      notify(errorMessage.value, 'error');
+      return false;
     } finally {
       isSubmitting.value = false;
     }
@@ -441,6 +569,12 @@ export const useAdminProjectsStore = defineStore('adminProjects', () => {
 
     isSubmitting.value = true;
     try {
+      if (isLiveApiEnabled.value) {
+        await adminService.reviewProjectCancellationRequest(req.id, {
+          decision: nextDecision,
+          reviewNote: cleanNote,
+        });
+      }
       req.status = nextDecision;
       req.reviewNote = cleanNote;
 
@@ -464,6 +598,10 @@ export const useAdminProjectsStore = defineStore('adminProjects', () => {
           : `Đã từ chối đơn xin hủy ${req.project}.`
       );
       return true;
+    } catch (error) {
+      errorMessage.value = error?.message || 'Không duyệt được yêu cầu hủy dự án.';
+      notify(errorMessage.value, 'error');
+      return false;
     } finally {
       isSubmitting.value = false;
     }
@@ -478,6 +616,12 @@ export const useAdminProjectsStore = defineStore('adminProjects', () => {
 
     isSubmitting.value = true;
     try {
+      if (isLiveApiEnabled.value) {
+        await adminService.reviewMemberChangeRequest(req.id, {
+          response: nextDecision,
+          responseReason: cleanReason,
+        });
+      }
       req.status = nextDecision;
       req.responseReason = cleanReason;
 
@@ -510,6 +654,10 @@ export const useAdminProjectsStore = defineStore('adminProjects', () => {
         `Đã ${nextDecision === 'APPROVED' ? 'phê duyệt' : 'từ chối'} yêu cầu biến động thành viên ${req.project}.`
       );
       return true;
+    } catch (error) {
+      errorMessage.value = error?.message || 'Không xử lý được yêu cầu thay đổi thành viên.';
+      notify(errorMessage.value, 'error');
+      return false;
     } finally {
       isSubmitting.value = false;
     }
@@ -532,6 +680,37 @@ export const useAdminProjectsStore = defineStore('adminProjects', () => {
         };
       }
       return true;
+    } finally {
+      isSubmitting.value = false;
+    }
+  }
+
+  async function setProjectAward(projectId, award = {}) {
+    const target = findProjectByIdOrCode(projectId);
+    if (!target) return false;
+
+    isSubmitting.value = true;
+    try {
+      if (isLiveApiEnabled.value) {
+        await adminService.setProjectAward(target.id, award);
+      }
+      target.award = award;
+
+      appendLocalAudit({
+        action: 'SET_PROJECT_AWARD',
+        targetEntity: 'Projects',
+        targetId: target.code,
+        summary: `Gán giải thưởng cho ${target.code}`,
+        oldValues: { award: null },
+        newValues: { award },
+      });
+
+      notify(`Đã gán giải thưởng cho ${target.code}.`);
+      return true;
+    } catch (error) {
+      errorMessage.value = error?.message || 'Không gán được giải thưởng cho dự án.';
+      notify(errorMessage.value, 'error');
+      return false;
     } finally {
       isSubmitting.value = false;
     }
@@ -597,6 +776,7 @@ export const useAdminProjectsStore = defineStore('adminProjects', () => {
     changeProjectStatus,
     promoteProject,
     transferProjectOwner,
+    setProjectAward,
     reviewCancellation,
     respondMemberChange,
     reassignProjectMentor,

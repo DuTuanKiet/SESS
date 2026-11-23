@@ -287,6 +287,7 @@ async function handleStatusModalSubmit(payload) {
   const isSuccess = await projectsStore.changeProjectStatus(statusModalProject.value.id, payload);
   if (isSuccess) {
     statusModalProjectId.value = '';
+    await projectsStore.loadProjectsData({ silent: true });
   }
 }
 
@@ -295,6 +296,7 @@ async function handlePromoteModalSubmit(payload) {
   const isSuccess = await projectsStore.promoteProject(promoteModalProject.value.id, payload);
   if (isSuccess) {
     promoteModalProjectId.value = '';
+    await projectsStore.loadProjectsData({ silent: true });
   }
 }
 
@@ -306,6 +308,7 @@ async function handleTransferModalSubmit(payload) {
   );
   if (isSuccess) {
     transferModalProjectId.value = '';
+    await projectsStore.loadProjectsData({ silent: true });
   }
 }
 
@@ -313,6 +316,7 @@ async function handleReassignMentorSubmit(payload) {
   const isSuccess = await projectsStore.reassignProjectMentor(payload);
   if (isSuccess) {
     reassignModalProjectId.value = '';
+    await projectsStore.loadProjectsData({ silent: true });
   }
 }
 
@@ -343,6 +347,7 @@ async function handleRequestReviewSubmit(payload) {
       : await projectsStore.respondMemberChange(requestReviewModal.item.id, payload);
   if (isSuccess) {
     closeRequestReviewModal();
+    await projectsStore.loadProjectsData({ silent: true });
   }
 }
 
