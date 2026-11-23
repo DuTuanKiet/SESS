@@ -3,11 +3,13 @@
  * Trang bình chọn chi tiết của một cuộc thi (/voting/:competitionId).
  * Giữ nguyên giao diện từ StaticFE/Vote.html và tích hợp phân quyền qua useAuthStore + Toast toàn cục.
  */
-import { computed, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ArrowLeft, Search, X } from 'lucide-vue-next';
 import { useAuthStore } from '@/stores/authStore';
 import { useToastStore } from '@/stores/toast';
+import { useRecaptcha } from '@/composables/useRecaptcha';
+import { votingService } from '@/modules/voting/services/votingService';
 import {
   ALL_CATEGORY_LABEL,
   CAMPAIGN_STATUS,
@@ -20,12 +22,16 @@ const route = useRoute();
 const router = useRouter();
 const authStore = useAuthStore();
 const toastStore = useToastStore();
+const { isRecaptchaConfigured, executeRecaptcha } = useRecaptcha();
 
 const campaign = ref(null);
 const searchQuery = ref('');
 const selectedCategory = ref(ALL_CATEGORY_LABEL);
 const selectedProjectId = ref(null);
 const votedProjectIds = ref([]);
+const campaignLoading = ref(false);
+const voteLoading = ref(false);
+const leaderboard = ref([]);
 
 const isCampaignOpen = computed(() => campaign.value?.status === CAMPAIGN_STATUS.OPEN);
 
@@ -53,13 +59,36 @@ function syncModalFromQuery() {
   selectedProjectId.value = matched ? matched.id : null;
 }
 
+async function loadCampaignData() {
+  campaignLoading.value = true;
+  try {
+    const [detailRes, votedRes, leaderboardRes] = await Promise.all([
+      votingService.getCampaignDetail(route.params.competitionId),
+      votingService.getVotedStatus({ campaignId: route.params.competitionId }),
+      votingService.getLeaderboard({ campaignId: route.params.competitionId }),
+    ]);
+    campaign.value = detailRes?.data ?? null;
+    votedProjectIds.value = votedRes?.data?.votedProjectIds ?? [];
+    leaderboard.value = leaderboardRes?.data ?? [];
+  } catch (error) {
+    toastStore.add({
+      type: 'error',
+      message: error.response?.data?.message || 'Không tải được chi tiết cuộc bình chọn.',
+    });
+  } finally {
+    campaignLoading.value = false;
+  }
+}
+
 watch(
   () => route.params.competitionId,
   () => {
     searchQuery.value = '';
     selectedCategory.value = ALL_CATEGORY_LABEL;
     votedProjectIds.value = [];
+    leaderboard.value = [];
     syncModalFromQuery();
+    loadCampaignData();
   },
   { immediate: true }
 );
@@ -138,7 +167,7 @@ function handleCloseProjectModal() {
  * Xử lý bình chọn theo điều kiện trạng thái chiến dịch và phân quyền tài khoản.
  * Chưa kết nối API máy chủ nên không ghi nhận phiếu bầu cục bộ.
  */
-function handleVoteAction(projectId) {
+async function handleVoteAction(projectId) {
   if (!isCampaignOpen.value) {
     toastStore.add({
       type: 'warning',
@@ -170,17 +199,72 @@ function handleVoteAction(projectId) {
   const project = campaign.value?.projects.find((item) => item.id === projectId);
   if (!project) return;
 
-  toastStore.add({
-    type: 'info',
-    message: 'Chức năng bình chọn chưa được kết nối dữ liệu máy chủ.',
-  });
+  voteLoading.value = true;
+  try {
+    let recaptchaToken = null;
+    if (isRecaptchaConfigured) {
+      recaptchaToken = await executeRecaptcha('voting');
+    }
+
+    await votingService.castVote({
+      projectId,
+      option: 'PROJECT',
+      comment: '',
+      ...(recaptchaToken ? { recaptchaToken } : {}),
+    });
+
+    toastStore.add({ type: 'success', message: 'Bình chọn thành công. Cảm ơn bạn đã tham gia.' });
+
+    const projectIndex = campaign.value?.projects.findIndex((p) => p.id === projectId);
+    if (projectIndex !== undefined && projectIndex !== -1) {
+      campaign.value.projects[projectIndex].voteCount =
+        Number(campaign.value.projects[projectIndex].voteCount || 0) + 1;
+    }
+    if (!votedProjectIds.value.includes(projectId)) {
+      votedProjectIds.value.push(projectId);
+    }
+
+    handleCloseProjectModal();
+  } catch (error) {
+    const status = error.response?.status;
+    const code = error.response?.data?.code;
+    let message = 'Có lỗi xảy ra khi bình chọn. Vui lòng thử lại.';
+    if (status === 409) {
+      if (code === 'ALREADY_VOTED') {
+        message = 'Bạn đã bình chọn cho dự án này rồi.';
+      } else if (code === 'VOTE_LIMIT_EXCEEDED') {
+        message = 'Bạn đã sử dụng hết lượt bình chọn cho cuộc bình chọn này.';
+      } else {
+        message = 'Cuộc bình chọn hiện không mở hoặc đã kết thúc.';
+      }
+      toastStore.add({ type: 'warning', message });
+    } else if (status === 429) {
+      message = 'Bạn thao tác quá nhanh. Vui lòng thử lại sau vài phút.';
+      toastStore.add({ type: 'warning', message });
+    } else {
+      message = error.response?.data?.message || message;
+      toastStore.add({ type: 'error', message });
+    }
+  } finally {
+    voteLoading.value = false;
+  }
 }
 </script>
 
 <template>
   <div class="min-h-[calc(100vh-4rem)] bg-[#F8FAFC] text-[#0F172A] flex flex-col">
+    <!-- Trạng thái tải chi tiết cuộc bình chọn -->
+    <section
+      v-if="campaignLoading && !campaign"
+      class="flex-1 flex items-center justify-center px-4 py-16"
+    >
+      <div class="max-w-md w-full rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-xs">
+        <div class="text-xs sm:text-sm text-slate-500">Đang tải chi tiết cuộc bình chọn...</div>
+      </div>
+    </section>
+
     <!-- Trạng thái không tìm thấy cuộc bình chọn -->
-    <section v-if="!campaign" class="flex-1 flex items-center justify-center px-4 py-16">
+    <section v-if="!campaign && !campaignLoading" class="flex-1 flex items-center justify-center px-4 py-16">
       <div class="max-w-md w-full rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-xs">
         <div
           class="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-center mx-auto text-[#1E56D9] mb-4"

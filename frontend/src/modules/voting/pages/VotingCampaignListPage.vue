@@ -3,14 +3,17 @@
  * Trang chọn cuộc bình chọn (/voting) hỗ trợ nhiều cuộc thi diễn ra đồng thời.
  * Người dùng chọn cuộc bình chọn tại đây trước khi vào giao diện bình chọn chi tiết.
  */
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
+import { votingService } from '@/modules/voting/services/votingService';
 import { ArrowRight, Search, X } from 'lucide-vue-next';
 import { CAMPAIGN_STATUS } from '@/modules/voting/constants/votingConstants';
 
 const router = useRouter();
 
 const campaigns = ref([]);
+const campaignsLoading = ref(false);
+const campaignsError = ref(null);
 const searchQuery = ref('');
 const selectedStatus = ref('ALL');
 
@@ -54,6 +57,24 @@ const filteredCampaigns = computed(() => {
   });
 });
 
+async function loadCampaigns() {
+  campaignsLoading.value = true;
+  campaignsError.value = null;
+  try {
+    const res = await votingService.getPublicCampaigns({ page: 1, limit: 100 });
+    campaigns.value = res?.data?.items ?? res?.data ?? [];
+  } catch (error) {
+    campaignsError.value = error.response?.data?.message || 'Không tải được danh sách cuộc bình chọn.';
+    campaigns.value = [];
+  } finally {
+    campaignsLoading.value = false;
+  }
+}
+
+onMounted(() => {
+  loadCampaigns();
+});
+
 function getStatusBadge(status) {
   return (
     statusBadgeMap[status] || {
@@ -71,6 +92,7 @@ function formatDate(dateString) {
 }
 
 function getCampaignTotalVotes(campaign) {
+  if (typeof campaign?.totalVotes === 'number') return campaign.totalVotes;
   if (!campaign?.projects?.length) return 0;
   return campaign.projects.reduce((sum, project) => sum + (project.voteCount || 0), 0);
 }
@@ -173,7 +195,29 @@ function handleResetFilters() {
     <main class="flex-1 py-8">
       <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div
-          v-if="filteredCampaigns.length > 0"
+          v-if="campaignsLoading"
+          class="rounded-3xl border border-dashed border-slate-300 p-12 text-center bg-white my-4"
+        >
+          <div class="text-xs sm:text-sm text-slate-500">Đang tải danh sách cuộc bình chọn...</div>
+        </div>
+
+        <div
+          v-else-if="campaignsError"
+          class="rounded-3xl border border-rose-200 bg-rose-50 p-12 text-center bg-white my-4"
+        >
+          <div class="text-base font-bold text-rose-800">Không tải được danh sách cuộc bình chọn</div>
+          <p class="mt-1 text-xs sm:text-sm text-rose-600">{{ campaignsError }}</p>
+          <button
+            type="button"
+            class="mt-4 rounded-xl bg-[#1E56D9] px-4 py-2 text-xs font-bold text-white hover:bg-blue-700 transition cursor-pointer shadow-xs"
+            @click="loadCampaigns"
+          >
+            Thử lại
+          </button>
+        </div>
+
+        <div
+          v-else-if="filteredCampaigns.length > 0"
           class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
         >
           <article
