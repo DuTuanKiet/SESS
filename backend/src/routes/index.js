@@ -23,6 +23,7 @@ const newsRoutes = require('./newsRoutes');
 const competitionRoutes = require('./competitionRoutes');
 const notificationRoutes = require('./notificationRoutes');
 const appealRoutes = require('./appealRoutes');
+const catalogRoutes = require('./catalogRoutes');
 
 // --- Routes vòng đời nâng cao (Enterprise Edition) ---
 const projectCancellationRoutes = require('./projectCancellationRoutes');
@@ -90,6 +91,7 @@ router.use('/admin/evaluations', adminEvaluationRoutes);
 router.use('/admin', adminRoutes);
 router.use('/admin/judge-whitelist', judgeWhitelistRoutes);
 router.use('/admin/student-whitelist', studentWhitelistRoutes);
+router.use('/admin/catalogs', catalogRoutes);
 router.use('/cloud-upload', cloudUploadRoutes);
 router.use('/score-overrides', scoreOverrideRoutes);
 router.use('/emergency-judge-reassignments', emergencyJudgeReassignmentRoutes);

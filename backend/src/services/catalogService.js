@@ -1,0 +1,227 @@
+const CatalogItem = require('../models/CatalogItem');
+const Project = require('../models/Project');
+const User = require('../models/User');
+const { logAuditAction } = require('../utils/audit');
+const { AUDIT_ACTIONS, AUDIT_ENTITIES } = require('../utils/constants');
+const { escapeRegex } = require('../utils/validation');
+const { buildPagination } = require('../utils/pagination');
+const ApiError = require('../utils/apiError');
+
+/** Chuyển slug URL sang enum type */
+function slugToType(slug) {
+  const map = {
+    'project-categories': 'PROJECT_CATEGORY',
+    'evidence-types': 'EVIDENCE_TYPE',
+    faculties: 'FACULTY',
+  };
+  return map[slug];
+}
+
+/** Chuyển enum type sang slug URL */
+function typeToSlug(type) {
+  const map = {
+    PROJECT_CATEGORY: 'project-categories',
+    EVIDENCE_TYPE: 'evidence-types',
+    FACULTY: 'faculties',
+  };
+  return map[type];
+}
+
+/**
+ * Lấy danh sách CatalogItem theo typeSlug.
+ * @param {string} typeSlug - 'project-categories' | 'evidence-types' | 'faculties'
+ * @param {object} opts - { page, limit, isActive, keyword }
+ * @returns {Promise<{items: Array, pagination: object}>}
+ */
+async function listCatalogItems(typeSlug, { page = 1, limit = 20, isActive, keyword } = {}) {
+  const type = slugToType(typeSlug);
+  if (!type) {
+    throw ApiError.badRequest('Loại danh mục không hợp lệ', 'INVALID_CATALOG_TYPE');
+  }
+
+  const query = { type };
+  if (typeof isActive === 'boolean') query.isActive = isActive;
+  if (keyword) {
+    const safe = escapeRegex(keyword);
+    query.$or = [{ name: { $regex: safe, $options: 'i' } }, { code: { $regex: safe, $options: 'i' } }];
+  }
+
+  const pageNum = Math.max(1, Number(page) || 1);
+  const limitNum = Math.min(100, Math.max(1, Number(limit) || 20));
+  const skip = (pageNum - 1) * limitNum;
+
+  const [items, total] = await Promise.all([
+    CatalogItem.find(query)
+      .sort({ displayOrder: 1, name: 1 })
+      .skip(skip)
+      .limit(limitNum)
+      .lean(),
+    CatalogItem.countDocuments(query),
+  ]);
+
+  return { items, pagination: buildPagination({ page: pageNum, limit: limitNum, total }) };
+}
+
+/**
+ * Tạo CatalogItem mới.
+ * @param {string} typeSlug
+ * @param {object} payload - { code, name, description, allowedExtensions, maxSizeMb, displayOrder, isActive, metadata }
+ * @param {object} actor - user document
+ * @returns {Promise<CatalogItem>}
+ */
+async function createCatalogItem(typeSlug, payload, actor) {
+  const type = slugToType(typeSlug);
+  if (!type) {
+    throw ApiError.badRequest('Loại danh mục không hợp lệ', 'INVALID_CATALOG_TYPE');
+  }
+
+  const exists = await CatalogItem.findOne({ type, code: payload.code.toUpperCase().trim() }).lean();
+  if (exists) {
+    throw ApiError.conflict('Mã danh mục đã tồn tại trong loại này', 'CATALOG_CODE_EXISTS');
+  }
+
+  const item = await CatalogItem.create({
+    ...payload,
+    type,
+    code: payload.code.toUpperCase().trim(),
+    createdBy: actor?._id ?? actor?.id ?? null,
+    updatedBy: actor?._id ?? actor?.id ?? null,
+  });
+
+  await logAuditAction({
+    actor,
+    action: AUDIT_ACTIONS.CREATE_CATALOG,
+    targetEntity: AUDIT_ENTITIES.CATALOGS,
+    targetId: item._id,
+    newValues: item.toObject(),
+  });
+
+  return item;
+}
+
+/**
+ * Cập nhật CatalogItem.
+ * @param {string} typeSlug
+ * @param {string} id
+ * @param {object} payload
+ * @param {object} actor
+ * @returns {Promise<CatalogItem>}
+ */
+async function updateCatalogItem(typeSlug, id, payload, actor) {
+  const type = slugToType(typeSlug);
+  if (!type) {
+    throw ApiError.badRequest('Loại danh mục không hợp lệ', 'INVALID_CATALOG_TYPE');
+  }
+
+  const item = await CatalogItem.findOne({ _id: id, type });
+  if (!item) {
+    throw ApiError.notFound('Không tìm thấy danh mục', 'CATALOG_NOT_FOUND');
+  }
+
+  const oldValues = item.toObject();
+  const allowedFields = [
+    'code',
+    'name',
+    'description',
+    'allowedExtensions',
+    'maxSizeMb',
+    'displayOrder',
+    'isActive',
+    'metadata',
+  ];
+
+  for (const field of allowedFields) {
+    if (payload[field] !== undefined) {
+      if (field === 'code') {
+        const normalized = payload.code.toUpperCase().trim();
+        const exists = await CatalogItem.findOne({ type, code: normalized, _id: { $ne: id } }).lean();
+        if (exists) {
+          throw ApiError.conflict('Mã danh mục đã tồn tại trong loại này', 'CATALOG_CODE_EXISTS');
+        }
+        item.code = normalized;
+      } else {
+        item[field] = payload[field];
+      }
+    }
+  }
+
+  item.updatedBy = actor?._id ?? actor?.id ?? null;
+  await item.save();
+
+  await logAuditAction({
+    actor,
+    action: AUDIT_ACTIONS.UPDATE_CATALOG,
+    targetEntity: AUDIT_ENTITIES.CATALOGS,
+    targetId: item._id,
+    oldValues,
+    newValues: item.toObject(),
+  });
+
+  return item;
+}
+
+/**
+ * Xóa CatalogItem (chặn nếu đang được tham chiếu).
+ * @param {string} typeSlug
+ * @param {string} id
+ * @param {object} actor
+ * @returns {Promise<void>}
+ */
+async function deleteCatalogItem(typeSlug, id, actor) {
+  const type = slugToType(typeSlug);
+  if (!type) {
+    throw ApiError.badRequest('Loại danh mục không hợp lệ', 'INVALID_CATALOG_TYPE');
+  }
+
+  const item = await CatalogItem.findOne({ _id: id, type });
+  if (!item) {
+    throw ApiError.notFound('Không tìm thấy danh mục', 'CATALOG_NOT_FOUND');
+  }
+
+  // Kiểm tra tham chiếu
+  let refField = null;
+  if (type === 'PROJECT_CATEGORY') refField = 'category';
+  else if (type === 'FACULTY') refField = 'faculty';
+
+  if (refField) {
+    const count = await Project.countDocuments({ [refField]: item.code });
+    if (count > 0) {
+      throw ApiError.conflict(
+        `Không thể xóa: ${count} dự án đang sử dụng mã "${item.code}". Hãy chuyển isActive = false.`,
+        'CATALOG_IN_USE',
+        { refCount: count, refField }
+      );
+    }
+  }
+
+  if (type === 'FACULTY') {
+    const count = await User.countDocuments({ faculty: item.code });
+    if (count > 0) {
+      throw ApiError.conflict(
+        `Không thể xóa: ${count} người dùng đang sử dụng mã "${item.code}". Hãy chuyển isActive = false.`,
+        'CATALOG_IN_USE',
+        { refCount: count, refField: 'faculty' }
+      );
+    }
+  }
+
+  const oldValues = item.toObject();
+  await item.deleteOne();
+
+  await logAuditAction({
+    actor,
+    action: AUDIT_ACTIONS.DELETE_CATALOG,
+    targetEntity: AUDIT_ENTITIES.CATALOGS,
+    targetId: id,
+    oldValues,
+  });
+}
+
+module.exports = {
+  listCatalogItems,
+  createCatalogItem,
+  updateCatalogItem,
+  deleteCatalogItem,
+  slugToType,
+  typeToSlug,
+};
