@@ -210,7 +210,7 @@ export const useAdminCompetitionsStore = defineStore('adminCompetitions', () => 
   const catalogsStore = useAdminCatalogsStore();
 
   // Khởi tạo state rỗng; bật isLiveApiEnabled = true khi BE hoàn thiện API /admin/competitions
-  const isLiveApiEnabled = ref(false);
+  const isLiveApiEnabled = ref(true);
   const rawState = ref(createEmptyCompetitionsState());
 
   const isLoading = ref(false);
@@ -659,10 +659,12 @@ export const useAdminCompetitionsStore = defineStore('adminCompetitions', () => 
       });
       return true;
     } catch (error) {
-      toastStore.add({
-        type: 'error',
-        message: error?.message || 'Không thể tạo cuộc thi mới.',
-      });
+      const errMsg = error?.message || 'Không thể tạo cuộc thi mới.';
+      if (error?.status === 409 || error?.code === 'DUPLICATE_CODE') {
+        toastStore.add({ type: 'error', message: 'Mã cuộc thi này đã tồn tại.' });
+      } else {
+        toastStore.add({ type: 'error', message: errMsg });
+      }
       return false;
     } finally {
       isSubmitting.value = false;
@@ -672,6 +674,11 @@ export const useAdminCompetitionsStore = defineStore('adminCompetitions', () => 
   async function updateCompetition(competitionId, payload) {
     const existing = competitions.value.find((c) => c.id === competitionId);
     if (!existing) return false;
+
+    if (existing.status === 'ARCHIVED') {
+      toastStore.add({ type: 'warning', message: 'Không thể sửa cuộc thi đã lưu trữ (ARCHIVED).' });
+      return false;
+    }
 
     const validated = validateCompetitionPayload(payload, existing);
     if (validated.error) {
@@ -726,10 +733,14 @@ export const useAdminCompetitionsStore = defineStore('adminCompetitions', () => 
       });
       return true;
     } catch (error) {
-      toastStore.add({
-        type: 'error',
-        message: error?.message || 'Không thể cập nhật thông tin cuộc thi.',
-      });
+      const errMsg = error?.message || 'Không thể cập nhật thông tin cuộc thi.';
+      if (error?.status === 409 || error?.code === 'DUPLICATE_CODE') {
+        toastStore.add({ type: 'error', message: 'Mã cuộc thi này đã tồn tại.' });
+      } else if (error?.status === 400 && error?.code === 'ARCHIVED_COMPETITION') {
+        toastStore.add({ type: 'warning', message: 'Không thể sửa cuộc thi đã lưu trữ (ARCHIVED).' });
+      } else {
+        toastStore.add({ type: 'error', message: errMsg });
+      }
       return false;
     } finally {
       isSubmitting.value = false;
@@ -759,10 +770,12 @@ export const useAdminCompetitionsStore = defineStore('adminCompetitions', () => 
       });
       return true;
     } catch (error) {
-      toastStore.add({
-        type: 'error',
-        message: error?.message || 'Không thể cập nhật trạng thái cuộc thi.',
-      });
+      const errMsg = error?.message || 'Không thể cập nhật trạng thái cuộc thi.';
+      if (error?.status === 400 && error?.code === 'ARCHIVED_COMPETITION') {
+        toastStore.add({ type: 'warning', message: 'Không thể đổi trạng thái cuộc thi đã lưu trữ (ARCHIVED).' });
+      } else {
+        toastStore.add({ type: 'error', message: errMsg });
+      }
       return false;
     } finally {
       isSubmitting.value = false;
@@ -888,10 +901,14 @@ export const useAdminCompetitionsStore = defineStore('adminCompetitions', () => 
       });
       return true;
     } catch (error) {
-      toastStore.add({
-        type: 'error',
-        message: error?.message || 'Không thể lưu thông tin vòng thi.',
-      });
+      const errMsg = error?.message || 'Không thể lưu thông tin vòng thi.';
+      if (error?.status === 409 || error?.code === 'DUPLICATE_ROUND_NUMBER') {
+        toastStore.add({ type: 'error', message: `Thứ tự Vòng ${roundNumber} đã tồn tại trong cuộc thi này.` });
+      } else if (error?.status === 400 && error?.code === 'ARCHIVED_COMPETITION') {
+        toastStore.add({ type: 'warning', message: 'Không thể sửa vòng thi của cuộc thi đã lưu trữ (ARCHIVED).' });
+      } else {
+        toastStore.add({ type: 'error', message: errMsg });
+      }
       return false;
     } finally {
       isSubmitting.value = false;
