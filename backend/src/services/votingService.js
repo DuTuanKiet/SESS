@@ -351,10 +351,24 @@ const listPublicCampaigns = async (query = {}) => {
   const decorated = await Promise.all(
     campaigns.map(async (campaign) => {
       const projects = await Project.find({ _id: { $in: campaign.projectIds } })
-        .select('title name code category field')
+        .select('title name code category field submissionRounds')
         .lean();
+      const projectIds = projects.map((p) => p._id);
+      const voteCounts = await ProjectVote.aggregate([
+        { $match: { projectId: { $in: projectIds } } },
+        { $group: { _id: '$projectId', count: { $sum: 1 } } },
+      ]);
+      const voteCountMap = new Map(voteCounts.map((v) => [String(v._id), v.count]));
+
+      const extractPosterUrl = (project) => {
+        const rounds = project.submissionRounds || [];
+        if (!rounds.length) return '';
+        const latestRound = rounds.reduce((latest, r) => (r.roundNumber > latest.roundNumber ? r : latest), rounds[0]);
+        return latestRound?.items?.poster?.url || '';
+      };
+
       const projectCount = projects.length;
-      const voteCount = await ProjectVote.countDocuments({ projectId: { $in: campaign.projectIds } });
+      const totalVotes = Array.from(voteCountMap.values()).reduce((sum, c) => sum + c, 0);
       return {
         id: String(campaign._id),
         name: campaign.title,
@@ -364,9 +378,16 @@ const listPublicCampaigns = async (query = {}) => {
         competitionId: campaign.competitionId ? String(campaign.competitionId) : null,
         startDate: campaign.startAt,
         endDate: campaign.endAt,
-        projects: projects.map((p) => ({ id: String(p._id), voteCount: 0 })),
+        projects: projects.map((p) => ({
+          id: String(p._id),
+          code: p.code,
+          title: p.title || p.name,
+          category: p.category || p.field,
+          voteCount: voteCountMap.get(String(p._id)) || 0,
+          poster: extractPosterUrl(p),
+        })),
         projectCount,
-        totalVotes: voteCount,
+        totalVotes,
       };
     }),
   );
@@ -396,7 +417,7 @@ const getPublicCampaignDetail = async (campaignIdOrCompId, { category, keyword }
   }
 
   const projects = await Project.find(projectFilter)
-    .select('title name code category field leaderInfo faculty')
+    .select('title name code category field leaderInfo faculty submissionRounds')
     .lean();
 
   const hideCounts = campaign.showRealtimeResults === false && campaign.status !== 'CLOSED';
@@ -407,6 +428,13 @@ const getPublicCampaignDetail = async (campaignIdOrCompId, { category, keyword }
   }
 
   const categories = [...new Set(decorated.map((p) => p.category || p.field).filter(Boolean))];
+
+  const extractPosterUrl = (project) => {
+    const rounds = project.submissionRounds || [];
+    if (!rounds.length) return '';
+    const latestRound = rounds.reduce((latest, r) => (r.roundNumber > latest.roundNumber ? r : latest), rounds[0]);
+    return latestRound?.items?.poster?.url || '';
+  };
 
   return {
     id: String(campaign._id),
@@ -425,6 +453,7 @@ const getPublicCampaignDetail = async (campaignIdOrCompId, { category, keyword }
       category: p.category || p.field,
       leader: p.leaderInfo?.fullName || '',
       voteCount: p.voteCount,
+      poster: extractPosterUrl(p),
     })),
   };
 };

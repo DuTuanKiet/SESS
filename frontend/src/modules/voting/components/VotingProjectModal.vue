@@ -12,7 +12,7 @@ const props = defineProps({
     default: null,
   },
   voteCount: {
-    type: Number,
+    type: [Number, null],
     default: 0,
   },
   isVoted: {
@@ -163,8 +163,11 @@ onBeforeUnmount(() => {
               <span class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
                 LƯỢT BÌNH CHỌN
               </span>
-              <span class="font-black text-[#1E56D9] text-xs sm:text-sm">
+              <span class="font-black text-[#1E56D9] text-xs sm:text-sm" v-if="voteCount !== null">
                 {{ voteCount }}
+              </span>
+              <span class="font-medium text-slate-500 text-xs sm:text-sm" v-else>
+                Đang ẩn kết quả
               </span>
             </div>
           </div>

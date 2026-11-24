@@ -69,7 +69,7 @@ const routes = [
             component: () => import('@/modules/voting/pages/VotingCampaignListPage.vue'),
           },
           {
-            path: ':competitionId',
+            path: ':campaignId',
             name: 'voting-detail',
             component: () => import('@/modules/voting/pages/VotingPage.vue'),
           },

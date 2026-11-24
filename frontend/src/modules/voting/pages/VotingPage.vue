@@ -1,6 +1,6 @@
 <script setup>
 /**
- * Trang bình chọn chi tiết của một cuộc thi (/voting/:competitionId).
+ * Trang bình chọn chi tiết của một cuộc thi (/voting/:campaignId).
  * Giữ nguyên giao diện từ StaticFE/Vote.html và tích hợp phân quyền qua useAuthStore + Toast toàn cục.
  */
 import { computed, onMounted, ref, watch } from 'vue';
@@ -33,7 +33,7 @@ const campaignLoading = ref(false);
 const voteLoading = ref(false);
 const leaderboard = ref([]);
 
-const isCampaignOpen = computed(() => campaign.value?.status === CAMPAIGN_STATUS.OPEN);
+const isCampaignOpen = computed(() => campaign.value?.status === CAMPAIGN_STATUS.ACTIVE);
 
 const isAuthenticated = computed(() => {
   return Boolean(authStore.isAuthenticated && authStore.user && authStore.accessToken);
@@ -63,9 +63,9 @@ async function loadCampaignData() {
   campaignLoading.value = true;
   try {
     const [detailRes, votedRes, leaderboardRes] = await Promise.all([
-      votingService.getCampaignDetail(route.params.competitionId),
-      votingService.getVotedStatus({ campaignId: route.params.competitionId }),
-      votingService.getLeaderboard({ campaignId: route.params.competitionId }),
+      votingService.getCampaignDetail(route.params.campaignId),
+      votingService.getVotedStatus({ campaignId: route.params.campaignId }),
+      votingService.getLeaderboard({ campaignId: route.params.campaignId }),
     ]);
     campaign.value = detailRes?.data ?? null;
     votedProjectIds.value = votedRes?.data?.votedProjectIds ?? [];
@@ -81,7 +81,7 @@ async function loadCampaignData() {
 }
 
 watch(
-  () => route.params.competitionId,
+  () => route.params.campaignId,
   () => {
     searchQuery.value = '';
     selectedCategory.value = ALL_CATEGORY_LABEL;
@@ -129,6 +129,7 @@ function isProjectVotedByMe(projectId) {
 }
 
 function getComputedVoteCount(project) {
+  if (project?.voteCount === null) return null;
   return Number(project?.voteCount || 0);
 }
 

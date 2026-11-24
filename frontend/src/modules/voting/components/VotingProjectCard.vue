@@ -2,13 +2,13 @@
 /**
  * Thẻ hiển thị đề tài trong lưới bình chọn 4 cột.
  */
-defineProps({
+const props = defineProps({
   project: {
     type: Object,
     required: true,
   },
   voteCount: {
-    type: Number,
+    type: [Number, null],
     required: true,
   },
   isVoted: {
@@ -18,6 +18,8 @@ defineProps({
 });
 
 const emit = defineEmits(['open']);
+
+const isHidden = props.voteCount === null;
 </script>
 
 <template>
@@ -73,7 +75,8 @@ const emit = defineEmits(['open']);
             : 'bg-slate-100 text-slate-700 font-semibold border border-slate-200/80'
         "
       >
-        <span>{{ voteCount }}</span>
+        <span v-if="isHidden">Đang ẩn kết quả</span>
+        <span v-else>{{ voteCount }}</span>
       </span>
 
       <span class="text-[11px] font-medium text-slate-400 group-hover:text-[#1E56D9] transition-colors">

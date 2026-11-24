@@ -19,19 +19,24 @@ const selectedStatus = ref('ALL');
 
 const statusOptions = [
   { value: 'ALL', label: 'Tất cả' },
-  { value: CAMPAIGN_STATUS.OPEN, label: 'Đang mở' },
-  { value: CAMPAIGN_STATUS.UPCOMING, label: 'Sắp diễn ra' },
+  { value: CAMPAIGN_STATUS.ACTIVE, label: 'Đang mở' },
+  { value: CAMPAIGN_STATUS.DRAFT, label: 'Bản nháp' },
+  { value: CAMPAIGN_STATUS.PAUSED, label: 'Tạm dừng' },
   { value: CAMPAIGN_STATUS.CLOSED, label: 'Đã kết thúc' },
 ];
 
 const statusBadgeMap = {
-  [CAMPAIGN_STATUS.OPEN]: {
+  [CAMPAIGN_STATUS.ACTIVE]: {
     label: 'Đang mở bình chọn',
     classes: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   },
-  [CAMPAIGN_STATUS.UPCOMING]: {
-    label: 'Sắp diễn ra',
-    classes: 'bg-blue-50 text-[#1E56D9] border-blue-200',
+  [CAMPAIGN_STATUS.DRAFT]: {
+    label: 'Bản nháp',
+    classes: 'bg-slate-100 text-slate-600 border-slate-200',
+  },
+  [CAMPAIGN_STATUS.PAUSED]: {
+    label: 'Tạm dừng',
+    classes: 'bg-amber-50 text-amber-700 border-amber-200',
   },
   [CAMPAIGN_STATUS.CLOSED]: {
     label: 'Đã kết thúc',
@@ -101,7 +106,7 @@ function handleSelectCampaign(campaignId) {
   if (!campaignId) return;
   router.push({
     name: 'voting-detail',
-    params: { competitionId: campaignId },
+    params: { campaignId },
   });
 }
 

@@ -5,7 +5,8 @@
 export const ALL_CATEGORY_LABEL = 'Tất cả hạng mục';
 
 export const CAMPAIGN_STATUS = {
-  OPEN: 'OPEN',
-  UPCOMING: 'UPCOMING',
+  ACTIVE: 'ACTIVE',
+  DRAFT: 'DRAFT',
+  PAUSED: 'PAUSED',
   CLOSED: 'CLOSED',
 };
