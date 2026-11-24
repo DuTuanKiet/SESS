@@ -35,11 +35,21 @@ const isHidden = props.voteCount === null;
     <div>
       <div class="relative aspect-[4/3] w-full overflow-hidden bg-slate-100 border-b border-slate-100">
         <img
+          v-if="project.poster"
           :src="project.poster"
           :alt="project.title"
           class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-103"
           loading="lazy"
         />
+        <div
+          v-else
+          class="w-full h-full flex flex-col items-center justify-center gap-2 text-slate-400 bg-gradient-to-br from-slate-50 to-slate-100"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 18.75h16.5A1.5 1.5 0 0021.75 17.25V6.75A1.5 1.5 0 0020.25 5.25H3.75A1.5 1.5 0 002.25 6.75v10.5a1.5 1.5 0 001.5 1.5z" />
+          </svg>
+          <span class="text-[10px] font-medium uppercase tracking-wider">Chưa có ảnh</span>
+        </div>
         <div
           v-if="isVoted"
           class="absolute top-2.5 right-2.5 rounded-full bg-[#1E56D9] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-xs flex items-center gap-1"

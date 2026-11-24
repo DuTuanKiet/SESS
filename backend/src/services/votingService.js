@@ -344,7 +344,12 @@ const listPublicCampaigns = async (query = {}) => {
   if (query.voteType) filter.voteType = query.voteType;
 
   const [campaigns, total] = await Promise.all([
-    VotingCampaign.find(filter).sort({ startAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
+    VotingCampaign.find(filter)
+      .populate('competitionId', 'code name season')
+      .sort({ startAt: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit)
+      .lean(),
     VotingCampaign.countDocuments(filter),
   ]);
 
@@ -376,6 +381,9 @@ const listPublicCampaigns = async (query = {}) => {
         status: campaign.status,
         slug: campaign.slug,
         competitionId: campaign.competitionId ? String(campaign.competitionId) : null,
+        competitionCode: campaign.competitionId?.code || '',
+        competitionName: campaign.competitionId?.name || '',
+        competitionSeason: campaign.competitionId?.season || '',
         startDate: campaign.startAt,
         endDate: campaign.endAt,
         projects: projects.map((p) => ({
@@ -400,7 +408,13 @@ const findPublicCampaignOrThrow = async (campaignIdOrCompId) => {
   if (isObjectIdLike(String(campaignIdOrCompId))) {
     or.unshift({ _id: campaignIdOrCompId }, { competitionId: campaignIdOrCompId });
   }
-  const campaign = await VotingCampaign.findOne({ isPublic: true, status: { $ne: 'DRAFT' }, $or: or }).lean();
+  const campaign = await VotingCampaign.findOne({
+    isPublic: true,
+    status: { $ne: 'DRAFT' },
+    $or: or,
+  })
+    .populate('competitionId', 'code name season')
+    .lean();
   if (!campaign) {
     throw ApiError.notFound('Không tìm thấy cuộc bình chọn', 'VOTING_CAMPAIGN_NOT_FOUND');
   }
@@ -443,6 +457,9 @@ const getPublicCampaignDetail = async (campaignIdOrCompId, { category, keyword }
     status: campaign.status,
     slug: campaign.slug,
     competitionId: campaign.competitionId ? String(campaign.competitionId) : null,
+    competitionCode: campaign.competitionId?.code || '',
+    competitionName: campaign.competitionId?.name || '',
+    competitionSeason: campaign.competitionId?.season || '',
     startDate: campaign.startAt,
     endDate: campaign.endAt,
     categories,

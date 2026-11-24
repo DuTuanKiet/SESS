@@ -91,9 +91,10 @@ function getStatusBadge(status) {
 
 function formatDate(dateString) {
   if (!dateString) return '';
-  const parts = String(dateString).split('-');
-  if (parts.length !== 3) return dateString;
-  return `${parts[2]}/${parts[1]}/${parts[0]}`;
+  const d = new Date(dateString);
+  if (Number.isNaN(d.getTime())) return '';
+  const pad2 = (n) => String(n).padStart(2, '0');
+  return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}`;
 }
 
 function getCampaignTotalVotes(campaign) {
@@ -239,7 +240,7 @@ function handleResetFilters() {
                   {{ getStatusBadge(campaign.status).label }}
                 </span>
                 <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                  {{ campaign.id }}
+                  {{ campaign.competitionCode || campaign.competition?.code || campaign.slug }}
                 </span>
               </div>
 

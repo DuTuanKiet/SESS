@@ -124,12 +124,22 @@ onBeforeUnmount(() => {
           class="flex-1 min-h-0 flex items-center justify-center p-3 sm:p-4 overflow-hidden bg-slate-50/50"
         >
           <img
+            v-if="project.poster"
             :src="project.poster"
             :alt="`Poster khoa học ${project.code}`"
             class="max-h-full max-w-full w-auto h-auto object-contain rounded-xl shadow-md border border-slate-200/80 select-none cursor-pointer"
             title="Nhấn để xem toàn màn hình"
             @click="handleOpenLightbox"
           />
+          <div
+            v-else
+            class="flex flex-col items-center justify-center gap-3 text-slate-400"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 18.75h16.5A1.5 1.5 0 0021.75 17.25V6.75A1.5 1.5 0 0020.25 5.25H3.75A1.5 1.5 0 002.25 6.75v10.5a1.5 1.5 0 001.5 1.5z" />
+            </svg>
+            <span class="text-xs font-medium uppercase tracking-wider">Đề tài chưa có poster</span>
+          </div>
         </div>
 
         <div
