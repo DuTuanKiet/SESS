@@ -14,41 +14,57 @@
           </span>
         </router-link>
 
-        <nav class="hidden items-center justify-center gap-0.5 xl:gap-1 lg:flex" aria-label="Điều hướng chính">
-          <router-link to="/" class="nav-link" exact-active-class="is-active">Trang chủ</router-link>
+        <div ref="navRef" class="relative flex items-center">
+          <nav class="hidden items-center justify-center gap-0.5 xl:gap-1 lg:flex" aria-label="Điều hướng chính">
+            <router-link to="/" class="nav-link" exact-active-class="is-active">Trang chủ</router-link>
 
-          <div class="nav-drop group relative">
-            <button type="button" class="nav-link inline-flex items-center gap-1" @mouseenter="openDrop='competitions'" @mouseleave="openDrop=null" @focus="openDrop='competitions'">
-              <span>Cuộc thi</span><ChevronDown class="h-3.5 w-3.5 opacity-70 transition duration-300 group-hover:rotate-180 group-focus-within:rotate-180" />
-            </button>
-            <div class="drop-panel" @mouseenter="openDrop='competitions'" @mouseleave="openDrop=null">
-              <div class="drop-card">
-                <router-link to="/competitions" class="drop-link" @click="openDrop=null">Danh sách cuộc thi</router-link>
-                <router-link to="/rules" class="drop-link" @click="openDrop=null">Thể lệ cuộc thi</router-link>
-                <router-link to="/criteria" class="drop-link" @click="openDrop=null">Tiêu chí đánh giá</router-link>
-              </div>
+            <div class="nav-drop relative">
+              <button type="button" class="nav-link inline-flex items-center gap-1" :class="{ 'is-active': isDropActive('competitions') }" :aria-expanded="openDropdown === 'competitions' ? 'true' : 'false'" @mouseenter="onEnter('competitions')" @mouseleave="onLeave" @click="toggleDrop('competitions')">
+                <span>Cuộc thi</span><ChevronDown class="h-3.5 w-3.5 opacity-70 transition-transform duration-200" :class="openDropdown === 'competitions' ? 'rotate-180' : ''" />
+              </button>
+              <transition name="drop-fade">
+                <div v-show="openDropdown === 'competitions'" class="drop-panel pt-2">
+                  <div class="drop-card">
+                    <router-link to="/competitions" class="drop-link" :class="{ 'is-active': isChildActive(['/competitions']) }" @click="closeAll">Danh sách cuộc thi</router-link>
+                    <router-link to="/rules" class="drop-link" :class="{ 'is-active': isChildActive(['/rules']) }" @click="closeAll">Thể lệ</router-link>
+                    <router-link to="/criteria" class="drop-link" :class="{ 'is-active': isChildActive(['/criteria']) }" @click="closeAll">Tiêu chí đánh giá</router-link>
+                  </div>
+                </div>
+              </transition>
             </div>
-          </div>
 
-          <router-link to="/voting" class="nav-link whitespace-nowrap" active-class="is-active">Bình chọn</router-link>
+            <router-link to="/voting" class="nav-link whitespace-nowrap" active-class="is-active">Bình chọn</router-link>
 
-          <div class="nav-drop group relative">
-            <button type="button" class="nav-link inline-flex items-center gap-1" @mouseenter="openDrop='news'" @mouseleave="openDrop=null" @focus="openDrop='news'">
-              <span>Tin tức</span><ChevronDown class="h-3.5 w-3.5 opacity-70 transition duration-300 group-hover:rotate-180 group-focus-within:rotate-180" />
-            </button>
-            <div class="drop-panel" @mouseenter="openDrop='news'" @mouseleave="openDrop=null">
-              <div class="drop-card">
-                <router-link to="/news" class="drop-link" @click="openDrop=null">Tin tức &amp; Sự kiện</router-link>
-                <router-link to="/contact" class="drop-link" @click="openDrop=null">Liên hệ</router-link>
-              </div>
+            <div class="nav-drop relative">
+              <button type="button" class="nav-link inline-flex items-center gap-1" :class="{ 'is-active': isDropActive('news') }" :aria-expanded="openDropdown === 'news' ? 'true' : 'false'" @mouseenter="onEnter('news')" @mouseleave="onLeave" @click="toggleDrop('news')">
+                <span>Tin tức &amp; Tài nguyên</span><ChevronDown class="h-3.5 w-3.5 opacity-70 transition-transform duration-200" :class="openDropdown === 'news' ? 'rotate-180' : ''" />
+              </button>
+              <transition name="drop-fade">
+                <div v-show="openDropdown === 'news'" class="drop-panel pt-2">
+                  <div class="drop-card">
+                    <router-link to="/news" class="drop-link" :class="{ 'is-active': isChildActive(['/news']) }" @click="closeAll">Tin tức &amp; Thông báo</router-link>
+                    <router-link to="/resources" class="drop-link" :class="{ 'is-active': isChildActive(['/resources']) }" @click="closeAll">Tài nguyên</router-link>
+                  </div>
+                </div>
+              </transition>
             </div>
-          </div>
 
-          <router-link v-if="isAuthenticated && userRole === 'student'" to="/student/projects" class="nav-link" active-class="is-active">Dự án của tôi</router-link>
-          <router-link to="/support" class="nav-link" active-class="is-active">Hỗ trợ</router-link>
-          <router-link to="/resources" class="nav-link" active-class="is-active">Tài nguyên</router-link>
-          <router-link to="/about" class="nav-link" active-class="is-active">Về chúng tôi</router-link>
-        </nav>
+            <div class="nav-drop relative">
+              <button type="button" class="nav-link inline-flex items-center gap-1" :class="{ 'is-active': isDropActive('intro') }" :aria-expanded="openDropdown === 'intro' ? 'true' : 'false'" @mouseenter="onEnter('intro')" @mouseleave="onLeave" @click="toggleDrop('intro')">
+                <span>Giới thiệu &amp; Hỗ trợ</span><ChevronDown class="h-3.5 w-3.5 opacity-70 transition-transform duration-200" :class="openDropdown === 'intro' ? 'rotate-180' : ''" />
+              </button>
+              <transition name="drop-fade">
+                <div v-show="openDropdown === 'intro'" class="drop-panel pt-2">
+                  <div class="drop-card">
+                    <router-link to="/about" class="drop-link" :class="{ 'is-active': isChildActive(['/about']) }" @click="closeAll">Về chúng tôi</router-link>
+                    <router-link to="/support" class="drop-link" :class="{ 'is-active': isChildActive(['/support']) }" @click="closeAll">Hỗ trợ</router-link>
+                    <router-link to="/contact" class="drop-link" :class="{ 'is-active': isChildActive(['/contact']) }" @click="closeAll">Liên hệ</router-link>
+                  </div>
+                </div>
+              </transition>
+            </div>
+          </nav>
+        </div>
 
         <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <div class="search-shell" :class="{ open: searchOpen }">
@@ -115,16 +131,40 @@
               <div class="space-y-1">
                 <p class="px-2 pb-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">Điều hướng</p>
                 <router-link to="/" class="m-link" @click="closeAll">Trang chủ</router-link>
-                <router-link to="/competitions" class="m-link" @click="closeAll">Cuộc thi</router-link>
-                <router-link to="/rules" class="m-link m-sub" @click="closeAll">Thể lệ cuộc thi</router-link>
-                <router-link to="/criteria" class="m-link m-sub" @click="closeAll">Tiêu chí đánh giá</router-link>
+
+                <button type="button" class="m-link flex w-full items-center justify-between" :class="{ 'is-active': isDropActive('competitions') }" :aria-expanded="mobileDropdown === 'competitions' ? 'true' : 'false'" @click="toggleMobile('competitions')">
+                  <span>Cuộc thi</span><ChevronDown class="h-4 w-4 transition-transform duration-200" :class="mobileDropdown === 'competitions' ? 'rotate-180' : ''" />
+                </button>
+                <transition name="acc-fade">
+                  <div v-show="mobileDropdown === 'competitions'" class="space-y-0.5">
+                    <router-link to="/competitions" class="m-link m-sub" @click="closeAll">Danh sách cuộc thi</router-link>
+                    <router-link to="/rules" class="m-link m-sub" @click="closeAll">Thể lệ</router-link>
+                    <router-link to="/criteria" class="m-link m-sub" @click="closeAll">Tiêu chí đánh giá</router-link>
+                  </div>
+                </transition>
+
                 <router-link to="/voting" class="m-link" @click="closeAll">Bình chọn</router-link>
-                <router-link to="/news" class="m-link" @click="closeAll">Tin tức &amp; Sự kiện</router-link>
-                <router-link to="/contact" class="m-link m-sub" @click="closeAll">Liên hệ</router-link>
-                <router-link v-if="isAuthenticated && userRole === 'student'" to="/student/projects" class="m-link" @click="closeAll">Dự án của tôi</router-link>
-                <router-link to="/support" class="m-link" @click="closeAll">Hỗ trợ</router-link>
-                <router-link to="/resources" class="m-link" @click="closeAll">Tài nguyên</router-link>
-                <router-link to="/about" class="m-link" @click="closeAll">Về chúng tôi</router-link>
+
+                <button type="button" class="m-link flex w-full items-center justify-between" :class="{ 'is-active': isDropActive('news') }" :aria-expanded="mobileDropdown === 'news' ? 'true' : 'false'" @click="toggleMobile('news')">
+                  <span>Tin tức &amp; Tài nguyên</span><ChevronDown class="h-4 w-4 transition-transform duration-200" :class="mobileDropdown === 'news' ? 'rotate-180' : ''" />
+                </button>
+                <transition name="acc-fade">
+                  <div v-show="mobileDropdown === 'news'" class="space-y-0.5">
+                    <router-link to="/news" class="m-link m-sub" @click="closeAll">Tin tức &amp; Thông báo</router-link>
+                    <router-link to="/resources" class="m-link m-sub" @click="closeAll">Tài nguyên</router-link>
+                  </div>
+                </transition>
+
+                <button type="button" class="m-link flex w-full items-center justify-between" :class="{ 'is-active': isDropActive('intro') }" :aria-expanded="mobileDropdown === 'intro' ? 'true' : 'false'" @click="toggleMobile('intro')">
+                  <span>Giới thiệu &amp; Hỗ trợ</span><ChevronDown class="h-4 w-4 transition-transform duration-200" :class="mobileDropdown === 'intro' ? 'rotate-180' : ''" />
+                </button>
+                <transition name="acc-fade">
+                  <div v-show="mobileDropdown === 'intro'" class="space-y-0.5">
+                    <router-link to="/about" class="m-link m-sub" @click="closeAll">Về chúng tôi</router-link>
+                    <router-link to="/support" class="m-link m-sub" @click="closeAll">Hỗ trợ</router-link>
+                    <router-link to="/contact" class="m-link m-sub" @click="closeAll">Liên hệ</router-link>
+                  </div>
+                </transition>
               </div>
               <div class="mt-5 border-t border-white/10 pt-4">
                 <p class="px-2 pb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">Tài khoản</p>
@@ -151,40 +191,76 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
-import { RouterLink, useRouter } from "vue-router";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { RouterLink, useRoute, useRouter } from "vue-router";
 import { ChevronDown, LayoutDashboard, LogOut, Menu, Search, User, X } from "lucide-vue-next";
 import { useAuthStore } from "@/stores/authStore";
 import NotificationDropdown from "@/components/common/NotificationDropdown.vue";
 
 const router = useRouter();
+const route = useRoute();
 const authStore = useAuthStore();
 const scrolled = ref(false);
 const mobileOpen = ref(false);
 const profileOpen = ref(false);
-const openDrop = ref(null);
+const openDropdown = ref(null);
+const mobileDropdown = ref(null);
+const navRef = ref(null);
 const searchOpen = ref(false);
 const searchQuery = ref("");
 const searchInput = ref(null);
+let closeTimer = null;
+
+const DROP_GROUPS = {
+  competitions: ["/competitions", "/rules", "/criteria"],
+  news: ["/news", "/resources"],
+  intro: ["/about", "/support", "/contact"],
+};
+
+function isActivePrefix(prefix) { return route.path === prefix || route.path.startsWith(prefix + "/"); }
+function isChildActive(prefixes) { return prefixes.some(isActivePrefix); }
+function isDropActive(key) { return isChildActive(DROP_GROUPS[key] || []); }
+
+function openDrop(key) {
+  if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
+  openDropdown.value = key;
+}
+function scheduleClose() {
+  if (closeTimer) clearTimeout(closeTimer);
+  closeTimer = setTimeout(() => { openDropdown.value = null; closeTimer = null; }, 150);
+}
+function onEnter(key) { openDrop(key); }
+function onLeave() { scheduleClose(); }
+function toggleDrop(key) { openDropdown.value = openDropdown.value === key ? null : key; }
+function toggleMobile(key) { mobileDropdown.value = mobileDropdown.value === key ? null : key; }
 
 function onScroll() { scrolled.value = window.scrollY > 8; }
-function closeAll() { mobileOpen.value = false; profileOpen.value = false; openDrop.value = null; }
-function onDocClick() { profileOpen.value = false; }
+function closeAll() { mobileOpen.value = false; profileOpen.value = false; openDropdown.value = null; mobileDropdown.value = null; if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; } }
+function onDocClick(e) {
+  profileOpen.value = false;
+  if (navRef.value && !navRef.value.contains(e.target)) { openDropdown.value = null; }
+}
+function onKeydown(e) { if (e.key === "Escape") { closeAll(); } }
 async function toggleSearch() {
   searchOpen.value = !searchOpen.value;
   if (searchOpen.value) { await nextTick(); searchInput.value?.focus?.(); } else { searchQuery.value = ""; }
 }
 function closeSearch() { searchOpen.value = false; searchQuery.value = ""; }
 
+watch(() => route.fullPath, () => { closeAll(); });
+
 onMounted(() => {
   try { authStore.initAuth(); } catch {}
   onScroll();
   window.addEventListener("scroll", onScroll, { passive: true });
   document.addEventListener("click", onDocClick);
+  document.addEventListener("keydown", onKeydown);
 });
 onBeforeUnmount(() => {
   window.removeEventListener("scroll", onScroll);
   document.removeEventListener("click", onDocClick);
+  document.removeEventListener("keydown", onKeydown);
+  if (closeTimer) clearTimeout(closeTimer);
 });
 
 const isAuthenticated = computed(() => { try { return !!(authStore.isAuthenticated && authStore.user && authStore.accessToken); } catch { return false; } });
@@ -240,11 +316,17 @@ const handleLogout = async () => {
 .nav-link:hover, .nav-link:focus-visible, .nav-link.is-active { color:#fff; background:transparent !important; outline:none; }
 .nav-link:hover::after, .nav-link:focus-visible::after, .nav-link.is-active::after { transform: scaleX(1); }
 .nav-link:focus-visible { box-shadow: 0 0 0 2px rgba(148,163,184,.22) !important; }
-.drop-panel { position:absolute; left:50%; top:100%; z-index:80; transform: translateX(-50%) translateY(6px); padding-top:.45rem; opacity:0; visibility:hidden; transition: opacity 200ms ease, transform 220ms cubic-bezier(.22,.61,.36,1), visibility 200ms; }
-.group:hover .drop-panel, .group:focus-within .drop-panel { opacity:1; visibility:visible; transform: translateX(-50%) translateY(0); }
+.drop-panel { position:absolute; left:50%; top:100%; z-index:80; transform: translateX(-50%) translateY(6px); transition: transform 220ms cubic-bezier(.22,.61,.36,1); }
 .drop-card { min-width:206px; padding:.3rem; border-radius:.75rem; background: linear-gradient(180deg, rgba(30,41,59,.97), rgba(15,23,42,.98)); border:1px solid rgba(255,255,255,.1); box-shadow: 0 20px 44px -24px rgba(2,6,23,.75); backdrop-filter: blur(14px); }
 .drop-link { display:block; padding:.52rem .68rem; border-radius:.5rem; font-size:13px; font-weight:500; color:rgb(226,232,240); transition: background-color 180ms ease, color 180ms ease; }
 .drop-link:hover { background: rgba(255,255,255,.07); color:#fff; }
+.drop-link.is-active { background: rgba(148,163,184,.14); color:#fff; }
+.drop-fade-enter-active,.drop-fade-leave-active{ transition: opacity 200ms ease, transform 200ms ease; }
+.drop-fade-enter-from,.drop-fade-leave-to{ opacity:0; transform: translateX(-50%) translateY(6px); }
+.acc-fade-enter-active,.acc-fade-leave-active{ transition: opacity 200ms ease; }
+.acc-fade-enter-from,.acc-fade-leave-to{ opacity:0; }
+.nav-drop.is-active, .m-link.is-active { color:#fff; }
+.m-link.is-active { background: rgba(148,163,184,.14); color:#fff; }
 .icon-glass { display:inline-flex; align-items:center; justify-content:center; height:34px; width:34px; border-radius:9999px; flex-shrink:0; color:rgb(226,232,240); background: rgba(148,163,184,.1); border:1px solid rgba(255,255,255,.1); transition: all 200ms ease; }
 .icon-glass:hover { color:#fff; background: rgba(148,163,184,.18); border-color: rgba(255,255,255,.14); }
 @media (min-width:1024px){ .mobile-toggle { display:none !important; } }
