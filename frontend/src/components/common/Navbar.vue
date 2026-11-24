@@ -20,13 +20,13 @@
 
             <div class="nav-drop relative" @mouseenter="openMenu('competitions')" @mouseleave="scheduleClose">
               <button type="button" class="nav-link inline-flex items-center gap-1" :class="{ 'is-active': isDropActive('competitions') }" :aria-expanded="openDropdown === 'competitions' ? 'true' : 'false'" @click="toggleDrop('competitions')">
-                <span>Cuộc thi</span><ChevronDown class="h-3.5 w-3.5 opacity-70 transition-transform duration-200" :class="openDropdown === 'competitions' ? 'rotate-180' : ''" />
+                <span>Cuộc thi</span><ChevronDown class="h-3.5 w-3.5 opacity-70 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]" :class="openDropdown === 'competitions' ? 'rotate-180' : ''" />
               </button>
-               <Transition enter-active-class="transition duration-200 ease-out origin-top" enter-from-class="opacity-0 -translate-y-2 scale-y-95" enter-to-class="opacity-100 translate-y-0 scale-y-100" leave-active-class="transition duration-150 ease-in origin-top" leave-from-class="opacity-100 translate-y-0 scale-y-100" leave-to-class="opacity-0 -translate-y-1.5 scale-y-95">
+               <Transition name="nav-drop">
                  <div v-show="openDropdown === 'competitions'" class="absolute left-0 top-full pt-2 z-50">
                    <div class="drop-card">
                     <router-link to="/competitions" class="drop-link" :class="{ 'is-active': isChildActive(['/competitions']) }" @click="closeAll">Danh sách cuộc thi</router-link>
-                    <router-link to="/rules" class="drop-link" :class="{ 'is-active': isChildActive(['/rules']) }" @click="closeAll">Thể lệ</router-link>
+                    <router-link to="/rules" class="drop-link" :class="{ 'is-active': isChildActive(['/rules']) }" @click="closeAll">Thể lệ cuộc thi</router-link>
                     <router-link to="/criteria" class="drop-link" :class="{ 'is-active': isChildActive(['/criteria']) }" @click="closeAll">Tiêu chí đánh giá</router-link>
                   </div>
                 </div>
@@ -37,13 +37,13 @@
 
             <div class="nav-drop relative" @mouseenter="openMenu('news')" @mouseleave="scheduleClose">
               <button type="button" class="nav-link inline-flex items-center gap-1" :class="{ 'is-active': isDropActive('news') }" :aria-expanded="openDropdown === 'news' ? 'true' : 'false'" @click="toggleDrop('news')">
-                <span>Tin tức &amp; Tài nguyên</span><ChevronDown class="h-3.5 w-3.5 opacity-70 transition-transform duration-200" :class="openDropdown === 'news' ? 'rotate-180' : ''" />
+                <span>Tin tức &amp; Tài nguyên</span><ChevronDown class="h-3.5 w-3.5 opacity-70 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]" :class="openDropdown === 'news' ? 'rotate-180' : ''" />
               </button>
-               <Transition enter-active-class="transition duration-200 ease-out origin-top" enter-from-class="opacity-0 -translate-y-2 scale-y-95" enter-to-class="opacity-100 translate-y-0 scale-y-100" leave-active-class="transition duration-150 ease-in origin-top" leave-from-class="opacity-100 translate-y-0 scale-y-100" leave-to-class="opacity-0 -translate-y-1.5 scale-y-95">
+               <Transition name="nav-drop">
                  <div v-show="openDropdown === 'news'" class="absolute left-0 top-full pt-2 z-50">
                    <div class="drop-card">
                     <router-link to="/news" class="drop-link" :class="{ 'is-active': isChildActive(['/news']) }" @click="closeAll">Tin tức &amp; Thông báo</router-link>
-                    <router-link to="/resources" class="drop-link" :class="{ 'is-active': isChildActive(['/resources']) }" @click="closeAll">Tài nguyên</router-link>
+                    <router-link to="/resources" class="drop-link" :class="{ 'is-active': isChildActive(['/resources']) }" @click="closeAll">Tài nguyên &amp; Biểu mẫu</router-link>
                   </div>
                 </div>
               </transition>
@@ -51,13 +51,13 @@
 
             <div class="nav-drop relative" @mouseenter="openMenu('intro')" @mouseleave="scheduleClose">
               <button type="button" class="nav-link inline-flex items-center gap-1" :class="{ 'is-active': isDropActive('intro') }" :aria-expanded="openDropdown === 'intro' ? 'true' : 'false'" @click="toggleDrop('intro')">
-                <span>Giới thiệu &amp; Hỗ trợ</span><ChevronDown class="h-3.5 w-3.5 opacity-70 transition-transform duration-200" :class="openDropdown === 'intro' ? 'rotate-180' : ''" />
+                <span>Giới thiệu &amp; Hỗ trợ</span><ChevronDown class="h-3.5 w-3.5 opacity-70 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]" :class="openDropdown === 'intro' ? 'rotate-180' : ''" />
               </button>
-               <Transition enter-active-class="transition duration-200 ease-out origin-top" enter-from-class="opacity-0 -translate-y-2 scale-y-95" enter-to-class="opacity-100 translate-y-0 scale-y-100" leave-active-class="transition duration-150 ease-in origin-top" leave-from-class="opacity-100 translate-y-0 scale-y-100" leave-to-class="opacity-0 -translate-y-1.5 scale-y-95">
-                 <div v-show="openDropdown === 'intro'" class="absolute left-0 top-full pt-2 z-50">
+               <Transition name="nav-drop">
+                 <div v-show="openDropdown === 'intro'" class="absolute right-0 top-full pt-2 z-50">
                    <div class="drop-card">
                     <router-link to="/about" class="drop-link" :class="{ 'is-active': isChildActive(['/about']) }" @click="closeAll">Về chúng tôi</router-link>
-                    <router-link to="/support" class="drop-link" :class="{ 'is-active': isChildActive(['/support']) }" @click="closeAll">Hỗ trợ</router-link>
+                    <router-link to="/support" class="drop-link" :class="{ 'is-active': isChildActive(['/support']) }" @click="closeAll">Trung tâm hỗ trợ</router-link>
                     <router-link to="/contact" class="drop-link" :class="{ 'is-active': isChildActive(['/contact']) }" @click="closeAll">Liên hệ</router-link>
                   </div>
                 </div>
@@ -310,15 +310,20 @@ const handleLogout = async () => {
 .nav-inner { height: var(--nav-h); }
 .crest-wrap { background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02)); border: 1px solid rgba(255,255,255,.1); box-shadow: 0 6px 16px -14px rgba(0,0,0,.55); }
 .nav-link { position:relative; display:inline-flex; align-items:center; padding:.38rem .62rem; font-size:13px; font-weight:500; letter-spacing:.01em; color:rgb(226,232,240); /* slate-200 */ background:transparent !important; border:none !important; border-radius:.375rem; box-shadow:none !important; transition: color 200ms ease; }
-.nav-link::after { content:""; position:absolute; left:.62rem; right:.62rem; bottom:.14rem; height:1.5px; border-radius:2px; background: rgba(248,250,252,.92); transform: scaleX(0); transform-origin:center; transition: transform 240ms cubic-bezier(.22,.61,.36,1); }
+.nav-link::after { content:""; position:absolute; left:.62rem; right:.62rem; bottom:.14rem; height:1.5px; border-radius:2px; background: rgba(248,250,252,.92); transform: scaleX(0); transform-origin:center; transition: transform 300ms cubic-bezier(.16,1,.3,1); }
 .nav-link:hover, .nav-link:focus-visible, .nav-link.is-active { color:#fff; background:transparent !important; outline:none; }
 .nav-link:hover::after, .nav-link:focus-visible::after, .nav-link.is-active::after { transform: scaleX(1); }
 .nav-link:focus-visible { box-shadow: 0 0 0 2px rgba(148,163,184,.22) !important; }
 .drop-panel { position:absolute; left:50%; top:100%; z-index:80; transform: translateX(-50%) translateY(6px); transition: transform 220ms cubic-bezier(.22,.61,.36,1); }
-.drop-card { min-width:206px; padding:.3rem; border-radius:.75rem; background: #162033; border:1px solid rgba(255,255,255,.1); box-shadow: 0 20px 44px -24px rgba(2,6,23,.75); }
-.drop-link { display:block; margin:0 .375rem; padding:.625rem 1rem; border-radius:.5rem; font-size:14px; font-weight:500; color:rgb(226,232,240); transition: background-color 180ms ease, color 180ms ease; }
-.drop-link:hover { background: rgba(255,255,255,.07); color:#fff; }
-.drop-link.is-active { background: rgba(148,163,184,.14); color:#fff; }
+.drop-card { min-width:216px; padding:.375rem; border-radius:.75rem; background: #111a2c; border:1px solid rgba(255,255,255,.1); box-shadow: 0 16px 40px -8px rgba(2,6,23,.6); overflow:hidden; }
+.drop-link { position:relative; display:flex; align-items:center; padding:.625rem .875rem; border-radius:.5rem; font-size:14px; font-weight:500; color:rgb(203,213,225); transition: color 200ms ease, background-color 200ms ease, padding 200ms ease; }
+.drop-link:hover { color:#fff; background: rgba(255,255,255,.07); padding-left:1rem; }
+.drop-link.is-active { color:#fff; font-weight:600; background: rgba(59,130,246,.15); }
+.drop-link.is-active::before { content:""; position:absolute; left:.25rem; top:.5rem; bottom:.5rem; width:3px; border-radius:9999px; background: rgb(96,165,250); }
+.nav-drop-enter-active { transition: opacity 260ms cubic-bezier(0.16,1,0.3,1), transform 260ms cubic-bezier(0.16,1,0.3,1); transform-origin: top center; }
+.nav-drop-leave-active { transition: opacity 160ms cubic-bezier(0.4,0,1,1), transform 160ms cubic-bezier(0.4,0,1,1); transform-origin: top center; }
+.nav-drop-enter-from { opacity:0; transform: translateY(-8px) scale(0.98); }
+.nav-drop-leave-to { opacity:0; transform: translateY(-4px) scale(0.99); }
 .drop-fade-enter-active,.drop-fade-leave-active{ transition: opacity 200ms ease, transform 200ms ease; }
 .drop-fade-enter-from,.drop-fade-leave-to{ opacity:0; transform: translateY(6px); }
 .acc-fade-enter-active,.acc-fade-leave-active{ transition: opacity 200ms ease; }
