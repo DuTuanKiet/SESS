@@ -41,7 +41,6 @@ router.get('/mentors/me/honor-history', authMiddleware, authorizeRoles(SYSTEM_RO
 
 /**
  * GET /api/v1/mentors
- * Láº¥y danh sÃ¡ch mentor. YÃªu cáº§u Ä‘Äƒng nháº­p.
  */
 router.get(
   '/mentors',
@@ -52,7 +51,6 @@ router.get(
 
 /**
  * GET /api/v1/mentors/:mentorId
- * Láº¥y chi tiáº¿t há»“ sÆ¡ mentor. YÃªu cáº§u Ä‘Äƒng nháº­p.
  */
 router.get(
   '/mentors/:mentorId',
@@ -75,7 +73,6 @@ router.get(
  );
 /**
  * GET /api/v1/mentor-assignments/audit-history
- * Láº¥y lá»‹ch sá»­ Audit Log phÃ¢n cÃ´ng mentor. Chá»‰ Admin.
  */
 router.get(
   '/mentor-assignments/audit-history',
@@ -87,7 +84,6 @@ router.get(
 
 /**
  * GET /api/v1/mentor-assignments/project/:projectId
- * Láº¥y lá»‹ch sá»­ phÃ¢n cÃ´ng mentor cá»§a má»™t dá»± Ã¡n. YÃªu cáº§u Ä‘Äƒng nháº­p.
  */
 router.get(
   '/mentor-assignments/project/:projectId',
@@ -98,7 +94,6 @@ router.get(
 
 /**
  * POST /api/v1/mentor-assignments
- * PhÃ¢n cÃ´ng mentor cho dá»± Ã¡n. Chá»‰ Admin.
  */
 router.post(
   '/mentor-assignments',
@@ -110,7 +105,6 @@ router.post(
 
 /**
  * POST /api/v1/mentor-assignments/reassign
- * PhÃ¢n cÃ´ng láº¡i mentor cho dá»± Ã¡n. Chá»‰ Admin.
  */
 router.post(
   '/mentor-assignments/reassign',

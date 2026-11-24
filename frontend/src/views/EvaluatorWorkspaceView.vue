@@ -152,8 +152,8 @@ function isConflictError(e) {
 }
 
 async function handleConflict(e, fallbackMessage) {
-  const msg = e?.response?.data?.message || fallbackMessage || 'Phi?u ch?m di?m đ b? thay d?i ? phiđn khđc.';
-  toastStore.add({ message: msg + ' H? th?ng s? t?i l?i d? li?u m?i nh?t.', type: 'warning', duration: 7000 });
+  const msg = e?.response?.data?.message || fallbackMessage || 'Phiếu chấm điểm bị thay đổi từ phía khác (phiên khác).';
+   toastStore.add({ message: msg + ' Hệ thống sẽ tải lại dữ liệu mới nhất.', type: 'warning', duration: 7000 });
   await loadWorkspace();
 }
 
@@ -166,11 +166,11 @@ async function handleSaveDraft() {
       generalFeedback: generalFeedback.value,
       actionType: 'DRAFT',
     });
-    toastStore.add({ message: 'đđ luu nhđp phi?u ch?m di?m.', type: 'success', duration: 4000 });
+    toastStore.add({ message: 'Đã lưu nháp phiếu chấm điểm.', type: 'success', duration: 4000 });
     await loadSummary();
   } catch (e) {
-    if (isConflictError(e)) return await handleConflict(e, 'Luu nhđp th?t b?i do xung d?t phiđn (409).');
-    toastStore.add({ message: e?.response?.data?.message || e?.message || 'Luu nhđp th?t b?i.', type: 'error', duration: 5000 });
+    if (isConflictError(e)) return await handleConflict(e, 'Lưu nháp thất bại do xung đột phiên (409).');
+    toastStore.add({ message: e?.response?.data?.message || e?.message || 'Lưu nháp thất bại.', type: 'error', duration: 5000 });
   } finally { submitLoading.value = false; }
 }
 
@@ -180,11 +180,11 @@ async function handleConfirmSubmit() {
   try {
     validateForSubmit();
     await evaluatorStore.submitEvaluation(evaluationId.value, { scores: scores.value, generalFeedback: generalFeedback.value, actionType: 'SUBMIT' });
-    toastStore.add({ message: 'đđ n?p phi?u ch?m di?m chđnh th?c. Phi?u ch?m đ du?c khđa.', type: 'success', duration: 5000 });
+    toastStore.add({ message: 'Đã nộp phiếu chấm điểm chính thức. Phiếu chấm đã được khóa.', type: 'success', duration: 5000 });
     await loadSummary();
   } catch (e) {
-    if (isConflictError(e)) return await handleConflict(e, 'N?p phi?u th?t b?i do xung d?t phiđn (409).');
-    toastStore.add({ message: e?.response?.data?.message || e?.message || 'N?p phi?u th?t b?i.', type: 'error', duration: 5000 });
+    if (isConflictError(e)) return await handleConflict(e, 'Nộp phiếu thất bại do xung đột phiên (409).');
+    toastStore.add({ message: e?.response?.data?.message || e?.message || 'Nộp phiếu thất bại.', type: 'error', duration: 5000 });
   } finally { submitLoading.value = false; }
 }
 
