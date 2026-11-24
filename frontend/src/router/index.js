@@ -294,7 +294,7 @@ router.beforeEach((to, from) => {
   };
   const portalTitle = to.path.startsWith('/admin') ? 'Quản trị | SESS - CTUT'
     : to.path.startsWith('/judge') ? 'Ban Giám Khảo | SESS - CTUT'
-    : to.path.startsWith('/advisor') ? 'Giảng viên Cổ vân | SESS - CTUT'
+    : to.path.startsWith('/advisor') ? 'Giảng viên Cố vấn | SESS - CTUT'
     : to.path.startsWith('/student') ? 'Sinh viên | SESS - CTUT'
     : 'Cổng thông tin SESS - CTUT';
   document.title = routeTitle[to.name] || portalTitle;

@@ -305,7 +305,7 @@ const statusBadge = computed(() => {
 
 const togglePublicLabel = computed(() => {
   if (props.campaign.isPublic) return 'Đóng bình chọn';
-  return props.campaign.status === 'CLOSED' ? 'Mở lại bình chọn' : 'Public cuộc bình chọn';
+  return props.campaign.status === 'CLOSED' ? 'Mở lại bình chọn' : 'Công khai cuộc bình chọn';
 });
 
 const timeRemainingLabel = computed(() => {

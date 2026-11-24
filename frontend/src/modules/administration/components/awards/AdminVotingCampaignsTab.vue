@@ -330,6 +330,6 @@ function getCardStatusMeta(vc) {
 
 function getToggleLabel(vc) {
   if (vc.isPublic) return 'Đóng bình chọn';
-  return vc.status === 'CLOSED' ? 'Mở lại bình chọn' : 'Public ngay';
+  return vc.status === 'CLOSED' ? 'Mở lại bình chọn' : 'Công khai ngay';
 }
 </script>

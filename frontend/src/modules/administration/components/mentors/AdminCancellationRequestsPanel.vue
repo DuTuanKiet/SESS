@@ -6,7 +6,7 @@
       <h2
         class="relative whitespace-nowrap pl-3 text-[14px] font-semibold tracking-tight text-slate-900 before:absolute before:bottom-0.5 before:left-0 before:top-0.5 before:w-1 before:rounded-full before:bg-[#1E56D9]"
       >
-        Đơn xin hủy phân công mentor
+        Đơn xin hủy phân công cố vấn
       </h2>
       <button
         type="button"
@@ -197,7 +197,7 @@ const isSubmittingReview = ref(false);
 
 const reviewSubtitle = computed(() => {
   if (!reviewModal.item) return '';
-  return `${reviewModal.item.projectId?.code || 'Dự án'} - ${reviewModal.item.mentorId?.fullName || 'Mentor'}`;
+  return `${reviewModal.item.projectId?.code || 'Dự án'} - ${reviewModal.item.mentorId?.fullName || 'Cố vấn'}`;
 });
 
 function statusLabel(status) {

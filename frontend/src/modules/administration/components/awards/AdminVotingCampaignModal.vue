@@ -187,7 +187,7 @@ import { computed, reactive, watch } from 'vue';
 import AdminModal from '@/modules/administration/common/components/ui/AdminModal.vue';
 
 const DEFAULT_DESCRIPTION =
-  'Bình chọn trực tuyến mở cho sinh viên, giảng viên và cộng đồng. Mỗi tài khoản được bình chọn 1 lần/ngày.';
+  'Bình chọn trực tuyến mở cho sinh viên, giảng viên và cộng đồng.         Mỗi tài khoản được quyền bình chọn 1 lần/ngày.';
 
 const props = defineProps({
   isOpen: {
