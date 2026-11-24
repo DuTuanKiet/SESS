@@ -18,12 +18,12 @@
           <nav class="hidden items-center justify-center gap-0.5 xl:gap-1 lg:flex" aria-label="Điều hướng chính">
             <router-link to="/" class="nav-link" exact-active-class="is-active">Trang chủ</router-link>
 
-            <div class="nav-drop relative">
-              <button type="button" class="nav-link inline-flex items-center gap-1" :class="{ 'is-active': isDropActive('competitions') }" :aria-expanded="openDropdown === 'competitions' ? 'true' : 'false'" @mouseenter="onEnter('competitions')" @mouseleave="onLeave" @click="toggleDrop('competitions')">
+            <div class="nav-drop relative" @mouseenter="openMenu('competitions')" @mouseleave="scheduleClose">
+              <button type="button" class="nav-link inline-flex items-center gap-1" :class="{ 'is-active': isDropActive('competitions') }" :aria-expanded="openDropdown === 'competitions' ? 'true' : 'false'" @click="toggleDrop('competitions')">
                 <span>Cuộc thi</span><ChevronDown class="h-3.5 w-3.5 opacity-70 transition-transform duration-200" :class="openDropdown === 'competitions' ? 'rotate-180' : ''" />
               </button>
               <transition name="drop-fade">
-                <div v-show="openDropdown === 'competitions'" class="drop-panel pt-2">
+                <div v-show="openDropdown === 'competitions'" class="absolute left-0 top-full pt-2">
                   <div class="drop-card">
                     <router-link to="/competitions" class="drop-link" :class="{ 'is-active': isChildActive(['/competitions']) }" @click="closeAll">Danh sách cuộc thi</router-link>
                     <router-link to="/rules" class="drop-link" :class="{ 'is-active': isChildActive(['/rules']) }" @click="closeAll">Thể lệ</router-link>
@@ -35,12 +35,12 @@
 
             <router-link to="/voting" class="nav-link whitespace-nowrap" active-class="is-active">Bình chọn</router-link>
 
-            <div class="nav-drop relative">
-              <button type="button" class="nav-link inline-flex items-center gap-1" :class="{ 'is-active': isDropActive('news') }" :aria-expanded="openDropdown === 'news' ? 'true' : 'false'" @mouseenter="onEnter('news')" @mouseleave="onLeave" @click="toggleDrop('news')">
+            <div class="nav-drop relative" @mouseenter="openMenu('news')" @mouseleave="scheduleClose">
+              <button type="button" class="nav-link inline-flex items-center gap-1" :class="{ 'is-active': isDropActive('news') }" :aria-expanded="openDropdown === 'news' ? 'true' : 'false'" @click="toggleDrop('news')">
                 <span>Tin tức &amp; Tài nguyên</span><ChevronDown class="h-3.5 w-3.5 opacity-70 transition-transform duration-200" :class="openDropdown === 'news' ? 'rotate-180' : ''" />
               </button>
               <transition name="drop-fade">
-                <div v-show="openDropdown === 'news'" class="drop-panel pt-2">
+                <div v-show="openDropdown === 'news'" class="absolute left-0 top-full pt-2">
                   <div class="drop-card">
                     <router-link to="/news" class="drop-link" :class="{ 'is-active': isChildActive(['/news']) }" @click="closeAll">Tin tức &amp; Thông báo</router-link>
                     <router-link to="/resources" class="drop-link" :class="{ 'is-active': isChildActive(['/resources']) }" @click="closeAll">Tài nguyên</router-link>
@@ -49,12 +49,12 @@
               </transition>
             </div>
 
-            <div class="nav-drop relative">
-              <button type="button" class="nav-link inline-flex items-center gap-1" :class="{ 'is-active': isDropActive('intro') }" :aria-expanded="openDropdown === 'intro' ? 'true' : 'false'" @mouseenter="onEnter('intro')" @mouseleave="onLeave" @click="toggleDrop('intro')">
+            <div class="nav-drop relative" @mouseenter="openMenu('intro')" @mouseleave="scheduleClose">
+              <button type="button" class="nav-link inline-flex items-center gap-1" :class="{ 'is-active': isDropActive('intro') }" :aria-expanded="openDropdown === 'intro' ? 'true' : 'false'" @click="toggleDrop('intro')">
                 <span>Giới thiệu &amp; Hỗ trợ</span><ChevronDown class="h-3.5 w-3.5 opacity-70 transition-transform duration-200" :class="openDropdown === 'intro' ? 'rotate-180' : ''" />
               </button>
               <transition name="drop-fade">
-                <div v-show="openDropdown === 'intro'" class="drop-panel pt-2">
+                <div v-show="openDropdown === 'intro'" class="absolute left-0 top-full pt-2">
                   <div class="drop-card">
                     <router-link to="/about" class="drop-link" :class="{ 'is-active': isChildActive(['/about']) }" @click="closeAll">Về chúng tôi</router-link>
                     <router-link to="/support" class="drop-link" :class="{ 'is-active': isChildActive(['/support']) }" @click="closeAll">Hỗ trợ</router-link>
@@ -221,16 +221,14 @@ function isActivePrefix(prefix) { return route.path === prefix || route.path.sta
 function isChildActive(prefixes) { return prefixes.some(isActivePrefix); }
 function isDropActive(key) { return isChildActive(DROP_GROUPS[key] || []); }
 
-function openDrop(key) {
+function openMenu(key) {
   if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
   openDropdown.value = key;
 }
 function scheduleClose() {
   if (closeTimer) clearTimeout(closeTimer);
-  closeTimer = setTimeout(() => { openDropdown.value = null; closeTimer = null; }, 150);
+  closeTimer = setTimeout(() => { openDropdown.value = null; closeTimer = null; }, 400);
 }
-function onEnter(key) { openDrop(key); }
-function onLeave() { scheduleClose(); }
 function toggleDrop(key) { openDropdown.value = openDropdown.value === key ? null : key; }
 function toggleMobile(key) { mobileDropdown.value = mobileDropdown.value === key ? null : key; }
 
@@ -322,7 +320,7 @@ const handleLogout = async () => {
 .drop-link:hover { background: rgba(255,255,255,.07); color:#fff; }
 .drop-link.is-active { background: rgba(148,163,184,.14); color:#fff; }
 .drop-fade-enter-active,.drop-fade-leave-active{ transition: opacity 200ms ease, transform 200ms ease; }
-.drop-fade-enter-from,.drop-fade-leave-to{ opacity:0; transform: translateX(-50%) translateY(6px); }
+.drop-fade-enter-from,.drop-fade-leave-to{ opacity:0; transform: translateY(6px); }
 .acc-fade-enter-active,.acc-fade-leave-active{ transition: opacity 200ms ease; }
 .acc-fade-enter-from,.acc-fade-leave-to{ opacity:0; }
 .nav-drop.is-active, .m-link.is-active { color:#fff; }
