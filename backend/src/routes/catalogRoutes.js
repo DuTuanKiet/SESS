@@ -1,4 +1,5 @@
 const express = require('express');
+const { z } = require('zod');
 const catalogController = require('../controllers/catalogController');
 const { authenticate, checkRole } = require('../middlewares/authMiddleware');
 const validate = require('../middlewares/validateMiddleware');
@@ -12,35 +13,37 @@ const {
 
 const router = express.Router();
 
+const typeParamsSchema = z.object({ type: typeParamSchema, id: z.string().optional() });
+
 router.use(authenticate, checkRole(USER_ROLES.ADMIN));
 
 router.get(
   '/:type',
-  validate({ params: { type: typeParamSchema }, query: listCatalogQuerySchema }),
+  validate({ params: typeParamsSchema, query: listCatalogQuerySchema }),
   catalogController.handleListCatalogItems,
 );
 
 router.post(
   '/:type',
-  validate({ params: { type: typeParamSchema }, body: createCatalogBodySchema }),
+  validate({ params: typeParamsSchema, body: createCatalogBodySchema }),
   catalogController.handleCreateCatalogItem,
 );
 
 router.put(
   '/:type/:id',
-  validate({ params: { type: typeParamSchema }, body: updateCatalogBodySchema }),
+  validate({ params: typeParamsSchema, body: updateCatalogBodySchema }),
   catalogController.handleUpdateCatalogItem,
 );
 
 router.patch(
   '/:type/:id',
-  validate({ params: { type: typeParamSchema }, body: updateCatalogBodySchema }),
+  validate({ params: typeParamsSchema, body: updateCatalogBodySchema }),
   catalogController.handleUpdateCatalogItem,
 );
 
 router.delete(
   '/:type/:id',
-  validate({ params: { type: typeParamSchema } }),
+  validate({ params: typeParamsSchema }),
   catalogController.handleDeleteCatalogItem,
 );
 

@@ -272,6 +272,16 @@ async function getMentorById(mentorId) {
 }
 /** Phân công mentor cho dự án.
  * Ràng buộc: 1 dự án chỉ có 1 mentor active, mentor không quá 2 dự án cùng lúc.*/
+const isTransactionUnsupportedError = (error) => {
+  const message = String(error?.message ?? '');
+  return (
+    error?.code === 20 ||
+    /does not support retryable writes/i.test(message) ||
+    /transaction numbers are only allowed/i.test(message) ||
+    /transactions? (are|is) not supported/i.test(message)
+  );
+};
+
 async function assignMentorToProject({ projectId, mentorId, adminId, note }) {
   const project = await projectService.getProjectById(projectId);
   // Ràng buộc nghiệp vụ: Dự án phải ở trạng thái đủ điều kiện phân công (trước UnderMentorship)
@@ -314,55 +324,67 @@ async function assignMentorToProject({ projectId, mentorId, adminId, note }) {
       422,
       'MENTOR_CAPACITY_EXCEEDED');}
   // Thực thi trong Transaction: tạo assignment, cập nhật project, ghi audit log
-  const session = await mongoose.startSession();
+  // Fallback chạy không transaction khi MongoDB standalone không hỗ trợ session
+  const runAssignTx = async (session) => {
+    const now = new Date();
+    const [assignment] = await MentorAssignment.create(
+      [
+        {
+          projectId,
+          mentorId,
+          assignedBy: adminId,
+          status: ASSIGNMENT_STATUS.ASSIGNED,
+          assignedAt: now,
+          startedAt: now,
+          note: note || '',
+        },
+      ],
+      { session }
+    );
+    await projectService.updateProjectStatus(
+      projectId,
+      PROJECT_STATUS.UNDER_MENTORSHIP,
+      { session }
+    );
+    await createAuditLog({
+      userId: adminId,
+      action: AUDIT_ACTIONS.ASSIGN_MENTOR,
+      targetEntity: AUDIT_ENTITIES.MENTOR_ASSIGNMENTS,
+      targetId: assignment._id,
+      oldValues: null,
+      newValues: {
+        mentorId,
+        projectId,
+        note: note || '',
+        startedAt: assignment.startedAt,
+      },
+      session,
+    });
+    return {
+      assignmentId: assignment._id,
+      projectId: assignment.projectId,
+      mentorId: assignment.mentorId,
+      mentorName: mentor.fullName || mentor.profile?.fullName || '',
+      status: assignment.status,
+      assignedAt: assignment.assignedAt,
+      startedAt: assignment.startedAt,
+    };
+  };
+
+  let session;
   let result;
   try {
-    await session.withTransaction(async () => {
-      const now = new Date();
-      const [assignment] = await MentorAssignment.create(
-        [
-          {
-            projectId,
-            mentorId,
-            assignedBy: adminId,
-            status: ASSIGNMENT_STATUS.ASSIGNED,
-            assignedAt: now,
-            startedAt: now,
-            note: note || '',
-          },
-        ],
-        { session }
-      );
-      await projectService.updateProjectStatus(
-        projectId,
-        PROJECT_STATUS.UNDER_MENTORSHIP,
-        { session }
-      );
-      await createAuditLog({
-        userId: adminId,
-        action: AUDIT_ACTIONS.ASSIGN_MENTOR,
-        targetEntity: AUDIT_ENTITIES.MENTOR_ASSIGNMENTS,
-        targetId: assignment._id,
-        oldValues: null,
-        newValues: {
-          mentorId,
-          projectId,
-          note: note || '',
-          startedAt: assignment.startedAt,
-        },
-        session,
-      });
-      result = {
-        assignmentId: assignment._id,
-        projectId: assignment.projectId,
-        mentorId: assignment.mentorId,
-        mentorName: mentor.fullName || mentor.profile?.fullName || '',
-        status: assignment.status,
-        assignedAt: assignment.assignedAt,
-        startedAt: assignment.startedAt,
-      };
-    });
-  } finally {await session.endSession();}
+    session = await mongoose.startSession();
+    try {
+      result = await session.withTransaction(() => runAssignTx(session));
+    } catch (error) {
+      if (!isTransactionUnsupportedError(error)) throw error;
+      console.warn('[Mentor] MongoDB không hỗ trợ transaction (standalone) -> chạy fallback không transaction.');
+      result = await runAssignTx(null);
+    }
+  } finally {
+    if (session) await session.endSession();
+  }
   return result;
 }
 /**
@@ -412,63 +434,73 @@ async function reassignMentorToProject({ projectId, newMentorId, adminId, reason
     throw createError(
       `Mentor đã đạt giới hạn dự án cố vấn.`, 422, 'MENTOR_CAPACITY_EXCEEDED');}
   // Transaction: đóng assignment cũ, tạo assignment mới, ghi audit log
-  const session = await mongoose.startSession();
+  // Fallback chạy không transaction khi MongoDB standalone không hỗ trợ session
+  const runReassignTx = async (session) => {
+    const now = new Date();
+    // Đóng assignment cũ
+    await MentorAssignment.findByIdAndUpdate(
+      currentAssignment._id,
+      { status: ASSIGNMENT_STATUS.REASSIGNED, endedAt: now },
+      { session }
+    );
+    // Tạo assignment mới
+    const [newAssignment] = await MentorAssignment.create(
+      [
+        {
+          projectId,
+          mentorId: newMentorId,
+          assignedBy: adminId,
+          status: ASSIGNMENT_STATUS.ASSIGNED,
+          assignedAt: now,
+          startedAt: now,
+          note: reason,
+        },
+      ],
+      { session }
+    );
+    // Ghi vết đầy đủ để truy vết lịch sử phân công
+    await createAuditLog({
+      userId: adminId,
+      action: AUDIT_ACTIONS.REASSIGN_MENTOR,
+      targetEntity: AUDIT_ENTITIES.MENTOR_ASSIGNMENTS,
+      targetId: newAssignment._id,
+      oldValues: {
+        assignmentId: currentAssignment._id,
+        mentorId: currentAssignment.mentorId,
+        endedAt: now,
+      },
+      newValues: {
+        assignmentId: newAssignment._id,
+        mentorId: newMentorId,
+        reason,
+        startedAt: newAssignment.startedAt,
+      },
+      session,
+    });
+    return {
+      previousAssignmentId: currentAssignment._id,
+      newAssignmentId: newAssignment._id,
+      projectId,
+      newMentorId,
+      newMentorName: newMentor.fullName || newMentor.profile?.fullName || '',
+      reassignedAt: now,
+      startedAt: newAssignment.startedAt,
+    };
+  };
+
+  let session;
   let result;
   try {
-    await session.withTransaction(async () => {
-      const now = new Date();
-      // Đóng assignment cũ
-      await MentorAssignment.findByIdAndUpdate(
-        currentAssignment._id,
-        { status: ASSIGNMENT_STATUS.REASSIGNED, endedAt: now },
-        { session }
-      );
-      // Tạo assignment mới
-      const [newAssignment] = await MentorAssignment.create(
-        [
-          {
-            projectId,
-            mentorId: newMentorId,
-            assignedBy: adminId,
-            status: ASSIGNMENT_STATUS.ASSIGNED,
-            assignedAt: now,
-            startedAt: now,
-            note: reason,
-          },
-        ],
-        { session }
-      );
-      // Ghi vết đầy đủ để truy vết lịch sử phân công
-      await createAuditLog({
-        userId: adminId,
-        action: AUDIT_ACTIONS.REASSIGN_MENTOR,
-        targetEntity: AUDIT_ENTITIES.MENTOR_ASSIGNMENTS,
-        targetId: newAssignment._id,
-        oldValues: {
-          assignmentId: currentAssignment._id,
-          mentorId: currentAssignment.mentorId,
-          endedAt: now,
-        },
-        newValues: {
-          assignmentId: newAssignment._id,
-          mentorId: newMentorId,
-          reason,
-          startedAt: newAssignment.startedAt,
-        },
-        session,
-      });
-      result = {
-        previousAssignmentId: currentAssignment._id,
-        newAssignmentId: newAssignment._id,
-        projectId,
-        newMentorId,
-        newMentorName: newMentor.fullName || newMentor.profile?.fullName || '',
-        reassignedAt: now,
-        startedAt: newAssignment.startedAt,
-      };
-    });
+    session = await mongoose.startSession();
+    try {
+      result = await session.withTransaction(() => runReassignTx(session));
+    } catch (error) {
+      if (!isTransactionUnsupportedError(error)) throw error;
+      console.warn('[Mentor] MongoDB không hỗ trợ transaction (standalone) -> chạy fallback không transaction.');
+      result = await runReassignTx(null);
+    }
   } finally {
-    await session.endSession();
+    if (session) await session.endSession();
   }
   return result;
 }

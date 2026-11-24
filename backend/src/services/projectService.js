@@ -117,7 +117,7 @@ async function getUnassignedProjects({ page = 1, limit = 10, field, keyword } = 
 
 // Láº¥y thÃ´ng tin dá»± Ã¡n theo ID vÃ  kiá»ƒm tra sá»± tá»“n táº¡i (Fail-fast).
 async function getProjectById(projectId, projection = null) {
-  const project = await Project.findById(projectId, projection).lean();
+  const project = await Project.findById(projectId, projection);
   if (!project) {
     throw createError('KhÃ´ng tÃ¬m tháº¥y dá»± Ã¡n.', 404, 'PROJECT_NOT_FOUND');
   }
