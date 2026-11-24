@@ -1,7 +1,9 @@
 const mongoose = require('mongoose');
 const EvaluationRubric = require('../models/EvaluationRubric');
+const EvaluationRound = require('../models/EvaluationRound');
 const HumanEvaluation = require('../models/HumanEvaluation');
 const Project = require('../models/Project');
+const User = require('../models/User');
 const { createAuditLog } = require('../services/auditService');
 const ApiError = require('../utils/apiError');
 const { AUDIT_ACTIONS, AUDIT_ENTITIES, RUBRIC_STATUS, PROJECT_STATUS } = require('../utils/constants');
@@ -22,6 +24,14 @@ function assertJudgeAccess(evaluation, userId, isAdmin) {
   if (isAdmin) return;
   if (String(evaluation.evaluatorId) !== String(userId)) {
     throw ApiError.forbidden('Bạn không có quyền truy cập phiếu chấm điểm này.', 'EVALUATION_FORBIDDEN');
+  }
+}
+
+async function requireNdaAccepted(userId) {
+  const user = await User.findById(userId).select('role systemRole ndaAccepted').lean();
+  const isJudge = user && (String(user.role || '').toUpperCase() === 'JUDGE' || String(user.systemRole || '').toUpperCase() === 'JUDGE');
+  if (isJudge && !user.ndaAccepted) {
+    throw ApiError.forbidden('Tài khoản Giám khảo chưa chấp nhận Cam kết Bảo mật Thông tin (NDA). Vui lòng ký NDA trước khi truy cập phiếu chấm điểm.', 'NDA_NOT_ACCEPTED');
   }
 }
 
@@ -77,6 +87,7 @@ async function getAssignments(userId) {
   if (!isValidObjectId(userId)) {
     throw ApiError.badRequest('ID giám khảo không hợp lệ.', 'INVALID_USER_ID');
   }
+  await requireNdaAccepted(userId);
 
   const assignments = await HumanEvaluation.find({ evaluatorId: userId })
     .populate({
@@ -113,6 +124,7 @@ async function getWorkspace(evaluationId, userId, isAdmin = false) {
 
   if (!evaluation) throw ApiError.notFound('Không tìm thấy phiếu chấm điểm.', 'EVALUATION_NOT_FOUND');
   assertJudgeAccess(evaluation, userId, isAdmin);
+  if (!isAdmin) await requireNdaAccepted(userId);
 
   const rubric = await EvaluationRubric.findById(evaluation.rubricVersionId).lean();
   if (!rubric) throw ApiError.notFound('Không tìm thấy bộ tiêu chí chấm điểm.', 'RUBRIC_NOT_FOUND');
@@ -218,6 +230,7 @@ async function submitEvaluation(evaluationId, body, userId, isAdmin, req) {
   const evaluation = await HumanEvaluation.findById(evaluationId);
   if (!evaluation) throw ApiError.notFound('Không tìm thấy phiếu chấm điểm.', 'EVALUATION_NOT_FOUND');
   assertJudgeAccess(evaluation, userId, isAdmin);
+  if (!isAdmin) await requireNdaAccepted(userId);
 
   if (evaluation.status === 'SUBMITTED' && !isAdmin) {
     throw ApiError.forbidden('Phiếu chấm điểm đã được nộp chính thức và không thể chỉnh sửa.', 'EVALUATION_LOCKED');
@@ -237,6 +250,11 @@ async function submitEvaluation(evaluationId, body, userId, isAdmin, req) {
   if (rubric.status !== RUBRIC_STATUS.ACTIVE && rubric.status !== RUBRIC_STATUS.DEPRECATED) {
     // Draft rubric should not be used for official scoring
     throw ApiError.badRequest('Bộ tiêu chí chưa sẵn sàng để chấm điểm.', 'RUBRIC_NOT_READY');
+  }
+
+  const evaluationRound = await EvaluationRound.findById(evaluation.evaluationRoundId).select('status').lean();
+  if (evaluationRound && String(evaluationRound.status) === 'CLOSED') {
+    throw ApiError.forbidden('Vòng đánh giá đã đóng, không thể lưu hoặc nộp phiếu chấm điểm.', 'ROUND_CLOSED');
   }
 
   const normalizedScores = normalizeScores(body?.scores);

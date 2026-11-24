@@ -2,6 +2,7 @@
 import { computed, onMounted } from 'vue';
 import { useEvaluatorStore } from '@/stores/evaluatorStore';
 import { useToastStore } from '@/stores/toast';
+import userService from '@/services/userService';
 import {
   FileCheck,
   CheckCircle,
@@ -9,6 +10,7 @@ import {
   TrendingUp,
   AlertCircle,
   ArrowRight,
+  ShieldCheck,
 } from 'lucide-vue-next';
 
 const evaluatorStore = useEvaluatorStore();
@@ -17,6 +19,7 @@ const toastStore = useToastStore();
 const assignments = computed(() => evaluatorStore.assignments);
 const loading = computed(() => evaluatorStore.loading);
 const storeError = computed(() => evaluatorStore.error);
+const ndaRequired = computed(() => evaluatorStore.ndaRequired);
 
 const totalAssigned = computed(() => assignments.value.length);
 const submittedCount = computed(() =>
@@ -66,6 +69,16 @@ async function loadAssignments() {
   }
 }
 
+async function acceptNda() {
+  try {
+    await userService.acceptNda({ version: 'v1' });
+    toastStore.add({ message: 'Đã ký Cam kết Bảo mật Thông tin (NDA). Đang tải lại danh sách phân công.', type: 'success', duration: 4000 });
+    await evaluatorStore.fetchAssignments();
+  } catch (e) {
+    toastStore.add({ message: e?.message || 'Ký NDA thất bại.', type: 'error', duration: 5000 });
+  }
+}
+
 onMounted(() => {
   loadAssignments();
 });
@@ -102,6 +115,15 @@ function formatDate(dateString) {
         <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Tỷ lệ hoàn thành</p>
         <p class="text-xl font-bold tracking-tight text-indigo-600">{{ completionPercent }}%</p>
       </div>
+    </div>
+
+    <div v-if="ndaRequired" role="alert" class="mb-6 flex items-start gap-3 rounded-2xl border border-amber-200/70 bg-amber-50/80 p-4 text-sm text-amber-900 shadow-sm">
+      <ShieldCheck class="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+      <div>
+        <p class="font-semibold">Bạn cần ký Cam kết Bảo mật Thông tin (NDA)</p>
+        <p class="mt-0.5 text-[12px] text-amber-800">Tài khoản Giám khảo chưa ký NDA, do hệ thống đã khóa truy cập danh sách phân công và không gian chấm điểm.</p>
+      </div>
+      <button type="button" class="ml-auto inline-flex items-center gap-2 rounded-xl bg-amber-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-amber-700" @click="acceptNda">Ký NDA và tải lại danh sách</button>
     </div>
 
     <div v-if="storeError" role="alert" class="mb-6 flex items-start gap-3 rounded-2xl border border-red-200/70 bg-red-50/80 p-4 text-sm text-red-800 shadow-[0_4px_20px_-12px_rgba(239,68,68,0.35)]">

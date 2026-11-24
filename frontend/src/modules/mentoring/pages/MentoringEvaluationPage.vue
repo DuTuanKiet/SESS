@@ -213,7 +213,6 @@ const submitFeedback = async () => {
   try {
     await mentorService.addMilestoneFeedback(selectedProjectId.value, selectedMilestone.value.id || selectedMilestone.value._id, {
       content: feedbackText.value,
-      comment: feedbackText.value,
     })
     feedbackText.value = ""
     openFeedbackModal.value = false

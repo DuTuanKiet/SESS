@@ -121,8 +121,11 @@ async function loadWorkspace() {
     await loadSummary();
     ndaRequired.value = false;
   } catch (e) {
-    if (e?.status === 403 || e?.response?.status === 403) ndaRequired.value = true;
-    toastStore.add({ message: e?.message || 'Không tải được không gian chấm điểm.', type: 'error', duration: 5000 });
+    if (e?.status === 403 || e?.response?.status === 403) {
+      ndaRequired.value = true;
+    } else {
+      toastStore.add({ message: e?.message || 'Không tải được không gian chấm điểm.', type: 'error', duration: 5000 });
+    }
   } finally {
     isLoading.value = false;
   }
@@ -132,9 +135,10 @@ async function acceptNda() {
   ndaLoading.value = true;
   try {
     await userService.acceptNda({ version: 'v1' });
-    toastStore.add({ message: 'Đã xác nhận NDA. Đang tải lại không gian chấm điểm.', type: 'success', duration: 4000 });
+    toastStore.add({ message: 'Đã xác nhận NDA. Đang tải lại không gian chấm điểm và danh sách phân công.', type: 'success', duration: 4000 });
     ndaRequired.value = false;
     await loadWorkspace();
+    await evaluatorStore.fetchAssignments().catch(() => {});
   } catch (e) {
     toastStore.add({ message: e?.message || 'Xác nhận NDA thất bại.', type: 'error', duration: 5000 });
   } finally {

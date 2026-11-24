@@ -10,11 +10,13 @@ export const useEvaluatorStore = defineStore('evaluator', {
     currentMeta: null,
     loading: false,
     error: null,
+    ndaRequired: false,
   }),
 
   getters: {
     isSubmitted: (state) => state.currentEvaluation?.status === 'SUBMITTED',
     totalScore: (state) => state.currentEvaluation?.totalScore || 0,
+    ndaRequired: (state) => state.ndaRequired,
   },
 
   actions: {
@@ -28,11 +30,18 @@ export const useEvaluatorStore = defineStore('evaluator', {
     async fetchAssignments() {
       this.loading = true;
       this.clearError();
+      this.ndaRequired = false;
       try {
         const res = await evaluatorService.getAssignments();
         this.assignments = Array.isArray(res?.data) ? res.data : [];
         return this.assignments;
       } catch (e) {
+        const status = e?.response?.status || e?.status;
+        if (status === 403 || e?.code === 'NDA_NOT_ACCEPTED') {
+          this.ndaRequired = true;
+          this.assignments = [];
+          return this.assignments;
+        }
         this.setError(e?.response?.data?.message || e.message || 'Không tải được danh sách phân công.');
         throw e;
       } finally {
@@ -71,6 +80,7 @@ export const useEvaluatorStore = defineStore('evaluator', {
         }
         const res = await evaluatorService.submitEvaluation(evaluationId, versionPayload);
         this.currentEvaluation = res?.data || res;
+        this.ndaRequired = false;
         return res;
       } catch (e) {
         this.setError(e?.response?.data?.message || e.message || 'Không lưu được phiếu chấm điểm.');
