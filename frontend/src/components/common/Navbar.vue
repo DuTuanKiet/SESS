@@ -22,9 +22,9 @@
               <button type="button" class="nav-link inline-flex items-center gap-1" :class="{ 'is-active': isDropActive('competitions') }" :aria-expanded="openDropdown === 'competitions' ? 'true' : 'false'" @click="toggleDrop('competitions')">
                 <span>Cuộc thi</span><ChevronDown class="h-3.5 w-3.5 opacity-70 transition-transform duration-200" :class="openDropdown === 'competitions' ? 'rotate-180' : ''" />
               </button>
-              <transition name="drop-fade">
-                <div v-show="openDropdown === 'competitions'" class="absolute left-0 top-full pt-2">
-                  <div class="drop-card">
+               <Transition enter-active-class="transition duration-200 ease-out origin-top" enter-from-class="opacity-0 -translate-y-2 scale-y-95" enter-to-class="opacity-100 translate-y-0 scale-y-100" leave-active-class="transition duration-150 ease-in origin-top" leave-from-class="opacity-100 translate-y-0 scale-y-100" leave-to-class="opacity-0 -translate-y-1.5 scale-y-95">
+                 <div v-show="openDropdown === 'competitions'" class="absolute left-0 top-full pt-2 z-50">
+                   <div class="drop-card">
                     <router-link to="/competitions" class="drop-link" :class="{ 'is-active': isChildActive(['/competitions']) }" @click="closeAll">Danh sách cuộc thi</router-link>
                     <router-link to="/rules" class="drop-link" :class="{ 'is-active': isChildActive(['/rules']) }" @click="closeAll">Thể lệ</router-link>
                     <router-link to="/criteria" class="drop-link" :class="{ 'is-active': isChildActive(['/criteria']) }" @click="closeAll">Tiêu chí đánh giá</router-link>
@@ -39,9 +39,9 @@
               <button type="button" class="nav-link inline-flex items-center gap-1" :class="{ 'is-active': isDropActive('news') }" :aria-expanded="openDropdown === 'news' ? 'true' : 'false'" @click="toggleDrop('news')">
                 <span>Tin tức &amp; Tài nguyên</span><ChevronDown class="h-3.5 w-3.5 opacity-70 transition-transform duration-200" :class="openDropdown === 'news' ? 'rotate-180' : ''" />
               </button>
-              <transition name="drop-fade">
-                <div v-show="openDropdown === 'news'" class="absolute left-0 top-full pt-2">
-                  <div class="drop-card">
+               <Transition enter-active-class="transition duration-200 ease-out origin-top" enter-from-class="opacity-0 -translate-y-2 scale-y-95" enter-to-class="opacity-100 translate-y-0 scale-y-100" leave-active-class="transition duration-150 ease-in origin-top" leave-from-class="opacity-100 translate-y-0 scale-y-100" leave-to-class="opacity-0 -translate-y-1.5 scale-y-95">
+                 <div v-show="openDropdown === 'news'" class="absolute left-0 top-full pt-2 z-50">
+                   <div class="drop-card">
                     <router-link to="/news" class="drop-link" :class="{ 'is-active': isChildActive(['/news']) }" @click="closeAll">Tin tức &amp; Thông báo</router-link>
                     <router-link to="/resources" class="drop-link" :class="{ 'is-active': isChildActive(['/resources']) }" @click="closeAll">Tài nguyên</router-link>
                   </div>
@@ -53,9 +53,9 @@
               <button type="button" class="nav-link inline-flex items-center gap-1" :class="{ 'is-active': isDropActive('intro') }" :aria-expanded="openDropdown === 'intro' ? 'true' : 'false'" @click="toggleDrop('intro')">
                 <span>Giới thiệu &amp; Hỗ trợ</span><ChevronDown class="h-3.5 w-3.5 opacity-70 transition-transform duration-200" :class="openDropdown === 'intro' ? 'rotate-180' : ''" />
               </button>
-              <transition name="drop-fade">
-                <div v-show="openDropdown === 'intro'" class="absolute left-0 top-full pt-2">
-                  <div class="drop-card">
+               <Transition enter-active-class="transition duration-200 ease-out origin-top" enter-from-class="opacity-0 -translate-y-2 scale-y-95" enter-to-class="opacity-100 translate-y-0 scale-y-100" leave-active-class="transition duration-150 ease-in origin-top" leave-from-class="opacity-100 translate-y-0 scale-y-100" leave-to-class="opacity-0 -translate-y-1.5 scale-y-95">
+                 <div v-show="openDropdown === 'intro'" class="absolute left-0 top-full pt-2 z-50">
+                   <div class="drop-card">
                     <router-link to="/about" class="drop-link" :class="{ 'is-active': isChildActive(['/about']) }" @click="closeAll">Về chúng tôi</router-link>
                     <router-link to="/support" class="drop-link" :class="{ 'is-active': isChildActive(['/support']) }" @click="closeAll">Hỗ trợ</router-link>
                     <router-link to="/contact" class="drop-link" :class="{ 'is-active': isChildActive(['/contact']) }" @click="closeAll">Liên hệ</router-link>
@@ -184,8 +184,8 @@
               </div>
             </aside>
           </transition>
-        </div>
-      </transition>
+                   </div>
+                 </Transition>
     </teleport>
   </header>
 </template>
@@ -315,8 +315,8 @@ const handleLogout = async () => {
 .nav-link:hover::after, .nav-link:focus-visible::after, .nav-link.is-active::after { transform: scaleX(1); }
 .nav-link:focus-visible { box-shadow: 0 0 0 2px rgba(148,163,184,.22) !important; }
 .drop-panel { position:absolute; left:50%; top:100%; z-index:80; transform: translateX(-50%) translateY(6px); transition: transform 220ms cubic-bezier(.22,.61,.36,1); }
-.drop-card { min-width:206px; padding:.3rem; border-radius:.75rem; background: linear-gradient(180deg, rgba(30,41,59,.97), rgba(15,23,42,.98)); border:1px solid rgba(255,255,255,.1); box-shadow: 0 20px 44px -24px rgba(2,6,23,.75); backdrop-filter: blur(14px); }
-.drop-link { display:block; padding:.52rem .68rem; border-radius:.5rem; font-size:13px; font-weight:500; color:rgb(226,232,240); transition: background-color 180ms ease, color 180ms ease; }
+.drop-card { min-width:206px; padding:.3rem; border-radius:.75rem; background: #162033; border:1px solid rgba(255,255,255,.1); box-shadow: 0 20px 44px -24px rgba(2,6,23,.75); }
+.drop-link { display:block; margin:0 .375rem; padding:.625rem 1rem; border-radius:.5rem; font-size:14px; font-weight:500; color:rgb(226,232,240); transition: background-color 180ms ease, color 180ms ease; }
 .drop-link:hover { background: rgba(255,255,255,.07); color:#fff; }
 .drop-link.is-active { background: rgba(148,163,184,.14); color:#fff; }
 .drop-fade-enter-active,.drop-fade-leave-active{ transition: opacity 200ms ease, transform 200ms ease; }
