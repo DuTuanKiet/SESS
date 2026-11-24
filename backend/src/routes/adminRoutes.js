@@ -166,8 +166,9 @@ router.get('/email-logs', validate({ query: listEmailLogsQuerySchema }), adminDa
 router.get('/competitions', validate({ query: listCompetitionsQuerySchema }), competitionController.handleListAdminCompetitions);
 router.get('/competitions/:id', validate({ params: competitionIdParamsSchema }), competitionController.handleGetAdminCompetitionById);
 router.post('/competitions', validate({ body: createCompetitionBodySchema }), competitionController.handleCreateCompetition);
-router.put('/competitions/:id', validate({ params: competitionIdParamsSchema, body: updateCompetitionBodySchema }), competitionController.handleUpdateCompetition);
-router.patch('/competitions/:id/status', validate({ params: competitionIdParamsSchema, body: updateCompetitionStatusBodySchema }), competitionController.handleUpdateCompetitionStatus);
+  router.put('/competitions/:id', validate({ params: competitionIdParamsSchema, body: updateCompetitionBodySchema }), competitionController.handleUpdateCompetition);
+  router.patch('/competitions/:id/status', validate({ params: competitionIdParamsSchema, body: updateCompetitionStatusBodySchema }), competitionController.handleUpdateCompetitionStatus);
+  router.post('/competitions/upload-banner', competitionController.bannerUpload.single('banner'), competitionController.handleUploadBanner);
 
 // ---------------------------------------------------------------------------
 // Quản lý chiến dịch bình chọn (Admin)

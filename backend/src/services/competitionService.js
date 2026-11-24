@@ -1,4 +1,5 @@
 const Competition = require('../models/Competition');
+const Project = require('../models/Project');
 const EvaluationRound = require('../models/EvaluationRound');
 const HumanEvaluation = require('../models/HumanEvaluation');
 const ApiError = require('../utils/apiError');
@@ -53,21 +54,38 @@ const competitionService = {
       if (query.status) filter.status = query.status;
       if (query.stageType) filter.stageType = query.stageType;
       const comps = await Competition.find(filter).sort({ createdAt: -1 }).lean();
-      return comps.map((c) => ({
-        id: String(c._id),
-        title: c.name,
-        description: c.description || '',
-        status: String(c.status || '').toLowerCase(),
-        level: toLevel(c),
-        teamCount: 0,
-        milestones: {
-          proposal: fmtDate(c.registrationOpenAt),
-          semifinal: fmtDate(c.registrationCloseAt),
-          final: fmtDate(c.resultAnnouncedAt),
-        },
-        stageType: c.stageType || undefined,
-        roundNumber: c.roundNumber,
-      }));
+      const items = [];
+      for (const c of comps) {
+        const teamCount = await Project.countDocuments({ competitionId: String(c._id) });
+        const totalPrize = (c.prizes || []).reduce((s, p) => s + (Number(p.cashAmount) || 0), 0);
+        items.push({
+          id: String(c._id),
+          title: c.name,
+          description: c.description || '',
+          status: String(c.status || '').toLowerCase(),
+          level: toLevel(c),
+          bannerUrl: c.bannerUrl || '',
+          prizes: c.prizes || [],
+          categories: c.categories || [],
+          registrationOpenAt: c.registrationOpenAt,
+          registrationCloseAt: c.registrationCloseAt,
+          votingOpenAt: c.votingOpenAt,
+          votingCloseAt: c.votingCloseAt,
+          resultAnnouncedAt: c.resultAnnouncedAt,
+          teamCount,
+          totalPrizeText: totalPrize ? totalPrize.toLocaleString('vi-VN') + ' VND' : '',
+          milestones: {
+            proposal: fmtDate(c.registrationOpenAt),
+            semifinal: fmtDate(c.registrationCloseAt),
+            final: fmtDate(c.resultAnnouncedAt),
+          },
+          stageType: c.stageType || undefined,
+          roundNumber: c.roundNumber,
+        });
+      }
+      const order = { open: 0, judging: 1, upcoming: 2, completed: 3 };
+      items.sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9) || new Date(b.registrationOpenAt || 0) - new Date(a.registrationOpenAt || 0));
+      return items;
     }
 
     const filter = { isPublished: true, isActive: true };
@@ -140,13 +158,24 @@ const competitionService = {
     if (hasCompetition) {
       const c = await Competition.findOne({ _id: id, isPublic: true, status: { $ne: 'DRAFT' } }).lean();
       if (!c) throw ApiError.notFound('Khong tim thay cuoc thi', 'COMPETITION_NOT_FOUND');
+      const teamCount = await Project.countDocuments({ competitionId: String(c._id) });
+      const totalPrize = (c.prizes || []).reduce((s, p) => s + (Number(p.cashAmount) || 0), 0);
       return {
         id: String(c._id),
         title: c.name,
         description: c.description || '',
         status: String(c.status || '').toLowerCase(),
         level: toLevel(c),
-        teamCount: 0,
+        bannerUrl: c.bannerUrl || '',
+        prizes: c.prizes || [],
+        categories: c.categories || [],
+        registrationOpenAt: c.registrationOpenAt,
+        registrationCloseAt: c.registrationCloseAt,
+        votingOpenAt: c.votingOpenAt,
+        votingCloseAt: c.votingCloseAt,
+        resultAnnouncedAt: c.resultAnnouncedAt,
+        teamCount,
+        totalPrizeText: totalPrize ? totalPrize.toLocaleString('vi-VN') + ' VND' : '',
         milestones: {
           proposal: fmtDate(c.registrationOpenAt),
           semifinal: fmtDate(c.registrationCloseAt),

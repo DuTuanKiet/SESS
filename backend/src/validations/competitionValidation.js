@@ -48,7 +48,7 @@ const createCompetitionBodySchema = z
     votingCloseAt: z.string().trim().datetime().optional().default(null),
     resultAnnouncedAt: z.string().trim().datetime().optional().default(null),
     isPublic: z.boolean().optional().default(true),
-    bannerUrl: z.string().trim().max(2048).optional().default(''),
+    bannerUrl: z.string().trim().max(2048).optional().refine(v => v === '' || v.startsWith('/uploads/') || /^https?:\/\//.test(v), 'URL anh khong hop le').default(''),
   })
   .passthrough();
 
@@ -78,7 +78,7 @@ const updateCompetitionBodySchema = z
     votingCloseAt: z.string().trim().datetime().optional().default(null),
     resultAnnouncedAt: z.string().trim().datetime().optional().default(null),
     isPublic: z.boolean().optional(),
-    bannerUrl: z.string().trim().max(2048).optional().default(''),
+    bannerUrl: z.string().trim().max(2048).optional().refine(v => v === '' || v.startsWith('/uploads/') || /^https?:\/\//.test(v), 'URL anh khong hop le').default(''),
   })
   .passthrough();
 

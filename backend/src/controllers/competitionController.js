@@ -1,4 +1,69 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const { randomUUID } = require('node:crypto');
+const multer = require('multer');
 const competitionService = require('../services/competitionService');
+const ApiError = require('../utils/apiError');
+const { logAuditAction } = require('../utils/audit');
+const { AUDIT_ENTITIES } = require('../utils/constants');
+
+const UPLOADS_DIR = path.join(__dirname, '..', 'uploads');
+const UPLOADS_COMPETITIONS_DIR = path.join(UPLOADS_DIR, 'competitions');
+fs.mkdirSync(UPLOADS_COMPETITIONS_DIR, { recursive: true });
+
+const ALLOWED_IMAGE_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const MAX_BANNER_SIZE = 5 * 1024 * 1024; // 5MB
+
+const bannerUpload = multer({
+  storage: multer.diskStorage({
+    destination: (_req, _file, cb) => cb(null, UPLOADS_COMPETITIONS_DIR),
+    filename: (_req, file, cb) => {
+      const ext = (path.extname(file.originalname) || '.png').toLowerCase();
+      cb(null, `banner-${Date.now()}-${randomUUID()}${ext}`);
+    },
+  }),
+  limits: { fileSize: MAX_BANNER_SIZE },
+  fileFilter: (_req, file, cb) => {
+    if (!ALLOWED_IMAGE_MIMES.has(file.mimetype)) {
+      return cb(new Error('Chỉ chấp nhận ảnh định dạng JPEG, PNG hoặc WEBP'));
+    }
+    cb(null, true);
+  },
+});
+
+/**
+ * POST /api/v1/admin/competitions/upload-banner
+ * Tải ảnh bìa cuộc thi lên server, trả về URL tương đối /uploads/competitions/<filename>.
+ * Bảo mật: authenticate + checkRole(ADMIN) + giới hạn 5MB + lọc MIME ảnh.
+ */
+const handleUploadBanner = async (req, res, next) => {
+  try {
+    if (!req.file) {
+      throw ApiError.badRequest('Vui lòng chọn tệp ảnh bìa (JPEG/PNG/WEBP)', 'MISSING_BANNER_FILE');
+    }
+    const relativeUrl = `/uploads/competitions/${req.file.filename}`;
+    await logAuditAction({
+      actor: req.user,
+      action: 'UPLOAD_COMPETITION_BANNER',
+      targetEntity: AUDIT_ENTITIES.COMPETITIONS,
+      targetId: relativeUrl,
+      newValues: { filename: req.file.filename, originalName: req.file.originalname, size: req.file.size, url: relativeUrl },
+    });
+    res.status(200).json({
+      success: true,
+      message: 'Tải ảnh bìa cuộc thi thành công.',
+      data: { url: relativeUrl },
+    });
+  } catch (e) {
+    if (e instanceof multer.MulterError) {
+      if (e.code === 'LIMIT_FILE_SIZE') {
+        return next(ApiError.badRequest('Kích thước ảnh bìa tối đa 5MB', 'BANNER_FILE_TOO_LARGE'));
+      }
+      return next(ApiError.badRequest(e.message, 'BANNER_UPLOAD_ERROR'));
+    }
+    next(e);
+  }
+};
 
 const competitionController = {
   /**
@@ -99,3 +164,5 @@ const competitionController = {
 };
 
 module.exports = competitionController;
+module.exports.handleUploadBanner = handleUploadBanner;
+module.exports.bannerUpload = bannerUpload;

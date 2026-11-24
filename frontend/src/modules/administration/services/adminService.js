@@ -80,6 +80,7 @@ export const adminService = {
   createCompetition: (payload) => request({ method: 'POST', url: '/admin/competitions', data: payload }),
   updateCompetition: (competitionId, payload) => request({ method: 'PUT', url: `/admin/competitions/${competitionId}`, data: payload }),
   updateCompetitionStatus: (competitionId, payload) => request({ method: 'PATCH', url: `/admin/competitions/${competitionId}/status`, data: payload }),
+  uploadCompetitionBanner: (formData) => request({ method: 'POST', url: '/admin/competitions/upload-banner', data: formData, headers: { 'Content-Type': 'multipart/form-data' } }),
   listCompetitionRounds: (competitionId, params = {}) => request({ method: 'GET', url: `/admin/competitions/${competitionId}/rounds`, params }),
   createCompetitionRound: (competitionId, payload) => request({ method: 'POST', url: `/admin/competitions/${competitionId}/rounds`, data: payload }),
   updateCompetitionRound: (competitionId, roundId, payload) => request({ method: 'PUT', url: `/admin/competitions/${competitionId}/rounds/${roundId}`, data: payload }),
