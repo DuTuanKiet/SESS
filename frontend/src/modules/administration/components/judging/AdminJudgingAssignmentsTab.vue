@@ -124,7 +124,7 @@
   <AdminModal
     :is-open="Boolean(selectedEvaluation)"
     title="Chi tiết phiếu chấm"
-    subtitle="Điểm tiêu chí được dựng để minh họa từ tổng điểm trong dữ liệu mock."
+    subtitle="Chi tiết điểm từng tiêu chí theo phiếu chấm thực tế."
     @close="selectedEvaluationId = ''"
   >
     <template v-if="selectedEvaluation">

@@ -35,7 +35,7 @@
             v-model="form.name"
             type="text"
             required
-            placeholder="TS. Nguyễn Văn A"
+            placeholder="Nhập học hàm và họ tên giảng viên"
             class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
           />
         </div>

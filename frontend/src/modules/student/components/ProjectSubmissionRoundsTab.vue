@@ -514,42 +514,35 @@ const isEditable = computed(() => {
 const submissionForm = ref({
   // 1. Cuốn báo cáo dự án (Tối đa 10MB)
   reportFile: {
-    name: 'Bao_cao_Du_an_CTUT_Startup_2026.docx',
-    size: '3.4 MB',
-    sizeBytes: 3.4 * 1024 * 1024,
-    uploadedAt: '10:30, Hôm nay',
+    name: '',
+    size: '',
+    sizeBytes: 0,
+    uploadedAt: '',
     url: '',
     objectKey: '',
   },
   // 2. Poster giới thiệu dự án (Tối đa 15MB)
   posterFile: {
-    name: 'Poster_A0_Gioi_thieu_Du_an.png',
-    size: '8.2 MB',
-    sizeBytes: 8.2 * 1024 * 1024,
-    uploadedAt: '10:35, Hôm nay',
-    previewUrl: 'https://images.unsplash.com/photo-1542744094-3a31727560fa?w=400&auto=format&fit=crop&q=60',
+    name: '',
+    size: '',
+    sizeBytes: 0,
+    uploadedAt: '',
+    previewUrl: '',
     url: '',
     objectKey: '',
   },
   // 3. Video Demo dự án tải từ máy tính (Giới hạn 1 video < 500MB)
   videoFile: {
-    name: 'Demo_CTUT_Startup_Prototype.mp4',
-    size: '142.5 MB',
-    sizeBytes: 142.5 * 1024 * 1024,
-    uploadedAt: '10:40, Hôm nay',
+    name: '',
+    size: '',
+    sizeBytes: 0,
+    uploadedAt: '',
     previewUrl: '',
     url: '',
     objectKey: '',
   },
   // 4. Hình ảnh sản phẩm thực tế (Tối đa 5 ảnh, tổng dung lượng 25 - 50MB)
-  productImages: [
-    {
-      name: 'prototype_1.jpg',
-      sizeBytes: 2.1 * 1024 * 1024,
-      previewUrl: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=300&auto=format&fit=crop&q=60',
-      url: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=300&auto=format&fit=crop&q=60',
-    },
-  ],
+  productImages: [],
 });
 
 /** Tổng dung lượng ảnh sản phẩm thực tế tính theo MB */
@@ -560,9 +553,9 @@ const totalProductImagesSizeText = computed(() => {
 
 /** Biên nhận số điện tử của lượt nộp */
 const submissionReceipt = ref({
-  hash: 'SHA256-CTUT-2026-R1-V0DN',
-  timestamp: '10:26, 2/11/2026',
-  submittedBy: 'Đặng Tấn Kiệt',
+  hash: '',
+  timestamp: '',
+  submittedBy: '',
 });
 
 // Đồng hồ đếm ngược (Countdown Timer) 2 ngày 14 giờ 25 phút 33 giây
@@ -619,20 +612,20 @@ async function loadSubmissionData() {
       if (items.reportFile?.url || items.pitchDeck?.url) {
         const rep = items.reportFile || items.pitchDeck;
         submissionForm.value.reportFile = {
-          name: rep.fileName || 'Bao_cao_Du_an_CTUT_Startup_2026.docx',
+          name: rep.fileName || '',
           size: rep.fileSize ? `${(rep.fileSize / (1024 * 1024)).toFixed(1)} MB` : 'Đã lưu',
           sizeBytes: rep.fileSize || 0,
-          uploadedAt: rep.updatedAt ? new Date(rep.updatedAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ', Hôm nay' : '10:30, Hôm nay',
+          uploadedAt: rep.updatedAt ? new Date(rep.updatedAt).toLocaleString('vi-VN') : '',
           url: rep.url,
           objectKey: rep.objectKey,
         };
       }
       if (items.poster?.url) {
         submissionForm.value.posterFile = {
-          name: items.poster.fileName || 'Poster_A0_Gioi_thieu_Du_an.png',
+          name: items.poster.fileName || '',
           size: items.poster.fileSize ? `${(items.poster.fileSize / (1024 * 1024)).toFixed(1)} MB` : 'Đã lưu',
           sizeBytes: items.poster.fileSize || 0,
-          uploadedAt: items.poster.updatedAt ? new Date(items.poster.updatedAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ', Hôm nay' : '10:35, Hôm nay',
+          uploadedAt: items.poster.updatedAt ? new Date(items.poster.updatedAt).toLocaleString('vi-VN') : '',
           previewUrl: items.poster.url,
           url: items.poster.url,
           objectKey: items.poster.objectKey,
@@ -640,17 +633,17 @@ async function loadSubmissionData() {
       }
       if (items.demoVideo?.url) {
         submissionForm.value.videoFile = {
-          name: items.demoVideo.fileName || 'Demo_CTUT_Startup_Prototype.mp4',
+          name: items.demoVideo.fileName || '',
           size: items.demoVideo.fileSize ? `${(items.demoVideo.fileSize / (1024 * 1024)).toFixed(1)} MB` : 'Đã lưu',
           sizeBytes: items.demoVideo.fileSize || 0,
-          uploadedAt: items.demoVideo.updatedAt ? new Date(items.demoVideo.updatedAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ', Hôm nay' : '10:40, Hôm nay',
+          uploadedAt: items.demoVideo.updatedAt ? new Date(items.demoVideo.updatedAt).toLocaleString('vi-VN') : '',
           url: items.demoVideo.url,
           objectKey: items.demoVideo.objectKey,
         };
       }
       if (Array.isArray(data.productImages) && data.productImages.length > 0) {
         submissionForm.value.productImages = data.productImages.map((img) => ({
-          name: img.fileName || 'prototype.jpg',
+          name: img.fileName || '',
           sizeBytes: img.fileSize || 0,
           previewUrl: img.url,
           url: img.url,
@@ -662,7 +655,7 @@ async function loadSubmissionData() {
           timestamp: data.receipt.submittedAt
             ? new Date(data.receipt.submittedAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ', ' + new Date(data.receipt.submittedAt).toLocaleDateString('vi-VN')
             : submissionReceipt.value.timestamp,
-          submittedBy: authStore.user?.fullName || 'Đặng Tấn Kiệt',
+          submittedBy: data.receipt.submittedBy || authStore.user?.fullName || '',
         };
       }
     }
@@ -871,40 +864,33 @@ async function handleSaveSubmission() {
   isSaving.value = true;
 
   // Chuẩn bị payload gửi lên backend
-  const randHash = Math.random().toString(36).substring(2, 6).toUpperCase();
-  const fallbackReceipt = {
-    hash: `SHA256-CTUT-2026-R${currentRound.value.id}-${randHash}`,
-    timestamp: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ', ' + new Date().toLocaleDateString('vi-VN'),
-    submittedBy: authStore.user?.fullName || 'Đặng Tấn Kiệt',
-  };
-
   const itemsToSave = {
     reportFile: {
-      url: submissionForm.value.reportFile.url || 'https://sess.ctuet.edu.vn/uploads/report.pdf',
+      url: submissionForm.value.reportFile.url || '',
       fileName: submissionForm.value.reportFile.name,
       fileSize: submissionForm.value.reportFile.sizeBytes || null,
       objectKey: submissionForm.value.reportFile.objectKey || '',
     },
     pitchDeck: {
-      url: submissionForm.value.reportFile.url || 'https://sess.ctuet.edu.vn/uploads/report.pdf',
+      url: submissionForm.value.reportFile.url || '',
       fileName: submissionForm.value.reportFile.name,
       fileSize: submissionForm.value.reportFile.sizeBytes || null,
       objectKey: submissionForm.value.reportFile.objectKey || '',
     },
     poster: {
-      url: submissionForm.value.posterFile.url || submissionForm.value.posterFile.previewUrl || 'https://sess.ctuet.edu.vn/uploads/poster.png',
+      url: submissionForm.value.posterFile.url || submissionForm.value.posterFile.previewUrl || '',
       fileName: submissionForm.value.posterFile.name,
       fileSize: submissionForm.value.posterFile.sizeBytes || null,
       objectKey: submissionForm.value.posterFile.objectKey || '',
     },
     demoVideo: {
-      url: submissionForm.value.videoFile.url || 'https://sess.ctuet.edu.vn/uploads/video.mp4',
+      url: submissionForm.value.videoFile.url || '',
       fileName: submissionForm.value.videoFile.name,
       fileSize: submissionForm.value.videoFile.sizeBytes || null,
       objectKey: submissionForm.value.videoFile.objectKey || '',
     },
     productImages: submissionForm.value.productImages.map((img) => ({
-      url: img.url || img.previewUrl || 'https://sess.ctuet.edu.vn/uploads/product.jpg',
+      url: img.url || img.previewUrl || '',
       fileName: img.name,
       fileSize: img.sizeBytes || null,
       objectKey: img.objectKey || '',
@@ -916,15 +902,20 @@ async function handleSaveSubmission() {
     if (res?.data?.receipt?.hash) {
       submissionReceipt.value = {
         hash: res.data.receipt.hash,
-        timestamp: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ', ' + new Date().toLocaleDateString('vi-VN'),
-        submittedBy: authStore.user?.fullName || 'Đặng Tấn Kiệt',
+        timestamp: new Date().toLocaleString('vi-VN'),
+        submittedBy: authStore.user?.fullName || '',
       };
     } else {
-      submissionReceipt.value = fallbackReceipt;
+      submissionReceipt.value = {
+        hash: '',
+        timestamp: new Date().toLocaleString('vi-VN'),
+        submittedBy: authStore.user?.fullName || '',
+      };
     }
   } catch (error) {
-    console.warn('Lưu backend gặp vấn đề, chuyển sang lưu cục bộ an toàn:', error?.message);
-    submissionReceipt.value = fallbackReceipt;
+    isSaving.value = false;
+    toastStore.add({ message: error?.response?.data?.message || error?.message || 'Không lưu được hồ sơ. Vui lòng thử lại.', type: 'error' });
+    return;
   }
 
   // Lưu vào localStorage thống nhất

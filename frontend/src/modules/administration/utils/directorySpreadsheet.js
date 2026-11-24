@@ -193,39 +193,6 @@ export const IMPORT_PROFILES = {
   },
 };
 
-export const IMPORT_SAMPLE_DATA = {
-  users: {
-    fileName: 'du-lieu-mau-tai-khoan.xlsx',
-    headers: ['Họ tên', 'Email', 'Vai trò', 'MSSV / Mã cán bộ', 'Khoa / Đơn vị', 'Số điện thoại', 'Trạng thái'],
-    rawRows: [
-      ['ThS. Võ Minh Trí', 'vmtri@ctuet.edu.vn', 'Cố vấn', 'GV0188', 'Công nghệ thông tin', '907889900', 'Hoạt động'],
-      ['Nguyễn Thị Kim Ngân', '2311299@student.ctuet.edu.vn', 'Sinh viên', '2311299', 'Kinh tế', '0912345299', 'Hoạt động'],
-      ['TS. Phạm Quốc An', 'pqan@ctuet.edu.vn', 'Giám khảo', 'GV0210', 'Điện - Điện tử', '0908776655', 'Hoạt động'],
-      ['Trần Minh Khoa (Trùng)', '2311001@student.ctuet.edu.vn', 'Sinh viên', '2311001', 'Công nghệ thông tin', '0912345001', 'Hoạt động'],
-      ['Hồ sơ thiếu email', '', 'Sinh viên', '2311888', 'Kinh tế', '', 'Hoạt động'],
-    ],
-  },
-  students: {
-    fileName: 'du-lieu-mau-sinh-vien.xlsx',
-    headers: ['MSSV', 'Họ tên', 'Email', 'Lớp', 'Khoa', 'Số điện thoại', 'Email cố vấn học tập'],
-    rawRows: [
-      ['2311201', 'Nguyễn Hoàng Minh', '2311201@student.ctuet.edu.vn', 'KTPM K23A', 'Công nghệ thông tin', '912345201', 'lvhung@ctuet.edu.vn'],
-      ['2311202', 'Lê Thị Ngọc Ánh', '2311202@student.ctuet.edu.vn', 'QTKD K23B', 'Kinh tế', '0912345202', 'ntmai@ctuet.edu.vn'],
-      ['2311001', 'Trần Minh Khoa', '2311001@student.ctuet.edu.vn', 'KTPM K23A', 'Công nghệ thông tin', '0912345001', 'lvhung@ctuet.edu.vn'],
-      ['', 'Sinh viên lỗi thiếu mã', 'email-sai', 'CNHH K23A', 'Công nghệ hóa học', '', ''],
-    ],
-  },
-  judges: {
-    fileName: 'du-lieu-mau-giam-khao.xlsx',
-    headers: ['Họ tên', 'Mã số cán bộ', 'Email', 'Số điện thoại', 'Khoa / Đơn vị'],
-    rawRows: [
-      ['TS. Huỳnh Tấn Đạt', 'GV0201', 'htdat@ctuet.edu.vn', '909445511', 'Công nghệ thông tin'],
-      ['Bà Lê Thanh Hương', '', 'lthuong@mekongfund.vn', '0908112233', 'Doanh nghiệp'],
-      ['PGS. Phạm Hoàng Long', 'BGK001', 'phlong@ctu.edu.vn', '0913998877', 'ĐH Cần Thơ'],
-    ],
-  },
-};
-
 export function formatFileSize(bytes) {
   if (!bytes) return '0 KB';
   if (bytes < 1024) return `${bytes} B`;

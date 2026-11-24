@@ -580,17 +580,17 @@ const submissionRoundsHistory = computed(() => {
               url: reportFile.publicUrl || '',
             } : null,
             poster: poster ? {
-              name: poster.fileName || 'Poster_du_an.jpg',
+              name: poster.fileName || '',
               size: poster.fileSize ? `${(poster.fileSize / (1024 * 1024)).toFixed(1)} MB` : '',
               url: poster.publicUrl || '',
             } : null,
             demoVideo: demoVideo ? {
-              name: demoVideo.fileName || 'Demo_Video.mp4',
+              name: demoVideo.fileName || '',
               size: demoVideo.fileSize ? `${(demoVideo.fileSize / (1024 * 1024)).toFixed(1)} MB` : '',
               url: demoVideo.publicUrl || '',
             } : null,
             productImages: productImages.map((img) => ({
-              name: img.fileName || 'Hinh_anh_san_pham.jpg',
+              name: img.fileName || '',
               url: img.publicUrl || '',
             })),
           },
@@ -626,22 +626,22 @@ const submissionRoundsHistory = computed(() => {
         receiptHash: receipt.hash || props.project?.digitalReceiptHash || '',
         items: {
           reportFile: reportFile ? {
-            name: reportFile.name || reportFile.fileName || 'Bao_cao_Du_an_CTUT_Startup_2026.docx',
-            size: reportFile.size || '3.4 MB',
+            name: reportFile.name || reportFile.fileName || '',
+            size: reportFile.size || '',
             url: reportFile.url || reportFile.publicUrl || '',
           } : null,
           poster: poster ? {
-            name: poster.name || poster.fileName || 'Poster_Du_an_Startup.pdf',
-            size: poster.size || '5.2 MB',
+            name: poster.name || poster.fileName || '',
+            size: poster.size || '',
             url: poster.url || poster.publicUrl || '',
           } : null,
           demoVideo: demoVideo ? {
-            name: demoVideo.name || demoVideo.fileName || 'Demo_CTUT_Startup_Prototype.mp4',
-            size: demoVideo.size || '142.5 MB',
+            name: demoVideo.name || demoVideo.fileName || '',
+            size: demoVideo.size || '',
             url: demoVideo.url || demoVideo.publicUrl || '',
           } : null,
           productImages: productImages.map((img) => ({
-            name: img.name || img.fileName || 'Anh_san_pham.jpg',
+            name: img.name || img.fileName || '',
             url: img.url || img.publicUrl || '',
           })),
         },

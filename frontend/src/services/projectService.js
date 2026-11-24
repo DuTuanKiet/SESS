@@ -5,11 +5,8 @@ import { readSessionValue } from '@/stores/sessionAuth';
  * Service Quản lý Đề tài Sinh viên & Vòng đời Dự án SESS
  * Tuân thủ quy chuẩn frontend-code-standard và kiến trúc phân lớp SESS
  *
- * ⚙️ CÔNG TẮC CHẾ ĐỘ DỮ LIỆU (DATA MODE SWITCH):
- * Các luồng project cốt lõi (danh sách, chi tiết, tạo/sửa, nộp và revisions) luôn dùng Backend.
- * Cờ mock chỉ còn áp dụng cho những luồng phụ chưa được nối API.
+ * Toàn bộ luồng project (danh sách, chi tiết, tạo/sửa, nộp, revisions...) đọc/ghi trực tiếp từ Backend thật.
  */
-export const USE_MOCK_DATA = false;
 
 export function normalizeProjectFromBackend(project = {}) {
   const version = Number(project.version ?? project.currentVersion ?? 1);
@@ -114,7 +111,7 @@ const normalizeProjectResponse = (responseBody) => {
   };
 };
 
-// Mock data đã bị loại bỏ hoàn toàn. Tất cả dữ liệu dự án đọc từ Backend thật.
+// Toàn bộ dữ liệu dự án được đọc trực tiếp từ Backend thật.
 
 /**
  * 1. Lấy danh sách đề tài của sinh viên (phân quyền chính xác theo tài khoản đăng nhập)

@@ -149,13 +149,6 @@
               @change="handleFileInput"
             />
           </label>
-          <button
-            type="button"
-            class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-[#1E56D9] hover:text-[#1E56D9]"
-            @click="loadDemoSample"
-          >
-            Dùng dữ liệu mẫu để thử nhanh
-          </button>
         </div>
       </div>
 
@@ -166,13 +159,6 @@
         <p class="font-semibold">Không thể đọc tệp vừa chọn</p>
         <p class="mt-1 leading-relaxed">{{ wizard.loadError }}</p>
         <div class="mt-2.5 flex flex-wrap gap-2">
-          <button
-            type="button"
-            class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-[#1E56D9] hover:text-[#1E56D9]"
-            @click="loadDemoSample"
-          >
-            Nạp dữ liệu mẫu để xem thử
-          </button>
           <button
             type="button"
             class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-[#1E56D9] hover:text-[#1E56D9]"
@@ -551,7 +537,6 @@ import { useToastStore } from '@/stores/toast';
 import { ASSIGNABLE_ROLES } from '@/modules/administration/constants/adminConstants';
 import {
   IMPORT_PROFILES,
-  IMPORT_SAMPLE_DATA,
   analyzeImportRows,
   detectColumnMapping,
   formatFileSize,
@@ -770,21 +755,6 @@ async function handleSheetChange(sheetName) {
 
 function handleMappingChange(fieldKey, colValue) {
   wizard.mapping[fieldKey] = Number(colValue);
-  reanalyzeRows();
-}
-
-function loadDemoSample() {
-  const demo = IMPORT_SAMPLE_DATA[props.kind] || IMPORT_SAMPLE_DATA.users;
-  wizard.loadError = '';
-  wizard.file = null;
-  wizard.fileName = demo.fileName;
-  wizard.fileSizeText = 'Dữ liệu mẫu';
-  wizard.sheetNames = ['DuLieuMau'];
-  wizard.activeSheet = 'DuLieuMau';
-  wizard.headers = [...demo.headers];
-  wizard.rawRows = demo.rawRows.map((row) => [...row]);
-  wizard.mapping = detectColumnMapping(demo.headers, props.kind);
-  wizard.statusFilter = 'all';
   reanalyzeRows();
 }
 

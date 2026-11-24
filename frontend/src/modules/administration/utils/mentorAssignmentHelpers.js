@@ -27,7 +27,7 @@ export function extractArrayPayload(response, candidateKeys = []) {
   return [];
 }
 
-// Chuẩn hóa dự án chưa có cố vấn từ cả Mock và API GET /projects/unassigned-mentor
+// Chuẩn hóa dự án chưa có cố vấn từ API GET /projects/unassigned-mentor
 export function normalizeUnassignedProject(raw = {}) {
   const id = String(raw._id || raw.id || '');
   const title = raw.title || raw.name || 'Dự án chưa đặt tên';
@@ -47,7 +47,7 @@ export function normalizeUnassignedProject(raw = {}) {
   };
 }
 
-// Chuẩn hóa danh sách dự án đang hướng dẫn thành object thống nhất cho cả Mock (code) và Live API (projectId)
+// Chuẩn hóa danh sách dự án đang hướng dẫn thành object thống nhất từ API
 export function normalizeMentorActiveItem(item, projectsByCode = new Map()) {
   if (typeof item === 'string') {
     const matched = projectsByCode.get(item);
@@ -72,7 +72,7 @@ export function normalizeMentorActiveItem(item, projectsByCode = new Map()) {
   };
 }
 
-// Chuẩn hóa thông tin cố vấn từ cả Mock và API GET /mentors
+// Chuẩn hóa thông tin cố vấn từ API GET /mentors
 export function normalizeMentorRecord(raw = {}, projectsByCode = new Map()) {
   const id = String(raw.userId || raw._id || raw.id || '');
   const rawActive = Array.isArray(raw.currentProjects)

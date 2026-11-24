@@ -121,7 +121,7 @@ function buildChartGroups(projectList, mode) {
   });
 }
 
-// Chuẩn hóa toàn bộ số liệu Dashboard từ dữ liệu thô để UI dùng chung cho cả Mock và Live API
+// Chuẩn hóa toàn bộ số liệu Dashboard từ dữ liệu thô của API
 function computeDashboardMetrics(rawState, backendSummary = null) {
   const projects = rawState.projects || [];
   const users = rawState.users || [];
