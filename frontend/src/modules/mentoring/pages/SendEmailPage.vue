@@ -198,7 +198,7 @@ const goStep2 = async () => {
         return true
       })
 
-      console.log('[SendEmailPage] Danh sách người nhận sau chuẩn hóa:', recipientMap.value[pid])
+
     }
   } catch (e) {
     recipientMap.value = {}
@@ -243,7 +243,7 @@ const send = async () => {
     const rawRecipients = selectedEmails.value.filter((e) => e && typeof e === 'string' && e.trim() !== '')
     const invalidEmails = rawRecipients.filter((e) => !isValidEmail(e))
     const recipients = rawRecipients.filter((e) => isValidEmail(e))
-    console.log('[SendEmailPage] Payload gửi email:', { emails: recipients, subject: subject.value, content: body.value })
+
     if (invalidEmails.length > 0) {
       status.value = `Có ${invalidEmails.length} địa chỉ email không hợp lệ đã được loại bỏ.`
     }

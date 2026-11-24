@@ -184,8 +184,7 @@ const fetchProjects = async () => {
     const list = normalizeList(res)
     projects.value = list
     if (!selectedProject.value && projects.value.length > 0) selectedProject.value = projects.value[0]
-    console.log('[AssignedProjectsPage] Fetched projects:', projects.value)
-    console.log('[AssignedProjectsPage] Selected project:', selectedProject.value)
+
   } catch (e) {
     projects.value = []
   } finally {
@@ -226,7 +225,7 @@ const fetchMilestones = async () => {
       startDate: `${year}-${month}-${day}T00:00:00.000Z`,
       dueDate: dueDateObj.toISOString(),
     }
-    console.log('[AssignedProjectsPage] Payload gửi lên API milestone:', JSON.stringify(payload, null, 2))
+
     await mentorService.createMilestone(pid, payload)
     msTitle.value = ""
     msDue.value = ""
