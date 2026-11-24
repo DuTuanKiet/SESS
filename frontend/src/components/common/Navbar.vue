@@ -18,16 +18,16 @@
           <nav class="hidden items-center justify-center gap-0.5 xl:gap-1 lg:flex" aria-label="Điều hướng chính">
             <router-link to="/" class="nav-link" exact-active-class="is-active">Trang chủ</router-link>
 
-            <div class="nav-drop relative" @mouseenter="openMenu('competitions')" @mouseleave="scheduleClose">
+<div class="nav-drop relative" @mouseenter="openMenu('competitions')" @mouseleave="scheduleClose">
               <button type="button" class="nav-link inline-flex items-center gap-1" :class="{ 'is-active': isDropActive('competitions') }" :aria-expanded="openDropdown === 'competitions' ? 'true' : 'false'" @click="toggleDrop('competitions')">
                 <span>Cuộc thi</span><ChevronDown class="h-3.5 w-3.5 opacity-70 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]" :class="openDropdown === 'competitions' ? 'rotate-180' : ''" />
               </button>
                <Transition name="nav-drop">
-                 <div v-show="openDropdown === 'competitions'" class="absolute left-0 top-full pt-2 z-50">
-                   <div class="drop-card">
-                    <router-link to="/competitions" class="drop-link" :class="{ 'is-active': isChildActive(['/competitions']) }" @click="closeAll">Danh sách cuộc thi</router-link>
-                    <router-link to="/rules" class="drop-link" :class="{ 'is-active': isChildActive(['/rules']) }" @click="closeAll">Thể lệ cuộc thi</router-link>
-                    <router-link to="/criteria" class="drop-link" :class="{ 'is-active': isChildActive(['/criteria']) }" @click="closeAll">Tiêu chí đánh giá</router-link>
+                <div v-show="openDropdown === 'competitions'" class="absolute left-0 top-full pt-2.5 z-50">
+                  <div class="drop-card">
+                   <router-link to="/competitions" class="drop-link" :class="{ 'is-active': isChildActive(['/competitions']) }" @click="closeAll">Danh sách cuộc thi</router-link>
+                   <router-link to="/rules" class="drop-link" :class="{ 'is-active': isChildActive(['/rules']) }" @click="closeAll">Thể lệ cuộc thi</router-link>
+                   <router-link to="/criteria" class="drop-link" :class="{ 'is-active': isChildActive(['/criteria']) }" @click="closeAll">Tiêu chí đánh giá</router-link>
                   </div>
                 </div>
               </transition>
@@ -35,30 +35,31 @@
 
             <router-link to="/voting" class="nav-link whitespace-nowrap" active-class="is-active">Bình chọn</router-link>
 
-            <div class="nav-drop relative" @mouseenter="openMenu('news')" @mouseleave="scheduleClose">
+<div class="nav-drop relative" @mouseenter="openMenu('news')" @mouseleave="scheduleClose">
               <button type="button" class="nav-link inline-flex items-center gap-1" :class="{ 'is-active': isDropActive('news') }" :aria-expanded="openDropdown === 'news' ? 'true' : 'false'" @click="toggleDrop('news')">
-                <span>Tin tức &amp; Tài nguyên</span><ChevronDown class="h-3.5 w-3.5 opacity-70 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]" :class="openDropdown === 'news' ? 'rotate-180' : ''" />
+                <span>Tin tức & Tài nguyên</span><ChevronDown class="h-3.5 w-3.5 opacity-70 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]" :class="openDropdown === 'news' ? 'rotate-180' : ''" />
               </button>
                <Transition name="nav-drop">
-                 <div v-show="openDropdown === 'news'" class="absolute left-0 top-full pt-2 z-50">
-                   <div class="drop-card">
-                    <router-link to="/news" class="drop-link" :class="{ 'is-active': isChildActive(['/news']) }" @click="closeAll">Tin tức &amp; Thông báo</router-link>
-                    <router-link to="/resources" class="drop-link" :class="{ 'is-active': isChildActive(['/resources']) }" @click="closeAll">Tài nguyên &amp; Biểu mẫu</router-link>
+                <div v-show="openDropdown === 'news'" class="absolute left-0 top-full pt-2.5 z-50">
+                  <div class="drop-card">
+                   <router-link to="/news" class="drop-link" :class="{ 'is-active': isChildActive(['/news']) }" @click="closeAll">Tin tức & Thông báo</router-link>
+                   <router-link to="/resources" class="drop-link" :class="{ 'is-active': isChildActive(['/resources']) }" @click="closeAll">Tài nguyên & Biểu mẫu</router-link>
                   </div>
                 </div>
               </transition>
             </div>
 
-            <div class="nav-drop relative" @mouseenter="openMenu('intro')" @mouseleave="scheduleClose">
+
+<div class="nav-drop relative" @mouseenter="openMenu('intro')" @mouseleave="scheduleClose">
               <button type="button" class="nav-link inline-flex items-center gap-1" :class="{ 'is-active': isDropActive('intro') }" :aria-expanded="openDropdown === 'intro' ? 'true' : 'false'" @click="toggleDrop('intro')">
-                <span>Giới thiệu &amp; Hỗ trợ</span><ChevronDown class="h-3.5 w-3.5 opacity-70 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]" :class="openDropdown === 'intro' ? 'rotate-180' : ''" />
+                <span>Giới thiệu & Hỗ trợ</span><ChevronDown class="h-3.5 w-3.5 opacity-70 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]" :class="openDropdown === 'intro' ? 'rotate-180' : ''" />
               </button>
                <Transition name="nav-drop">
-                 <div v-show="openDropdown === 'intro'" class="absolute right-0 top-full pt-2 z-50">
-                   <div class="drop-card">
-                    <router-link to="/about" class="drop-link" :class="{ 'is-active': isChildActive(['/about']) }" @click="closeAll">Về chúng tôi</router-link>
-                    <router-link to="/support" class="drop-link" :class="{ 'is-active': isChildActive(['/support']) }" @click="closeAll">Trung tâm hỗ trợ</router-link>
-                    <router-link to="/contact" class="drop-link" :class="{ 'is-active': isChildActive(['/contact']) }" @click="closeAll">Liên hệ</router-link>
+                <div v-show="openDropdown === 'intro'" class="absolute right-0 top-full pt-2.5 z-50">
+                  <div class="drop-card">
+                   <router-link to="/about" class="drop-link" :class="{ 'is-active': isChildActive(['/about']) }" @click="closeAll">Về chúng tôi</router-link>
+                   <router-link to="/support" class="drop-link" :class="{ 'is-active': isChildActive(['/support']) }" @click="closeAll">Trung tâm hỗ trợ</router-link>
+                   <router-link to="/contact" class="drop-link" :class="{ 'is-active': isChildActive(['/contact']) }" @click="closeAll">Liên hệ</router-link>
                   </div>
                 </div>
               </transition>
@@ -281,7 +282,6 @@ const handleLogout = async () => {
   --nav-h: 64px;
   color: rgb(241, 245, 249);
   height: var(--nav-h);
-  /* GPU/compositing: prevents sub-pixel rendering gaps during fast scroll/fling */
   transform: translateZ(0);
   -webkit-transform: translateZ(0);
   -webkit-backface-visibility: hidden;
@@ -291,11 +291,10 @@ const handleLogout = async () => {
 .nav-glass {
   position: absolute;
   inset: 0;
-  /* Lighter smoky navy (slate-900/90 + backdrop blur) — airy, no white bleed */
   background: linear-gradient(180deg, rgba(30, 41, 59, 0.92) 0%, rgba(15, 23, 42, 0.9) 100%);
   backdrop-filter: blur(12px) saturate(125%);
   -webkit-backdrop-filter: blur(12px) saturate(125%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1); /* subtle divider */
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset;
   transition: background 260ms ease, backdrop-filter 260ms ease, box-shadow 260ms ease, border-color 260ms ease;
 }
@@ -306,23 +305,20 @@ const handleLogout = async () => {
   border-bottom-color: rgba(255, 255, 255, 0.12);
   box-shadow: 0 12px 28px -22px rgba(2, 6, 23, 0.55), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
 }
-/* Constant height — no shrink/height transition (prevents white gap on fast scroll) */
 .nav-inner { height: var(--nav-h); }
 .crest-wrap { background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02)); border: 1px solid rgba(255,255,255,.1); box-shadow: 0 6px 16px -14px rgba(0,0,0,.55); }
-.nav-link { position:relative; display:inline-flex; align-items:center; padding:.38rem .62rem; font-size:13px; font-weight:500; letter-spacing:.01em; color:rgb(226,232,240); /* slate-200 */ background:transparent !important; border:none !important; border-radius:.375rem; box-shadow:none !important; transition: color 200ms ease; }
-.nav-link::after { content:""; position:absolute; left:.62rem; right:.62rem; bottom:.14rem; height:1.5px; border-radius:2px; background: rgba(248,250,252,.92); transform: scaleX(0); transform-origin:center; transition: transform 300ms cubic-bezier(.16,1,.3,1); }
+.nav-link { position:relative; display:inline-flex; align-items:center; padding:.38rem .62rem; font-size:13.5px; font-weight:500; letter-spacing:.01em; color:rgb(226,232,240); background:transparent !important; border:none !important; border-radius:.375rem; box-shadow:none !important; transition: color 200ms ease; }
+.nav-link::after { content:""; position:absolute; left:.62rem; right:.62rem; bottom:.14rem; height:2px; border-radius:9999px; background: rgba(96,165,250,.92); transform: scaleX(0); transform-origin:center; transition: transform 300ms cubic-bezier(.16,1,.3,1); }
 .nav-link:hover, .nav-link:focus-visible, .nav-link.is-active { color:#fff; background:transparent !important; outline:none; }
 .nav-link:hover::after, .nav-link:focus-visible::after, .nav-link.is-active::after { transform: scaleX(1); }
 .nav-link:focus-visible { box-shadow: 0 0 0 2px rgba(148,163,184,.22) !important; }
-.drop-panel { position:absolute; left:50%; top:100%; z-index:80; transform: translateX(-50%) translateY(6px); transition: transform 220ms cubic-bezier(.22,.61,.36,1); }
-.drop-card { min-width:216px; padding:.375rem; border-radius:.75rem; background: #111a2c; border:1px solid rgba(255,255,255,.1); box-shadow: 0 16px 40px -8px rgba(2,6,23,.6); overflow:hidden; }
-.drop-link { position:relative; display:flex; align-items:center; padding:.625rem .875rem; border-radius:.5rem; font-size:14px; font-weight:500; color:rgb(203,213,225); transition: color 200ms ease, background-color 200ms ease, padding 200ms ease; }
-.drop-link:hover { color:#fff; background: rgba(255,255,255,.07); padding-left:1rem; }
-.drop-link.is-active { color:#fff; font-weight:600; background: rgba(59,130,246,.15); }
-.drop-link.is-active::before { content:""; position:absolute; left:.25rem; top:.5rem; bottom:.5rem; width:3px; border-radius:9999px; background: rgb(96,165,250); }
-.nav-drop-enter-active { transition: opacity 260ms cubic-bezier(0.16,1,0.3,1), transform 260ms cubic-bezier(0.16,1,0.3,1); transform-origin: top center; }
-.nav-drop-leave-active { transition: opacity 160ms cubic-bezier(0.4,0,1,1), transform 160ms cubic-bezier(0.4,0,1,1); transform-origin: top center; }
-.nav-drop-enter-from { opacity:0; transform: translateY(-8px) scale(0.98); }
+.drop-card { width: 200px; padding: .375rem; border-radius: .75rem; background: #fff; border: 1px solid rgba(148,163,184,.15); box-shadow: 0 12px 32px -4px rgba(15,23,42,0.18), 0 4px 10px -4px rgba(15,23,42,0.08); overflow:hidden; }
+.drop-link { display:block; width:100%; text-align:left; padding: .5rem .75rem; border-radius: .5rem; font-size: 13px; line-height: 1.35; font-weight: 500; letter-spacing: -0.01em; color: rgb(71,85,105); transition: background-color 150ms ease, color 150ms ease; }
+.drop-link:hover { background: rgba(148,163,184,.12); color: rgb(15,23,42); }
+.drop-link.is-active { background: #eff6ff; color: #1d4ed8; font-weight: 600; }
+.nav-drop-enter-active { transition: opacity 200ms cubic-bezier(0.16,1,0.3,1), transform 200ms cubic-bezier(0.16,1,0.3,1); transform-origin: top; }
+.nav-drop-leave-active { transition: opacity 130ms ease-in, transform 130ms ease-in; transform-origin: top; }
+.nav-drop-enter-from { opacity:0; transform: translateY(-6px) scale(0.98); }
 .nav-drop-leave-to { opacity:0; transform: translateY(-4px) scale(0.99); }
 .drop-fade-enter-active,.drop-fade-leave-active{ transition: opacity 200ms ease, transform 200ms ease; }
 .drop-fade-enter-from,.drop-fade-leave-to{ opacity:0; transform: translateY(6px); }
@@ -337,7 +333,7 @@ const handleLogout = async () => {
 .search-input { width:0; opacity:0; padding:0; margin-left:0; height:34px; border-radius:9999px; background: rgba(148,163,184,.1); border:1px solid rgba(255,255,255,0); color:#f8fafc; font-size:12.5px; transition: width 260ms cubic-bezier(.22,.61,.36,1), opacity 200ms ease, padding 260ms ease, margin 260ms ease, border-color 200ms ease; }
 .search-input::placeholder { color: rgba(148,163,184,.85); }
 .search-shell.open .search-input { width:176px; opacity:1; padding:0 .82rem; margin-left:.3rem; border-color: rgba(255,255,255,.1); }
-@media (max-width:1279px) and (min-width:1024px){ .nav-link { padding:.38rem .46rem; font-size:12.5px; } .search-shell.open .search-input { width:112px; } }
+@media (max-width:1279px) and (min-width:1024px){ .nav-link { padding:.38rem .46rem; font-size:13px; } .search-shell.open .search-input { width:112px; } }
 @media (max-width:639px){ .search-shell.open .search-input { width:108px; } }
 .search-input:focus { outline:none; border-color: rgba(148,163,184,.32); background: rgba(148,163,184,.14); }
 .cta-lux { position:relative; display:inline-flex; padding:0; border-radius:9999px; flex-shrink:0; background: transparent; transition: transform 200ms ease; }
