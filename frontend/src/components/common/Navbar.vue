@@ -41,7 +41,7 @@
 
 <div class="nav-drop relative" @mouseenter="openMenu('intro')" @mouseleave="scheduleClose">
               <button type="button" class="nav-link inline-flex items-center gap-1" :class="{ 'is-active': isDropActive('intro') }" :aria-expanded="openDropdown === 'intro' ? 'true' : 'false'" @click="toggleDrop('intro')">
-                <span>Giới thiệu & Hỗ trợ</span><ChevronDown class="h-3.5 w-3.5 opacity-70 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]" :class="openDropdown === 'intro' ? 'rotate-180' : ''" />
+                <span>Giới thiệu</span><ChevronDown class="h-3.5 w-3.5 opacity-70 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]" :class="openDropdown === 'intro' ? 'rotate-180' : ''" />
               </button>
                <Transition name="nav-drop">
                 <div v-show="openDropdown === 'intro'" class="absolute right-0 top-full pt-2.5 z-50">
@@ -159,7 +159,7 @@
                 <router-link to="/news" class="m-link" @click="closeAll">Tin tức</router-link>
 
                 <button type="button" class="m-link flex w-full items-center justify-between" :class="{ 'is-active': isDropActive('intro') }" :aria-expanded="mobileDropdown === 'intro' ? 'true' : 'false'" @click="toggleMobile('intro')">
-                  <span>Giới thiệu &amp; Hỗ trợ</span><ChevronDown class="h-4 w-4 transition-transform duration-200" :class="mobileDropdown === 'intro' ? 'rotate-180' : ''" />
+                  <span>Giới thiệu</span><ChevronDown class="h-4 w-4 transition-transform duration-200" :class="mobileDropdown === 'intro' ? 'rotate-180' : ''" />
                 </button>
                 <transition name="acc-fade">
                   <div v-show="mobileDropdown === 'intro'" class="space-y-0.5">
