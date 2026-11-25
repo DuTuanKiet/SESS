@@ -24,41 +24,47 @@
       <div v-else>
         <!-- Tin nổi bật -->
         <article v-if="newsList[0]" class="mb-10 lg:mb-12 sess-card sess-card-hover overflow-hidden">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-0">
-            <router-link :to="{ name: 'news-detail', params: { id: newsList[0].slug || newsList[0]._id || newsList[0].id } }" class="block overflow-hidden">
-              <img v-if="resolveMediaUrl(newsList[0].thumbnailUrl)" :src="resolveMediaUrl(newsList[0].thumbnailUrl)" :alt="newsList[0].title" class="w-full h-full aspect-[4/3] object-cover" />
-              <div v-else class="w-full aspect-[4/3] flex flex-col items-center justify-center px-6 text-center sess-cover-placeholder">
-                <span class="text-3xl font-extrabold text-[#13294B]/80 leading-tight">SESS · CTUT</span>
-                <span class="mt-1 text-sm font-semibold text-[#13294B]/60">Chưa có ảnh bìa</span>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-0">
+              <router-link :to="{ name: 'news-detail', params: { id: newsList[0].slug || newsList[0]._id || newsList[0].id } }" class="block overflow-hidden lg:col-span-5 h-52 lg:h-full lg:min-h-[250px]">
+                <img v-if="resolveMediaUrl(newsList[0].thumbnailUrl)" :src="resolveMediaUrl(newsList[0].thumbnailUrl)" :alt="newsList[0].title" class="w-full h-full object-cover" />
+              <div v-else class="w-full h-full flex flex-col items-center justify-center px-6 text-center" style="background-image: linear-gradient(135deg,#13294B 0%,#1C3B6E 50%,#0F2342 100%),linear-gradient(90deg,rgba(255,255,255,0.06) 1px,transparent 1px),linear-gradient(rgba(255,255,255,0.06) 1px,transparent 1px); background-size: 100% 100%, 20px 20px, 20px 20px;">
+                <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#D9C49A] mb-2">{{ newsList[0].category || 'Thông báo' }}</p>
+                <span class="text-sm font-bold text-white leading-tight mb-1">{{ magazineDate(newsList[0].publishedAt || newsList[0].createdAt) }}</span>
+                <span class="text-[11px] font-medium text-slate-300/90 uppercase tracking-[0.12em]">BẢN TIN SESS · CTUT</span>
               </div>
             </router-link>
-            <div class="p-6 sm:p-8 flex flex-col justify-center">
-              <p class="text-[11px] font-semibold uppercase tracking-[0.15em] text-[var(--sess-gold-500)] mb-2">{{ newsList[0].category || 'Thông báo' }} · {{ formatDate(newsList[0].publishedAt || newsList[0].createdAt) }}</p>
-              <router-link :to="{ name: 'news-detail', params: { id: newsList[0].slug || newsList[0]._id || newsList[0].id } }" class="block">
-                <h2 class="text-2xl sm:text-3xl font-bold text-[var(--sess-navy-900)] leading-snug mb-3 hover:text-[var(--sess-gold-500)]">{{ newsList[0].title }}</h2>
-              </router-link>
-              <p v-if="newsList[0].summary" class="text-sm text-[var(--sess-ink-muted)] leading-relaxed">{{ newsList[0].summary }}</p>
-            </div>
+              <div class="lg:col-span-7 p-6 md:p-7 flex flex-col justify-between">
+                <div>
+                  <p class="text-[11px] font-semibold uppercase tracking-[0.15em] text-[var(--sess-gold-500)] mb-2">{{ newsList[0].category || 'Thông báo' }} · {{ formatDate(newsList[0].publishedAt || newsList[0].createdAt) }}</p>
+                  <router-link :to="{ name: 'news-detail', params: { id: newsList[0].slug || newsList[0]._id || newsList[0].id } }" class="block">
+                    <h2 class="text-xl md:text-2xl font-bold text-[var(--sess-navy-900)] leading-snug mb-3 hover:text-[var(--sess-gold-500)]">{{ newsList[0].title }}</h2>
+                  </router-link>
+                  <p v-if="newsList[0].summary" class="line-clamp-3 text-sm text-[var(--sess-ink-muted)] leading-relaxed">{{ newsList[0].summary }}</p>
+                </div>
+                <router-link :to="{ name: 'news-detail', params: { id: newsList[0].slug || newsList[0]._id || newsList[0].id } }" class="mt-2 inline-flex items-center text-sm font-semibold text-[var(--sess-gold-500)] hover:underline">Đọc chi tiết →</router-link>
+              </div>
           </div>
         </article>
 
         <!-- Danh sách tin khác -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mt-6">
           <article v-for="item in newsList.slice(1)" :key="item._id || item.id" class="sess-card sess-card-hover overflow-hidden flex flex-col">
-            <router-link :to="{ name: 'news-detail', params: { id: item.slug || item._id || item.id } }" class="block overflow-hidden">
-              <img v-if="resolveMediaUrl(item.thumbnailUrl)" :src="resolveMediaUrl(item.thumbnailUrl)" :alt="item.title" class="w-full aspect-[16/9] object-cover" />
-              <div v-else class="w-full aspect-[16/9] flex flex-col items-center justify-center px-6 text-center sess-cover-placeholder">
-                <span class="text-3xl font-extrabold text-[#13294B]/80 leading-tight">SESS · CTUT</span>
-                <span class="mt-1 text-sm font-semibold text-[#13294B]/60">Chưa có ảnh bìa</span>
-              </div>
-            </router-link>
-            <div class="p-5 flex-1 flex flex-col">
-              <p class="text-[11px] font-semibold uppercase tracking-[0.15em] text-[var(--sess-gold-500)] mb-1">{{ item.category || 'Thông báo' }} · {{ formatDate(item.publishedAt || item.createdAt) }}</p>
-              <router-link :to="{ name: 'news-detail', params: { id: item.slug || item._id || item.id } }" class="block flex-1">
-                <h3 class="text-base font-semibold text-[var(--sess-navy-900)] leading-snug hover:text-[var(--sess-gold-500)]">{{ item.title }}</h3>
+              <router-link :to="{ name: 'news-detail', params: { id: item.slug || item._id || item.id } }" class="block overflow-hidden h-40">
+                <img v-if="resolveMediaUrl(item.thumbnailUrl)" :src="resolveMediaUrl(item.thumbnailUrl)" :alt="item.title" class="w-full h-full object-cover" />
+                <div v-else class="w-full h-full flex flex-col items-center justify-center px-6 text-center" style="background-image: linear-gradient(135deg,#13294B 0%,#1C3B6E 50%,#0F2342 100%),linear-gradient(90deg,rgba(255,255,255,0.06) 1px,transparent 1px),linear-gradient(rgba(255,255,255,0.06) 1px,transparent 1px); background-size: 100% 100%, 20px 20px, 20px 20px;">
+                  <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#D9C49A] mb-2">{{ item.category || 'Thông báo' }}</p>
+                  <span class="text-sm font-bold text-white leading-tight mb-1">{{ magazineDate(item.publishedAt || item.createdAt) }}</span>
+                  <span class="text-[11px] font-medium text-slate-300/90 uppercase tracking-[0.12em]">BẢN TIN SESS · CTUT</span>
+                </div>
               </router-link>
-              <p v-if="item.summary" class="mt-2 text-sm text-[var(--sess-ink-muted)] leading-relaxed line-clamp-2">{{ item.summary }}</p>
-            </div>
+              <div class="p-5">
+                <p class="text-[11px] font-semibold uppercase tracking-[0.15em] text-[var(--sess-gold-500)] mb-1">{{ item.category || 'Thông báo' }} · {{ formatDate(item.publishedAt || item.createdAt) }}</p>
+                <router-link :to="{ name: 'news-detail', params: { id: item.slug || item._id || item.id } }" class="block">
+                  <h3 class="text-base font-bold line-clamp-2 text-[var(--sess-navy-900)] leading-snug hover:text-[var(--sess-gold-500)]">{{ item.title }}</h3>
+                </router-link>
+                <p v-if="item.summary" class="mt-2 text-[13.5px] line-clamp-2 text-slate-600">{{ item.summary }}</p>
+                <router-link :to="{ name: 'news-detail', params: { id: item.slug || item._id || item.id } }" class="mt-3 inline-flex items-center text-sm font-semibold text-[var(--sess-gold-500)] hover:underline">Đọc tiếp →</router-link>
+              </div>
           </article>
         </div>
 
@@ -87,6 +93,8 @@ const limit = 10;
 const totalPages = ref(1);
 
 const formatDate = (date) => { if (!date) return ''; try { return new Date(date).toLocaleDateString('vi-VN'); } catch { return ''; } };
+
+const magazineDate = (date) => { if (!date) return '11 / 2026'; try { const d = new Date(date); return `${String(d.getMonth() + 1).padStart(2, '0')} / ${d.getFullYear()}`; } catch { return '11 / 2026'; } };
 
 const extractList = (data) => { if (Array.isArray(data)) return data; if (Array.isArray(data?.data)) return data.data; if (Array.isArray(data?.items)) return data.items; if (Array.isArray(data?.news)) return data.news; return []; };
 

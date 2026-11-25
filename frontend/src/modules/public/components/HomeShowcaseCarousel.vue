@@ -53,7 +53,7 @@
               </button>
             </div>
 
-            <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-8">
+            <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
               <!-- Header -->
               <div class="text-center mb-8">
                 <span
@@ -405,8 +405,8 @@
       </div>
 
       <!-- Carousel Controls (separate bar below slides) -->
-      <div class="border-t border-slate-200/80 bg-white/95 backdrop-blur-sm">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="bg-white border-b border-slate-200/80 py-3.5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="flex items-center justify-center gap-4">
             <button
               class="w-9 h-9 rounded-full border border-slate-300 bg-white text-slate-700 hover:border-[#0F2342] hover:text-[#0F2342] transition-all duration-200 flex items-center justify-center"

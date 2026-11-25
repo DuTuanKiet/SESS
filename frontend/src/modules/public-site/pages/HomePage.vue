@@ -73,12 +73,12 @@
     </div>
   </section>
 
-  <section class="w-full pt-12 md:pt-16 pb-4 bg-white">
+  <section class="w-full bg-white">
     <HomeShowcaseCarousel />
   </section>
 
   <!-- 2-Column Section: Về SESS-CTUT | Tin tức & Thông báo (tỷ lệ vàng 8:4) -->
-  <section class="py-12 lg:py-16 bg-white">
+  <section class="pt-12 md:pt-14 bg-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         <!-- Col 1: Về SESS-CTUT (chữ + ảnh song song) -->

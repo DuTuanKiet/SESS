@@ -8,7 +8,7 @@
     >
       <template #actions>
         <router-link to="/rules" class="sess-btn-secondary">Xem thể lệ</router-link>
-        <router-link to="/results" class="sess-btn-primary">Kết quả & Vinh danh</router-link>
+        <router-link to="/results" class="inline-flex items-center justify-center rounded-lg border border-white/25 bg-white/10 hover:bg-white/20 px-4 py-2 text-sm font-semibold text-white transition-colors">Kết quả & Vinh danh</router-link>
       </template>
     </PublicPageHeader>
 
@@ -56,7 +56,6 @@
           <div class="pt-4 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-1.5 flex-nowrap overflow-x-auto">
               <label class="ml-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--sess-ink-muted)] hidden md:block">Cấp thi đua</label>
-              <button :class="tabPill(activeLevel, 'all')" @click="toggleLevel('all')" class="whitespace-nowrap shrink-0">Tất cả</button>
               <button
                 v-for="opt in levelOptions"
                 :key="opt.value"
