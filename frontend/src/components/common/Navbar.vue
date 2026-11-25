@@ -68,11 +68,31 @@
         </div>
 
         <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
-          <div class="search-shell" :class="{ open: searchOpen }">
+          <div ref="searchShellRef" class="search-shell" :class="{ open: searchOpen }">
             <button type="button" class="icon-glass" title="Tìm kiếm" aria-label="Tìm kiếm" @click="toggleSearch">
               <Search class="h-4 w-4" />
             </button>
             <input ref="searchInput" v-model="searchQuery" type="search" class="search-input" placeholder="Tìm kiếm..." aria-label="Tìm kiếm" @keydown.esc="closeSearch" />
+            <transition name="search-pop">
+              <div v-if="searchOpen && searchQuery.trim()" class="search-panel" @click.stop>
+                <div v-if="searchLoading" class="px-3.5 py-3 text-[12px] text-slate-500">Đang tìm kiếm...</div>
+                <template v-else-if="searchResults.length">
+                  <template v-for="group in searchGroups" :key="group.key">
+                    <div v-if="group.items.length" class="search-group">
+                      <p class="search-group-title">{{ group.label }}</p>
+                      <button v-for="it in group.items" :key="it.kind + it.id" type="button" class="search-result" @click="goResult(it)">
+                        <span class="search-result-icon"><component :is="group.icon" class="h-3.5 w-3.5" /></span>
+                        <span class="min-w-0 flex-1 text-left">
+                          <span class="block truncate text-[12.5px] font-medium text-slate-800">{{ it.title }}</span>
+                          <span class="block truncate text-[10.5px] text-slate-400">{{ group.hint }}</span>
+                        </span>
+                      </button>
+                    </div>
+                  </template>
+                </template>
+                <div v-else class="px-3.5 py-3 text-[12px] text-slate-500">Không có kết quả cho “{{ searchQuery }}”.</div>
+              </div>
+            </transition>
           </div>
 
           <NotificationDropdown
@@ -194,9 +214,11 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
-import { ChevronDown, LayoutDashboard, LogOut, Menu, Search, User, X } from "lucide-vue-next";
+import { ChevronDown, LayoutDashboard, LogOut, Menu, Search, User, X, Trophy, Newspaper } from "lucide-vue-next";
 import { useAuthStore } from "@/stores/authStore";
 import NotificationDropdown from "@/components/common/NotificationDropdown.vue";
+import { competitionsService } from "@/modules/competitions/services/competitionsService";
+import { newsService } from "@/services/newsService";
 
 const router = useRouter();
 const route = useRoute();
@@ -210,6 +232,11 @@ const navRef = ref(null);
 const searchOpen = ref(false);
 const searchQuery = ref("");
 const searchInput = ref(null);
+const searchShellRef = ref(null);
+const searchLoading = ref(false);
+const searchResults = ref([]);
+let searchTimer = null;
+let searchSeq = 0;
 let closeTimer = null;
 
 const DROP_GROUPS = {
@@ -238,13 +265,65 @@ function closeAll() { mobileOpen.value = false; profileOpen.value = false; openD
 function onDocClick(e) {
   profileOpen.value = false;
   if (navRef.value && !navRef.value.contains(e.target)) { openDropdown.value = null; }
+  if (searchShellRef.value && !searchShellRef.value.contains(e.target)) { closeSearch(); }
 }
 function onKeydown(e) { if (e.key === "Escape") { closeAll(); } }
 async function toggleSearch() {
   searchOpen.value = !searchOpen.value;
-  if (searchOpen.value) { await nextTick(); searchInput.value?.focus?.(); } else { searchQuery.value = ""; }
+  if (searchOpen.value) { await nextTick(); searchInput.value?.focus?.(); }
+  else { closeSearch(); }
 }
-function closeSearch() { searchOpen.value = false; searchQuery.value = ""; }
+function closeSearch() { searchOpen.value = false; searchQuery.value = ""; searchResults.value = []; if (searchTimer) { clearTimeout(searchTimer); searchTimer = null; } }
+
+const extractList = (data) => {
+  if (Array.isArray(data)) return data;
+  if (Array.isArray(data?.data)) return data.data;
+  if (Array.isArray(data?.items)) return data.items;
+  return [];
+};
+
+async function runSearch() {
+  const q = searchQuery.value.trim().toLowerCase();
+  if (!q) { searchResults.value = []; searchLoading.value = false; return; }
+  const seq = ++searchSeq;
+  searchLoading.value = true;
+  try {
+    const [compRes, newsRes] = await Promise.allSettled([
+      competitionsService.list({}),
+      newsService.getNews({ limit: 20, page: 1 }),
+    ]);
+    if (seq !== searchSeq) return;
+    const comps = compRes.status === "fulfilled" ? extractList(compRes.value) : [];
+    const news = newsRes.status === "fulfilled" ? extractList(newsRes.value) : [];
+    const match = (t) => String(t || "").toLowerCase().includes(q);
+    searchResults.value = [
+      ...comps.filter((c) => match(c.title) || match(c.description)).slice(0, 4).map((c) => ({ kind: "competition", id: c.id, title: c.title })),
+      ...news.filter((n) => match(n.title) || match(n.summary)).slice(0, 4).map((n) => ({ kind: "news", id: n.slug || n._id || n.id, title: n.title })),
+    ];
+  } catch {
+    if (seq === searchSeq) searchResults.value = [];
+  } finally {
+    if (seq === searchSeq) searchLoading.value = false;
+  }
+}
+
+const searchGroups = computed(() => [
+  { key: "competition", label: "Cuộc thi", hint: "Chi tiết cuộc thi", icon: Trophy, items: searchResults.value.filter((r) => r.kind === "competition") },
+  { key: "news", label: "Tin tức", hint: "Chi tiết tin tức", icon: Newspaper, items: searchResults.value.filter((r) => r.kind === "news") },
+]);
+
+function goResult(it) {
+  closeAll();
+  closeSearch();
+  if (it.kind === "competition") router.push({ name: "competition-detail", params: { id: it.id } });
+  else router.push({ name: "news-detail", params: { id: it.id } });
+}
+
+watch(searchQuery, () => {
+  if (searchTimer) clearTimeout(searchTimer);
+  if (!searchQuery.value.trim()) { searchResults.value = []; searchLoading.value = false; return; }
+  searchTimer = setTimeout(runSearch, 280);
+});
 
 watch(() => route.fullPath, () => { closeAll(); });
 
@@ -352,4 +431,13 @@ const handleLogout = async () => {
 .m-sub { margin-left:.55rem; padding-top:.5rem; padding-bottom:.5rem; font-size:13px; color:rgb(148,163,184); }
 .drawer-fade-enter-active,.drawer-fade-leave-active{ transition: opacity 200ms ease; } .drawer-fade-enter-from,.drawer-fade-leave-to{ opacity:0; }
 .drawer-slide-enter-active,.drawer-slide-leave-active{ transition: transform 280ms cubic-bezier(.22,.61,.36,1), opacity 200ms ease; } .drawer-slide-enter-from,.drawer-slide-leave-to{ transform: translateX(18px); opacity:.6; }
+.search-panel { position:absolute; right:0; top:calc(100% + .55rem); width:min(340px,86vw); max-height:60vh; overflow-y:auto; padding:.32rem; border-radius:.85rem; background:#fff; border:1px solid rgba(148,163,184,.18); box-shadow:0 24px 48px -22px rgba(15,23,42,.35); z-index:95; }
+.search-group { padding:.18rem 0; }
+.search-group + .search-group { border-top:1px solid rgba(148,163,184,.14); }
+.search-group-title { padding:.32rem .6rem .18rem; font-size:10px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:rgb(148,163,184); }
+.search-result { display:flex; align-items:center; gap:.55rem; width:100%; padding:.46rem .6rem; border-radius:.55rem; transition: background-color 150ms ease; }
+.search-result:hover, .search-result:focus-visible { background: rgba(239,246,255,.9); outline:none; }
+.search-result-icon { display:inline-flex; align-items:center; justify-content:center; height:26px; width:26px; flex-shrink:0; border-radius:.5rem; background:#eff6ff; color:#1e56d9; }
+.search-pop-enter-active,.search-pop-leave-active{ transition: opacity 160ms ease, transform 160ms ease; }
+.search-pop-enter-from,.search-pop-leave-to{ opacity:0; transform: translateY(-5px); }
 </style>

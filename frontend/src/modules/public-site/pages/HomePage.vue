@@ -147,7 +147,7 @@
             <article v-for="(item, idx) in newsList" :key="item._id || item.id || idx" class="flex items-start gap-3 p-2 bg-white border border-[#E4ECF7] rounded-xl hover:shadow-sm transition-all">
               <!-- Thumbnail ảnh bài viết bên trái -->
               <div class="w-20 h-14 rounded-lg bg-[#F1F7FF] overflow-hidden flex-shrink-0">
-                <img v-if="item.thumbnailUrl || item.thumbnail || item.image" :src="item.thumbnailUrl || item.thumbnail || item.image" :alt="item.title" class="w-full h-full object-cover" />
+                <img v-if="resolveMediaUrl(item.thumbnailUrl || item.thumbnail || item.image)" :src="resolveMediaUrl(item.thumbnailUrl || item.thumbnail || item.image)" :alt="item.title" class="w-full h-full object-cover" />
                 <div v-else class="w-full h-full flex items-center justify-center">
                   <Newspaper class="w-6 h-6 text-[#9BB4E8]" />
                 </div>
@@ -188,6 +188,7 @@
 import { ref, onMounted } from 'vue';
 import { Lightbulb, Users, ListChecks, ShieldCheck, Rocket, ArrowRight, PlayCircle, Newspaper, Calendar } from 'lucide-vue-next';
 import { newsService } from '@/services/newsService';
+import { resolveMediaUrl } from '@/utils/media';
 
 const newsList = ref([]);
 const newsLoading = ref(true);

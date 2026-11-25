@@ -24,8 +24,8 @@
     <div v-else class="space-y-6">
       <article v-for="item in newsList" :key="item._id || item.id" class="rounded-xl border border-[#E4ECF7] bg-white p-6 shadow-sm hover:shadow-md transition-shadow">
         <div class="flex flex-col sm:flex-row sm:items-start gap-4">
-          <div v-if="item.thumbnailUrl" class="w-full sm:w-40 h-28 rounded-lg overflow-hidden bg-[#F1F7FF] flex-shrink-0">
-            <img :src="item.thumbnailUrl" :alt="item.title" class="w-full h-full object-cover" />
+          <div v-if="resolveMediaUrl(item.thumbnailUrl)" class="w-full sm:w-40 h-28 rounded-lg overflow-hidden bg-[#F1F7FF] flex-shrink-0">
+            <img :src="resolveMediaUrl(item.thumbnailUrl)" :alt="item.title" class="w-full h-full object-cover" />
           </div>
           <div class="flex-1">
             <div class="flex items-center gap-2 mb-2">
@@ -58,6 +58,7 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import { newsService } from '@/services/newsService';
+import { resolveMediaUrl } from '@/utils/media';
 
 const newsList = ref([]);
 const loading = ref(true);

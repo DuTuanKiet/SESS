@@ -164,6 +164,7 @@ const competitionService = {
         id: String(c._id),
         title: c.name,
         description: c.description || '',
+        rules: c.rules || '',
         status: String(c.status || '').toLowerCase(),
         level: toLevel(c),
         bannerUrl: c.bannerUrl || '',

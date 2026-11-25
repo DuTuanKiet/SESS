@@ -11,6 +11,7 @@ import AuthLayout from '@/layouts/AuthLayout.vue';
 import HomePage from '@/modules/public-site/pages/HomePage.vue';
 import AboutPage from '@/modules/public-site/pages/AboutPage.vue';
 import CompetitionPage from '@/modules/public-site/pages/CompetitionPage.vue';
+import CompetitionDetailPage from '@/modules/public-site/pages/CompetitionDetailPage.vue';
 import CompetitionsView from '@/modules/competitions/pages/CompetitionsView.vue';
 import RulesPage from '@/modules/public-site/pages/RulesPage.vue';
 import CriteriaPage from '@/modules/public-site/pages/CriteriaPage.vue';
@@ -84,7 +85,7 @@ const routes = [
       { path: 'contact', name: 'contact', component: ContactPage },
       { path: 'support', name: 'support', component: SupportPage },
       { path: 'resources', name: 'resources', component: ResourcesPage },
-      { path: 'competitions/:id', name: 'competition-detail', component: CompetitionsView },
+      { path: 'competitions/:id', name: 'competition-detail', component: CompetitionDetailPage },
       {
         path: 'competitions/:id/submit',
         name: 'competition-submit',
@@ -248,6 +249,7 @@ router.beforeEach((to, from) => {
     home: 'Trang chủ | Cổng thông tin SESS - CTUT',
     about: 'Giới thiệu | Cổng thông tin SESS - CTUT',
     competitions: 'Cuộc thi | Cổng thông tin SESS - CTUT',
+    'competition-detail': 'Chi tiết cuộc thi | Cổng thông tin SESS - CTUT',
     voting: 'Danh sách cuộc bình chọn | Cổng thông tin SESS - CTUT',
     'voting-detail': 'Bình chọn đề tài | Cổng thông tin SESS - CTUT',
     rules: 'Thủ tục | Cổng thông tin SESS - CTUT',

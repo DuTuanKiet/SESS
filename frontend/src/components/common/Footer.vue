@@ -79,9 +79,9 @@
         <div class="lg:col-span-2 space-y-2">
           <h3 class="font-semibold uppercase tracking-widest text-blue-300 text-[11px]">Hỗ trợ</h3>
           <ul class="space-y-1.5 text-white/80 text-xs">
-            <li><a href="#" class="hover:text-white transition-colors">Hướng dẫn đăng ký</a></li>
-            <li><a href="#" class="hover:text-white transition-colors">Điều khoản sử dụng</a></li>
-            <li><a href="#" class="hover:text-white transition-colors">Chính sách bảo mật</a></li>
+            <li><router-link to="/rules" class="hover:text-white transition-colors">Hướng dẫn đăng ký</router-link></li>
+            <li><router-link to="/rules" class="hover:text-white transition-colors">Điều khoản sử dụng</router-link></li>
+            <li><router-link to="/support" class="hover:text-white transition-colors">Chính sách bảo mật</router-link></li>
           </ul>
         </div>
 
