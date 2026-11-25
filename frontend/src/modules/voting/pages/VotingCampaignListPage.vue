@@ -6,7 +6,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { votingService } from '@/modules/voting/services/votingService';
-import { ArrowRight, Search, X } from 'lucide-vue-next';
+import { Search, X } from 'lucide-vue-next';
 import { CAMPAIGN_STATUS } from '@/modules/voting/constants/votingConstants';
 
 const router = useRouter();
@@ -270,25 +270,22 @@ function handleResetFilters() {
               </div>
             </div>
 
-            <button
-              type="button"
-              class="mt-5 w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold transition cursor-pointer shadow-xs"
-              :class="
-                campaign.status === CAMPAIGN_STATUS.CLOSED
-                  ? 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                  : 'bg-[#1E56D9] text-white hover:bg-blue-700'
-              "
-              @click="handleSelectCampaign(campaign.id)"
-            >
-              <span>
+              <button
+                type="button"
+                class="mt-5 w-full inline-flex items-center justify-center rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold transition cursor-pointer shadow-xs"
+                :class="
+                  campaign.status === CAMPAIGN_STATUS.CLOSED
+                    ? 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                    : 'bg-[#1E56D9] text-white hover:bg-blue-700'
+                "
+                @click="handleSelectCampaign(campaign.id)"
+              >
                 {{
                   campaign.status === CAMPAIGN_STATUS.CLOSED
                     ? 'Xem kết quả'
                     : 'Tham gia bình chọn'
                 }}
-              </span>
-              <ArrowRight class="w-4 h-4" />
-            </button>
+              </button>
           </article>
         </div>
 

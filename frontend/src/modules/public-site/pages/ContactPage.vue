@@ -122,10 +122,9 @@
             href="https://maps.google.com/maps?q=Tr%C6%B0%E1%BB%9Dng+%C4%90%E1%BA%A1i+h%E1%BB%8Dc+K%E1%BB%B9+thu%E1%BA%ADt+-+C%C3%B4ng+ngh%E1%BB%87+C%E1%BA%A7n+Th%C6%A1,+256+Nguy%E1%BB%85n+V%C4%83n+C%E1%BB%AB,+Ninh+Ki%E1%BB%81u,+C%E1%BA%A7n+Th%C6%A1&t=&z=16&ie=UTF8&iwloc=&output=embed"
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--sess-gold-500)] hover:underline whitespace-nowrap"
+            class="text-sm font-medium text-[var(--sess-gold-500)] hover:underline whitespace-nowrap"
           >
             Mở trên Google Maps
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
           </a>
         </div>
         <div class="rounded-2xl overflow-hidden border border-[var(--sess-border)] shadow-sm">

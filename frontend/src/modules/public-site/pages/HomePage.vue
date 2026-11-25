@@ -12,17 +12,17 @@
         </h1>
         <div class="mt-3 w-16 h-[3px] bg-[#0B1F4B]"></div>
         <p class="mt-4 text-sm sm:text-base text-[#4B5B7A] leading-relaxed max-w-[480px]">
-          Nền tảng đồng hành, theo dõi và đánh giá dự án khởi nghiệp của sinh viên CTUT theo quy trình minh bạch.
+          Nền tảng số hỗ trợ sinh viên CTUT đăng ký dự án, kết nối cố vấn và thi đấu Cuộc thi Khởi nghiệp Sinh viên theo quy trình minh bạch, công bằng.
         </p>
         <div class="mt-5 flex flex-wrap items-center gap-3">
           <router-link to="/competitions" class="inline-flex items-center gap-2 px-7 py-2.5 bg-[#1E56D9] text-white rounded-full hover:bg-[#1d4ed8] font-medium shadow-[0_14px_44px_rgba(30,86,217,0.24)] transition-colors">
-            <Rocket class="w-4 h-4" />
-            Bắt đầu ngay
-            <ArrowRight class="w-4 h-4" />
+            Xem các cuộc thi
           </router-link>
           <router-link to="/about" class="inline-flex items-center gap-2 px-6 py-2.5 bg-white text-[#1E56D9] border border-[#C7D7F5] rounded-full hover:bg-[#F8FBFF] font-medium transition-colors">
-            <PlayCircle class="w-5 h-5" />
-            Tìm hiểu thêm
+            Giới thiệu SESS
+          </router-link>
+          <router-link to="/results" class="inline-flex items-center gap-2 px-6 py-2.5 bg-white text-[#1E56D9] border border-[#C7D7F5] rounded-full hover:bg-[#F8FBFF] font-medium transition-colors">
+            Kết quả &amp; Vinh danh
           </router-link>
         </div>
       </div>
@@ -54,41 +54,21 @@
   <section class="relative -mt-12 z-30 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 divide-y md:divide-y-0 lg:divide-x divide-[#E3EAF6]">
-        <div class="p-6 flex items-start gap-4">
-          <div class="w-12 h-12 rounded-xl bg-[#F1F7FF] flex items-center justify-center flex-shrink-0">
-            <Lightbulb class="w-6 h-6 text-[#1E56D9]" />
-          </div>
-          <div>
-            <h3 class="text-[15px] font-semibold text-[#0B1F4B] mb-1">Phát triển ý tưởng</h3>
-            <p class="text-[13px] text-[#5B6B8A] leading-relaxed">Biến những ý tưởng sáng tạo thành dự án thực tế.</p>
-          </div>
+        <div class="p-6">
+          <h3 class="text-[15px] font-semibold text-[#0B1F4B] mb-1">Phát triển ý tưởng</h3>
+          <p class="text-[13px] text-[#5B6B8A] leading-relaxed">Biến ý tưởng sáng tạo thành dự án khởi nghiệp thực tế.</p>
         </div>
-        <div class="p-6 flex items-start gap-4">
-          <div class="w-12 h-12 rounded-xl bg-[#F3FFF6] flex items-center justify-center flex-shrink-0">
-            <Users class="w-6 h-6 text-green-600" />
-          </div>
-          <div>
-            <h3 class="text-[15px] font-semibold text-[#0B1F4B] mb-1">Kết nối chuyên gia</h3>
-            <p class="text-[13px] text-[#5B6B8A] leading-relaxed">Gặp gỡ cố vấn, giảng viên, chuyên gia trong và ngoài trường.</p>
-          </div>
+        <div class="p-6">
+          <h3 class="text-[15px] font-semibold text-[#0B1F4B] mb-1">Kết nối chuyên gia</h3>
+          <p class="text-[13px] text-[#5B6B8A] leading-relaxed">Gặp gỡ cố vấn, giảng viên và chuyên gia trong và ngoài trường.</p>
         </div>
-        <div class="p-6 flex items-start gap-4">
-          <div class="w-12 h-12 rounded-xl bg-[#F6F3FF] flex items-center justify-center flex-shrink-0">
-            <ListChecks class="w-6 h-6 text-purple-600" />
-          </div>
-          <div>
-            <h3 class="text-[15px] font-semibold text-[#0B1F4B] mb-1">Đánh giá minh bạch</h3>
-            <p class="text-[13px] text-[#5B6B8A] leading-relaxed">Dựa trên tiêu chí rõ ràng, khách quan và công bằng.</p>
-          </div>
+        <div class="p-6">
+          <h3 class="text-[15px] font-semibold text-[#0B1F4B] mb-1">Đánh giá minh bạch</h3>
+          <p class="text-[13px] text-[#5B6B8A] leading-relaxed">Chấm điểm theo tiêu chí rõ ràng, khách quan và công bằng.</p>
         </div>
-        <div class="p-6 flex items-start gap-4">
-          <div class="w-12 h-12 rounded-xl bg-[#FFF7ED] flex items-center justify-center flex-shrink-0">
-            <ShieldCheck class="w-6 h-6 text-orange-600" />
-          </div>
-          <div>
-            <h3 class="text-[15px] font-semibold text-[#0B1F4B] mb-1">Hành trình bền vững</h3>
-            <p class="text-[13px] text-[#5B6B8A] leading-relaxed">Đồng hành cùng sinh viên trên con đường khởi nghiệp.</p>
-          </div>
+        <div class="p-6">
+          <h3 class="text-[15px] font-semibold text-[#0B1F4B] mb-1">Hành trình bền vững</h3>
+          <p class="text-[13px] text-[#5B6B8A] leading-relaxed">Đồng hành cùng sinh viên trên con đường khởi nghiệp bền vững.</p>
         </div>
       </div>
     </div>
@@ -116,7 +96,6 @@
               </p>
               <router-link to="/about" class="inline-flex items-center gap-2 px-6 py-2.5 bg-white text-[#1E56D9] border border-[#C7D7F5] rounded-full hover:bg-[#F8FBFF] font-medium transition-colors active:scale-95">
                 Tìm hiểu thêm
-                <ArrowRight class="w-4 h-4" />
               </router-link>
             </div>
             <!-- Ảnh minh họa xóa phông bên phải -->
@@ -131,15 +110,9 @@
         <!-- Col 2: Tin tức & Thông báo -->
         <div class="lg:col-span-4">
           <div class="flex items-center justify-between mb-4">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-lg bg-[#F1F7FF] flex items-center justify-center">
-                <Newspaper class="w-5 h-5 text-[#1E56D9]" />
-              </div>
-              <h2 class="text-lg sm:text-xl font-bold text-[#0B1F4B]">Tin tức &amp; Thông báo</h2>
-            </div>
-            <router-link to="/news" class="hidden sm:inline-flex whitespace-nowrap items-center gap-1 text-xs sm:text-xs font-medium text-[#1E56D9] hover:underline">
+            <h2 class="text-lg sm:text-xl font-bold text-[#0B1F4B]">Tin tức &amp; Thông báo</h2>
+            <router-link to="/news" class="hidden sm:inline-flex whitespace-nowrap text-xs sm:text-xs font-medium text-[#1E56D9] hover:underline">
               Xem tất cả
-              <ArrowRight class="w-3 h-3" />
             </router-link>
           </div>
           <div class="w-14 h-[3px] bg-[#1E56D9] mb-4"></div>
@@ -148,9 +121,6 @@
               <!-- Thumbnail ảnh bài viết bên trái -->
               <div class="w-20 h-14 rounded-lg bg-[#F1F7FF] overflow-hidden flex-shrink-0">
                 <img v-if="resolveMediaUrl(item.thumbnailUrl || item.thumbnail || item.image)" :src="resolveMediaUrl(item.thumbnailUrl || item.thumbnail || item.image)" :alt="item.title" class="w-full h-full object-cover" />
-                <div v-else class="w-full h-full flex items-center justify-center">
-                  <Newspaper class="w-6 h-6 text-[#9BB4E8]" />
-                </div>
               </div>
               <!-- Nội dung bên phải thumbnail -->
               <div class="flex-1 flex flex-col justify-center">
@@ -158,8 +128,7 @@
                   <span class="inline-flex px-2 py-0.5 rounded bg-[#EFF6FF] text-[#1E56D9] text-[10px] font-medium">
                     {{ item.category || 'Thông báo' }}
                   </span>
-                  <span class="text-[10px] text-[#6B7280] flex items-center gap-1">
-                    <Calendar class="w-3 h-3" />
+                  <span class="text-[10px] text-[#6B7280]">
                     {{ formatDate(item.publishedAt || item.createdAt) }}
                   </span>
                 </div>
@@ -169,7 +138,6 @@
 
             <!-- Empty / loading state -->
             <div v-if="!newsLoading && newsList.length === 0" class="flex flex-col items-center justify-center py-8 rounded-xl border border-dashed border-[#E4ECF7] bg-white text-center">
-              <Newspaper class="w-8 h-8 text-[#9BB4E8] mb-2" />
               <p class="text-xs text-[#6B7280]">
                 {{ newsLoadError ? 'Hiện chưa thể tải tin tức.' : 'Chưa có tin tức nào được đăng.' }}
               </p>
@@ -186,7 +154,6 @@
 
 <script setup>
 import { ref, onMounted } from 'vue';
-import { Lightbulb, Users, ListChecks, ShieldCheck, Rocket, ArrowRight, PlayCircle, Newspaper, Calendar } from 'lucide-vue-next';
 import { newsService } from '@/services/newsService';
 import { resolveMediaUrl } from '@/utils/media';
 
