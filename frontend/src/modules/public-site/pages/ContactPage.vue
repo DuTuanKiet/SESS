@@ -1,14 +1,14 @@
 ﻿<template>
-  <section class="relative w-full overflow-hidden">
+  <section class="bg-[var(--sess-bg-page)] min-h-screen">
     <PublicPageHeader
       kicker="LIÊN HỆ BAN TỔ CHỨC"
       title="Góp ý, hỏi đáp và hỗ trợ kỹ thuật"
       description="Ban Tổ Chức SESS-CTUT tiếp nhận phản hồi qua biểu mẫu dưới đây và qua email sess@ctuet.edu.vn. Thời gian phản hồi: 1–2 ngày làm việc."
     />
 
-    <!-- Main Content: asymmetric 5/7 two-column layout -->
-    <main class="sess-container py-12 lg:py-16">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
+    <!-- Main Content: 5/7 two-column layout -->
+    <main class="sess-container py-10 md:py-12">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-6">
         <!-- Left Column: Contact Info Card on signature navy -->
         <aside class="lg:col-span-5">
           <div class="bg-[var(--sess-navy-900)] rounded-2xl border border-white/10 overflow-hidden shadow-[0_20px_40px_-12px_rgba(11,31,75,0.45)]">
@@ -51,10 +51,10 @@
           </div>
         </aside>
 
-        <!-- Right Column: Minimal Contact Form -->
+        <!-- Right Column: Contact Form -->
         <article class="lg:col-span-7">
-          <div class="bg-[var(--sess-surface)] rounded-2xl border border-[var(--sess-border)] shadow-sm overflow-hidden">
-            <div class="p-6 sm:p-8 divide-y divide-[var(--sess-border)]">
+          <div class="sess-card p-6 md:p-8">
+            <div class="divide-y divide-[var(--sess-border)]">
               <header>
                 <h2 class="text-lg font-bold text-[var(--sess-navy-900)] mb-2">Gửi phản hồi cho Ban Tổ Chức</h2>
                 <p class="text-sm text-[var(--sess-ink-muted)]">Các trường đánh dấu <span class="text-rose-600">*</span> là bắt buộc.</p>
@@ -111,26 +111,26 @@
         </article>
       </div>
 
-      <!-- Google Maps Embed: full-width in container -->
-      <section class="mt-14 lg:mt-20" aria-labelledby="map-title">
-        <div class="flex items-center justify-between gap-4 mb-4">
-          <div>
-            <h3 id="map-title" class="text-lg font-bold text-[var(--sess-navy-900)]">Vị trí Ban Tổ Chức SESS-CTUT</h3>
-            <p class="text-sm text-[var(--sess-ink-muted)] mt-0.5">Trường Đại học Kỹ thuật - Công nghệ Cần Thơ, 256 Nguyễn Văn Cừ, Ninh Kiều, Cần Thơ</p>
+      <!-- Google Maps Embed -->
+      <section class="mt-10 lg:mt-14" aria-labelledby="map-title">
+        <div class="sess-card overflow-hidden">
+          <div class="px-6 py-4 border-b border-[var(--sess-border)] bg-slate-50 flex items-center justify-between gap-4">
+            <div>
+              <h3 id="map-title" class="text-base font-bold text-[var(--sess-navy-900)]">Vị trí Ban Tổ Chức SESS-CTUT</h3>
+              <p class="text-xs text-[var(--sess-ink-muted)] mt-0.5">Trường Đại học Kỹ thuật - Công nghệ Cần Thơ, 256 Nguyễn Văn Cừ, Ninh Kiều, Cần Thơ</p>
+            </div>
+            <a
+              href="https://maps.google.com/maps?q=Tr%C6%B0%E1%BB%9Dng+%C4%90%E1%BA%A1i+h%E1%BB%8Dc+K%E1%BB%B9+thu%E1%BA%ADt+-+C%C3%B4ng+ngh%E1%BB%87+C%E1%BA%A7n+Th%C6%A1,+256+Nguy%E1%BB%85n+V%C4%83n+C%E1%BB%AB,+Ninh+Ki%E1%BB%81u,+C%E1%BA%A7n+Th%C6%A1&t=&z=16&ie=UTF8&iwloc=&output=embed"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-sm text-[var(--sess-navy-900)] font-medium hover:underline underline-offset-4"
+            >
+              Mở trên Google Maps →
+            </a>
           </div>
-          <a
-            href="https://maps.google.com/maps?q=Tr%C6%B0%E1%BB%9Dng+%C4%90%E1%BA%A1i+h%E1%BB%8Dc+K%E1%BB%B9+thu%E1%BA%ADt+-+C%C3%B4ng+ngh%E1%BB%87+C%E1%BA%A7n+Th%C6%A1,+256+Nguy%E1%BB%85n+V%C4%83n+C%E1%BB%AB,+Ninh+Ki%E1%BB%81u,+C%E1%BA%A7n+Th%C6%A1&t=&z=16&ie=UTF8&iwloc=&output=embed"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="text-sm font-medium text-[var(--sess-gold-500)] hover:underline whitespace-nowrap"
-          >
-            Mở trên Google Maps
-          </a>
-        </div>
-        <div class="rounded-2xl overflow-hidden border border-[var(--sess-border)] shadow-sm">
           <iframe
             title="Bản đồ vị trí Trường Đại học Kỹ thuật - Công nghệ Cần Thơ"
-            src="https://maps.google.com/maps?q=Tr%C6%B0%E1%BB%9Dng+%C4%91%E1%BA%A1i+h%E1%BB%8Dc+K%E1%BB%B9+thu%E1%BA%ADt+-+C%C3%B4ng+ngh%E1%BB%87+C%E1%BA%A7n+Th%C6%A1,+256+Nguy%E1%BB%85n+V%C4%83n+C%E1%BB%AB,+Ninh+Ki%E1%BB%81u,+C%E1%BA%A7n+Th%C6%A1&t=&z=16&ie=UTF8&iwloc=&output=embed"
+            src="https://maps.google.com/maps?q=Tr%C6%B0%E1%BB%9Dng+%C4%90%E1%BA%A1i+h%E1%BB%8Dc+K%E1%BB%B9+thu%E1%BA%ADt+-+C%C3%B4ng+ngh%E1%BB%87+C%E1%BA%A7n+Th%C6%A1,+256+Nguy%E1%BB%85n+V%C4%83n+C%E1%BB%AB,+Ninh+Ki%E1%BB%81u,+C%E1%BA%A7n+Th%C6%A1&t=&z=16&ie=UTF8&iwloc=&output=embed"
             loading="lazy"
             referrerpolicy="no-referrer-when-downgrade"
             class="w-full h-[380px] md:h-[440px] border-0"

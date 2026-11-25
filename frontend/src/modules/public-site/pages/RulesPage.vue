@@ -1,53 +1,64 @@
 ﻿<template>
-  <section class="relative w-full overflow-hidden">
+  <section class="bg-[var(--sess-bg-page)] min-h-screen">
     <PublicPageHeader
       kicker="THỂ LỆ CUỘC THI"
       title="Thể lệ cuộc thi Khởi nghiệp Sinh viên"
       description="Quy trình và quy định tham gia cuộc thi, triển khai trên Hệ thống Hỗ trợ Sinh viên Khởi nghiệp (SESS) của Trường Đại học Kỹ thuật - Công nghệ Cần Thơ (CTUT)."
-    />
+    >
+      <template #meta>
+        <div class="flex items-center gap-2 text-xs text-slate-400">Văn bản áp dụng: Quy chế SESS-CTUT · Hiệu lực năm học 2026</div>
+      </template>
+    </PublicPageHeader>
 
-    <main class="sess-container py-12 lg:py-16">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
+    <main class="sess-container py-10 md:py-12">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
         <!-- Cột trái: Mục lục số (sticky trên Desktop) -->
-        <aside class="lg:col-span-3 space-y-6">
-          <div class="lg:sticky lg:top-20">
-            <h3 class="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--sess-ink-muted)] mb-4">Mục lục</h3>
-            <nav class="space-y-1.5">
+        <aside class="lg:col-span-2 lg:w-72 shrink-0">
+          <div class="sess-card p-4 sticky top-24 z-10">
+            <h3 class="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--sess-ink-muted)] mb-3">Mục lục</h3>
+            <nav class="space-y-1">
               <a
                 v-for="(item, idx) in toc"
                 :key="item.id"
                 :href="item.href"
-                class="block px-3 py-2.5 rounded-lg text-sm text-[var(--sess-ink-muted)] hover:bg-[var(--sess-surface-muted)] hover:text-[var(--sess-navy-900)] border border-transparent hover:border-[var(--sess-border)] transition-colors"
+                :class="tocClasses(idx)"
                 @click="scrollTo(item.id)"
               >
-                <span class="inline-block w-8 mr-2.5 text-[11px] font-mono font-bold text-[var(--sess-navy-900)]">{{ pad(idx + 1) }}</span>
-                {{ item.label }}
+                <span class="w-5 shrink-0 font-mono text-xs text-slate-400 mt-0.5 leading-none">{{ pad(idx + 1) }}</span>
+                <span class="leading-[1.5] min-w-0">{{ item.label }}</span>
               </a>
             </nav>
           </div>
         </aside>
 
         <!-- Cột phải: Các Điều khoản -->
-        <div class="lg:col-span-9 space-y-8">
+        <div class="lg:col-span-10 space-y-6">
           <article
             v-for="(article, idx) in articles"
             :key="article.id"
             :id="article.id"
-            class="scroll-section relative rounded-xl border border-[var(--sess-border)] bg-[var(--sess-surface)] p-8 sm:p-10 shadow-sm"
+            class="sess-card p-6 md:p-8 scroll-section"
           >
-            <div class="absolute -left-10 top-8 lg:-left-14 hidden lg:block">
-              <span class="text-[11px] font-mono font-bold text-[var(--sess-border)]">{{ pad(idx + 1) }}</span>
+            <div class="border-b border-slate-100 pb-3.5 mb-4">
+              <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--sess-gold-500)] mb-1">ĐIỀU {{ pad(idx + 1) }}</p>
+              <h2 class="text-lg font-bold text-[var(--sess-navy-900)] tracking-tight">{{ article.label }}</h2>
             </div>
-            <div class="flex items-start gap-3 mb-4">
-              <span class="flex-shrink-0 w-10 h-10 rounded border border-[var(--sess-border)] bg-[var(--sess-surface-muted)] flex items-center justify-center text-[11px] font-extrabold text-[var(--sess-navy-900)]">{{ pad(idx + 1) }}</span>
-              <div>
-                <h2 class="text-lg font-bold text-[var(--sess-navy-900)] tracking-tight">{{ article.title }}</h2>
+            <div class="space-y-2.5 text-[14.5px] leading-relaxed text-slate-700">
+              <div
+                v-for="(para, pIdx) in article.body"
+                :key="pIdx"
+                class="flex items-start gap-2.5"
+              >
+                <span class="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0 mt-0.5"></span>
+                <p v-html="para" class="text-[14.5px] leading-relaxed text-slate-700 min-w-0" />
               </div>
+              <p
+                v-if="article.note"
+                class="mt-2 pt-2 border-t border-slate-200/60 text-sm text-[var(--sess-ink-muted)] leading-relaxed"
+              >
+                {{ article.note }}
+              </p>
             </div>
-            <div class="space-y-4 text-[var(--sess-ink-muted)] leading-relaxed text-sm sm:text-base">
-              <p v-for="(para, pIdx) in article.body" :key="pIdx" v-html="para" class="text-[var(--sess-ink-muted)] leading-relaxed"></p>
-            </div>
-            <p v-if="article.note" class="mt-4 pt-4 border-t border-[var(--sess-border)] text-sm text-[var(--sess-ink-muted)] leading-relaxed">{{ article.note }}</p>
           </article>
         </div>
       </div>
@@ -73,27 +84,27 @@ const toc = [
 const articles = [
   {
     id: 'd1',
-    title: 'Điều 1. Đối tượng và điều kiện tham gia',
+    label: 'Đối tượng và điều kiện tham gia',
     body: [
       'Sinh viên đang học tại Trường Đại học Kỹ thuật - Công nghệ Cần Thơ (CTUT), mọi khoa, ngành và trình độ.',
       'Tham gia dạng cá nhân hoặc thành nhóm theo quy định tại Điều 2 của Thể lệ này.',
-      'Mỗi sinh viên chỉ được đăng ký một (01) dự án trong một kỳ thi.',
+      'Mỗi sinh viên chỉ được đăng ký một dự án trong một kỳ thi.',
       'Dự án phải là ý tưởng mới, chưa từng được giải thưởng tại cuộc thi tương tự của CTUT.',
     ],
   },
   {
     id: 'd2',
-    title: 'Điều 2. Quy định thành lập nhóm và Cố vấn',
+    label: 'Quy định thành lập nhóm và Cố vấn',
     body: [
-      'Mỗi nhóm gồm từ 02 đến 05 thành viên, có xác định 01 Trưởng nhóm làm người đại diện.',
-      'Mỗi nhóm bắt buộc có ít nhất 01 Cố vấn là giảng viên hoặc nhân viên CTUT hướng dẫn toàn quá trình dự thi.',
+      'Mỗi nhóm gồm từ 2 đến 5 thành viên, có xác định 1 Trưởng nhóm làm người đại diện.',
+      'Mỗi nhóm bắt buộc có ít nhất 1 Cố vấn là giảng viên hoặc nhân viên CTUT hướng dẫn toàn quá trình dự thi.',
       'Đăng ký nhóm và gửi yêu cầu có Cố vấn được thực hiện trực tiếp trên SESS.',
       'Thay đổi thành viên hoặc Cố vấn trong quá trình thi phải được Ban Tổ Chức phê duyệt trước khi thực hiện.',
     ],
   },
   {
     id: 'd3',
-    title: 'Điều 3. Tiến trình các vòng thi',
+    label: 'Tiến trình các vòng thi',
     body: [
       '<strong>Đăng ký:</strong> nộp ý tưởng/hồ sơ dự án qua SESS trong thời gian đăng ký được công bố.',
       '<strong>Sơ khảo:</strong> Ban Tổ Chức lọc hồ sơ và công bố danh sách dự án được nhận tư vấn.',
@@ -104,42 +115,65 @@ const articles = [
   },
   {
     id: 'd4',
-    title: 'Điều 4. Hồ sơ và minh chứng dự thi',
+    label: 'Hồ sơ và minh chứng dự thi',
     body: [
       'Tất cả hồ sơ, bài nộp và minh chứng (file PDF, ảnh, video, liên kết demo) phải được tải lên SESS trước hạn nộp của từng vòng.',
-      'Hồ sơ thiếu, sai định dạng hoặc nộp chậm hạn có thể bị loại khỏi vòng 평가 tiếp theo.',
+      'Hồ sơ thiếu, sai định dạng hoặc nộp chậm hạn có thể bị loại khỏi vòng đánh giá tiếp theo.',
       'Tác giả cam đoan ý tưởng không vi phạm bản quyền, bản quyền độc quyền hoặc bản quyền liên quan của bên thứ ba.',
     ],
   },
   {
     id: 'd5',
-    title: 'Điều 5. Bản quyền ý tưởng và liêm chính học thuật',
+    label: 'Bản quyền ý tưởng và liêm chính học thuật',
     body: [
       'Sở hữu trí tuệ của dự án vẫn thuộc về nhóm tác giả.',
       'Ban Tổ Chức được quyền công bố, trưng bày và sử dụng nội dung dự án trong phạm vi phi lợi nhuận để phổ biến cuộc thi.',
-      'Các hành vi sao chép, làm giả nghiên cứu sẽ được xử lý theo quy định disciplina của Trường.',
+      'Các hành vi sao chép, làm giả nghiên cứu sẽ được xử lý theo quy định kỷ luật và liêm chính học thuật hiện hành của Nhà trường.',
     ],
   },
   {
     id: 'd6',
-    title: 'Điều 6. Chấm điểm, công bố kết quả và phúc khảo',
+    label: 'Chấm điểm, công bố kết quả và phúc khảo',
     body: [
       'Điểm tổng kết của mỗi dự án tính theo rubric công khai tại trang Tiêu chí đánh giá.',
       'Kết quả từng vòng được công bố trên SESS và trang Cuộc thi.',
-      'Đơn khiếu nại phải nộp trong vòng 03 ngày sau khi công bố kết quả vòng liên quan.',
-      'Ban Tổ Chức xử lý và phản hồi bằng văn bản trong vòng 07 ngày kể từ ngày nhận đơn. Quyết định phúc khảo là quyết định cuối cùng đối với vòng thi đó.',
+      'Đơn khiếu nại phải nộp trong vòng 3 ngày sau khi công bố kết quả vòng liên quan.',
+      'Ban Tổ Chức xử lý và phản hồi bằng văn bản trong vòng 7 ngày kể từ ngày nhận đơn. Quyết định phúc khảo là quyết định cuối cùng đối với vòng thi đó.',
     ],
   },
+];
+
+const activeIdx = ref(null);
+
+const tocClasses = (idx) => [
+  'flex items-start gap-2.5 px-3 py-2 rounded-lg text-[13.5px] leading-snug transition-colors',
+  activeIdx.value === idx
+    ? 'bg-slate-100 text-[var(--sess-navy-900)] font-semibold'
+    : 'text-[var(--sess-ink-muted)] hover:bg-[var(--sess-surface-muted)]',
 ];
 
 const scrollTo = (id) => {
   const el = document.getElementById(id);
   if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
+
+onMounted(() => {
+  const observer = new IntersectionObserver(
+    (entries) => {
+      const visible = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((a, b) => b.boundingClientRect.top - a.boundingClientRect.top);
+      activeIdx.value = visible.length ? toc.findIndex((item) => item.id === visible[0].target.id) : null;
+    },
+    { rootMargin: '-20% 0% -70% 0%', threshold: 0 },
+  );
+  articles.forEach((article) => observer.observe(document.getElementById(article.id)));
+  return () => observer.disconnect();
+});
 </script>
 
 <style scoped>
 .scroll-section {
-  scroll-margin-top: 160px;
+  scroll-margin-top: 100px;
 }
 </style>
