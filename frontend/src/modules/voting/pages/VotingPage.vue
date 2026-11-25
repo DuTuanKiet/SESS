@@ -45,7 +45,7 @@ function syncModalFromQuery() {
     selectedProjectId.value = null;
     return;
   }
-  const queryId = route.query?.id || route.query?.code;
+  const queryId = route.query?.projectId || route.query?.id || route.query?.code;
   if (!queryId) {
     selectedProjectId.value = null;
     return;
@@ -70,6 +70,7 @@ async function loadCampaignData() {
     campaign.value = detailRes?.data ?? null;
     votedProjectIds.value = votedRes?.data?.votedProjectIds ?? [];
     leaderboard.value = leaderboardRes?.data ?? [];
+    syncModalFromQuery();
   } catch (error) {
     toastStore.add({
       type: 'error',
@@ -95,6 +96,13 @@ watch(
 
 watch(
   () => route.query?.id,
+  () => {
+    syncModalFromQuery();
+  }
+);
+
+watch(
+  () => route.query?.projectId,
   () => {
     syncModalFromQuery();
   }

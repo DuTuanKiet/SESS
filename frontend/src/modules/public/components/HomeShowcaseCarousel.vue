@@ -11,9 +11,7 @@
           <div
             class="relative"
             style="
-              background: linear-gradient(180deg, #FAF8F3 0%, #FDFCF9 50%, #F4F7FB 100%);
-              border-top: 1px solid rgba(148,163,184,0.6);
-              border-bottom: 1px solid rgba(148,163,184,0.6);
+              background: linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 50%, #FFFFFF 100%);
             "
           >
             <!-- Subtle Champagne Light Streak (center horizontal) -->
@@ -257,9 +255,7 @@
           <div
             class="relative"
             style="
-              background: linear-gradient(to bottom right, #F8FAFC, #ffffff, #F2F6FB);
-              border-top: 1px solid rgba(148,163,184,0.6);
-              border-bottom: 1px solid rgba(148,163,184,0.6);
+              background: linear-gradient(180deg, #FFFFFF 0%, #F5F8FD 50%, #FFFFFF 100%);
             "
           >
             <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
@@ -435,7 +431,7 @@
       </div>
 
       <!-- Carousel Controls (separate bar below slides) -->
-      <div class="bg-white border-b border-slate-200/80 py-3.5">
+      <div class="bg-white py-3.5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="flex items-center justify-center gap-4">
             <button

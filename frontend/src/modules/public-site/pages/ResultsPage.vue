@@ -96,7 +96,7 @@
 
             <!-- Giải Nhất: thẻ flagship sáng sang trọng, không nền đen -->
             <div v-if="featuredWinner" class="mb-8 lg:mb-10">
-              <div class="rounded-2xl bg-gradient-to-br from-white via-[#FFFDF7] to-[#F7F1E3] border border-[#E5D3A8] border-t-[4px] border-t-[#C69B3C] shadow-[0_14px_34px_-16px_rgba(15,23,42,0.14)] p-6 md:p-8">
+              <div :id="`winner-${featuredWinner.projectId || featuredWinner._id || featuredWinner.id}`" class="rounded-2xl bg-gradient-to-br from-white via-[#FFFDF7] to-[#F7F1E3] border border-[#E5D3A8] border-t-[4px] border-t-[#C69B3C] shadow-[0_14px_34px_-16px_rgba(15,23,42,0.14)] p-6 md:p-8">
                 <div class="flex items-start gap-4 sm:gap-6 mb-5">
                   <span class="bg-[#0F2342] text-white text-[11px] font-bold tracking-[0.12em] px-3 py-1 rounded-full">GIẢI NHẤT · HẠNG 01</span>
                   <div class="flex-1 min-w-0">
@@ -125,10 +125,12 @@
 
             <!-- Giải Nhì & Giải Ba: lưới 2 cột -->
             <div v-if="otherWinners.length" class="grid grid-cols-1 md:grid-cols-2 gap-5 mt-5">
-              <div
+<div
                 v-for="(w, idx) in otherWinners"
-                :key="w.projectId"
+                :key="w.id"
+                :id="`winner-${w.projectId || w._id || w.id}`"
                 class="sess-card sess-card-hover p-6"
+
                 :class="
                   idx === 0 ? 'border-t-[3px] border-t-slate-400' : 'border-t-[3px] border-t-amber-700/60'
                 "
@@ -210,7 +212,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue';
+import { ref, computed, onMounted, watch, nextTick } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import PublicPageHeader from '@/components/common/PublicPageHeader.vue';
 import httpClient from '@/services/http/httpClient';
@@ -280,6 +282,17 @@ const fetchResults = async (competitionId) => {
     loadError.value = true;
   } finally {
     loading.value = false;
+    const pid = route.query.projectId;
+    if (pid) {
+      nextTick(() => {
+        const el = document.getElementById(`winner-${pid}`);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el.classList.add('ring-2', 'ring-[#C69B3C]');
+          setTimeout(() => el.classList.remove('ring-2', 'ring-[#C69B3C]'), 2500);
+        }
+      });
+    }
   }
 };
 
