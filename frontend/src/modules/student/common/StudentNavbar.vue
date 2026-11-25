@@ -129,8 +129,8 @@
             Hỗ trợ
           </router-link>
 
-          <router-link to="/resources" class="nav-link" active-class="is-active">
-            Tài nguyên
+          <router-link to="/rules" class="nav-link" active-class="is-active">
+            Thể lệ cuộc thi
           </router-link>
         </nav>
 
@@ -294,8 +294,8 @@
                 <router-link to="/support" class="m-link" active-class="m-link-active" @click="closeAll">
                   Hỗ trợ
                 </router-link>
-                <router-link to="/resources" class="m-link" active-class="m-link-active" @click="closeAll">
-                  Tài nguyên
+                <router-link to="/rules" class="m-link" active-class="m-link-active" @click="closeAll">
+                  Thể lệ cuộc thi
                 </router-link>
               </div>
 

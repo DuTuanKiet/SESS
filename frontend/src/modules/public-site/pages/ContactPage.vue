@@ -155,6 +155,7 @@
 
 <script setup>
 import { ref } from 'vue';
+import httpClient from '@/services/http/httpClient';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -181,14 +182,26 @@ async function handleSubmit() {
   if (!validate()) return;
   status.value = 'submitting';
   errorMessage.value = '';
+  errors.value = {};
   try {
-    // TODO: Replace with actual API endpoint when available
-    await new Promise((r) => setTimeout(r, 800));
-    status.value = 'sent';
-    form.value = { fullName: '', email: '', subject: '', message: '' };
-  } catch {
+    const res = await httpClient.post('/public/contact', form.value);
+    if (res.status === 201 || (res.data && res.data.success)) {
+      status.value = 'sent';
+      form.value = { fullName: '', email: '', subject: '', message: '' };
+    } else {
+      throw new Error(res.data?.message || 'Gửi không thành công.');
+    }
+  } catch (e) {
     status.value = 'error';
-    errorMessage.value = 'Gửi không thành công, vui lòng thử lại sau.';
+    const backendErrors = e.response?.data?.errors;
+    if (Array.isArray(backendErrors)) {
+      const next = {};
+      backendErrors.forEach((err) => { if (err.field) next[err.field] = err.message; });
+      errors.value = next;
+      errorMessage.value = e.response?.data?.message || 'Vui lòng kiểm tra lại thông tin nhập.';
+    } else {
+      errorMessage.value = e.response?.data?.message || e.message || 'Gửi không thành công, vui lòng thử lại sau.';
+    }
   }
 }
 </script>

@@ -47,6 +47,7 @@ watch(() => route.params.id, () => { bannerFailed.value = false; });
 
 const isOpen = computed(() => ['open', 'ongoing'].includes(String(competition.value?.status || '').toLowerCase()));
 const hasVoting = computed(() => !!competition.value?.votingOpenAt);
+const isCompleted = computed(() => ['completed', 'ended'].includes(String(competition.value?.status || '').toLowerCase()));
 
 const extract = (data) => data?.data ?? data ?? null;
 
@@ -158,6 +159,9 @@ onMounted(() => fetchDetail(route.params.id));
               </button>
               <router-link v-if="hasVoting" to="/voting" class="inline-flex items-center justify-center gap-2 rounded-xl border border-[#0B1F4B] bg-white px-5 py-2.5 text-sm font-semibold text-[#0B1F4B] transition hover:bg-[#0B1F4B] hover:text-white active:scale-95">
                 Xem bình chọn
+              </router-link>
+              <router-link v-if="isCompleted" :to="{ path: '/results', query: { competitionId: competition.value.id } }" class="inline-flex items-center justify-center gap-2 rounded-xl border border-[#0B1F4B] bg-white px-5 py-2.5 text-sm font-semibold text-[#0B1F4B] transition hover:bg-[#0B1F4B] hover:text-white active:scale-95">
+                Xem kết quả & Vinh danh
               </router-link>
             </div>
           </div>

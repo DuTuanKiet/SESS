@@ -19,7 +19,6 @@ import NewsListPage from '@/modules/public-site/pages/NewsListPage.vue';
 import NewsDetailPage from '@/modules/public-site/pages/NewsDetailPage.vue';
 import ContactPage from '@/modules/public-site/pages/ContactPage.vue';
 import SupportPage from '@/modules/public-site/pages/SupportPage.vue';
-import ResourcesPage from '@/modules/public-site/pages/ResourcesPage.vue';
 import NotFoundPage from '@/modules/public-site/pages/NotFoundPage.vue';
 
 import LoginView from '@/modules/auth/pages/LoginView.vue';
@@ -84,7 +83,8 @@ const routes = [
       { path: 'news/:id', name: 'news-detail', component: NewsDetailPage },
       { path: 'contact', name: 'contact', component: ContactPage },
       { path: 'support', name: 'support', component: SupportPage },
-      { path: 'resources', name: 'resources', component: ResourcesPage },
+      { path: 'resources', redirect: '/rules' },
+      { path: 'results', name: 'public-results', component: () => import('@/modules/public-site/pages/ResultsPage.vue'), meta: { title: 'Kết quả & Vinh danh | SESS CTUT' } },
       { path: 'competitions/:id', name: 'competition-detail', component: CompetitionDetailPage },
       {
         path: 'competitions/:id/submit',
@@ -258,7 +258,7 @@ router.beforeEach((to, from) => {
     'news-detail': 'Tin tức | Cổng thông tin SESS - CTUT',
     contact: 'Liên hệ | Cổng thông tin SESS - CTUT',
     support: 'Hỗ trợ | Cổng thông tin SESS - CTUT',
-    resources: 'Tài nguyên | Cổng thông tin SESS - CTUT',
+    'public-results': 'Kết quả & Vinh danh | Cổng thông tin SESS - CTUT',
     login: 'Đăng nhập | Cổng thông tin SESS - CTUT',
     'admin-login': 'Đăng nhập Quản trị | Cổng thông tin SESS - CTUT',
     'student-dashboard': 'Trang chủ Sinh viên | SESS - CTUT',

@@ -1,13 +1,13 @@
-﻿const express = require('express');
+const express = require('express');
 const mongoose = require('mongoose');
 
-// --- Routes của nhánh FR05-FR08 (mentor, rubric, milestone, admin duyệt dự án) ---
+// --- Routes c?a nh�nh FR05-FR08 (mentor, rubric, milestone, admin duy?t d? �n) ---
 const mentorRoutes = require('./mentorRoutes');
 const rubricRoutes = require('./rubricRoutes');
 const milestoneRoutes = require('./milestoneRoutes');
 const feedbackRoutes = require('./feedbackRoutes');
 
-// --- Routes của nhánh FR01-FR04 (auth, user, admin, project FR03/FR04) ---
+// --- Routes c?a nh�nh FR01-FR04 (auth, user, admin, project FR03/FR04) ---
 const authRoutes = require('./authRoutes');
 const userRoutes = require('./userRoutes');
 const adminRoutes = require('./adminRoutes');
@@ -23,9 +23,8 @@ const newsRoutes = require('./newsRoutes');
 const competitionRoutes = require('./competitionRoutes');
 const notificationRoutes = require('./notificationRoutes');
 const appealRoutes = require('./appealRoutes');
-const catalogRoutes = require('./catalogRoutes');
 
-// --- Routes vòng đời nâng cao (Enterprise Edition) ---
+// --- Routes v�ng d?i n�ng cao (Enterprise Edition) ---
 const projectCancellationRoutes = require('./projectCancellationRoutes');
 const projectHierarchyRoutes = require('./projectHierarchyRoutes');
 const evaluationRoutes = require('./evaluationRoutes');
@@ -34,16 +33,16 @@ const queueService = require('../services/queueService');
 
 const router = express.Router();
 
-/** Health check của API v1 (liveness) */
+/** Health check c?a API v1 (liveness) */
 router.get('/health', (_req, res) => {
   res.status(200).json({
     success: true,
-    message: 'SESS API v1 đang hoạt động bình thường',
+    message: 'SESS API v1 dang ho?t d?ng b�nh thu?ng',
     data: { uptime: process.uptime(), timestamp: new Date().toISOString() },
   });
 });
 
-/** Readiness check - kiểm tra MongoDB + trạng thái hạ tầng queue/Redis */
+/** Readiness check - ki?m tra MongoDB + tr?ng th�i h? t?ng queue/Redis */
 router.get('/ready', async (_req, res) => {
   const dbState = mongoose.connection.readyState;
   const queueStatus = await queueService.getQueueStatus();
@@ -51,7 +50,7 @@ router.get('/ready', async (_req, res) => {
   if (dbState === 1) {
     res.status(200).json({
       success: true,
-      message: 'Sẵn sàng phục vụ request',
+      message: 'S?n s�ng ph?c v? request',
       data: {
         mongodb: 'connected',
         uptime: process.uptime(),
@@ -62,7 +61,7 @@ router.get('/ready', async (_req, res) => {
   } else {
     res.status(503).json({
       success: false,
-      message: 'Chưa sẵn sàng - MongoDB chưa kết nối',
+      message: 'Chua s?n s�ng - MongoDB chua k?t n?i',
       code: 'SERVICE_UNAVAILABLE',
       data: {
         mongodb: ['disconnected', 'connecting', 'disconnecting'][dbState] || 'unknown',
@@ -74,7 +73,7 @@ router.get('/ready', async (_req, res) => {
 });
 
 // ---------------------------------------------------------------------------
-// Nhánh FR05-FR08: mount ở root để giữ nguyên URL gốc của nhánh
+// Nh�nh FR05-FR08: mount ? root d? gi? nguy�n URL g?c c?a nh�nh
 // (GET /mentors, /mentor-assignments..., /evaluation-rubrics..., /projects/:projectId/milestones...)
 // ---------------------------------------------------------------------------
 router.use('/', mentorRoutes);
@@ -83,7 +82,7 @@ router.use('/projects/:projectId/milestones', milestoneRoutes);
 router.use('/projects/:projectId/feedbacks', feedbackRoutes);
 
 // ---------------------------------------------------------------------------
-// Nhánh FR01-FR04
+// Nh�nh FR01-FR04
 // ---------------------------------------------------------------------------
 router.use('/auth', authRoutes);
 router.use('/users', userRoutes);
@@ -91,20 +90,23 @@ router.use('/admin/evaluations', adminEvaluationRoutes);
 router.use('/admin', adminRoutes);
 router.use('/admin/judge-whitelist', judgeWhitelistRoutes);
 router.use('/admin/student-whitelist', studentWhitelistRoutes);
+const catalogRoutes = require('./catalogRoutes');
+const publicRoutes = require('./publicRoutes');
 router.use('/admin/catalogs', catalogRoutes);
 router.use('/cloud-upload', cloudUploadRoutes);
 router.use('/score-overrides', scoreOverrideRoutes);
 router.use('/emergency-judge-reassignments', emergencyJudgeReassignmentRoutes);
 router.use('/public/votes', votingRoutes);
+router.use('/public', publicRoutes);
 router.use('/news', newsRoutes);
 router.use('/competitions', competitionRoutes);
 router.use('/notifications', notificationRoutes);
 router.use('/', appealRoutes);
 
 // ---------------------------------------------------------------------------
-// /projects: mount CẢ bộ route (không trùng path nên không che nhau)
-// Vòng đời nâng cao PHẢI được mount TRƯỚC projectRoutes vì có path tĩnh
-// (/cancellation-requests) - nếu mount sau sẽ bị route GET /:id bắt mất.
+// /projects: mount C? b? route (kh�ng tr�ng path n�n kh�ng che nhau)
+// V�ng d?i n�ng cao PH?I du?c mount TRU?C projectRoutes v� c� path tinh
+// (/cancellation-requests) - n?u mount sau s? b? route GET /:id b?t m?t.
 // ---------------------------------------------------------------------------
 router.use('/projects', projectCancellationRoutes);
 router.use('/projects', projectHierarchyRoutes);

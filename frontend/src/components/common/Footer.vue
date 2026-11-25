@@ -39,6 +39,7 @@
           <ul class="space-y-2 text-white/80 text-xs">
             <li><router-link to="/" class="hover:text-white transition-colors">Trang chủ</router-link></li>
             <li><router-link to="/competitions" class="hover:text-white transition-colors">Cuộc thi</router-link></li>
+            <li><router-link to="/results" class="hover:text-white transition-colors">Kết quả & Vinh danh</router-link></li>
             <li><router-link to="/news" class="hover:text-white transition-colors">Tin tức & Sự kiện</router-link></li>
             <li><router-link to="/voting" class="hover:text-white transition-colors">Bình chọn công khai</router-link></li>
             <li><router-link to="/about" class="hover:text-white transition-colors">Về SESS</router-link></li>

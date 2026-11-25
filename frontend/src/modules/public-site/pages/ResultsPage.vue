@@ -1,0 +1,286 @@
+<template>
+  <section class="relative w-full overflow-hidden">
+    <!-- Editorial Header: signature navy (đồng bộ About / Criteria / Contact) -->
+    <header class="relative bg-[#0B1F4B] pt-16 pb-12 lg:pt-24 lg:pb-16">
+      <div class="absolute inset-0 bg-gradient-to-b from-[#0B1F4B] via-[#0B1F4B] to-[#0F172A]"></div>
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <span class="inline-block text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-300/80 mb-4">KẾT QUẢ &amp; VINH DANH</span>
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-[1.1] tracking-tight text-white max-w-[38ch]">
+          Công bố danh sách dự án đạt giải
+        </h1>
+        <div class="mt-5 w-14 h-[3px] bg-[#1E56D9]"></div>
+        <p class="mt-5 text-sm sm:text-base text-slate-200/70 leading-relaxed max-w-[480px]">
+          Tất cả kết quả dưới đây được công bố chính thức từ hệ thống SESS-CTUT: điểm hội đồng đánh giá và số lượt bình chọn cộng đồng thật từ cơ sở dữ liệu cuộc thi.
+        </p>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+      <!-- Loading -->
+      <div v-if="loading" class="rounded-xl border border-[#E4ECF7] bg-white p-16 text-center">
+        <p class="text-sm text-[#4B5B7A]">Đang tải công bố kết quả từ hệ thống...</p>
+      </div>
+
+      <!-- Lỗi tải -->
+      <div v-else-if="loadError" class="rounded-xl border border-[#E4ECF7] bg-white p-16 text-center">
+        <p class="text-sm text-[#4B5B7A]">Không tải được dữ liệu kết quả. Vui lòng tải lại trang hoặc liên hệ Ban Tổ Chức.</p>
+      </div>
+
+      <!-- Nội dung chính -->
+      <div v-else-if="!loading && !loadError">
+        <!-- Bộ lọc mùa giải / cuộc thi (nếu có nhiều cuộc thi công khai) -->
+        <div v-if="competitions.length > 1" class="mb-10 lg:mb-14 flex items-center gap-4 max-w-md">
+          <span class="shrink-0 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#1E56D9]">Mùa giải</span>
+          <select
+            v-model="selectedCompetitionId"
+            @change="onChangeCompetition"
+            class="flex-1 bg-white border border-[#E4ECF7] rounded-xl px-4 py-2.5 text-sm text-[#0B1F4B] focus:outline-none focus:border-[#1E56D9]"
+          >
+            <option v-for="c in competitions" :key="c.id" :value="c.id">
+              {{ c.name }}{{ c.code ? ' (' + c.code + ')' : '' }}
+            </option>
+          </select>
+        </div>
+
+        <!-- Trường hợp 2: cuộc thi chưa công bố kết quả -->
+        <div v-if="selected && !isResultsPublished" class="mb-10 lg:mb-14 rounded-2xl border border-[#E4ECF7] bg-[#F8FAFC] p-6 sm:p-8 text-center">
+          <h2 class="text-lg sm:text-xl font-bold text-[#0B1F4B] mb-2">Kết quả cuộc thi này chưa được công bố</h2>
+          <p class="text-sm text-[#4B5B7A] max-w-[420px] mx-auto mb-6">
+            Cuộc thi <strong>{{ selected.name }}</strong> chưa có Ban Tổ Chức duyệt và công bố danh sách đạt giải chính thức.
+          </p>
+          <div v-if="announcedDate" class="mb-6">
+            <span class="inline-block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#1E56D9]">Dự kiến công bố</span>
+            <p class="mt-1 text-base font-semibold text-[#0B1F4B]">{{ announcedDate }}</p>
+          </div>
+          <div class="flex flex-col sm:flex-row justify-center gap-3">
+            <router-link to="/voting" class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0B1F4B] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#1E56D9] transition-colors">Tham gia bình chọn</router-link>
+            <router-link to="/competitions" class="inline-flex items-center justify-center gap-2 rounded-xl border border-[#0B1F4B] bg-white px-5 py-2.5 text-sm font-semibold text-[#0B1F4B] hover:bg-[#0B1F4B] hover:text-white transition-colors">Xem cuộc thi</router-link>
+          </div>
+        </div>
+
+        <!-- Không có cuộc thi công khai nào -->
+        <div v-else-if="!selected" class="mb-10 lg:mb-14 rounded-2xl border border-[#E4ECF7] bg-[#F8FAFC] p-6 sm:p-8 text-center">
+          <h2 class="text-lg sm:text-xl font-bold text-[#0B1F4B] mb-2">Chưa có cuộc thi công khai kết quả</h2>
+          <p class="text-sm text-[#4B5B7A] max-w-[420px] mx-auto mb-6">Hệ thống chưa có cuộc thi nào được công khai công bố kết quả trên sàn công cộng.</p>
+          <div class="flex flex-col sm:flex-row justify-center gap-3">
+            <router-link to="/competitions" class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0B1F4B] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#1E56D9] transition-colors">Xem cuộc thi</router-link>
+          </div>
+        </div>
+
+        <!-- Trường hợp 1: đã công bố kết quả -->
+        <div v-else class="space-y-10 lg:space-y-14">
+          <!-- Mùa giải & tổng hợp -->
+          <header class="mb-2">
+            <span class="inline-block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#1E56D9] mb-3">TỔNG QUAN CUỘC THI</span>
+            <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold leading-[1.15] tracking-tight text-[#0B1F4B] max-w-[42ch]">
+              {{ selected.name }}
+            </h2>
+            <div class="mt-4 w-14 h-[3px] bg-[#1E56D9]"></div>
+          </header>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="rounded-lg border border-[#E4ECF7] bg-[#F8FAFC] p-5">
+              <dt class="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">Mùa giải</dt>
+              <dd class="mt-1.5 text-base font-bold text-[#0B1F4B]">{{ selected.name }}</dd>
+            </div>
+            <div class="rounded-lg border border-[#E4ECF7] bg-[#F8FAFC] p-5">
+              <dt class="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">Tổng dự án tham gia</dt>
+              <dd class="mt-1.5 text-base font-bold text-[#0B1F4B]">{{ summary.totalProjects }} dự án</dd>
+            </div>
+            <div class="rounded-lg border border-[#E4ECF7] bg-[#F8FAFC] p-5">
+              <dt class="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">Tổng lượt bình chọn thật</dt>
+              <dd class="mt-1.5 text-base font-bold text-[#1E56D9]">{{ summary.totalVotes }} lượt</dd>
+            </div>
+          </div>
+
+          <!-- 01 / Dự án chiến thắng & đạt giải -->
+          <section aria-labelledby="winners-title">
+            <header class="mb-8 lg:mb-10">
+              <span class="inline-block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#1E56D9] mb-3">01 / DỰ ÁN CHIẾN THẮNG &amp; ĐẠT GIẢI</span>
+              <h2 id="winners-title" class="text-2xl sm:text-3xl lg:text-4xl font-extrabold leading-[1.15] tracking-tight text-[#0B1F4B] max-w-[42ch]">
+                Danh sách dự án được vinh danh
+              </h2>
+              <div class="mt-4 w-14 h-[3px] bg-[#1E56D9]"></div>
+            </header>
+
+            <!-- Giải nhất: thẻ rộng nền xanh navy đậm sắc sảo -->
+            <div v-if="featuredWinner" class="mb-8 lg:mb-10 rounded-2xl border border-[#0B1F4B]/40 bg-[#0B1F4B] p-6 sm:p-8 text-white shadow-[0_20px_40px_-12px_rgba(11,31,75,0.45)]">
+              <div class="flex items-start gap-4 sm:gap-6 mb-5">
+                <span class="shrink-0 block w-14 h-14 rounded-2xl bg-[#1E56D9] flex items-center justify-center text-4xl font-extrabold text-white leading-none">01</span>
+                <div class="flex-1 min-w-0">
+                  <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#93c5fd] mb-1">{{ awardLabel(featuredWinner) }}</p>
+                  <h3 class="text-2xl sm:text-3xl font-bold leading-tight mb-1">{{ featuredWinner.projectName }}</h3>
+                  <p class="text-sm text-slate-200/90 leading-relaxed">
+                    {{ featuredWinner.projectCode ? 'Mã dự án: ' + featuredWinner.projectCode : '' }} ·
+                    {{ featuredWinner.category || 'Lĩnh vực đang cập nhật' }}
+                  </p>
+                </div>
+              </div>
+              <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div class="rounded-lg border border-white/10 bg-white/5 p-3">
+                  <dt class="text-[10px] uppercase tracking-wider text-slate-300/60 mb-1">Nhóm thực hiện</dt>
+                  <dd class="text-sm font-medium text-white">{{ featuredWinner.teamName || 'Đang cập nhật' }}</dd>
+                </div>
+                <div v-if="featuredWinner.finalScore > 0" class="rounded-lg border border-white/10 bg-white/5 p-3">
+                  <dt class="text-[10px] uppercase tracking-wider text-slate-300/60 mb-1">Điểm hội đồng</dt>
+                  <dd class="text-sm font-medium text-white">{{ featuredWinner.finalScore }}</dd>
+                </div>
+                <div class="rounded-lg border border-white/10 bg-white/5 p-3">
+                  <dt class="text-[10px] uppercase tracking-wider text-slate-300/60 mb-1">Lượt bình chọn thật</dt>
+                  <dd class="text-sm font-medium text-white">{{ featuredWinner.voteCount }} lượt</dd>
+                </div>
+              </dl>
+            </div>
+
+            <!-- Các giải còn lại: 02, 03 … -->
+            <div v-if="otherWinners.length" class="divide-y divide-[#E4ECF7]">
+              <div
+                v-for="(w, idx) in otherWinners"
+                :key="w.projectId"
+                class="grid grid-cols-1 sm:grid-cols-4 gap-4 sm:gap-6 items-center px-6 py-5 bg-white rounded-xl border border-[#E4ECF7]"
+              >
+                <span class="text-3xl font-extrabold text-[#0B1F4B] leading-none shrink-0">{{ pad(idx + 2) }}</span>
+                <div class="min-w-0">
+                  <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#1E56D9] mb-1">{{ awardLabel(w) }}</p>
+                  <p class="font-semibold text-[#0B1F4B] leading-tight">{{ w.projectName }}</p>
+                  <p class="text-[12px] text-[#4B5B7A]">{{ w.category || '—' }} · {{ w.teamName || '—' }}</p>
+                </div>
+                <div class="text-right">
+                  <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400 mb-1">Lượt bình chọn</p>
+                  <p class="font-bold text-[#0B1F4B]">{{ w.voteCount }} lượt</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 02 / Bảng xếp hạng bình chọn cộng đồng -->
+          <section aria-labelledby="leaderboard-title">
+            <header class="mb-8 lg:mb-10">
+              <span class="inline-block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#1E56D9] mb-3">02 / BẢNG XẾP HẠNG BÌNH CHỌN CỘNG ĐỒNG</span>
+              <h2 id="leaderboard-title" class="text-2xl sm:text-3xl lg:text-4xl font-extrabold leading-[1.15] tracking-tight text-[#0B1F4B] max-w-[42ch]">
+                Tổng lượt bình chọn thực tế của cộng đồng
+              </h2>
+              <div class="mt-4 w-14 h-[3px] bg-[#1E56D9]"></div>
+            </header>
+
+            <div class="rounded-xl border border-[#E4ECF7] bg-white overflow-hidden shadow-sm">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-[#0B1F4B]">
+                    <th class="py-4 px-6 text-left text-[11px] font-semibold uppercase tracking-wider text-white w-[12%]">Hạng</th>
+                    <th class="py-4 px-6 text-left text-[11px] font-semibold uppercase tracking-wider text-white w-[34%]">Tên dự án</th>
+                    <th class="py-4 px-6 text-left text-[11px] font-semibold uppercase tracking-wider text-white w-[24%]">Lĩnh vực</th>
+                    <th class="py-4 px-6 text-left text-[11px] font-semibold uppercase tracking-wider text-white w-[16%]">Tổng lượt bình chọn</th>
+                    <th class="py-4 px-6 text-left text-[11px] font-semibold uppercase tracking-wider text-white w-[14%]">Tỷ lệ dẫn đầu</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#E4ECF7]">
+                  <tr
+                    v-for="(p, idx) in leaderboard"
+                    :key="p.projectId"
+                    :class="idx % 2 === 1 ? 'bg-[#F8FAFC]' : ''"
+                    class="text-sm text-slate-700"
+                  >
+                    <td class="py-4 px-6 font-mono font-bold text-[#0B1F4B]">{{ pad(idx + 1) }}</td>
+                    <td class="py-4 px-6 font-medium text-[#0B1F4B]">{{ p.projectName }}</td>
+                    <td class="py-4 px-6 text-slate-600">{{ p.category || '—' }}</td>
+                    <td class="py-4 px-6 font-semibold text-[#0B1F4B]">{{ p.voteCount }} lượt</td>
+                    <td class="py-4 px-6">
+                      <div class="w-full bg-[#E4ECF7] rounded-full h-1.5">
+                        <div class="bg-[#1E56D9] h-1.5 rounded-full" :style="{ width: p.percent + '%' }"></div>
+                      </div>
+                      <p class="mt-1 text-[11px] text-slate-500 text-right">{{ p.percent }}%</p>
+                    </td>
+                  </tr>
+                  <tr v-if="leaderboard.length === 0">
+                    <td colspan="5" class="py-10 text-center text-slate-500">Chưa có lượt bình chọn nào được ghi nhận.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </section>
+</template>
+
+<script setup>
+import { ref, computed, onMounted, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import httpClient from '@/services/http/httpClient';
+
+const pad = (n) => String(n).padStart(2, '0');
+
+const rankOrder = (r) => {
+  const s = String(r || '').toLowerCase();
+  const m = s.match(/\d+/);
+  if (m) return parseInt(m[0], 10);
+  if (s.includes('nhất') || s.includes('first')) return 1;
+  if (s.includes('nhì') || s.includes('second')) return 2;
+  if (s.includes('ba') || s.includes('third')) return 3;
+  return 999;
+};
+
+const awardLabel = (w) => (w.award || w.rank || 'Giải thưởng').toUpperCase();
+
+const route = useRoute();
+const router = useRouter();
+
+const loading = ref(true);
+const loadError = ref(false);
+const competitions = ref([]);
+const selectedCompetitionId = ref(route.query.competitionId || null);
+
+const selected = ref(null);
+const isResultsPublished = ref(false);
+const winners = ref([]);
+const leaderboard = ref([]);
+const summary = ref({ totalProjects: 0, totalVotes: 0 });
+
+const fetchResults = async (competitionId) => {
+  loading.value = true;
+  loadError.value = false;
+  try {
+    const res = await httpClient.get('/public/results', { params: competitionId ? { competitionId } : {} });
+    const data = res.data?.data || res.data || {};
+    competitions.value = data.competitions || [];
+    selected.value = data.selected || null;
+    isResultsPublished.value = !!data.isResultsPublished;
+    summary.value = data.summary || { totalProjects: 0, totalVotes: 0 };
+
+    const sorted = [...(data.winners || [])].sort((a, b) => rankOrder(a.rank) - rankOrder(b.rank) || b.voteCount - a.voteCount);
+    winners.value = sorted;
+
+    const maxVote = Math.max(0, ...(data.votingLeaderboard || []).map((p) => p.voteCount));
+    leaderboard.value = (data.votingLeaderboard || []).map((p) => ({
+      ...p,
+      percent: maxVote > 0 ? Math.round((p.voteCount / maxVote) * 100) : 0,
+    }));
+  } catch (e) {
+    loadError.value = true;
+  } finally {
+    loading.value = false;
+  }
+};
+
+const announcedDate = computed(() => {
+  if (!selected.value?.resultAnnouncedAt) return '';
+  const d = new Date(selected.value.resultAnnouncedAt);
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('vi-VN');
+});
+
+const featuredWinner = computed(() => winners.value[0]);
+const otherWinners = computed(() => winners.value.slice(1));
+
+const onChangeCompetition = () => {
+  router.replace({ query: { ...route.query, competitionId: selectedCompetitionId.value } });
+  fetchResults(selectedCompetitionId.value);
+};
+
+onMounted(() => fetchResults(selectedCompetitionId.value));
+
+watch(() => route.query.competitionId, (id) => {
+  selectedCompetitionId.value = id || null;
+  fetchResults(id || null);
+});
+</script>

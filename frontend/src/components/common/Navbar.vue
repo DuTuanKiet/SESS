@@ -28,26 +28,15 @@
                    <router-link to="/competitions" class="drop-link" :class="{ 'is-active': isChildActive(['/competitions']) }" @click="closeAll">Danh sách cuộc thi</router-link>
                    <router-link to="/rules" class="drop-link" :class="{ 'is-active': isChildActive(['/rules']) }" @click="closeAll">Thể lệ cuộc thi</router-link>
                    <router-link to="/criteria" class="drop-link" :class="{ 'is-active': isChildActive(['/criteria']) }" @click="closeAll">Tiêu chí đánh giá</router-link>
+                   <router-link to="/results" class="drop-link" :class="{ 'is-active': isChildActive(['/results']) }" @click="closeAll">Kết quả & Vinh danh</router-link>
                   </div>
                 </div>
               </transition>
             </div>
 
-            <router-link to="/voting" class="nav-link whitespace-nowrap" active-class="is-active">Bình chọn</router-link>
+             <router-link to="/voting" class="nav-link whitespace-nowrap" active-class="is-active">Bình chọn</router-link>
 
-<div class="nav-drop relative" @mouseenter="openMenu('news')" @mouseleave="scheduleClose">
-              <button type="button" class="nav-link inline-flex items-center gap-1" :class="{ 'is-active': isDropActive('news') }" :aria-expanded="openDropdown === 'news' ? 'true' : 'false'" @click="toggleDrop('news')">
-                <span>Tin tức & Tài nguyên</span><ChevronDown class="h-3.5 w-3.5 opacity-70 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]" :class="openDropdown === 'news' ? 'rotate-180' : ''" />
-              </button>
-               <Transition name="nav-drop">
-                <div v-show="openDropdown === 'news'" class="absolute left-0 top-full pt-2.5 z-50">
-                  <div class="drop-card">
-                   <router-link to="/news" class="drop-link" :class="{ 'is-active': isChildActive(['/news']) }" @click="closeAll">Tin tức & Thông báo</router-link>
-                   <router-link to="/resources" class="drop-link" :class="{ 'is-active': isChildActive(['/resources']) }" @click="closeAll">Tài nguyên & Biểu mẫu</router-link>
-                  </div>
-                </div>
-              </transition>
-            </div>
+             <router-link to="/news" class="nav-link whitespace-nowrap" active-class="is-active">Tin tức</router-link>
 
 
 <div class="nav-drop relative" @mouseenter="openMenu('intro')" @mouseleave="scheduleClose">
@@ -161,20 +150,13 @@
                     <router-link to="/competitions" class="m-link m-sub" @click="closeAll">Danh sách cuộc thi</router-link>
                     <router-link to="/rules" class="m-link m-sub" @click="closeAll">Thể lệ</router-link>
                     <router-link to="/criteria" class="m-link m-sub" @click="closeAll">Tiêu chí đánh giá</router-link>
+                    <router-link to="/results" class="m-link m-sub" @click="closeAll">Kết quả & Vinh danh</router-link>
                   </div>
                 </transition>
 
                 <router-link to="/voting" class="m-link" @click="closeAll">Bình chọn</router-link>
 
-                <button type="button" class="m-link flex w-full items-center justify-between" :class="{ 'is-active': isDropActive('news') }" :aria-expanded="mobileDropdown === 'news' ? 'true' : 'false'" @click="toggleMobile('news')">
-                  <span>Tin tức &amp; Tài nguyên</span><ChevronDown class="h-4 w-4 transition-transform duration-200" :class="mobileDropdown === 'news' ? 'rotate-180' : ''" />
-                </button>
-                <transition name="acc-fade">
-                  <div v-show="mobileDropdown === 'news'" class="space-y-0.5">
-                    <router-link to="/news" class="m-link m-sub" @click="closeAll">Tin tức &amp; Thông báo</router-link>
-                    <router-link to="/resources" class="m-link m-sub" @click="closeAll">Tài nguyên</router-link>
-                  </div>
-                </transition>
+                <router-link to="/news" class="m-link" @click="closeAll">Tin tức</router-link>
 
                 <button type="button" class="m-link flex w-full items-center justify-between" :class="{ 'is-active': isDropActive('intro') }" :aria-expanded="mobileDropdown === 'intro' ? 'true' : 'false'" @click="toggleMobile('intro')">
                   <span>Giới thiệu &amp; Hỗ trợ</span><ChevronDown class="h-4 w-4 transition-transform duration-200" :class="mobileDropdown === 'intro' ? 'rotate-180' : ''" />
@@ -240,8 +222,7 @@ let searchSeq = 0;
 let closeTimer = null;
 
 const DROP_GROUPS = {
-  competitions: ["/competitions", "/rules", "/criteria"],
-  news: ["/news", "/resources"],
+  competitions: ["/competitions", "/rules", "/criteria", "/results"],
   intro: ["/about", "/support", "/contact"],
 };
 
