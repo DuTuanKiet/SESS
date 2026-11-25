@@ -12,15 +12,15 @@ const listResults = async (req, res, next) => {
     if (!selected) selected = competitions.find((c) => c.status === 'COMPLETED') || competitions[0] || null;
 
     const published = selected && selected.status === 'COMPLETED';
-    const voteCounts = published && selected
-      ? await ProjectVote.aggregate([{ $group: { _id: '$projectId', count: { $sum: 1 } } }])
-      : [];
-    const voteMap = new Map(voteCounts.map((v) => [String(v._id), v.count]));
-
     const projects = published && selected
       ? await Project.find({ competitionId: String(selected._id) }).lean()
       : selected ? await Project.find({ competitionId: String(selected._id) }).lean() : [];
+    const projectIds = projects.map((p) => p._id);
+    const voteCounts = published && selected
+      ? await ProjectVote.aggregate([{ $match: { projectId: { $in: projectIds } } }, { $group: { _id: '$projectId', count: { $sum: 1 } } }])
+      : [];
 
+    const voteMap = new Map(voteCounts.map((v) => [String(v._id), v.count]));
     const winners = published ? projects.map((p) => ({
       projectId: p._id,
       projectCode: p.code || p.code,

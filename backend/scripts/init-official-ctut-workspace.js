@@ -205,7 +205,8 @@ async function main() {
   console.log('[RUBRIC] Tạo bộ tiêu chí ACTIVE, trọng số =', rubric.criteria.reduce((s, c) => s + c.weight, 0), '%');
 
   // ============ 4. CUỘC THI ============
-  await upsert(Competition, { code: 'SESS-2025' }, {
+   const comp2025 = await upsert(Competition, { code: 'SESS-2025' }, {
+
     code: 'SESS-2025',
     name: 'Cuộc thi Ý tưởng Khởi nghiệp Sinh viên CTUT 2025',
     slug: 'sess-2025',
@@ -344,7 +345,7 @@ async function main() {
     problemStatement: 'Nông sản sạch khó tiêu thụ, nông dân bán kém.',
     solution: 'Sàn web/app hỗ trợ traceability, kết nối trực tiếp nông dân và người tiêu dùng.',
     businessModel: 'Phí giao dịch sàn và dịch vụ kết nối.',
-    competitionId: 'SESS-2025', competitionTitle: 'Cuộc thi Ý tưởng Khởi nghiệp Sinh viên CTUT 2025',
+    competitionId: comp2025._id, competitionTitle: 'Cuộc thi Ý tưởng Khởi nghiệp Sinh viên CTUT 2025',
     version: 1, status: PROJECT_STATUS.COMPLETED, level: PROJECT_LEVEL.UNIVERSITY,
     ownerId: sv1._id,
     award: { rank: 'Giải Nhất', prizeName: 'Giải Nhất Cuộc thi SESS 2025', cashAmount: 30000000, certificateCode: 'CTUT-2025-GN-001', awardedAt: date('2025-09-15'), decisionNumber: 'QD-01/2025/CTUT' },
@@ -357,7 +358,7 @@ async function main() {
     problemStatement: 'Nhà máy sấy nhỏ không có hệ thống quản lý nhiệt độ độ ẩm tự động.',
     solution: 'Cảm biến IoT điều khiển máy sấy, báo cáo số liệu thực tế.',
     businessModel: 'Bán thiết bị và dịch vụ lắp đặt.',
-    competitionId: 'SESS-2025', competitionTitle: 'Cuộc thi Ý tưởng Khởi nghiệp Sinh viên CTUT 2025',
+    competitionId: comp2025._id, competitionTitle: 'Cuộc thi Ý tưởng Khởi nghiệp Sinh viên CTUT 2025',
     version: 1, status: PROJECT_STATUS.COMPLETED, level: PROJECT_LEVEL.UNIVERSITY,
     ownerId: sv2._id,
     award: { rank: 'Giải Nhì', prizeName: 'Giải Nhì Cuộc thi SESS 2025', cashAmount: 20000000, certificateCode: 'CTUT-2025-GN-002', awardedAt: date('2025-09-15'), decisionNumber: 'QD-01/2025/CTUT' },
@@ -370,7 +371,7 @@ async function main() {
     problemStatement: 'Gia đình không có thiết bị bón phân tự động cho cây cảnh nhà ở.',
     solution: 'Thiết bị bón phân tự động điều khiển qua app di động.',
     businessModel: 'Bán thiết bị gia đình.',
-    competitionId: 'SESS-2025', competitionTitle: 'Cuộc thi Ý tưởng Khởi nghiệp Sinh viên CTUT 2025',
+    competitionId: comp2025._id, competitionTitle: 'Cuộc thi Ý tưởng Khởi nghiệp Sinh viên CTUT 2025',
     version: 1, status: PROJECT_STATUS.COMPLETED, level: PROJECT_LEVEL.UNIVERSITY,
     ownerId: sv3._id,
     award: { rank: 'Giải Ba', prizeName: 'Giải Ba Cuộc thi SESS 2025', cashAmount: 10000000, certificateCode: 'CTUT-2025-GN-003', awardedAt: date('2025-09-15'), decisionNumber: 'QD-01/2025/CTUT' },
@@ -539,6 +540,31 @@ async function main() {
   addVotes(p3._id, 18);
   await ProjectVote.insertMany(votes, { ordered: false });
   console.log('[BÌNH CHỌN] Tạo chiến dịch ACTIVE showRealtimeResults=true; phiếu: P1=42, P2=29, P3=18');
+
+  await upsert(VotingCampaign, { slug: 'binh-chon-sess-2025' }, {
+    title: 'Bình chọn Dự án Khởi nghiệp SESS 2025',
+    slug: 'binh-chon-sess-2025',
+    description: 'Chiến dịch bình chọn công khai các dự án khởi nghiệp sinh viên của Cuộc thi SESS 2025.',
+    competitionId: comp2025._id,
+    projectIds: [s1._id, s2._id, s3._id],
+    voteType: 'PROJECT',
+    status: 'CLOSED',
+    isPublic: true,
+    startAt: date('2025-07-01'), endAt: date('2025-08-31'),
+    maxVotesPerVoter: 1,
+    showRealtimeResults: true,
+    createdBy: adminNew._id, updatedBy: adminNew._id,
+  });
+  await ProjectVote.deleteMany({ voterKey: /^ctut:seed2025:/ });
+  const votes2025 = [];
+  const addVotes2025 = (projectId, count) => {
+    for (let i = 1; i <= count; i += 1) votes2025.push({ projectId, voterKey: `ctut:seed2025:${projectId}:voter${String(i).padStart(3, '0')}`, option: 'vote-project', comment: '', recaptchaScore: 0.9, recaptchaAction: 'login', ipHash: `seed2025-hash-${i}` });
+  };
+  addVotes2025(s1._id, 35);
+  addVotes2025(s2._id, 25);
+  addVotes2025(s3._id, 15);
+  await ProjectVote.insertMany(votes2025, { ordered: false });
+  console.log('[BÌNH CHỌN 2025] Tạo chiến dịch CLOSED; phiếu: S1=35, S2=25, S3=15');
 
   // ============ 11. PHÚC KHÁNG + NHẬN THƯỞNG ============
   const appeal = await upsert(Appeal, { projectId: s2._id, submittedBy: sv2._id }, {
