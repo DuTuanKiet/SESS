@@ -1,5 +1,5 @@
 ﻿<template>
-  <footer class="relative bg-[#0B1F4B] text-white overflow-hidden text-xs font-sans border-t border-blue-900/50">
+  <footer class="relative bg-gradient-to-b from-[#1E293B] to-[#0F172A] text-white overflow-hidden text-xs font-sans border-t border-white/10">
     
     <!-- 1. Đường cong uốn lượn nhẹ nhàng ngăn cách phía trên -->
     <div class="absolute top-0 inset-x-0 w-full overflow-hidden leading-none pointer-events-none opacity-20">
@@ -16,7 +16,7 @@
       <img 
         :src="campusImg" 
         alt="CTUT Campus Architecture" 
-        class="w-full h-full object-contain object-left-bottom brightness-200 contrast-125 opacity-25"
+        class="w-full h-full object-contain object-left-bottom brightness-150 contrast-125 opacity-20"
       />
     </div>
 
@@ -46,9 +46,9 @@
             Trường Đại học Kỹ thuật - Công nghệ Cần Thơ
           </h2>
         </div>
-        <div class="w-24 h-[1px] bg-blue-400/50 mx-auto my-2"></div>
-        <p class="text-xs sm:text-sm text-blue-200/90 font-light tracking-wider">
-          Kiến tạo tri thức <span class="mx-1.5 text-blue-400">•</span> Kết nối cộng đồng <span class="mx-1.5 text-blue-400">•</span> <span class="font-normal text-white">Phát triển bền vững</span>
+        <div class="w-24 h-[1px] bg-sky-400/50 mx-auto my-2"></div>
+        <p class="text-xs sm:text-sm text-slate-300 font-light tracking-wider">
+          Kiến tạo tri thức <span class="mx-1.5 text-sky-400">•</span> Kết nối cộng đồng <span class="mx-1.5 text-sky-400">•</span> <span class="font-normal text-white">Phát triển bền vững</span>
         </p>
       </div>
 
@@ -60,15 +60,15 @@
           <div class="flex items-center gap-2">
             <span class="font-bold tracking-widest text-xs uppercase text-white">SESS</span>
           </div>
-          <p class="text-white/80 leading-relaxed pr-2 text-xs font-normal">
+          <p class="text-slate-300 leading-relaxed pr-2 text-xs font-normal">
             Hệ thống quản lý, đồng hành và đánh giá dự án khởi nghiệp sinh viên Trường Đại học Kỹ thuật - Công nghệ Cần Thơ theo quy trình chuẩn hóa và minh bạch.
           </p>
         </div>
 
         <!-- Cột 2: Khám phá -->
         <div class="lg:col-span-2 space-y-2">
-          <h3 class="font-semibold uppercase tracking-widest text-blue-300 text-[11px]">Khám phá</h3>
-          <ul class="space-y-1.5 text-white/80 text-xs">
+          <h3 class="font-semibold uppercase tracking-widest text-white text-[11px]">Khám phá</h3>
+          <ul class="space-y-1.5 text-slate-300 text-xs">
             <li><router-link to="/" class="hover:text-white transition-colors">Trang chủ</router-link></li>
             <li><router-link to="/competitions" class="hover:text-white transition-colors">Cuộc thi</router-link></li>
             <li><router-link to="/news" class="hover:text-white transition-colors">Tin tức & Sự kiện</router-link></li>
@@ -77,8 +77,8 @@
 
         <!-- Cột 3: Hỗ trợ -->
         <div class="lg:col-span-2 space-y-2">
-          <h3 class="font-semibold uppercase tracking-widest text-blue-300 text-[11px]">Hỗ trợ</h3>
-          <ul class="space-y-1.5 text-white/80 text-xs">
+          <h3 class="font-semibold uppercase tracking-widest text-white text-[11px]">Hỗ trợ</h3>
+          <ul class="space-y-1.5 text-slate-300 text-xs">
             <li><a href="#" class="hover:text-white transition-colors">Hướng dẫn đăng ký</a></li>
             <li><a href="#" class="hover:text-white transition-colors">Điều khoản sử dụng</a></li>
             <li><a href="#" class="hover:text-white transition-colors">Chính sách bảo mật</a></li>
@@ -87,18 +87,18 @@
 
         <!-- Cột 4: Thông tin liên hệ -->
         <div class="lg:col-span-4 space-y-2">
-          <h3 class="font-semibold uppercase tracking-widest text-blue-300 text-[11px]">Thông tin liên hệ</h3>
-          <div class="space-y-1.5 text-white/80 text-xs leading-relaxed">
+          <h3 class="font-semibold uppercase tracking-widest text-white text-[11px]">Thông tin liên hệ</h3>
+          <div class="space-y-1.5 text-slate-300 text-xs leading-relaxed">
             <div class="flex items-start gap-2">
-              <span class="text-blue-400 font-medium shrink-0">ĐC:</span>
+              <span class="text-sky-300 font-medium shrink-0">ĐC:</span>
               <span>256 Nguyễn Văn Cừ, P. An Hòa, Q. Ninh Kiều, TP. Cần Thơ</span>
             </div>
             <div class="flex items-center gap-2">
-              <span class="text-blue-400 font-medium shrink-0">Email:</span>
+              <span class="text-sky-300 font-medium shrink-0">Email:</span>
               <span class="text-white">sess@ctuet.edu.vn</span>
             </div>
             <div class="flex items-center gap-2">
-              <span class="text-blue-400 font-medium shrink-0">Hotline:</span>
+              <span class="text-sky-300 font-medium shrink-0">Hotline:</span>
               <span class="text-white">(0292) 3890 598</span>
             </div>
           </div>
@@ -107,7 +107,7 @@
       </div>
 
       <!-- Bottom Bar -->
-      <div class="pt-3 flex flex-col sm:flex-row items-center justify-between text-[11px] text-white/50 tracking-wider">
+      <div class="pt-3 mt-5 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-400 tracking-wider">
         <p>© 2026 SESS-CTUT. All rights reserved.</p>
         <div class="mt-1 sm:mt-0 flex items-center gap-2 font-light">
           <img :src="logoCtut" alt="CTUT Logo mini" class="w-4 h-4 object-contain rounded-full bg-white p-0.5" />
