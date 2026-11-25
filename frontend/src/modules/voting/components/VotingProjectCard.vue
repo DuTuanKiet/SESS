@@ -2,6 +2,8 @@
 /**
  * Thẻ hiển thị đề tài trong lưới bình chọn 4 cột.
  */
+import { resolveMediaUrl } from '@/utils/media';
+
 const props = defineProps({
   project: {
     type: Object,
@@ -35,8 +37,8 @@ const isHidden = props.voteCount === null;
     <div>
       <div class="relative aspect-[4/3] w-full overflow-hidden bg-[var(--sess-surface-muted)] border-b border-[var(--sess-border)]">
         <img
-          v-if="project.poster"
-          :src="project.poster"
+          v-if="resolveMediaUrl(project.poster)"
+          :src="resolveMediaUrl(project.poster)"
           :alt="project.title"
           class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-103"
           loading="lazy"

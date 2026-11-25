@@ -5,6 +5,7 @@
  */
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { X } from 'lucide-vue-next';
+import { resolveMediaUrl } from '@/utils/media';
 
 const props = defineProps({
   project: {
@@ -124,8 +125,8 @@ onBeforeUnmount(() => {
           class="flex-1 min-h-0 flex items-center justify-center p-3 sm:p-4 overflow-hidden bg-[var(--sess-surface-muted)]/50"
         >
           <img
-            v-if="project.poster"
-            :src="project.poster"
+            v-if="resolveMediaUrl(project.poster)"
+            :src="resolveMediaUrl(project.poster)"
             :alt="`Poster khoa học ${project.code}`"
             class="max-h-full max-w-full w-auto h-auto object-contain rounded-xl shadow-md border border-[var(--sess-border)]/80 select-none cursor-pointer"
             title="Nhấn để xem toàn màn hình"
@@ -258,7 +259,7 @@ onBeforeUnmount(() => {
         <X class="w-6 h-6" />
       </button>
       <img
-        :src="project.poster"
+        :src="resolveMediaUrl(project.poster)"
         :alt="`Poster toàn màn hình ${project.code}`"
         class="max-w-[95vw] max-h-[93vh] w-auto h-auto object-contain rounded-2xl shadow-2xl select-none border border-[var(--sess-navy-800)]/80 bg-[var(--sess-surface)]"
         @click.stop

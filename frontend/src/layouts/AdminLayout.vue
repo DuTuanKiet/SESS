@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-[#F8FAFC] font-[Inter,system-ui,sans-serif] text-[#0F172A] antialiased">
+  <div class="min-h-screen bg-[#F8FAFC] text-[#0F172A] antialiased">
     <AdminSidebar
       :groups="sidebarGroups"
       :active-key="activeNavKey"

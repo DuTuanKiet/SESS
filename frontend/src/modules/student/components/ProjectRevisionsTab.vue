@@ -205,7 +205,7 @@
                   class="w-10 h-10 rounded-lg overflow-hidden border border-slate-200 hover:border-[#1E56D9] transition-colors shrink-0 group relative"
                   :title="img.name || `Ảnh ${idx + 1}`"
                 >
-                  <img :src="img.url" :alt="img.name || 'Ảnh sản phẩm'" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                  <img :src="resolveMediaUrl(img.url)" :alt="img.name || 'Ảnh sản phẩm'" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />
                 </a>
               </div>
             </div>
@@ -384,6 +384,7 @@ import {
 } from 'lucide-vue-next';
 import { formatDateTimeVi } from '@/modules/student/utils/studentProjectHelpers';
 import projectService from '@/services/projectService';
+import { resolveMediaUrl } from '@/utils/media';
 
 const props = defineProps({
   project: { type: Object, required: true },

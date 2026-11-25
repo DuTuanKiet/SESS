@@ -4,7 +4,7 @@
     <div class="space-y-3 rounded-xl border border-slate-200 bg-[#F8FAFC] p-3">
       <div class="relative h-28 w-full overflow-hidden rounded-lg border border-slate-200 bg-slate-900">
         <img
-          :src="previewUrl"
+          :src="resolveMediaUrl(previewUrl)"
           alt="Xem trước banner"
           class="h-full w-full object-cover"
           @error="handlePreviewError"
@@ -60,6 +60,7 @@
 import { computed, ref, watch } from 'vue';
 import { useToastStore } from '@/stores/toast';
 import { BANNER_PRESETS } from '@/modules/administration/constants/adminConstants';
+import { resolveMediaUrl } from '@/utils/media';
 
 const props = defineProps({
   bannerTheme: {

@@ -1,5 +1,5 @@
 ﻿<template>
-  <div class="judge-layout min-h-screen bg-[#f8fafc] font-[Inter,system-ui,sans-serif]">
+  <div class="judge-layout min-h-screen bg-[#f8fafc]">
     <header class="sticky top-0 z-40 border-b border-slate-200/60 bg-white/85 backdrop-blur-xl supports-[backdrop-filter]:bg-white/75">
       <div class="mx-auto flex h-[72px] max-w-[1440px] items-center gap-3 px-4 sm:px-6 lg:px-8">
         <div class="flex shrink-0 cursor-pointer items-center gap-3" @click="$router.push('/')">
@@ -30,7 +30,7 @@
           <div class="relative">
             <button type="button" class="group inline-flex min-w-0 max-w-[320px] items-center gap-3 rounded-xl border border-slate-200/70 bg-white px-2.5 py-1.5 text-left transition-colors hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]/20" :aria-expanded="profileOpen ? 'true' : 'false'" aria-haspopup="menu" @click.stop="profileOpen = !profileOpen">
               <div class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-slate-100 ring-1 ring-slate-200/70">
-                <img v-if="judgeAvatar && !judgeAvatarFailed" :src="judgeAvatar" alt="Avatar" referrerpolicy="no-referrer" class="h-full w-full object-cover" @error="judgeAvatarFailed = true" />
+                <img v-if="judgeAvatar && !judgeAvatarFailed" :src="resolveMediaUrl(judgeAvatar)" alt="Avatar" referrerpolicy="no-referrer" class="h-full w-full object-cover" @error="judgeAvatarFailed = true" />
                 <User class="h-4 w-4 text-[#1e3a8a]" v-else />
               </div>
               <div class="hidden min-w-0 md:block">
@@ -90,6 +90,7 @@ import {
   User as UserIcon,
   ChevronDown,
 } from 'lucide-vue-next';
+import { resolveMediaUrl } from '@/utils/media';
 
 const router = useRouter();
 const authStore = useAuthStore();

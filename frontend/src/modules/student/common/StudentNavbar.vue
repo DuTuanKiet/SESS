@@ -22,7 +22,7 @@
             />
           </span>
           <span class="min-w-0 leading-[1.05]">
-            <span class="block font-['Inter',system-ui,sans-serif] text-[15px] font-semibold tracking-[0.2em] text-slate-50">
+            <span class="block font-['Be Vietnam Pro',system-ui,sans-serif] text-[15px] font-semibold tracking-[0.2em] text-slate-50">
               SESS
             </span>
             <span class="mt-0.5 block whitespace-nowrap text-[9.5px] font-medium tracking-[0.07em] text-slate-300/75">
@@ -176,7 +176,7 @@
                 <span class="avatar-ring">
                   <img
                     v-if="avatarUrl && !hasAvatarError"
-                    :src="avatarUrl"
+                    :src="resolveMediaUrl(avatarUrl)"
                     :alt="displayName"
                     referrerpolicy="no-referrer"
                     class="h-full w-full object-cover"
@@ -311,7 +311,7 @@
                       >
                         <img
                           v-if="avatarUrl && !hasAvatarError"
-                          :src="avatarUrl"
+                          :src="resolveMediaUrl(avatarUrl)"
                           :alt="displayName"
                           referrerpolicy="no-referrer"
                           class="h-full w-full object-cover"
@@ -366,6 +366,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 import { ChevronDown, LogOut, Menu, Search, User, X } from 'lucide-vue-next';
+import { resolveMediaUrl } from '@/utils/media';
 import { useAuthStore } from '@/stores/authStore';
 import { useNotificationStore } from '@/stores/notificationStore';
 import NotificationDropdown from '@/components/common/NotificationDropdown.vue';

@@ -9,6 +9,7 @@ import {
   STAGE_TYPES,
 } from '@/modules/administration/constants/adminConstants';
 import { useAdminCatalogsStore } from '@/modules/administration/stores/useAdminCatalogsStore';
+import { resolveMediaUrl } from '@/utils/media';
 
 function createEmptyCompetitionsState() {
   return {
@@ -74,7 +75,7 @@ export function calculateCompetitionPrizeSummary(comp) {
 }
 
 export function getCompetitionBannerUrl(comp) {
-  if (comp?.bannerUrl) return comp.bannerUrl;
+  if (comp?.bannerUrl) return resolveMediaUrl(comp.bannerUrl);
   const preset = BANNER_PRESETS.find((item) => item.key === comp?.bannerTheme);
   return preset ? preset.url : BANNER_PRESETS[0].url;
 }

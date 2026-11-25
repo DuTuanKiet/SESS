@@ -5,14 +5,14 @@
       <div class="flex items-start justify-between gap-3">
         <div class="flex items-center gap-4 min-w-0 flex-1">
           <div class="w-14 h-14 rounded-2xl bg-blue-50 border border-blue-200 text-[#1E56D9] font-extrabold text-2xl flex items-center justify-center shrink-0 shadow-2xs overflow-hidden">
-            <img
-              v-if="avatarUrl && !hasAvatarError"
-              :src="avatarUrl"
-              :alt="profileData.fullName || 'Ảnh đại diện sinh viên'"
-              referrerpolicy="no-referrer"
-              class="w-full h-full object-cover"
-              @error="handleAvatarError"
-            />
+              <img
+                v-if="avatarUrl && !hasAvatarError"
+                :src="resolveMediaUrl(avatarUrl)"
+                :alt="profileData.fullName || 'Ảnh đại diện sinh viên'"
+                referrerpolicy="no-referrer"
+                class="w-full h-full object-cover"
+                @error="handleAvatarError"
+              />
             <span v-else>{{ userInitial }}</span>
           </div>
           <div class="min-w-0 flex-1">
@@ -241,6 +241,7 @@
  */
 import { ref, computed, watch } from 'vue';
 import { Pencil, KeyRound, Loader2 } from 'lucide-vue-next';
+import { resolveMediaUrl } from '@/utils/media';
 import { useToastStore } from '@/stores/toast';
 import userService from '@/services/userService';
 

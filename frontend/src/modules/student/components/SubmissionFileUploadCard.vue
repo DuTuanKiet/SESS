@@ -10,12 +10,12 @@
 
     <div v-if="modelValue" class="bg-white p-4 rounded-xl border border-[#E4ECF7] flex items-center justify-between gap-4">
       <div class="flex items-center gap-3 min-w-0">
-        <img
-          v-if="showThumbnail && modelValue.previewUrl"
-          :src="modelValue.previewUrl"
-          :alt="modelValue.name"
-          class="w-14 h-16 rounded-lg object-cover border border-slate-200"
-        />
+          <img
+            v-if="showThumbnail && modelValue.previewUrl"
+            :src="resolveMediaUrl(modelValue.previewUrl)"
+            :alt="modelValue.name"
+            class="w-14 h-16 rounded-lg object-cover border border-slate-200"
+          />
         <div class="w-10 h-10 rounded-xl bg-blue-50 text-[#1E56D9] flex items-center justify-center shrink-0">
           <Video v-if="iconType === 'video'" class="w-5 h-5" />
           <FileText v-else class="w-5 h-5" />
@@ -63,6 +63,7 @@
 <script setup>
 import { ref } from 'vue';
 import { FileText, UploadCloud, Video, Trash2 } from 'lucide-vue-next';
+import { resolveMediaUrl } from '@/utils/media';
 import { useToastStore } from '@/stores/toast';
 import cloudUploadService from '@/services/cloudUploadService';
 

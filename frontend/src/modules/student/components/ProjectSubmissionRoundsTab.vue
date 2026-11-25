@@ -211,7 +211,7 @@
                 <div class="w-16 h-20 rounded-lg bg-slate-100 border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center">
                   <img
                     v-if="submissionForm.posterFile.previewUrl"
-                    :src="submissionForm.posterFile.previewUrl"
+                    :src="resolveMediaUrl(submissionForm.posterFile.previewUrl)"
                     alt="Poster preview"
                     class="w-full h-full object-cover"
                   />
@@ -371,7 +371,7 @@
                 :key="idx"
                 class="relative aspect-square rounded-xl overflow-hidden border border-[#E4ECF7] group bg-white shadow-2xs"
               >
-                <img :src="img.previewUrl || img.url" :alt="img.name" class="w-full h-full object-cover" />
+                <img :src="resolveMediaUrl(img.previewUrl || img.url)" :alt="img.name" class="w-full h-full object-cover" />
                 <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-between p-2">
                   <span class="text-[10px] text-white font-medium truncate">{{ img.name }}</span>
                   <button
@@ -464,6 +464,7 @@ import { useToastStore } from '@/stores/toast';
 import { useAuthStore } from '@/stores/authStore';
 import projectService from '@/services/projectService';
 import cloudUploadService from '@/services/cloudUploadService';
+import { resolveMediaUrl } from '@/utils/media';
 
 const props = defineProps({
   project: {
