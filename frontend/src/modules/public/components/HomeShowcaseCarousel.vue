@@ -64,7 +64,7 @@
               <div v-if="currentTop3.length" class="grid grid-cols-1 md:grid-cols-3 items-end gap-6 md:gap-8 max-w-4xl mx-auto pt-6 pb-2">
                 <!-- Rank 2 (Left) -->
                 <div class="flex flex-col items-center order-2 md:order-1 podium-item">
-                  <div class="relative">
+                  <div class="relative w-full flex flex-col items-center">
                     <div
                       class="relative w-24 h-24 md:w-28 md:h-28 rounded-full object-cover ring-4 ring-white/20 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.4)] transition-all duration-300 group-hover:-translate-y-1.5"
                       style="background: linear-gradient(135deg, rgba(148,163,184,0.4), rgba(100,116,139,0.3));"
@@ -79,22 +79,22 @@
                         {{ initials(currentTop3[1]?.projectName) }}
                       </div>
                     </div>
-                    <span class="absolute bottom-[-10px] left-1/2 -translate-x-1/2 px-2 py-0.5 bg-slate-500/90 text-white text-[10px] font-bold rounded border border-slate-400/30">Hạng 02</span>
                   </div>
                   <div class="mt-3.5 mb-4 text-center w-full">
                     <p class="font-bold text-white text-sm md:text-[15px] text-center line-clamp-2">{{ currentTop3[1]?.projectName }}</p>
                     <p class="text-xs text-white/50 text-center">{{ currentTop3[1]?.category || '—' }} · {{ currentTop3[1]?.teamName || '—' }}</p>
                     <p class="text-xs font-semibold text-amber-300 mt-1">{{ formatMetric(currentTop3[1], true) }}</p>
+                    <span class="inline-block mt-2 px-2 py-0.5 bg-slate-500/90 text-white text-[10px] font-bold rounded border border-slate-400/30">Hạng 02</span>
                   </div>
                   <!-- Pedestal for Rank 2 -->
-                  <div class="w-[84%] h-14 md:h-20 rounded-t-2xl border border-white/15 backdrop-blur-sm relative" style="background: linear-gradient(to bottom, rgba(255,255,255,0.11), rgba(255,255,255,0.03));">
+                  <div class="w-[84%] h-14 rounded-t-2xl border border-white/15 backdrop-blur-sm relative" style="background: linear-gradient(to bottom, rgba(255,255,255,0.11), rgba(255,255,255,0.03));">
                     <div class="absolute inset-0 flex items-center justify-center text-white/20 font-bold text-2xl md:text-3xl select-none">02</div>
                   </div>
                 </div>
 
                 <!-- Rank 1 (Center - Largest) -->
                 <div class="flex flex-col items-center order-1 md:order-2 podium-item">
-                  <div class="relative">
+                  <div class="relative w-full flex flex-col items-center">
                     <!-- Glow ring behind Rank 1 -->
                     <div
                       class="absolute -inset-2 rounded-full opacity-30 pointer-events-none"
@@ -115,7 +115,12 @@
                         {{ initials(currentTop3[0]?.projectName) }}
                       </div>
                     </div>
-                    <span class="absolute bottom-[-12px] left-1/2 -translate-x-1/2 px-3 py-1 rounded bg-[#0F2342] text-white text-[11px] font-semibold border border-amber-300/40 shadow-[0_4px_16px_-4px_rgba(217,174,86,0.3)]">
+                  </div>
+                  <div class="mt-3.5 mb-4 text-center w-full">
+                    <p class="font-bold text-white text-base md:text-lg text-center line-clamp-2">{{ currentTop3[0]?.projectName }}</p>
+                    <p class="text-xs text-white/50 text-center">{{ currentTop3[0]?.category || '—' }} · {{ currentTop3[0]?.teamName || '—' }}</p>
+                    <p class="text-xs font-semibold text-amber-300 mt-1">{{ formatMetric(currentTop3[0], true) }}</p>
+                    <span class="inline-block mt-2 px-3 py-1 rounded bg-[#0F2342] text-white text-[11px] font-semibold border border-amber-300/40 shadow-[0_4px_16px_-4px_rgba(217,174,86,0.3)]">
                       {{ rank1Label }}
                     </span>
                     <!-- Live indicator dot -->
@@ -126,13 +131,8 @@
                       aria-label="Đang mở bình chọn"
                     ></span>
                   </div>
-                  <div class="mt-3.5 mb-4 text-center w-full">
-                    <p class="font-bold text-white text-base md:text-lg text-center line-clamp-2">{{ currentTop3[0]?.projectName }}</p>
-                    <p class="text-xs text-white/50 text-center">{{ currentTop3[0]?.category || '—' }} · {{ currentTop3[0]?.teamName || '—' }}</p>
-                    <p class="text-xs font-semibold text-amber-300 mt-1">{{ formatMetric(currentTop3[0], true) }}</p>
-                  </div>
                   <!-- Pedestal for Rank 1 -->
-                  <div class="w-[90%] h-20 md:h-24 rounded-t-2xl border border-white/15 backdrop-blur-sm relative" style="background: linear-gradient(to bottom, rgba(255,255,255,0.13), rgba(255,255,255,0.04));">
+                  <div class="w-[90%] h-20 rounded-t-2xl border border-white/15 backdrop-blur-sm relative" style="background: linear-gradient(to bottom, rgba(255,255,255,0.13), rgba(255,255,255,0.04));">
                     <div class="absolute top-0 left-0 right-0 h-1.5" style="background: linear-gradient(90deg, transparent, rgba(217,174,86,0.7), transparent);" aria-hidden="true" />
                     <div class="absolute inset-0 flex items-center justify-center text-white/30 font-bold text-3xl md:text-4xl select-none">01</div>
                   </div>
@@ -140,7 +140,7 @@
 
                 <!-- Rank 3 (Right) -->
                 <div class="flex flex-col items-center order-3 podium-item">
-                  <div class="relative">
+                  <div class="relative w-full flex flex-col items-center">
                     <div
                       class="relative w-24 h-24 md:w-28 md:h-28 rounded-full object-cover ring-4 ring-white/20 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.4)] transition-all duration-300 group-hover:-translate-y-1.5"
                       style="background: linear-gradient(135deg, rgba(180,83,9,0.35), rgba(120,53,15,0.3));"
@@ -155,15 +155,15 @@
                         {{ initials(currentTop3[2]?.projectName) }}
                       </div>
                     </div>
-                    <span class="absolute bottom-[-10px] left-1/2 -translate-x-1/2 px-2 py-0.5 bg-amber-700/90 text-white text-[10px] font-bold rounded border border-amber-600/30">Hạng 03</span>
                   </div>
                   <div class="mt-3.5 mb-4 text-center w-full">
                     <p class="font-bold text-white text-sm md:text-[15px] text-center line-clamp-2">{{ currentTop3[2]?.projectName }}</p>
                     <p class="text-xs text-white/50 text-center">{{ currentTop3[2]?.category || '—' }} · {{ currentTop3[2]?.teamName || '—' }}</p>
                     <p class="text-xs font-semibold text-amber-700 mt-1">{{ formatMetric(currentTop3[2], true) }}</p>
+                    <span class="inline-block mt-2 px-2 py-0.5 bg-amber-700/90 text-white text-[10px] font-bold rounded border border-amber-600/30">Hạng 03</span>
                   </div>
                   <!-- Pedestal for Rank 3 -->
-                  <div class="w-[84%] h-10 md:h-16 rounded-t-2xl border border-white/15 backdrop-blur-sm relative" style="background: linear-gradient(to bottom, rgba(255,255,255,0.11), rgba(255,255,255,0.03));">
+                  <div class="w-[84%] h-10 rounded-t-2xl border border-white/15 backdrop-blur-sm relative" style="background: linear-gradient(to bottom, rgba(255,255,255,0.11), rgba(255,255,255,0.03));">
                     <div class="absolute inset-0 flex items-center justify-center text-white/20 font-bold text-xl md:text-2xl select-none">03</div>
                   </div>
                 </div>
@@ -173,20 +173,22 @@
               <div v-else class="grid grid-cols-1 md:grid-cols-3 items-end gap-6 md:gap-8 max-w-4xl mx-auto pt-6 pb-2">
                 <!-- Rank 2 Empty -->
                 <div class="flex flex-col items-center order-2 md:order-1">
-                  <div class="relative w-24 h-24 md:w-28 md:h-28 rounded-full border-2 border-white/20 flex items-center justify-center text-white/40 font-bold text-xl" style="background: rgba(255,255,255,0.03);">
-                    02
+                  <div class="relative w-full flex flex-col items-center">
+                    <div class="relative w-24 h-24 md:w-28 md:h-28 rounded-full border-2 border-white/20 flex items-center justify-center text-white/40 font-bold text-xl" style="background: rgba(255,255,255,0.03);">
+                      02
+                    </div>
                   </div>
                   <div class="mt-3.5 mb-4 text-center w-full">
                     <p class="font-bold text-white text-sm md:text-[15px] text-center">Vị trí Hạng 02</p>
                     <p class="text-xs text-white/50 text-center">—</p>
                   </div>
-                  <div class="w-[84%] h-14 md:h-20 rounded-t-2xl border border-white/15 backdrop-blur-sm relative" style="background: linear-gradient(to bottom, rgba(255,255,255,0.08), rgba(255,255,255,0.02));">
+                  <div class="w-[84%] h-14 rounded-t-2xl border border-white/15 backdrop-blur-sm relative" style="background: linear-gradient(to bottom, rgba(255,255,255,0.08), rgba(255,255,255,0.02));">
                     <div class="absolute inset-0 flex items-center justify-center text-white/15 font-bold text-2xl md:text-3xl select-none">02</div>
                   </div>
                 </div>
                 <!-- Rank 1 Empty -->
                 <div class="flex flex-col items-center order-1 md:order-2">
-                  <div class="relative">
+                  <div class="relative w-full flex flex-col items-center">
                     <div
                       class="absolute -inset-2 rounded-full opacity-20 pointer-events-none"
                       style="background: radial-gradient(circle at center, rgba(217,174,86,0.4) 0%, transparent 70%); animation: podium-ring-pulse 4.5s ease-in-out infinite;"
@@ -200,21 +202,23 @@
                     <p class="font-bold text-white text-base md:text-lg text-center">Vị trí Hạng 01</p>
                     <p class="text-xs text-white/50 text-center">—</p>
                   </div>
-                  <div class="w-[90%] h-20 md:h-24 rounded-t-2xl border border-white/15 backdrop-blur-sm relative" style="background: linear-gradient(to bottom, rgba(255,255,255,0.1), rgba(255,255,255,0.03));">
+                  <div class="w-[90%] h-20 rounded-t-2xl border border-white/15 backdrop-blur-sm relative" style="background: linear-gradient(to bottom, rgba(255,255,255,0.1), rgba(255,255,255,0.03));">
                     <div class="absolute top-0 left-0 right-0 h-1.5" style="background: linear-gradient(90deg, transparent, rgba(217,174,86,0.5), transparent);" aria-hidden="true" />
                     <div class="absolute inset-0 flex items-center justify-center text-white/25 font-bold text-3xl md:text-4xl select-none">01</div>
                   </div>
                 </div>
                 <!-- Rank 3 Empty -->
                 <div class="flex flex-col items-center order-3">
-                  <div class="relative w-24 h-24 md:w-28 md:h-28 rounded-full border-2 border-white/20 flex items-center justify-center text-white/40 font-bold text-xl" style="background: rgba(255,255,255,0.03);">
-                    03
+                  <div class="relative w-full flex flex-col items-center">
+                    <div class="relative w-24 h-24 md:w-28 md:h-28 rounded-full border-2 border-white/20 flex items-center justify-center text-white/40 font-bold text-xl" style="background: rgba(255,255,255,0.03);">
+                      03
+                    </div>
                   </div>
                   <div class="mt-3.5 mb-4 text-center w-full">
                     <p class="font-bold text-white text-sm md:text-[15px] text-center">Vị trí Hạng 03</p>
                     <p class="text-xs text-white/50 text-center">—</p>
                   </div>
-                  <div class="w-[84%] h-10 md:h-16 rounded-t-2xl border border-white/15 backdrop-blur-sm relative" style="background: linear-gradient(to bottom, rgba(255,255,255,0.08), rgba(255,255,255,0.02));">
+                  <div class="w-[84%] h-10 rounded-t-2xl border border-white/15 backdrop-blur-sm relative" style="background: linear-gradient(to bottom, rgba(255,255,255,0.08), rgba(255,255,255,0.02));">
                     <div class="absolute inset-0 flex items-center justify-center text-white/15 font-bold text-xl md:text-2xl select-none">03</div>
                   </div>
                 </div>
