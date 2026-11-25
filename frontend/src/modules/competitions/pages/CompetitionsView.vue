@@ -27,10 +27,10 @@ const stats = computed(() => {
   const registered = list.reduce((sum, c) => sum + (c.teamCount || 0), 0);
   const levels = new Set(list.map((c) => c.level).filter(Boolean)).size;
   return [
-    { label: 'Cuộc thi đang diễn ra', value: ongoing, sub: 'Đang nhận hồ sơ', color: 'text-emerald-600', bg: 'bg-emerald-50' },
-    { label: 'Tổng số cuộc thi', value: total, sub: 'Đợt đánh giá đã công bố', color: 'text-blue-600', bg: 'bg-blue-50' },
-    { label: 'Dự án đã đăng ký', value: registered, sub: 'Từ khắp toàn trường', color: 'text-indigo-600', bg: 'bg-indigo-50' },
-    { label: 'Cấp độ tham gia', value: levels, sub: 'Trường / Bộ / Khoa', color: 'text-amber-600', bg: 'bg-amber-50' },
+    { label: 'Cuộc thi đang diễn ra', value: ongoing, sub: 'Đang nhận hồ sơ' },
+    { label: 'Tổng số cuộc thi', value: total, sub: 'Đợt đánh giá đã công bố' },
+    { label: 'Dự án đã đăng ký', value: registered, sub: 'Từ khắp toàn trường' },
+    { label: 'Cấp độ tham gia', value: levels, sub: 'Trường / Bộ / Khoa' },
   ];
 });
 
@@ -84,14 +84,25 @@ const timeline = [
   { title: 'Đánh giá sơ khảo', description: 'Hội đồng giám khảo đánh giá tính khả năng, độ sáng tạo và tiềm năng thực thi của từng dự án.', time: '01/11 – 15/11/2026' },
   { title: 'Chung kết công bố', description: 'Các dự án xuất sắc trình diện trực tiếp, công bố kết quả và trao giải thưởng.', time: '15/12/2026' },
 ];
-
 </script>
 
 <template>
-  <div class="min-h-screen bg-slate-50">
+  <div class="min-h-screen bg-white">
     <CompetitionHero />
 
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-16">
+      <!-- Editorial header: tiêu chí nhóm Cuộc thi -->
+      <header class="mb-12 lg:mb-16">
+        <span class="inline-block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#1E56D9] mb-3">DANH SÁCH CUỘC THI</span>
+        <h1 class="text-3xl sm:text-4xl font-extrabold leading-[1.1] tracking-tight text-[#0B1F4B] max-w-[42ch]">
+          Cuộc thi khởi nghiệp sinh viên
+        </h1>
+        <div class="mt-4 w-14 h-[3px] bg-[#1E56D9]"></div>
+        <p class="mt-5 text-sm text-[#4B5B7A] leading-relaxed max-w-[560px]">
+          Thông tin tổng quan về cuộc thi, thể lệ tham gia và các mốc quan trọng. Dữ liệu được tải trực tiếp từ hệ thống SESS.
+        </p>
+      </header>
+
       <!-- Stats Overview -->
       <CompetitionStatsOverview :stats="stats" />
 
@@ -106,10 +117,13 @@ const timeline = [
 
       <!-- Competition Grid -->
       <div class="mt-12 lg:mt-16">
-        <div v-if="loading" class="flex flex-col items-center justify-center py-20 rounded-3xl border-2 border-dashed border-slate-200 bg-white text-center">
-          <p class="text-sm text-slate-500">Đang tải danh sách cuộc thi...</p>
+        <div v-if="loading" class="flex flex-col items-center justify-center py-20 rounded-xl border border-[#E4ECF7] bg-white text-center">
+          <p class="text-sm text-[#4B5B7A]">Đang tải danh sách cuộc thi...</p>
         </div>
-        <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div v-else-if="loadError" class="rounded-xl border border-[#E4ECF7] bg-white p-10 text-center">
+          <p class="text-sm text-[#4B5B7A]">Hiện chưa thể tải thông tin cuộc thi. Vui lòng thử lại sau.</p>
+        </div>
+        <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
           <CompetitionCard
             v-for="comp in filteredCompetitions"
             :key="comp.id"
@@ -118,17 +132,9 @@ const timeline = [
         </div>
 
         <!-- Empty state -->
-        <div
-          v-if="!loading && filteredCompetitions.length === 0"
-          class="mt-12 flex flex-col items-center justify-center py-20 rounded-3xl border-2 border-dashed border-slate-200 bg-white text-center"
-        >
-          <div class="w-20 h-20 rounded-full bg-slate-100 flex items-center justify-center mb-6 text-slate-400">
-            <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-            </svg>
-          </div>
+        <div v-if="!loading && filteredCompetitions.length === 0" class="mt-12 flex flex-col items-center justify-center py-20 rounded-xl border border-[#E4ECF7] bg-white text-center">
           <h3 class="text-lg font-semibold text-[#0B1F4B] mb-2">Chưa có cuộc thi nào</h3>
-          <p class="text-sm text-slate-500 max-w-sm mx-auto mb-6">
+          <p class="text-sm text-[#4B5B7A] max-w-sm mx-auto mb-6">
             Hiện chưa có cuộc thi/đợt đánh giá nào được công bố. Vui lòng quay lại sau.
           </p>
           <button
@@ -141,19 +147,19 @@ const timeline = [
       </div>
 
       <!-- Quy trình nộp hồ sơ 3 bước -->
-      <section id="lich-trinh" class="mt-20 lg:mt-24">
+      <section id="lich-trinh" class="mt-20 lg:mt-24 border-t border-[#E4ECF7] pt-16 lg:pt-20">
         <div class="text-center mb-12">
           <h2 class="text-2xl sm:text-3xl font-bold text-[#0B1F4B] leading-tight mb-4">
             Quy trình nộp hồ sơ &amp; Chấm điểm
           </h2>
-          <p class="text-sm text-slate-500 max-w-[560px] mx-auto leading-relaxed">
+          <p class="text-sm text-[#4B5B7A] max-w-[560px] mx-auto leading-relaxed">
             Minh bạch – Khép kín – Số hóa: toàn bộ quy trình từ gửi ý tưởng đến công bố kết quả được thực hiện trên nền tảng số.
           </p>
         </div>
 
         <div class="relative max-w-3xl mx-auto">
           <!-- Đường nối timeline -->
-          <div class="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-px bg-slate-200"></div>
+          <div class="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-px bg-[#E4ECF7] hidden lg:block"></div>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-8 relative z-10">
             <div
@@ -162,13 +168,13 @@ const timeline = [
               class="flex flex-col items-center"
             >
               <!-- Bước số -->
-              <div class="relative z-10 w-12 h-12 rounded-full border-4 border-[#0B1F4B] bg-white flex items-center justify-center mb-4 shadow-sm">
-                <span class="text-xl font-extrabold text-[#0B1F4B]">{{ idx + 1 }}</span>
+              <div class="relative z-10 flex-shrink-0 w-12 h-12 rounded-full border-2 border-[#1E56D9] bg-white flex items-center justify-center mb-4 shadow-sm">
+                <span class="text-base font-extrabold text-[#1E56D9]">{{ String(idx + 1).padStart(2, '0') }}</span>
               </div>
               <!-- Tiêu đề -->
               <h4 class="text-base font-bold text-[#0B1F4B] mb-2">{{ step.title }}</h4>
               <!-- Mô tả -->
-              <p class="text-xs text-slate-500 text-center leading-relaxed max-w-xs">
+              <p class="text-xs text-[#4B5B7A] text-center leading-relaxed max-w-xs">
                 {{ step.description }}
               </p>
               <!-- Thời gian -->

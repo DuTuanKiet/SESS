@@ -1,6 +1,7 @@
 <script setup>
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/authStore';
+import { resolveMediaUrl } from '@/utils/media';
 
 const props = defineProps({
   competition: {
@@ -12,32 +13,31 @@ const props = defineProps({
 const router = useRouter();
 const authStore = useAuthStore();
 
+const formatDate = (d) => {
+  if (!d) return '—';
+  const dt = new Date(d);
+  if (Number.isNaN(dt.getTime())) return String(d);
+  return dt.toLocaleDateString('vi-VN');
+};
+
 const statusConfig = {
-  ongoing: { label: 'Đang nhận hồ sơ', class: 'bg-emerald-50 text-emerald-700 border-emerald-100' },
-  upcoming: { label: 'Sắp khởi động', class: 'bg-amber-50 text-amber-700 border-amber-100' },
-  ended: { label: 'Đã tổng kết', class: 'bg-slate-50 text-slate-500 border-slate-200' },
+  ongoing: { label: 'Đang nhận hồ sơ', dot: 'bg-emerald-600', pill: 'bg-emerald-50 text-emerald-700 border-emerald-100' },
+  upcoming: { label: 'Sắp khởi động', dot: 'bg-amber-600', pill: 'bg-amber-50 text-amber-700 border-amber-100' },
+  ended: { label: 'Đã tổng kết', dot: 'bg-slate-400', pill: 'bg-slate-50 text-slate-500 border-slate-200' },
 };
 
 const levelConfig = {
-  faculty: { label: 'Cấp Khoa', class: 'bg-slate-50 text-slate-600 border-slate-200' },
-  university: { label: 'Cấp Trường', class: 'bg-blue-50 text-blue-700 border-blue-100' },
-  ministry: { label: 'Cấp Bộ', class: 'bg-indigo-50 text-indigo-700 border-indigo-100' },
+  faculty: 'Cấp Khoa',
+  university: 'Cấp Trường',
+  ministry: 'Cấp Bộ',
 };
 
 const statusClass = (status) => {
-  const cfg = statusConfig[status] || statusConfig.ended;
-  return `px-2 py-1 rounded-md text-[10px] font-semibold uppercase tracking-wider border ${cfg.class}`;
+  const cfg = statusConfig[String(status || '').toLowerCase()] || statusConfig.ended;
+  return `inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider border ${cfg.pill}`;
 };
 
-const levelClass = (level) => {
-  const cfg = levelConfig[level] || levelConfig.faculty;
-  return `px-2 py-1 rounded-md text-[10px] font-semibold uppercase tracking-wider border ${cfg.class}`;
-};
-
-const formatVND = (value) => {
-  if (!value) return '—';
-  return value.toLocaleString('vi-VN') + ' Triệu VNĐ';
-};
+const isOpen = (status) => ['open', 'ongoing'].includes(String(status || '').toLowerCase());
 
 const handleViewDetail = () => {
   router.push({ name: 'competition-detail', params: { id: props.competition.id } });
@@ -56,85 +56,68 @@ const handleSubmit = () => {
     query: { registerCompetitionId: props.competition.id },
   });
 };
+
+const bannerSrc = () => resolveMediaUrl(props.competition.bannerUrl) || '';
 </script>
 
 <template>
-  <article
-    class="rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-all duration-200 group cursor-pointer"
-  >
-    <!-- Badge row -->
-    <div class="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
-      <div class="flex items-start gap-2 flex-1">
-        <span :class="statusClass(competition.status)" class="px-2 py-1 rounded-md text-[10px] font-semibold uppercase tracking-wider border whitespace-nowrap">
-          {{ statusConfig[competition.status]?.label || competition.status }}
-        </span>
-        <span :class="levelClass(competition.level)" class="px-2 py-1 rounded-md text-[10px] font-semibold uppercase tracking-wider border whitespace-nowrap">
-          {{ levelConfig[competition.level]?.label || competition.level }}
+  <article class="flex flex-col rounded-xl border border-[#E4ECF7] bg-white shadow-sm hover:shadow-md transition-colors group">
+    <!-- Ảnh bìa: aspect-video, phẳng sạch -->
+    <div class="aspect-video relative overflow-hidden bg-[#0B1F4B]">
+      <img v-if="bannerSrc()" :src="bannerSrc()" :alt="competition.title" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+      <div v-else class="w-full h-full flex items-center justify-center text-sm text-slate-400">Ảnh bìa chưa có</div>
+    </div>
+
+    <div class="p-5 sm:p-6">
+      <div class="mb-3">
+        <span :class="statusClass(competition.status)">
+          <span class="w-1.5 h-1.5 rounded-full" :class="statusConfig[String(competition.status || '').toLowerCase()]?.dot || statusConfig.ended.dot"></span>
+          {{ statusConfig[String(competition.status || '').toLowerCase()]?.label || competition.status }}
         </span>
       </div>
       <router-link
         :to="{ name: 'competition-detail', params: { id: competition.id } }"
-        class="text-[11px] sm:text-sm font-medium text-[#0B1F4B] hover:text-[#1E56D9] underline underline-offset-4 transition-colors whitespace-nowrap"
+        class="text-base font-bold text-[#0B1F4B] leading-tight mb-2 block group-hover:text-[#1E56D9] transition-colors"
       >
-        Xem chi tiết thể lệ
-      </router-link>
-    </div>
-
-    <!-- Title -->
-    <div class="px-5 sm:p-6 pt-0">
-      <h3 class="text-sm sm:text-base font-bold text-[#0B1F4B] leading-tight mb-1 group-hover:text-[#1E56D9] transition-colors">
         {{ competition.title }}
-      </h3>
-      <p class="text-xs text-slate-500 leading-relaxed mb-4 line-clamp-2">
-        {{ competition.description }}
-      </p>
+      </router-link>
+      <p v-if="competition.description" class="text-sm text-[#4B5B7A] leading-relaxed line-clamp-2 mb-4">{{ competition.description }}</p>
 
-      <!-- Timeline milestones -->
-      <div class="grid grid-cols-3 gap-3 mb-5 border-t border-slate-100 pt-3">
-        <div class="text-center">
-          <div class="text-[10px] text-slate-400 uppercase tracking-wider mb-1">Hồ sơ sơ khảo</div>
-          <div class="text-sm font-semibold text-[#0B1F4B]">{{ competition.milestones?.proposal || '—' }}</div>
+      <!-- Ngày mốc và số đội thật, căn hàng ngăn nắp -->
+      <dl class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="rounded-lg border border-[#E4ECF7] bg-[#F8FAFC] p-3">
+          <dt class="text-[10px] uppercase tracking-wider text-slate-400 mb-1">Hồ sơ sơ khảo</dt>
+          <dd class="text-sm font-semibold text-[#0B1F4B]">{{ formatDate(competition.milestones?.proposal) }}</dd>
         </div>
-        <div class="text-center">
-          <div class="text-[10px] text-slate-400 uppercase tracking-wider mb-1">Vòng bán kết</div>
-          <div class="text-sm font-semibold text-[#0B1F4B]">{{ competition.milestones?.semifinal || '—' }}</div>
+        <div class="rounded-lg border border-[#E4ECF7] bg-[#F8FAFC] p-3">
+          <dt class="text-[10px] uppercase tracking-wider text-slate-400 mb-1">Chung kết</dt>
+          <dd class="text-sm font-semibold text-[#0B1F4B]">{{ formatDate(competition.milestones?.final) }}</dd>
         </div>
-        <div class="text-center">
-          <div class="text-[10px] text-slate-400 uppercase tracking-wider mb-1">Chung kết</div>
-          <div class="text-sm font-semibold text-[#0B1F4B]">{{ competition.milestones?.final || '—' }}</div>
+        <div class="rounded-lg border border-[#E4ECF7] bg-[#F8FAFC] p-3">
+          <dt class="text-[10px] uppercase tracking-wider text-slate-400 mb-1">Đội đã tham gia</dt>
+          <dd class="text-sm font-bold text-[#0B1F4B]">{{ competition.teamCount ?? 0 }} đội</dd>
         </div>
-      </div>
-
-      <!-- Core stats -->
-      <div class="grid grid-cols-3 gap-3 mb-5">
-        <div class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-100">
-          <div class="text-[10px] text-slate-400 uppercase tracking-wider">Quỹ giải thưởng</div>
-          <div class="text-sm font-bold text-[#0B1F4B]">{{ formatVND(competition.prizePool) }}</div>
+        <div class="rounded-lg border border-[#E4ECF7] bg-[#F8FAFC] p-3">
+          <dt class="text-[10px] uppercase tracking-wider text-slate-400 mb-1">Cấp tổ chức</dt>
+          <dd class="text-sm font-bold text-[#0B1F4B]">{{ levelConfig[competition.level] || competition.level }}</dd>
         </div>
-        <div class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-100">
-          <div class="text-[10px] text-slate-400 uppercase tracking-wider">Đội đã tham gia</div>
-          <div class="text-sm font-bold text-[#0B1F4B]">{{ competition.teamCount || 0 }}</div>
-        </div>
-        <div class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-100">
-          <div class="text-[10px] text-slate-400 uppercase tracking-wider">Cấp tổ chức</div>
-          <div class="text-sm font-bold text-[#0B1F4B]">{{ levelConfig[competition.level]?.label || competition.level }}</div>
-        </div>
-      </div>
+      </dl>
     </div>
 
-    <!-- Action buttons -->
-    <div class="px-5 sm:p-6 pb-5 sm:pb-6 border-t border-slate-100 bg-slate-50/50 rounded-b-2xl">
+    <!-- Hành động: màu xanh navy chuẩn mực -->
+    <div class="mt-auto border-t border-[#E4ECF7] bg-[#F8FAFC]/50 p-5 sm:p-6">
       <div class="grid grid-cols-2 gap-3">
         <router-link
           :to="{ name: 'competition-detail', params: { id: competition.id } }"
-          class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-[#0B1F4B] bg-white text-[#0B1F4B] text-xs sm:text-sm font-medium hover:bg-[#0B1F4B] hover:text-white transition-colors active:scale-95"
+          class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-[#0B1F4B] bg-white text-[#0B1F4B] text-xs sm:text-sm font-medium transition-colors hover:bg-[#0B1F4B] hover:text-white active:scale-95"
         >
           Xem chi tiết thể lệ
         </router-link>
         <button
+          v-if="isOpen(competition.status)"
           @click="handleSubmit"
-          :disabled="competition.status !== 'ongoing'"
-          class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-transparent bg-[#0B1F4B] text-white text-xs sm:text-sm font-medium shadow-sm shadow-[#0B1F4B]/25 hover:bg-[#1E56D9] transition-colors disabled:opacity-50 disabled:cursor-not-allowed active:scale-95"
+          :disabled="!authStore.isAuthenticated"
+          class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-transparent bg-[#0B1F4B] text-white text-xs sm:text-sm font-medium shadow-sm shadow-[#0B1F4B]/25 hover:bg-[#1E56D9] transition-colors disabled:opacity-60 disabled:cursor-not-allowed active:scale-95"
         >
           Nộp hồ sơ ngay
         </button>

@@ -1,73 +1,65 @@
 ﻿<template>
-  <section class="mx-auto max-w-[1440px] px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-    <div class="mb-10 text-center sm:mb-12">
-      <p class="mb-3 inline-flex items-center rounded-full bg-indigo-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-indigo-700 ring-1 ring-inset ring-indigo-200/70">Cuộc thi</p>
-      <h1 class="text-3xl font-bold tracking-tight text-[#0f172a] sm:text-4xl">Cuộc thi khởi nghiệp sinh viên</h1>
-      <p class="mx-auto mt-3 max-w-[560px] text-sm leading-relaxed text-slate-500">Thông tin tổng quan về cuộc thi, thể lệ tham gia và các mốc quan trọng.</p>
-    </div>
-    <div v-if="stats" class="mb-10 grid grid-cols-2 gap-4 sm:grid-cols-4">
-      <div class="rounded-2xl border border-slate-200/60 bg-white p-5 text-center shadow-[0_4px_20px_-4px_rgba(15,23,42,0.05)]">
-        <p class="text-2xl font-bold text-[#0f172a]">{{ stats.total ?? 0 }}</p>
-        <p class="mt-1 text-xs font-medium text-slate-500">Tổng số</p>
+  <section class="relative w-full overflow-hidden">
+    <!-- Editorial Header: signature navy -->
+    <header class="relative bg-[#0B1F4B] pt-16 pb-12 lg:pt-24 lg:pb-16">
+      <div class="absolute inset-0 bg-gradient-to-b from-[#0B1F4B] via-[#0B1F4B] to-[#0F172A]"></div>
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <span class="inline-block text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-300/80 mb-4">DANH SÁCH CUỘC THI</span>
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-[1.1] tracking-tight text-white max-w-[38ch]">
+          Cuộc thi khởi nghiệp sinh viên
+        </h1>
+        <div class="mt-5 w-14 h-[3px] bg-[#1E56D9]"></div>
+        <p class="mt-5 text-sm sm:text-base text-slate-200/70 leading-relaxed max-w-[480px]">
+          Thông tin tổng quan về cuộc thi, thể lệ tham gia và các mốc quan trọng.
+        </p>
       </div>
-      <div class="rounded-2xl border border-slate-200/60 bg-white p-5 text-center shadow-[0_4px_20px_-4px_rgba(15,23,42,0.05)]">
-        <p class="text-2xl font-bold text-emerald-600">{{ stats.ongoing ?? 0 }}</p>
-        <p class="mt-1 text-xs font-medium text-slate-500">Đang diễn ra</p>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+      <CompetitionFilterBar
+        v-model:active-status="activeStatus"
+        v-model:active-level="activeLevel"
+        v-model:search-query="searchQuery"
+      />
+
+      <div class="mt-12 lg:mt-16">
+        <CompetitionStatsOverview :stats="stats" />
       </div>
-      <div class="rounded-2xl border border-slate-200/60 bg-white p-5 text-center shadow-[0_4px_20px_-4px_rgba(15,23,42,0.05)]">
-        <p class="text-2xl font-bold text-indigo-600">{{ stats.upcoming ?? 0 }}</p>
-        <p class="mt-1 text-xs font-medium text-slate-500">Sắp diễn ra</p>
+
+      <div v-if="loading" class="mt-12 lg:mt-16 rounded-xl border border-[#E4ECF7] bg-white p-10 text-center">
+        <p class="text-sm text-[#4B5B7A]">Đang tải thông tin cuộc thi...</p>
       </div>
-      <div class="rounded-2xl border border-slate-200/60 bg-white p-5 text-center shadow-[0_4px_20px_-4px_rgba(15,23,42,0.05)]">
-        <p class="text-2xl font-bold text-slate-500">{{ stats.ended ?? 0 }}</p>
-        <p class="mt-1 text-xs font-medium text-slate-500">Đã kết thúc</p>
+
+      <div v-else-if="loadError" class="mt-12 lg:mt-16 rounded-xl border border-[#E4ECF7] bg-white p-10 text-center">
+        <p class="text-sm text-[#4B5B7A]">Hiện chưa thể tải thông tin cuộc thi. Vui lòng thử lại sau.</p>
       </div>
-    </div>
 
-    <div v-if="loading" class="rounded-2xl border border-slate-200/60 bg-white p-8 text-center shadow-[0_4px_20px_-4px_rgba(15,23,42,0.05)]">
-      <p class="text-sm text-slate-500">Đang tải thông tin cuộc thi...</p>
-    </div>
+      <div v-else-if="competitions.length === 0" class="mt-12 lg:mt-16 rounded-xl border border-[#E4ECF7] bg-white p-10 text-center">
+        <p class="text-sm text-[#4B5B7A]">Chưa có cuộc thi công khai nào. Thông tin sẽ được cập nhật khi ban tổ chức công bố.</p>
+      </div>
 
-    <div v-else-if="loadError" class="rounded-2xl border border-slate-200/60 bg-white p-8 text-center shadow-[0_4px_20px_-4px_rgba(15,23,42,0.05)]">
-      <p class="text-sm text-slate-600">Hiện chưa thể tải thông tin cuộc thi. Vui lòng thử lại sau.</p>
-    </div>
-
-    <div v-else-if="competitions.length === 0" class="rounded-2xl border border-slate-200/60 bg-white p-8 text-center shadow-[0_4px_20px_-4px_rgba(15,23,42,0.05)]">
-      <p class="text-sm text-slate-600">Chưa có cuộc thi công khai nào. Thông tin sẽ được cập nhật khi ban tổ chức công bố.</p>
-    </div>
-
-    <div v-else class="grid grid-cols-1 gap-6 md:grid-cols-2">
-      <article v-for="item in competitions" :key="item.id" class="flex flex-col rounded-2xl border border-slate-200/60 bg-white p-6 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.05)]">
-        <div class="mb-3 flex items-center justify-between gap-2">
-          <span class="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-indigo-700 ring-1 ring-inset ring-indigo-200/70">
-            <Trophy class="h-3.5 w-3.5" />
-            Cuộc thi
-          </span>
-          <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset" :class="statusClass(item.status)">
-            {{ statusLabel(item.status) }}
-          </span>
-        </div>
-        <h2 class="text-lg font-bold text-[#0f172a]">{{ item.title }}</h2>
-        <p v-if="item.description" class="mt-2 text-sm leading-relaxed text-slate-600 line-clamp-3">{{ item.description }}</p>
-        <div class="mt-4 flex flex-wrap items-center gap-4 text-xs text-slate-500">
-          <span class="inline-flex items-center gap-1.5">
-            <Users class="h-4 w-4" />
-            {{ item.teamCount ?? 0 }} đội
-          </span>
-          <span v-if="item.milestones?.proposal" class="inline-flex items-center gap-1.5">
-            <Calendar class="h-4 w-4" />
-            {{ item.milestones.proposal }}
-          </span>
-        </div>
-      </article>
-    </div>
+      <div v-else class="mt-12 lg:mt-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+        <CompetitionCard
+          v-for="item in competitions"
+          :key="item.id"
+          :competition="item"
+        />
+      </div>
+    </main>
   </section>
 </template>
 
 <script setup>
 import { ref, computed, onMounted } from 'vue';
-import { Trophy, Users, Calendar } from 'lucide-vue-next';
+
+import CompetitionFilterBar from '@/modules/competitions/components/CompetitionFilterBar.vue';
+import CompetitionStatsOverview from '@/modules/competitions/components/CompetitionStatsOverview.vue';
+import CompetitionCard from '@/modules/competitions/components/CompetitionCard.vue';
 import { competitionsService } from '@/modules/competitions/services/competitionsService';
+
+const activeStatus = ref('');
+const activeLevel = ref('all');
+const searchQuery = ref('');
 
 const competitions = ref([]);
 const stats = ref(null);
@@ -87,12 +79,20 @@ const statusLabel = (status) => {
   return map[String(status || '').toLowerCase()] || 'Đang cập nhật';
 };
 
-const statusClass = (status) => {
-  const s = String(status || '').toLowerCase();
-  if (s === 'ongoing' || s === 'open' || s === 'judging') return 'bg-emerald-50 text-emerald-700 ring-emerald-200/70';
-  if (s === 'upcoming') return 'bg-indigo-50 text-indigo-700 ring-indigo-200/70';
-  return 'bg-slate-100 text-slate-600 ring-slate-200/70';
-};
+const statsArray = computed(() => {
+  const list = competitions.value;
+  const s = stats.value || {};
+  const ongoing = s.ongoing || list.filter((c) => c.status === 'ongoing').length;
+  const total = s.total || list.length;
+  const registered = list.reduce((sum, c) => sum + (c.teamCount || 0), 0);
+  const levels = new Set(list.map((c) => c.level).filter(Boolean)).size;
+  return [
+    { label: 'Cuộc thi đang diễn ra', value: ongoing, sub: 'Đang nhận hồ sơ' },
+    { label: 'Tổng số cuộc thi', value: total, sub: 'Đợt đánh giá đã công bố' },
+    { label: 'Dự án đã đăng ký', value: registered, sub: 'Từ khắp toàn trường' },
+    { label: 'Cấp độ tham gia', value: levels, sub: 'Trường / Bộ / Khoa' },
+  ];
+});
 
 const extractList = (data) => {
   if (Array.isArray(data)) return data;

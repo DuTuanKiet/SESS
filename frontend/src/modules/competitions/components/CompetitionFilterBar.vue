@@ -35,106 +35,83 @@ const props = defineProps({
 
 const emit = defineEmits(['update:activeStatus', 'update:activeLevel', 'update:searchQuery']);
 
-const statusBadgeClass = (value) => {
-  const base = 'px-2.5 py-1.5 rounded-md text-[11px] font-semibold uppercase tracking-wider border transition-colors';
-  if (value === 'ongoing') return `${base} bg-emerald-50 text-emerald-700 border-emerald-100`;
-  if (value === 'upcoming') return `${base} bg-amber-50 text-amber-700 border-amber-100`;
-  return `${base} bg-slate-50 text-slate-500 border-slate-200`;
-};
+const tabClass = (active, value) => [
+  'px-3 py-2 text-sm font-medium transition-colors border-b-2 border-b-transparent pb-[2px]',
+  active === value
+    ? 'text-[#0B1F4B] border-b-[#0B1F4B]'
+    : 'text-slate-500 hover:text-slate-700 hover:border-b-[#E4ECF7]/50',
+];
 </script>
 
 <template>
-  <div class="rounded-2xl border border-slate-200 bg-white shadow-sm p-5 sm:p-6">
-    <!-- Tabs trạng thái -->
-    <div class="space-y-3">
-      <div class="flex items-center justify-between mb-1">
-        <label class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Trạng thái</label>
-        <span
-          :class="activeStatus ? 'text-[#0B1F4B] font-medium' : 'text-slate-400'"
-          class="cursor-pointer text-[11px] hover:text-[#0B1F4B] transition-colors"
-          @click="$emit('update:activeStatus', '')"
-        >
-          Tất cả
-        </span>
+  <div class="rounded-xl border border-[#E4ECF7] bg-white p-6 sm:p-8 shadow-sm">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+      <!-- Tabs trạng thái: gạch chân tinh tế -->
+      <div class="lg:col-span-5 space-y-6">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-3">Trạng thái</label>
+          <div class="flex flex-wrap gap-4 border-b-2 border-b-[#E4ECF7] pb-2">
+            <button
+              v-for="opt in statusOptions"
+              :key="opt.value"
+              :class="tabClass(activeStatus, opt.value)"
+              @click="$emit('update:activeStatus', opt.value)"
+            >
+              {{ opt.label }}
+            </button>
+            <button
+              class="px-3 py-2 text-sm font-medium text-slate-500 border-b-2 border-b-transparent pb-[2px] hover:text-slate-700 hover:border-b-[#E4ECF7]/50 transition-colors"
+              @click="$emit('update:activeStatus', '')"
+            >
+              Tất cả
+            </button>
+          </div>
+        </div>
       </div>
-      <div class="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
-        <button
-          v-for="opt in statusOptions"
-          :key="opt.value"
-          :class="[
-            'px-2.5 py-1.5 rounded-md text-[11px] font-semibold uppercase tracking-wider border whitespace-nowrap transition-colors',
-            activeStatus === opt.value
-              ? 'bg-[#0B1F4B] text-white border-[#0B1F4B] shadow-sm'
-              : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50',
-          ]"
-          @click="$emit('update:activeStatus', opt.value)"
-        >
-          {{ opt.label }}
-        </button>
+
+      <!-- Tabs cấp độ -->
+      <div class="lg:col-span-5 space-y-6">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-3">Cấp thi đua</label>
+          <div class="flex flex-wrap gap-4 border-b-2 border-b-[#E4ECF7] pb-2">
+            <button
+              v-for="opt in levelOptions"
+              :key="opt.value"
+              :class="tabClass(activeLevel, opt.value)"
+              @click="$emit('update:activeLevel', opt.value)"
+            >
+              {{ opt.label }}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tìm kiếm -->
+      <div class="lg:col-span-2">
+        <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-3">Tìm kiếm nhanh</label>
+        <div class="relative">
+          <input
+            :value="searchQuery"
+            type="text"
+            placeholder="Tên cuộc thi hoặc mã định danh"
+            class="w-full pl-4 pr-3 py-3 text-sm bg-[#F8FAFC] border border-[#E4ECF7] rounded-lg focus:ring-2 focus-ring-[#1E56D9] focus:border-[#1E56D9] outline-none transition-colors"
+            @input="$emit('update:searchQuery', $event.target.value)"
+          />
+        </div>
       </div>
     </div>
 
-    <!-- Tabs cấp độ -->
-    <div class="space-y-3">
-      <div class="flex items-center justify-between mb-1">
-        <label class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Cấp thi đua</label>
-        <span
-          :class="activeLevel !== 'all' ? 'text-[#0B1F4B] font-medium' : 'text-slate-400'"
-          class="cursor-pointer text-[11px] hover:text-[#0B1F4B] transition-colors"
-          @click="$emit('update:activeLevel', 'all')"
-        >
-          Tất cả
-        </span>
-      </div>
-      <div class="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
-        <button
-          v-for="opt in levelOptions"
-          :key="opt.value"
-          :class="[
-            'px-2.5 py-1.5 rounded-md text-[11px] font-semibold uppercase tracking-wider border whitespace-nowrap transition-colors',
-            activeLevel === opt.value
-              ? 'bg-[#1E56D9] text-white border-[#1E56D9] shadow-sm'
-              : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50',
-          ]"
-          @click="$emit('update:activeLevel', opt.value)"
-        >
-          {{ opt.label }}
-        </button>
-      </div>
-    </div>
-
-    <!-- Ô tìm kiếm -->
-    <div class="space-y-2 flex flex-col justify-end">
-      <label class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Tìm kiếm nhanh</label>
-      <div class="relative">
-        <input
-          :value="searchQuery"
-          type="text"
-          placeholder="Nhập tên cuộc thi, từ khóa hoặc mã định danh..."
-          class="w-full pl-10 pr-4 py-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus-ring-[#1E56D9] focus:border-[#1E56D9] outline-none transition-colors"
-          @input="$emit('update:searchQuery', $event.target.value)"
-        />
-        <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-        </svg>
-      </div>
-    </div>
-
-    <!-- Active filter chips -->
-    <div v-if="activeStatus || activeLevel !== 'all' || searchQuery" class="mt-4 flex flex-wrap gap-2">
-      <span
-        class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-[11px] font-medium text-slate-700 bg-[#0B1F4B]/5 border border-[#0B1F4B]/20"
-      >
-        <span v-if="activeStatus" class="text-emerald-700 font-semibold">{{ activeStatus }}</span>
-        <span v-if="activeLevel !== 'all'" class="text-blue-700 font-semibold">{{ activeLevel }}</span>
+    <!-- Bộ lọc đang áp dụng -->
+    <div v-if="activeStatus || activeLevel !== 'all' || searchQuery" class="mt-6 flex flex-wrap gap-2 pt-6 border-t border-[#E4ECF7]">
+      <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-[11px] font-medium text-slate-700 bg-[#0B1F4B]/5 border border-[#0B1F4B]/20">
+        <span v-if="activeStatus" class="font-semibold">{{ activeStatus }}</span>
+        <span v-if="activeLevel !== 'all'" class="font-semibold">{{ activeLevel }}</span>
         <span v-if="searchQuery" class="text-slate-600 font-semibold">"{{ searchQuery }}"</span>
         <button
           @click="$emit('update:activeStatus', ''); $emit('update:activeLevel', 'all'); $emit('update:searchQuery', '')"
-          class="ml-2 text-slate-400 hover:text-red-600 focus:outline-hidden p-1"
+          class="ml-2 text-slate-400 hover:text-rose-600 p-1"
         >
-          <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-          </svg>
+          ×
         </button>
       </span>
     </div>
