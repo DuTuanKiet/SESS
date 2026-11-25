@@ -1,13 +1,13 @@
 ﻿<template>
-  <section class="bg-[var(--sess-bg-page)] min-h-screen">
+  <section class="bg-[#F5F7FA] min-h-screen">
     <PublicPageHeader
       kicker="VỀ CHÚNG TÔI"
-      :breadcrumbs="[{ label: 'Trang chủ', to: '/' }, { label: 'Giới thiệu' }]"
+      :breadcrumbs="[{ label: 'Trang chủ', to: '/' }, { label: 'Giới thiệu', to: '/about' }, { label: 'Về chúng tôi' }]"
       title="Hệ thống SESS tại Trường Đại học Kỹ thuật - Công nghệ Cần Thơ"
       description="Nền tảng số đồng hành sinh viên CTUT từ ý tưởng đến dự án khởi nghiệp thực tế — quy trình minh bạch, đánh giá công bằng, dữ liệu trung tâm."
     />
 
-    <main class="sess-container py-10 md:py-12 space-y-8">
+    <main class="sess-container py-8 md:py-10 space-y-6">
       <!-- Tổng quan SESS-CTUT -->
       <section class="sess-card p-6 md:p-8" aria-labelledby="overview-title">
         <header class="mb-6">
@@ -23,8 +23,8 @@
       </section>
 
       <!-- 4 vai trò vận hành: lưới 2×2 -->
-      <section class="sess-card p-6 md:p-8 divide-y divide-y-[var(--sess-border)] divide-x divide-x-[var(--sess-border)]" aria-labelledby="roles-title">
-        <header class="mb-6">
+      <section class="sess-card p-6 md:p-8" aria-labelledby="roles-title">
+        <header class="mb-6 border-b border-slate-200 pb-4">
           <h2 id="roles-title" class="text-lg font-bold text-[var(--sess-navy-900)] tracking-tight">4 vai trò vận hành của hệ thống</h2>
           <p class="mt-1 text-sm text-[var(--sess-ink-muted)]">Mỗi bên tham gia có quyền và trách nhiệm rõ ràng trên SESS.</p>
         </header>
@@ -35,7 +35,7 @@
           </div>
           <div class="border-y border-y-[var(--sess-border)] p-5 md:p-6">
             <h3 class="text-sm font-semibold text-[var(--sess-navy-900)] mb-1">Ban Cố vấn chuyên môn</h3>
-            <p class="text-sm text-[var(--sess-ink-muted)] leading-relaxed">Giảng viên CTUT hướng dẫn nhóm, ký duyệt mốc tiến độ, đóng góp ý kiến chất lượng và chấm điểm theo phân công.</p>
+            <p class="text-sm text-[var(--sess-ink-muted)] leading-relaxed">Giảng viên và chuyên gia hướng dẫn nhóm phát triển ý tưởng, theo dõi các mốc tiến độ, rà soát minh chứng và góp ý hoàn thiện hồ sơ dự thi.</p>
           </div>
           <div class="border-r border-r-[var(--sess-border)] p-5 md:p-6">
             <h3 class="text-sm font-semibold text-[var(--sess-navy-900)] mb-1">Hội đồng Ban Giám khảo</h3>
@@ -55,22 +55,10 @@
           <p class="mt-1 text-sm text-[var(--sess-ink-muted)]">Cam kết của CTUT đối với mọi nhóm dự án tham gia cuộc thi.</p>
         </header>
         <div class="space-y-3 text-sm text-[var(--sess-ink-muted)] leading-relaxed">
-          <p class="flex gap-2">
-            <span class="shrink-0 w-1.5 h-1.5 rounded-full bg-slate-400 mt-0.5"></span>
-            Tiêu chí đánh giá công khai trước khi mở đăng ký, áp dụng đồng nhất cho mọi dự án.
-          </p>
-          <p class="flex gap-2">
-            <span class="shrink-0 w-1.5 h-1.5 rounded-full bg-slate-400 mt-0.5"></span>
-            Quy trình chấm điểm, phối nghĩa và phúc khảo được quy định rõ trong Thể lệ cuộc thi.
-          </p>
-          <p class="flex gap-2">
-            <span class="shrink-0 w-1.5 h-1.5 rounded-full bg-slate-400 mt-0.5"></span>
-            Kết quả và nhận xét của Ban Giám Khảo được lưu trữ, truy vết và công báo theo quy định nhà trường.
-          </p>
-          <p class="flex gap-2">
-            <span class="shrink-0 w-1.5 h-1.5 rounded-full bg-slate-400 mt-0.5"></span>
-            Dữ liệu cuộc thi tập trung trên SESS, phục vụ báo cáo chính thức và cải tiến liên tục — không có hồ sơ giấy rời rạc.
-          </p>
+          <p>Tiêu chí đánh giá công khai trước khi mở đăng ký, áp dụng đồng nhất cho mọi dự án.</p>
+          <p>Quy trình chấm điểm, phối nghĩa và phúc khảo được quy định rõ trong Thể lệ cuộc thi.</p>
+          <p>Kết quả và nhận xét của Ban Giám Khảo được lưu trữ, truy vết và công báo theo quy định nhà trường.</p>
+          <p>Dữ liệu cuộc thi tập trung trên SESS, phục vụ báo cáo chính thức và cải tiến liên tục — không có hồ sơ giấy rời rạc.</p>
         </div>
       </section>
     </main>

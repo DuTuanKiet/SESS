@@ -1,5 +1,5 @@
 ﻿<template>
-  <section class="bg-[var(--sess-bg-page)] min-h-screen">
+  <section class="bg-[#F5F7FA] min-h-screen">
     <PublicPageHeader
       kicker="THỂ LỆ CUỘC THI"
       :breadcrumbs="[{ label: 'Trang chủ', to: '/' }, { label: 'Cuộc thi', to: '/competitions' }, { label: 'Thể lệ cuộc thi' }]"
@@ -11,11 +11,11 @@
       </template>
     </PublicPageHeader>
 
-    <main class="sess-container py-10 md:py-12">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+    <main class="sess-container py-8 md:py-10">
+      <div class="grid grid-cols-1 lg:grid-cols-[270px_minmax(0,1fr)] gap-6 lg:gap-8 items-start">
         <!-- Cột trái: Mục lục số (sticky trên Desktop) -->
-        <aside class="lg:col-span-2 lg:w-72 shrink-0">
-          <div class="sess-card p-4 sticky top-24 z-10">
+        <aside class="lg:sticky lg:top-24">
+          <div class="sess-card p-4">
             <h3 class="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--sess-ink-muted)] mb-3">Mục lục</h3>
             <nav class="space-y-1">
               <a
@@ -33,24 +33,24 @@
         </aside>
 
         <!-- Cột phải: Các Điều khoản -->
-        <div class="lg:col-span-10 space-y-6">
+        <div class="min-w-0 space-y-5">
           <article
             v-for="(article, idx) in articles"
             :key="article.id"
             :id="article.id"
-            class="sess-card p-6 md:p-8 scroll-section"
+            class="sess-card p-6 md:p-7 scroll-section"
           >
             <div class="border-b border-slate-100 pb-3.5 mb-4">
               <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--sess-gold-500)] mb-1">ĐIỀU {{ pad(idx + 1) }}</p>
               <h2 class="text-lg font-bold text-[var(--sess-navy-900)] tracking-tight">{{ article.label }}</h2>
             </div>
-            <div class="space-y-2.5 text-[14.5px] leading-relaxed text-slate-700">
+            <div class="space-y-5 text-[14.5px] leading-relaxed text-slate-700">
               <div
                 v-for="(para, pIdx) in article.body"
                 :key="pIdx"
                 class="flex items-start gap-2.5"
               >
-                <span class="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0 mt-0.5"></span>
+                <span class="w-5 shrink-0 font-mono text-xs text-slate-400 mt-0.5 leading-none">{{ idx + 1 }}.{{ pIdx + 1 }}</span>
                 <p v-html="para" class="text-[14.5px] leading-relaxed text-slate-700 min-w-0" />
               </div>
               <p
@@ -109,7 +109,7 @@ const articles = [
     body: [
       '<strong>Đăng ký:</strong> nộp ý tưởng/hồ sơ dự án qua SESS trong thời gian đăng ký được công bố.',
       '<strong>Sơ khảo:</strong> Ban Tổ Chức lọc hồ sơ và công bố danh sách dự án được nhận tư vấn.',
-      '<strong>Hoàn thiện / Mentoring:</strong> nhóm hoàn thiện dự án dưới sự hướng dẫn của Cố vấn, nộp hồ sơ chung kết qua SESS.',
+      '<strong>Hoàn thiện / Hướng dẫn:</strong> nhóm hoàn thiện dự án dưới sự hướng dẫn của Cố vấn, nộp hồ sơ chung kết qua SESS.',
       '<strong>Chung kết &amp; Bình chọn:</strong> thuyết trực tiếp trước Ban Giám Khảo và bình chọn công chúng trên nền tảng.',
     ],
     note: 'Lịch trình cụ thể của từng vòng được công bố trên trang Cuộc thi trước ngày mở đăng ký.',

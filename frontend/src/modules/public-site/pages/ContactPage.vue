@@ -1,5 +1,5 @@
 ﻿<template>
-  <section class="bg-[var(--sess-bg-page)] min-h-screen">
+  <section class="bg-[#F5F7FA] min-h-screen">
     <PublicPageHeader
       kicker="LIÊN HỆ BAN TỔ CHỨC"
       :breadcrumbs="[{ label: 'Trang chủ', to: '/' }, { label: 'Liên hệ' }]"
@@ -8,7 +8,7 @@
     />
 
     <!-- Main Content: 5/7 two-column layout -->
-    <main class="sess-container py-10 md:py-12">
+    <main class="sess-container py-8 md:py-10">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-6">
         <!-- Left Column: Contact Info Card on signature navy -->
         <aside class="lg:col-span-5">
@@ -58,7 +58,7 @@
             <div class="divide-y divide-[var(--sess-border)]">
               <header>
                 <h2 class="text-lg font-bold text-[var(--sess-navy-900)] mb-2">Gửi phản hồi cho Ban Tổ Chức</h2>
-                <p class="text-sm text-[var(--sess-ink-muted)]">Các trường đánh dấu <span class="text-rose-600">*</span> là bắt buộc.</p>
+                <p class="text-sm text-[var(--sess-ink-muted)]">Các trường đánh dấu <span class="text-[var(--sess-ink-muted)]">*</span> là bắt buộc.</p>
               </header>
 
               <!-- Success State -->
@@ -70,18 +70,18 @@
               <form v-else @submit.prevent="handleSubmit" class="space-y-5">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                   <div class="space-y-1.5">
-                    <label for="fullName" class="block text-sm font-semibold text-[var(--sess-navy-900)]">Họ và tên <span class="text-rose-600">*</span></label>
+                    <label for="fullName" class="block text-sm font-semibold text-[var(--sess-navy-900)]">Họ và tên <span class="text-[var(--sess-ink-muted)]">*</span></label>
                     <input id="fullName" v-model="form.fullName" type="text" class="input-field w-full" placeholder="Nguyễn Văn A" aria-required="true" />
                     <p v-if="errors.fullName" class="text-[11px] text-rose-600" role="alert">{{ errors.fullName }}</p>
                   </div>
                   <div class="space-y-1.5">
-                    <label for="email" class="block text-sm font-semibold text-[var(--sess-navy-900)]">Email liên hệ <span class="text-rose-600">*</span></label>
+                    <label for="email" class="block text-sm font-semibold text-[var(--sess-navy-900)]">Email liên hệ <span class="text-[var(--sess-ink-muted)]">*</span></label>
                     <input id="email" v-model="form.email" type="email" class="input-field w-full" placeholder="ten@ctuet.edu.vn" aria-required="true" />
                     <p v-if="errors.email" class="text-[11px] text-rose-600" role="alert">{{ errors.email }}</p>
                   </div>
                 </div>
                 <div class="space-y-1.5">
-                  <label for="subject" class="block text-sm font-semibold text-[var(--sess-navy-900)]">Chủ đề <span class="text-rose-600">*</span></label>
+                  <label for="subject" class="block text-sm font-semibold text-[var(--sess-navy-900)]">Chủ đề <span class="text-[var(--sess-ink-muted)]">*</span></label>
                   <select id="subject" v-model="form.subject" class="input-field w-full" aria-required="true">
                     <option value="">-- Chọn chủ đề --</option>
                     <option value="technical">Hỗ trợ kỹ thuật / Đăng nhập / Lỗi hệ thống</option>
@@ -93,7 +93,7 @@
                   <p v-if="errors.subject" class="text-[11px] text-rose-600" role="alert">{{ errors.subject }}</p>
                 </div>
                 <div class="space-y-1.5">
-                  <label for="message" class="block text-sm font-semibold text-[var(--sess-navy-900)]">Nội dung trao đổi <span class="text-rose-600">*</span></label>
+                  <label for="message" class="block text-sm font-semibold text-[var(--sess-navy-900)]">Nội dung trao đổi <span class="text-[var(--sess-ink-muted)]">*</span></label>
                   <textarea id="message" v-model="form.message" rows="5" class="input-field w-full" placeholder="Mô tả chi tiết câu hỏi, lỗi hoặc ý kiến của bạn..." aria-required="true"></textarea>
                   <p v-if="errors.message" class="text-[11px] text-rose-600" role="alert">{{ errors.message }}</p>
                 </div>

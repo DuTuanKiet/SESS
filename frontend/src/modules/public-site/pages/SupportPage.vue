@@ -1,5 +1,5 @@
 <template>
-  <section class="bg-[var(--sess-bg-page)] min-h-screen">
+  <section class="bg-[#F5F7FA] min-h-screen">
     <PublicPageHeader
       kicker="HỖ TRỢ"
       :breadcrumbs="[{ label: 'Trang chủ', to: '/' }, { label: 'Hỗ trợ' }]"
@@ -7,14 +7,11 @@
       description="Tra cứu nhanh câu hỏi thường gặp và quy trình tham gia cuộc thi khởi nghiệp sinh viên CTUT."
     />
 
-    <main class="sess-container py-10 md:py-12">
-      <input v-model="query" type="search" placeholder="Tìm câu hỏi..." aria-label="Lọc câu hỏi thường gặp"
-        class="w-full max-w-md mb-8 border border-[var(--sess-border)] px-4 py-2 text-sm focus:outline-none focus:border-[var(--sess-gold-500)]" />
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+    <main class="sess-container py-8 md:py-10">
+      <div class="grid grid-cols-1 lg:grid-cols-[270px_minmax(0,1fr)] gap-6 lg:gap-8 items-start">
         <!-- Cột trái: chọn nhóm câu hỏi -->
-        <aside class="lg:col-span-3 lg:sticky lg:top-24 self-start">
-          <div class="sess-card p-3">
+        <aside class="lg:sticky lg:top-24">
+          <div class="sess-card p-4">
             <p class="text-[11px] font-semibold uppercase tracking-[0.15em] text-[var(--sess-ink-muted)] mb-2">Danh mục</p>
             <ul class="border-t border-[var(--sess-border)]">
               <li v-for="g in groups" :key="g.id" class="border-b border-[var(--sess-border)] py-2 text-sm text-[var(--sess-navy-900)]">{{ g.title }}</li>
@@ -28,7 +25,10 @@
         </aside>
 
         <!-- Cột phải: tìm kiếm và danh sách FAQ -->
-        <div class="lg:col-span-9">
+        <div class="min-w-0">
+          <input v-model="query" type="search" placeholder="Tìm câu hỏi..." aria-label="Lọc câu hỏi thường gặp"
+            class="w-full mb-6 border border-[var(--sess-border)] px-4 py-2 text-sm focus:outline-none focus:border-[var(--sess-gold-500)]" />
+
           <div class="sess-card divide-y divide-slate-200/80">
             <div v-for="group in filteredGroups" :key="group.id">
               <h2 class="px-6 py-4 text-base font-bold text-[var(--sess-navy-900)] border-b border-slate-200/80">{{ group.title }}</h2>
