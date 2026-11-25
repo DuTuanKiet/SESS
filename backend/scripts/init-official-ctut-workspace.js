@@ -103,96 +103,96 @@ const date = (iso) => new Date(iso);
 async function main() {
   await mongoose.connect(env.mongoUri);
   const dbName = mongoose.connection.db.databaseName;
-  console.log(`[DB] Ket noi ${dbName} tai ${env.mongoUri}`);
+  console.log(`[DB] Kết nối ${dbName} tại ${env.mongoUri}`);
 
-  // ============ 1. TAI KHOAN 4 VAI TRO ============
+  // ============ 1. TÀI KHOẢN 4 VAI TRO ============
   const adminNew = await ensureUser({
-    email: 'admin.sess@ctuet.edu.vn', role: USER_ROLES.ADMIN, fullName: 'Quan tri vien SESS CTUT',
-    faculty: 'Bo Xu ly Dieu hanh', className: '', advisorEmail: '',
+    email: 'admin.sess@ctuet.edu.vn', role: USER_ROLES.ADMIN, fullName: 'Quản trị viên SESS CTUT',
+    faculty: 'Bộ Xử lý Điều hành', className: '', advisorEmail: '',
   });
   const sv1 = await ensureUser({
-    email: 'sv.nguyenvanan@student.ctuet.edu.vn', role: USER_ROLES.STUDENT, fullName: 'Nguyen Van An',
-    studentId: '2200101', className: 'CNTT K22A', faculty: 'Khoa Cong nghe Thong tin',
+    email: 'sv.nguyenvanan@student.ctuet.edu.vn', role: USER_ROLES.STUDENT, fullName: 'Nguyễn Văn An',
+    studentId: '2200101', className: 'CNTT K22A', faculty: 'Khoa Công nghệ Thông tin',
     advisorEmail: 'cvht.cntt@ctuet.edu.vn',
   });
   const sv2 = await ensureUser({
-    email: 'sv.tranthibich@student.ctuet.edu.vn', role: USER_ROLES.STUDENT, fullName: 'Tran Thi Bich Ngoc',
-    studentId: '2200205', className: 'KTCT K22B', faculty: 'Khoa Ky thuat - Cong nghe',
+    email: 'sv.tranthibich@student.ctuet.edu.vn', role: USER_ROLES.STUDENT, fullName: 'Trần Thị Bích Ngọc',
+    studentId: '2200205', className: 'KTCT K22B', faculty: 'Khoa Kỹ thuật - Công nghệ',
     advisorEmail: 'cvht.ktct@ctuet.edu.vn',
   });
   const sv3 = await ensureUser({
-    email: 'sv.leminhhoang@student.ctuet.edu.vn', role: USER_ROLES.STUDENT, fullName: 'Le Minh Hoang',
-    studentId: '2200318', className: 'QLCT K22C', faculty: 'Khoa Quan ly Cong nghiep',
+    email: 'sv.leminhhoang@student.ctuet.edu.vn', role: USER_ROLES.STUDENT, fullName: 'Lê Minh Hoàng',
+    studentId: '2200318', className: 'QLCT K22C', faculty: 'Khoa Quản lý Công nghiệp',
     advisorEmail: 'cvht.qlct@ctuet.edu.vn',
   });
   const mentor1 = await ensureUser({
-    email: 'mentor.phamquocbao@ctuet.edu.vn', role: USER_ROLES.MENTOR, fullName: 'TS. Pham Quoc Bao',
-    faculty: 'Khoa Cong nghe Thong tin', advisorEmail: '',
+    email: 'mentor.phamquocbao@ctuet.edu.vn', role: USER_ROLES.MENTOR, fullName: 'TS. Phạm Quốc Bảo',
+    faculty: 'Khoa Công nghệ Thông tin', advisorEmail: '',
   });
   const mentor2 = await ensureUser({
-    email: 'mentor.nguyenthilan@ctuet.edu.vn', role: USER_ROLES.MENTOR, fullName: 'ThS. Nguyen Thi Lan',
-    faculty: 'Khoa Ky thuat - Cong nghe', advisorEmail: '',
+    email: 'mentor.nguyenthilan@ctuet.edu.vn', role: USER_ROLES.MENTOR, fullName: 'ThS. Nguyễn Thị Lan',
+    faculty: 'Khoa Kỹ thuật - Công nghệ', advisorEmail: '',
   });
   const judge1 = await ensureUser({
-    email: 'judge.huynhminhtri@ctuet.edu.vn', role: USER_ROLES.JUDGE, fullName: 'PGS.TS. Huynh Minh Tri',
+    email: 'judge.huynhminhtri@ctuet.edu.vn', role: USER_ROLES.JUDGE, fullName: 'PGS.TS. Huỳnh Minh Trí',
     ndaAccepted: true, ndaVersion: 'NDA-CTUT-v1.0',
   });
   const judge2 = await ensureUser({
-    email: 'judge.vothithao@ctuet.edu.vn', role: USER_ROLES.JUDGE, fullName: 'ThS. Vo Thi Thanh Thao',
+    email: 'judge.vothithao@ctuet.edu.vn', role: USER_ROLES.JUDGE, fullName: 'ThS. Võ Thị Thanh Thảo',
     ndaAccepted: false,
   });
 
-  await ensureProfile(adminNew, { fullName: 'Quan tri vien SESS CTUT' });
-  await ensureProfile(sv1, { fullName: 'Nguyen Van An', studentId: '2200101', className: 'CNTT K22A', faculty: 'Khoa Cong nghe Thong tin', advisorEmail: 'cvht.cntt@ctuet.edu.vn', bio: 'Sinh vien nam khoa Cong nghe Thong tin, du an IoT nong nghiep.', phone: '0901000101' });
-  await ensureProfile(sv2, { fullName: 'Tran Thi Bich Ngoc', studentId: '2200205', className: 'KTCT K22B', faculty: 'Khoa Ky thuat - Cong nghe', advisorEmail: 'cvht.ktct@ctuet.edu.vn', bio: 'Sinh vien nu khoa Ky thuat Cong nghe, du an blockchain nguon goc nong san.', phone: '0901000205' });
-  await ensureProfile(sv3, { fullName: 'Le Minh Hoang', studentId: '2200318', className: 'QLCT K22C', faculty: 'Khoa Quan ly Cong nghiep', advisorEmail: 'cvht.qlct@ctuet.edu.vn', bio: 'Sinh vien khoa Quan ly Cong nghiep, du an sao nang luong mat troi.', phone: '0901000318' });
-  await ensureProfile(mentor1, { fullName: 'TS. Pham Quoc Bao', faculty: 'Khoa Cong nghe Thong tin', bio: 'Chuyen mon: IoT, he nhung, nong nghiep thong minh.', phone: '0911000101' });
-  await ensureProfile(mentor2, { fullName: 'ThS. Nguyen Thi Lan', faculty: 'Khoa Ky thuat - Cong nghe', bio: 'Chuyen mon: Blockchain, nguon goc hang hoa, an toan thong tin.', phone: '0911000205' });
-  await ensureProfile(judge1, { fullName: 'PGS.TS. Huynh Minh Tri', bio: 'Giam khoa Kien truc Thong tin, da ky NDA.', phone: '0921000001' });
-  await ensureProfile(judge2, { fullName: 'ThS. Vo Thi Thanh Thao', bio: 'Chuyen mon: AI, phan loai rac thai, chua ky NDA.', phone: '0921000002' });
+  await ensureProfile(adminNew, { fullName: 'Quản trị viên SESS CTUT' });
+  await ensureProfile(sv1, { fullName: 'Nguyễn Văn An', studentId: '2200101', className: 'CNTT K22A', faculty: 'Khoa Công nghệ Thông tin', advisorEmail: 'cvht.cntt@ctuet.edu.vn', bio: 'Sinh viên nam khoa Công nghệ Thông tin, dự án IoT nông nghiệp.', phone: '0901000101' });
+  await ensureProfile(sv2, { fullName: 'Trần Thị Bích Ngọc', studentId: '2200205', className: 'KTCT K22B', faculty: 'Khoa Kỹ thuật - Công nghệ', advisorEmail: 'cvht.ktct@ctuet.edu.vn', bio: 'Sinh viên nữ khoa Kỹ thuật Công nghệ, dự án blockchain nguồn gốc nông sản.', phone: '0901000205' });
+  await ensureProfile(sv3, { fullName: 'Lê Minh Hoàng', studentId: '2200318', className: 'QLCT K22C', faculty: 'Khoa Quản lý Công nghiệp', advisorEmail: 'cvht.qlct@ctuet.edu.vn', bio: 'Sinh viên khoa Quản lý Công nghiệp, dự án sào năng lượng mặt trời.', phone: '0901000318' });
+  await ensureProfile(mentor1, { fullName: 'TS. Phạm Quốc Bảo', faculty: 'Khoa Công nghệ Thông tin', bio: 'Chuyên môn: IoT, hệ nhúng, nông nghiệp thông minh.', phone: '0911000101' });
+  await ensureProfile(mentor2, { fullName: 'ThS. Nguyễn Thị Lan', faculty: 'Khoa Kỹ thuật - Công nghệ', bio: 'Chuyên môn: Blockchain, nguồn gốc hàng hóa, an toàn thông tin.', phone: '0911000205' });
+  await ensureProfile(judge1, { fullName: 'PGS.TS. Huỳnh Minh Trí', bio: 'Giám khoa Kiến trúc Thông tin, đã ký NDA.', phone: '0921000001' });
+  await ensureProfile(judge2, { fullName: 'ThS. Võ Thị Thanh Thảo', bio: 'Chuyên môn: AI, phân loại rác thai, chưa ký NDA.', phone: '0921000002' });
 
-  await ensureWhitelistStudent({ email: 'sv.nguyenvanan@student.ctuet.edu.vn', studentId: '2200101', fullName: 'Nguyen Van An', className: 'CNTT K22A', faculty: 'Khoa Cong nghe Thong tin', advisorEmail: 'cvht.cntt@ctuet.edu.vn', isImported: true });
-  await ensureWhitelistStudent({ email: 'sv.tranthibich@student.ctuet.edu.vn', studentId: '2200205', fullName: 'Tran Thi Bich Ngoc', className: 'KTCT K22B', faculty: 'Khoa Ky thuat - Cong nghe', advisorEmail: 'cvht.ktct@ctuet.edu.vn', isImported: true });
-  await ensureWhitelistStudent({ email: 'sv.leminhhoang@student.ctuet.edu.vn', studentId: '2200318', fullName: 'Le Minh Hoang', className: 'QLCT K22C', faculty: 'Khoa Quan ly Cong nghiep', advisorEmail: 'cvht.qlct@ctuet.edu.vn', isImported: true });
-  await ensureWhitelistJudge({ email: 'judge.huynhminhtri@ctuet.edu.vn', staffCode: 'GV-HMT-01', fullName: 'PGS.TS. Huynh Minh Tri', faculty: 'Khoa Kien truc Thong tin', phone: '0921000001', isImported: true });
-  await ensureWhitelistJudge({ email: 'judge.vothithao@ctuet.edu.vn', staffCode: 'GV-VTT-02', fullName: 'ThS. Vo Thi Thanh Thao', faculty: 'Khoa Cong nghe Thong tin', phone: '0921000002', isImported: true });
+  await ensureWhitelistStudent({ email: 'sv.nguyenvanan@student.ctuet.edu.vn', studentId: '2200101', fullName: 'Nguyễn Văn An', className: 'CNTT K22A', faculty: 'Khoa Công nghệ Thông tin', advisorEmail: 'cvht.cntt@ctuet.edu.vn', isImported: true });
+  await ensureWhitelistStudent({ email: 'sv.tranthibich@student.ctuet.edu.vn', studentId: '2200205', fullName: 'Trần Thị Bích Ngọc', className: 'KTCT K22B', faculty: 'Khoa Kỹ thuật - Công nghệ', advisorEmail: 'cvht.ktct@ctuet.edu.vn', isImported: true });
+  await ensureWhitelistStudent({ email: 'sv.leminhhoang@student.ctuet.edu.vn', studentId: '2200318', fullName: 'Lê Minh Hoàng', className: 'QLCT K22C', faculty: 'Khoa Quản lý Công nghiệp', advisorEmail: 'cvht.qlct@ctuet.edu.vn', isImported: true });
+  await ensureWhitelistJudge({ email: 'judge.huynhminhtri@ctuet.edu.vn', staffCode: 'GV-HMT-01', fullName: 'PGS.TS. Huỳnh Minh Trí', faculty: 'Khoa Kiến trúc Thông tin', phone: '0921000001', isImported: true });
+  await ensureWhitelistJudge({ email: 'judge.vothithao@ctuet.edu.vn', staffCode: 'GV-VTT-02', fullName: 'ThS. Võ Thị Thanh Thảo', faculty: 'Khoa Công nghệ Thông tin', phone: '0921000002', isImported: true });
 
-  await ensureMentor(mentor1, { fullName: 'TS. Pham Quoc Bao', expertise: ['IoT', 'He nhung', 'Nong nghiep thong minh'], fields: ['CNTT', 'Nong nghiep'], staffCode: 'GV-PQB-01', faculty: 'Khoa Cong nghe Thong tin', position: 'Truong khoa Cong nghe Thong tin' });
-  await ensureMentor(mentor2, { fullName: 'ThS. Nguyen Thi Lan', expertise: ['Blockchain', 'Nguon goc hang hoa'], fields: ['KTCT', 'Thương mai dien tu'], staffCode: 'GV-NTL-02', faculty: 'Khoa Ky thuat - Cong nghe', position: 'Pho khoa Ky thuat Cong nghe' });
+  await ensureMentor(mentor1, { fullName: 'TS. Phạm Quốc Bảo', expertise: ['IoT', 'Hệ nhúng', 'Nông nghiệp thông minh'], fields: ['CNTT', 'Nông nghiệp'], staffCode: 'GV-PQB-01', faculty: 'Khoa Công nghệ Thông tin', position: 'Trưởng khoa Công nghệ Thông tin' });
+  await ensureMentor(mentor2, { fullName: 'ThS. Nguyễn Thị Lan', expertise: ['Blockchain', 'Nguồn gốc hàng hóa'], fields: ['KTCT', 'Thương mại điện tử'], staffCode: 'GV-NTL-02', faculty: 'Khoa Kỹ thuật - Công nghệ', position: 'Phó khoa Kỹ thuật Công nghệ' });
 
-  // ============ 2. DANH MUC ============
+  // ============ 2. DANH MỤC ============
   const catalogs = [
-    { type: 'PROJECT_CATEGORY', code: 'IT_AI', name: 'CNTT & AI', description: 'Du an thuoc linh va cong nghe thong tin va tri tue nhan tao.', displayOrder: 1 },
-    { type: 'PROJECT_CATEGORY', code: 'AGRI', name: 'Nong nghiep cong nghe cao', description: 'Du an ung dung cong nghe cao vao san xuat nong nghiep.', displayOrder: 2 },
-    { type: 'PROJECT_CATEGORY', code: 'ECOM', name: 'Thuong mai dien tu', description: 'Du an san thuong mai dien tu, ban hang va dich vu truc tuyen.', displayOrder: 3 },
-    { type: 'PROJECT_CATEGORY', code: 'EDU', name: 'Giao duc', description: 'Du an cong nghe giao duc va hoc tap truc tuyen.', displayOrder: 4 },
-    { type: 'PROJECT_CATEGORY', code: 'ENV_TOUR', name: 'Môi trường & Du lịch', description: 'Du an bao ve moi truong va du lich ben vung.', displayOrder: 5 },
-    { type: 'FACULTY', code: 'CNTT', name: 'Khoa Cong nghe Thong tin', description: 'Khoa Cong nghe Thong tin.', displayOrder: 1 },
-    { type: 'FACULTY', code: 'CK', name: 'Khoa Co Khi', description: 'Khoa Co Khi.', displayOrder: 2 },
-    { type: 'FACULTY', code: 'DDT', name: 'Khoa Dien - Dien tu', description: 'Khoa Dien - Dien tu.', displayOrder: 3 },
-    { type: 'FACULTY', code: 'QTKD', name: 'Khoa Quan tri Kinh Doanh', description: 'Khoa Quan tri Kinh Doanh.', displayOrder: 4 },
-    { type: 'FACULTY', code: 'QLCT', name: 'Khoa Quan ly Cong nghiep', description: 'Khoa Quan ly Cong nghiep.', displayOrder: 5 },
-    { type: 'FACULTY', code: 'KTCT', name: 'Khoa Ky thuat - Cong nghe', description: 'Khoa Ky thuat - Cong nghe.', displayOrder: 6 },
-    { type: 'EVIDENCE_TYPE', code: 'PITCH_DECK', name: 'Pitch Deck PDF', description: 'Binh luan thuan minh du an dung file PDF.', allowedExtensions: ['pdf'], maxSizeMb: 10, displayOrder: 1 },
-    { type: 'EVIDENCE_TYPE', code: 'VIDEO_PITCH', name: 'Video Pitching', description: 'Video gioi thieu va pitch du an khoi nghiep.', allowedExtensions: ['mp4', 'mov'], maxSizeMb: 100, displayOrder: 2 },
-    { type: 'EVIDENCE_TYPE', code: 'POSTER', name: 'Poster di thi', description: 'Bang poster gioi thieu du an thi dau.', allowedExtensions: ['png', 'jpg', 'pdf'], maxSizeMb: 20, displayOrder: 3 },
-    { type: 'EVIDENCE_TYPE', code: 'FINANCIAL', name: 'Kế hoạch tài chính', description: 'Tai lieu du toan va ke hoach tai chinh du an.', allowedExtensions: ['xlsx', 'pdf'], maxSizeMb: 20, displayOrder: 4 },
+    { type: 'PROJECT_CATEGORY', code: 'IT_AI', name: 'CNTT & AI', description: 'Dự án thuộc lĩnh vực công nghệ thông tin và trí tuệ nhân tạo.', displayOrder: 1 },
+    { type: 'PROJECT_CATEGORY', code: 'AGRI', name: 'Nông nghiệp công nghệ cao', description: 'Dự án ứng dụng công nghệ cao vào sản xuất nông nghiệp.', displayOrder: 2 },
+    { type: 'PROJECT_CATEGORY', code: 'ECOM', name: 'Thương mại điện tử', description: 'Dự án sàn thương mại điện tử, bán hàng và dịch vụ trực tuyến.', displayOrder: 3 },
+    { type: 'PROJECT_CATEGORY', code: 'EDU', name: 'Giáo dục', description: 'Dự án công nghệ giáo dục và học tập trực tuyến.', displayOrder: 4 },
+    { type: 'PROJECT_CATEGORY', code: 'ENV_TOUR', name: 'Môi trường & Du lịch', description: 'Dự án bảo vệ môi trường và du lịch bên veng.', displayOrder: 5 },
+    { type: 'FACULTY', code: 'CNTT', name: 'Khoa Công nghệ Thông tin', description: 'Khoa Công nghệ Thông tin.', displayOrder: 1 },
+    { type: 'FACULTY', code: 'CK', name: 'Khoa Cơ Khí', description: 'Khoa Cơ Khí.', displayOrder: 2 },
+    { type: 'FACULTY', code: 'DDT', name: 'Khoa Điện - Điện tử', description: 'Khoa Điện - Điện tử.', displayOrder: 3 },
+    { type: 'FACULTY', code: 'QTKD', name: 'Khoa Quản trị Kinh Doanh', description: 'Khoa Quản trị Kinh Doanh.', displayOrder: 4 },
+    { type: 'FACULTY', code: 'QLCT', name: 'Khoa Quản lý Công nghiệp', description: 'Khoa Quản lý Công nghiệp.', displayOrder: 5 },
+    { type: 'FACULTY', code: 'KTCT', name: 'Khoa Kỹ thuật - Công nghệ', description: 'Khoa Kỹ thuật - Công nghệ.', displayOrder: 6 },
+    { type: 'EVIDENCE_TYPE', code: 'PITCH_DECK', name: 'Pitch Deck PDF', description: 'Bình luận minh bạch dự án dùng file PDF.', allowedExtensions: ['pdf'], maxSizeMb: 10, displayOrder: 1 },
+    { type: 'EVIDENCE_TYPE', code: 'VIDEO_PITCH', name: 'Video Pitching', description: 'Video giới thiệu và pitch dự án khởi nghiệp.', allowedExtensions: ['mp4', 'mov'], maxSizeMb: 100, displayOrder: 2 },
+    { type: 'EVIDENCE_TYPE', code: 'POSTER', name: 'Poster di thi', description: 'Bảng poster giới thiệu dự án thi đấu.', allowedExtensions: ['png', 'jpg', 'pdf'], maxSizeMb: 20, displayOrder: 3 },
+    { type: 'EVIDENCE_TYPE', code: 'FINANCIAL', name: 'Kế hoạch tài chính', description: 'Tài liệu dự toán và kế hoạch tài chính dự án.', allowedExtensions: ['xlsx', 'pdf'], maxSizeMb: 20, displayOrder: 4 },
   ];
   for (const c of catalogs) await upsert(CatalogItem, { type: c.type, code: c.code }, { ...c, createdBy: adminNew._id, updatedBy: adminNew._id });
-  console.log('[CATALOG] Upsert', catalogs.length, 'danh muc');
+  console.log('[CATALOG] Upsert', catalogs.length, 'danh mục');
 
-  // ============ 3. BO TIEU CHI ============
-  let rubric = await upsert(EvaluationRubric, { name: 'Tieu chi danh gia du an khoi nghiep CTUT' }, {
-    name: 'Tieu chi danh gia du an khoi nghiep CTUT',
-    description: 'Bo tieu chi danh gia toan dien cho cac du an khoi nghiep sinh vien tham gia SESS CTUT.',
+  // ============ 3. BỞ TIÊU CHÍ ============
+  let rubric = await upsert(EvaluationRubric, { name: 'Tiêu chí đánh giá dự án khởi nghiệp CTUT' }, {
+    name: 'Tiêu chí đánh giá dự án khởi nghiệp CTUT',
+    description: 'Bộ tiêu chí đánh giá toàn diện cho các dự án khởi nghiệp sinh viên tham gia SESS CTUT.',
     version: 1,
     status: RUBRIC_STATUS.ACTIVE,
     criteria: [
-      { name: 'Y tuong', description: 'Tinh moi me va dot pha cua y tuong khoi nghiep.', weight: 25, minScore: 0, maxScore: 10, order: 1 },
-      { name: 'Ky thuat', description: 'Chat luong va khang nang thuc hien cua giai phap ky thuat.', weight: 25, minScore: 0, maxScore: 10, order: 2 },
-      { name: 'Thuc te', description: 'Tinh khang thi va ung dung thuc te cua du an.', weight: 20, minScore: 0, maxScore: 10, order: 3 },
-      { name: 'Trinh bay', description: 'Chat luong trinh bay, pitch deck va tai lieu dinh kem.', weight: 15, minScore: 0, maxScore: 10, order: 4 },
-      { name: 'Tac dong xa hoi', description: 'Tac dong va lop ket qua mang lai cho cong dong.', weight: 15, minScore: 0, maxScore: 10, order: 5 },
+      { name: 'Ý tưởng', description: 'Tính mới mẻ và đột phá của ý tưởng khởi nghiệp.', weight: 25, minScore: 0, maxScore: 10, order: 1 },
+      { name: 'Kỹ thuật', description: 'Chất lượng và khả năng thực hiện của giải pháp kỹ thuật.', weight: 25, minScore: 0, maxScore: 10, order: 2 },
+      { name: 'Thực tế', description: 'Tính khả thi và ứng dụng thực tế của dự án.', weight: 20, minScore: 0, maxScore: 10, order: 3 },
+      { name: 'Trình bày', description: 'Chất lượng trình bày, pitch deck và tài liệu đính kèm.', weight: 15, minScore: 0, maxScore: 10, order: 4 },
+      { name: 'Tác động xã hội', description: 'Tác động và lớp kết quả mang lại cho cộng đồng.', weight: 15, minScore: 0, maxScore: 10, order: 5 },
     ],
     totalWeight: 100,
     createdBy: adminNew._id,
@@ -202,42 +202,43 @@ async function main() {
     await rubric.save();
   }
   const criterionIds = rubric.criteria.map((c) => c._id);
-  console.log('[RUBRIC] Tao bo tieu chi ACTIVE, trong so =', rubric.criteria.reduce((s, c) => s + c.weight, 0), '%');
+  console.log('[RUBRIC] Tạo bộ tiêu chí ACTIVE, trọng số =', rubric.criteria.reduce((s, c) => s + c.weight, 0), '%');
 
-  // ============ 4. CUOC THI ============
+  // ============ 4. CUỘC THI ============
   await upsert(Competition, { code: 'SESS-2025' }, {
     code: 'SESS-2025',
-    name: 'Cuong thi Y tuong Khoi nghiep Sinh vien CTUT 2025',
+    name: 'Cuộc thi Ý tưởng Khởi nghiệp Sinh viên CTUT 2025',
     slug: 'sess-2025',
     season: '2025-2026',
     status: PROJECT_STATUS.COMPLETED,
     isPublic: true,
-    description: 'Cuong thi Y tuong Khoi nghiep Sinh vien CTUT 2025 da chot ket, vinh danh cac duan xuat sac cua muc giai.',
-    rules: 'Doi nhom 2-5 sinh vien, nop ho so du an theo quy trinh, tham gia vong so khoi va vong chung ket.',
+    description: 'Cuộc thi Ý tưởng Khởi nghiệp Sinh viên CTUT 2025 đã chốt kết, vinh danh các dự án xuất sắc của mục giải.',
+    rules: 'Đội nhóm 2-5 sinh viên, nộp hồ sơ dự án theo quy trình, tham gia vòng sơ khảo và vòng chung kết.',
     categories: ['IT_AI', 'AGRI', 'ECOM', 'EDU', 'ENV_TOUR'],
     prizes: [
-      { rank: 'Giai Nhất', name: 'Giai Nhất', cashAmount: 30000000, description: 'Tien thuong va giay chung nhan.' },
-      { rank: 'Giai Nhi', name: 'Giai Nhi', cashAmount: 20000000, description: 'Tien thuong va giay chung nhan.' },
-      { rank: 'Giai Ba', name: 'Giai Ba', cashAmount: 10000000, description: 'Tien thuong va giay chung nhan.' },
+      { rank: 'Giải Nhất', name: 'Giải Nhất', cashAmount: 30000000, description: 'Tiền thưởng và giấy chứng nhận.' },
+      { rank: 'Giải Nhì', name: 'Giải Nhì', cashAmount: 20000000, description: 'Tiền thưởng và giấy chứng nhận.' },
+      { rank: 'Giải Ba', name: 'Giải Ba', cashAmount: 10000000, description: 'Tiền thưởng và giấy chứng nhận.' },
     ],
     registrationOpenAt: date('2025-01-10'), registrationCloseAt: date('2025-06-30'),
     votingOpenAt: date('2025-07-01'), votingCloseAt: date('2025-08-31'),
     resultAnnouncedAt: date('2025-09-15'),
     createdBy: adminNew._id, updatedBy: adminNew._id,
   });
-  const comp2026 = await upsert(Competition, { code: 'SESS-2026' }, {    code: 'SESS-2026',
-    name: 'Cuong thi Khoi nghiep Doi moi Sang tao Sinh vien CTUT 2026',
+  const comp2026 = await upsert(Competition, { code: 'SESS-2026' }, {
+    code: 'SESS-2026',
+    name: 'Cuộc thi Khởi nghiệp Đổi mới Sáng tạo Sinh viên CTUT 2026',
     slug: 'sess-2026',
     season: '2026-2027',
     status: PROJECT_STATUS.OPEN,
     isPublic: true,
-    description: 'Cuong thi Khoi nghiep Doi moi Sang tao Sinh vien CTUT 2026 la san choi cho cac nhom sinh vien do tuong, xay dang mo hinh va pitch du an khoi nghiep.',
-    rules: 'Doi nhom 2-5 sinh vien, nop ho so du an theo quy trinh, tham gia vong so khoi va vong chung ket.',
+    description: 'Cuộc thi Khởi nghiệp Đổi mới Sáng tạo Sinh viên CTUT 2026 là sân chơi cho các nhóm sinh viên độc lập, xây dựng mô hình và pitch dự án khởi nghiệp.',
+    rules: 'Đội nhóm 2-5 sinh viên, nộp hồ sơ dự án theo quy trình, tham gia vòng sơ khảo và vòng chung kết.',
     categories: ['IT_AI', 'AGRI', 'ECOM', 'EDU', 'ENV_TOUR'],
     prizes: [
-      { rank: 'Giai Nhất', name: 'Giai Nhất', cashAmount: 30000000, description: 'Tien thuong va giay chung nhan.' },
-      { rank: 'Giai Nhi', name: 'Giai Nhi', cashAmount: 20000000, description: 'Tien thuong va giay chung nhan.' },
-      { rank: 'Giai Ba', name: 'Giai Ba', cashAmount: 10000000, description: 'Tien thuong va giay chung nhan.' },
+      { rank: 'Giải Nhất', name: 'Giải Nhất', cashAmount: 30000000, description: 'Tiền thưởng và giấy chứng nhận.' },
+      { rank: 'Giải Nhì', name: 'Giải Nhì', cashAmount: 20000000, description: 'Tiền thưởng và giấy chứng nhận.' },
+      { rank: 'Giải Ba', name: 'Giải Ba', cashAmount: 10000000, description: 'Tiền thưởng và giấy chứng nhận.' },
     ],
     registrationOpenAt: date('2026-01-10'), registrationCloseAt: date('2026-06-30'),
     votingOpenAt: date('2026-10-01'), votingCloseAt: date('2026-12-31'),
@@ -246,13 +247,13 @@ async function main() {
   });
   await upsert(Competition, { code: 'SESS-KHOA-2026' }, {
     code: 'SESS-KHOA-2026',
-    name: 'Cuong thi Y tuong Cong nghe Xanh cap Khoa CTUT 2026',
+    name: 'Cuộc thi Ý tưởng Công nghệ Xanh cấp Khoa CTUT 2026',
     slug: 'sess-khoa-2026',
     season: '2026-2027',
     status: PROJECT_STATUS.UPCOMING,
     isPublic: true,
-    description: 'Cuong thi Y tuong Cong nghe Xanh cap Khoa CTUT 2026 cho cac du an cap khoa.',
-    rules: 'Doi nhom sinh vien cung khoa, nop y tuong, danh gia o cap khoa trinh tien cap truong.',
+    description: 'Cuộc thi Ý tưởng Công nghệ Xanh cấp Khoa CTUT 2026 cho các dự án cấp khoa.',
+    rules: 'Đội nhóm sinh viên cùng khoa, nộp ý tưởng, đánh giá ở cấp khoa tiến lên cấp trường.',
     categories: ['IT_AI', 'AGRI', 'ECOM', 'EDU', 'ENV_TOUR'],
     prizes: [],
     registrationOpenAt: date('2027-01-05'), registrationCloseAt: date('2027-02-28'),
@@ -260,9 +261,9 @@ async function main() {
     resultAnnouncedAt: null,
     createdBy: adminNew._id, updatedBy: adminNew._id,
   });
-  console.log('[COMPETITION] Upsert 3 cuong thi: SESS-2025 COMPLETED, SESS-2026 OPEN, SESS-KHOA-2026 UPCOMING');
+  console.log('[COMPETITION] Upsert 3 cuộc thi: SESS-2025 COMPLETED, SESS-2026 OPEN, SESS-KHOA-2026 UPCOMING');
 
-  // ============ 5. DU AN SESS-2026 ============
+  // ============ 5. DỰ ÁN SESS-2026 ============
   const projDoc = (code, data) => ({
     code, title: data.title, name: data.title, category: data.category, field: data.category,
     abstract: data.abstract, description: data.abstract, problemStatement: data.problemStatement || '', solution: data.solution || '',
@@ -274,113 +275,113 @@ async function main() {
   });
 
   const p1 = await upsert(Project, { code: 'SESS-2026-001' }, projDoc('SESS-2026-001', {
-    title: 'He thong IoT Quan trac Do man va Tuoi thong minh vung Dong Bang Song Cuu Long',
-    category: 'AGRI', faculty: 'Khoa Cong nghe Thong tin',
-    abstract: 'He thong cam bien do nuong, do man va tuoi thong minh ung dung IoT cho vung Dong Bang Song Cuu Long.',
-    problemStatement: 'Nong dan vung Dong Bang Song Cuu Long gap kho khan trong quan tac do man nuong va tuoi cay gia dinh.',
-    solution: 'Mang cam bien IoT ket noi trung dam dieu khien he thong tuoi dong goi ung dung di dong.',
-    businessModel: 'Ban cam ben va dich vu ket noi thu gia nong dan.',
-    competitionId: 'SESS-2026', competitionTitle: 'Cuong thi Khoi nghiep Doi moi Sang tao Sinh vien CTUT 2026',
+    title: 'Hệ thống IoT Quản lý Độ ẩm và Tưới thông minh vùng Đồng Bằng Sông Cửu Long',
+    category: 'AGRI', faculty: 'Khoa Công nghệ Thông tin',
+    abstract: 'Hệ thống cảm biến độ ẩm, độ mặn và tưới thông minh ứng dụng IoT cho vùng Đồng Bằng Sông Cửu Long.',
+    problemStatement: 'Nông dân vùng Đồng Bằng Sông Cửu Long gặp khó khăn trong quản lý độ ẩm nước và tưới cây gia đình.',
+    solution: 'Mạng cảm biến IoT kết nối trung tâm điều khiển hệ thống tưới động kèm ứng dụng di động.',
+    businessModel: 'Bán cảm biến và dịch vụ kết nối thuê gia nông dân.',
+    competitionId: 'SESS-2026', competitionTitle: 'Cuộc thi Khởi nghiệp Đổi mới Sáng tạo Sinh viên CTUT 2026',
     version: 2, status: PROJECT_STATUS.APPROVED, level: PROJECT_LEVEL.UNIVERSITY,
     ownerId: sv1._id,
     judges: [judge1._id, judge2._id],
-    leaderInfo: { fullName: 'Nguyen Van An', studentId: '2200101', className: 'CNTT K22A', faculty: 'Khoa Cong nghe Thong tin', email: 'sv.nguyenvanan@student.ctuet.edu.vn' },
-    advisorInfo: { hasAdvisor: true, fullName: 'TS. Pham Quoc Bao', email: 'mentor.phamquocbao@ctuet.edu.vn' },
+    leaderInfo: { fullName: 'Nguyễn Văn An', studentId: '2200101', className: 'CNTT K22A', faculty: 'Khoa Công nghệ Thông tin', email: 'sv.nguyenvanan@student.ctuet.edu.vn' },
+    advisorInfo: { hasAdvisor: true, fullName: 'TS. Phạm Quốc Bảo', email: 'mentor.phamquocbao@ctuet.edu.vn' },
   }));
   const p2 = await upsert(Project, { code: 'SESS-2026-002' }, projDoc('SESS-2026-002', {
     title: 'Nền tảng Truy xuất Nguồn gốc Nông sản Cần Thơ bằng QR & Blockchain',
-    category: 'AGRI', faculty: 'Khoa Ky thuat - Cong nghe',
-    abstract: 'Nen platfrom kiem tra nguon goc nong san Can Tho bang ma QR va chuoi Blockchain.',
-    problemStatement: 'Tieu duong khong ro nguon goc, khach hang kho kiem tra chat luong nong san.',
-    solution: 'The hien QR code tuong ung voi ghi khoi luu thong tin tren Blockchain.',
-    businessModel: 'Phi dich vu kiem tra nguon goc cho co so xuc tien.',
-    competitionId: 'SESS-2026', competitionTitle: 'Cuong thi Khoi nghiep Doi moi Sang tao Sinh vien CTUT 2026',
+    category: 'AGRI', faculty: 'Khoa Kỹ thuật - Công nghệ',
+    abstract: 'Nền tảng kiểm tra nguồn gốc nông sản Cần Thơ bằng mã QR và chuỗi Blockchain.',
+    problemStatement: 'Tiêu đường không rõ nguồn gốc, khách hàng khó kiểm tra chất lượng nông sản.',
+    solution: 'Thể hiện QR code tương ứng với ghi khối lưu thông tin trên Blockchain.',
+    businessModel: 'Phí dịch vụ kiểm tra nguồn gốc cho cơ sở xúc tiến.',
+    competitionId: 'SESS-2026', competitionTitle: 'Cuộc thi Khởi nghiệp Đổi mới Sáng tạo Sinh viên CTUT 2026',
     version: 1, status: PROJECT_STATUS.APPROVED, level: PROJECT_LEVEL.UNIVERSITY,
     ownerId: sv2._id,
     judges: [judge1._id],
-    leaderInfo: { fullName: 'Tran Thi Bich Ngoc', studentId: '2200205', className: 'KTCT K22B', faculty: 'Khoa Ky thuat - Cong nghe', email: 'sv.tranthibich@student.ctuet.edu.vn' },
-    advisorInfo: { hasAdvisor: true, fullName: 'ThS. Nguyen Thi Lan', email: 'mentor.nguyenthilan@ctuet.edu.vn' },
+    leaderInfo: { fullName: 'Trần Thị Bích Ngọc', studentId: '2200205', className: 'KTCT K22B', faculty: 'Khoa Kỹ thuật - Công nghệ', email: 'sv.tranthibich@student.ctuet.edu.vn' },
+    advisorInfo: { hasAdvisor: true, fullName: 'ThS. Nguyễn Thị Lan', email: 'mentor.nguyenthilan@ctuet.edu.vn' },
   }));
   const p3 = await upsert(Project, { code: 'SESS-2026-003' }, projDoc('SESS-2026-003', {
-    title: 'Ung dung AI Phan loai Rac thai Nhua Hoc duong EcoCTUT',
-    category: 'ENV_TOUR', faculty: 'Khoa Cong nghe Thong tin',
-    abstract: 'Ung dung nhan dang hinh anh AI phan loai rac thai nhua o truong hoc.',
-    problemStatement: 'Rac thai nhua o truong hoc chua duoc phan loai chinh xac, tai phai tai chai.',
-    solution: 'Mang AI nhan dang hinh anh phan loai rac thai, ke hoach giai nhua.',
-    businessModel: 'Hop dong dich vu voi cac truong hoc.',
-    competitionId: 'SESS-2026', competitionTitle: 'Cuong thi Khoi nghiep Doi moi Sang tao Sinh vien CTUT 2026',
+    title: 'Ứng dụng AI Phân loại Rác thai Nhựa Học đường EcoCTUT',
+    category: 'ENV_TOUR', faculty: 'Khoa Công nghệ Thông tin',
+    abstract: 'Ứng dụng nhận dạng hình ảnh AI phân loại rác thai nhựa ở trường học.',
+    problemStatement: 'Rác thai nhựa ở trường học chưa được phân loại chính xác, đổ trộn chung.',
+    solution: 'Mạng AI nhận dạng hình ảnh phân loại rác thai, kế hoạch giải nhựa.',
+    businessModel: 'Hợp đồng dịch vụ với các trường học.',
+    competitionId: 'SESS-2026', competitionTitle: 'Cuộc thi Khởi nghiệp Đổi mới Sáng tạo Sinh viên CTUT 2026',
     version: 1, status: PROJECT_STATUS.APPROVED, level: PROJECT_LEVEL.UNIVERSITY,
     ownerId: sv1._id,
     judges: [judge1._id],
-    leaderInfo: { fullName: 'Nguyen Van An', studentId: '2200101', className: 'CNTT K22A', faculty: 'Khoa Cong nghe Thong tin', email: 'sv.nguyenvanan@student.ctuet.edu.vn' },
-    advisorInfo: { hasAdvisor: true, fullName: 'TS. Pham Quoc Bao', email: 'mentor.phamquocbao@ctuet.edu.vn' },
+    leaderInfo: { fullName: 'Nguyễn Văn An', studentId: '2200101', className: 'CNTT K22A', faculty: 'Khoa Công nghệ Thông tin', email: 'sv.nguyenvanan@student.ctuet.edu.vn' },
+    advisorInfo: { hasAdvisor: true, fullName: 'TS. Phạm Quốc Bảo', email: 'mentor.phamquocbao@ctuet.edu.vn' },
   }));
   const p4 = await upsert(Project, { code: 'SESS-2026-004' }, projDoc('SESS-2026-004', {
-    title: 'Thiet bi Say Nong san Nang luong Mat troi Thong minh',
-    category: 'AGRI', faculty: 'Khoa Quan ly Cong nghiep',
-    abstract: 'Thiet bi say nong san su dung nang luong mat troi, dieu khien thong minh.',
-    problemStatement: 'Nong dan thieu thiet bi say nong san gia re, tieu nang luong.',
-    solution: 'Say nang luong mat troi dieu khien nhiet do do am tu dong.',
-    businessModel: 'Ban thiet bi va bao tri cho nong dan.',
-    competitionId: 'SESS-2026', competitionTitle: 'Cuong thi Khoi nghiep Doi moi Sang tao Sinh vien CTUT 2026',
+    title: 'Thiết bị Sấy Nông sản Năng lượng Mặt trời Thông minh',
+    category: 'AGRI', faculty: 'Khoa Quản lý Công nghiệp',
+    abstract: 'Thiết bị sấy nông sản sử dụng năng lượng mặt trời, điều khiển thông minh.',
+    problemStatement: 'Nông dân thiếu thiết bị sấy nông sản giá rẻ, tiêu năng lượng.',
+    solution: 'Sấy năng lượng mặt trời điều khiển nhiệt độ độ ẩm tự động.',
+    businessModel: 'Bán thiết bị và bảo trì cho nông dân.',
+    competitionId: 'SESS-2026', competitionTitle: 'Cuộc thi Khởi nghiệp Đổi mới Sáng tạo Sinh viên CTUT 2026',
     version: 1, status: PROJECT_STATUS.SUBMITTED, level: PROJECT_LEVEL.FACULTY,
     ownerId: sv3._id,
     needsAdminReview: true,
-    adminReviewReason: 'Ho so moi nop, chua duyet. Admin chuan hien thoi thu tet duyet ho so.',
-    leaderInfo: { fullName: 'Le Minh Hoang', studentId: '2200318', className: 'QLCT K22C', faculty: 'Khoa Quan ly Cong nghiep', email: 'sv.leminhhoang@student.ctuet.edu.vn' },
+    adminReviewReason: 'Hồ sơ mới nộp, chưa duyệt. Admin sẽ sớm kiểm tra duyệt hồ sơ.',
+    leaderInfo: { fullName: 'Lê Minh Hoàng', studentId: '2200318', className: 'QLCT K22C', faculty: 'Khoa Quản lý Công nghiệp', email: 'sv.leminhhoang@student.ctuet.edu.vn' },
     advisorInfo: { hasAdvisor: false },
   }));
-  console.log('[PROJECT] Upsert 4 du an SESS-2026 (P1 APPROVED, P2 APPROVED, P3 APPROVED, P4 SUBMITTED cho duyet)');
+  console.log('[PROJECT] Upsert 4 dự án SESS-2026 (P1 APPROVED, P2 APPROVED, P3 APPROVED, P4 SUBMITTED chờ duyệt)');
 
-  // DU AN SESS-2025 (da chot giai)
+  // DỰ ÁN SESS-2025 (đã chốt giải)
   const s1 = await upsert(Project, { code: 'SESS-2025-001' }, projDoc('SESS-2025-001', {
-    title: 'San Nong san Sach Ket noi Nong dan Can Tho',
-    category: 'AGRI', faculty: 'Khoa Cong nghe Thong tin',
-    abstract: 'San giao dich ket noi nong san sach nong dan Can Tho voi tieu su dung.',
-    problemStatement: 'Nong san sach kho tien tieu su, nong dan ban yeu kiep.',
-    solution: 'San web/app ho tro traceability, ket truc tiep nong dan va nguoi tieu dung.',
-    businessModel: 'Phi giao dich san va dich vu ket noi.',
-    competitionId: 'SESS-2025', competitionTitle: 'Cuong thi Y tuong Khoi nghiep Sinh vien CTUT 2025',
+    title: 'Sàn Nông Sạch Kết nối Nông dân Cần Thơ',
+    category: 'AGRI', faculty: 'Khoa Công nghệ Thông tin',
+    abstract: 'Sàn giao dịch kết nối nông sản sạch nông dân Cần Thơ với tiêu dùng.',
+    problemStatement: 'Nông sản sạch khó tiêu thụ, nông dân bán kém.',
+    solution: 'Sàn web/app hỗ trợ traceability, kết nối trực tiếp nông dân và người tiêu dùng.',
+    businessModel: 'Phí giao dịch sàn và dịch vụ kết nối.',
+    competitionId: 'SESS-2025', competitionTitle: 'Cuộc thi Ý tưởng Khởi nghiệp Sinh viên CTUT 2025',
     version: 1, status: PROJECT_STATUS.COMPLETED, level: PROJECT_LEVEL.UNIVERSITY,
     ownerId: sv1._id,
-    award: { rank: 'Giai Nhất', prizeName: 'Giai Nhất Cuong thi SESS 2025', cashAmount: 30000000, certificateCode: 'CTUT-2025-GN-001', awardedAt: date('2025-09-15'), decisionNumber: 'QD-01/2025/CTUT' },
-    leaderInfo: { fullName: 'Nguyen Van An', studentId: '2200101', className: 'CNTT K22A', faculty: 'Khoa Cong nghe Thong tin', email: 'sv.nguyenvanan@student.ctuet.edu.vn' },
+    award: { rank: 'Giải Nhất', prizeName: 'Giải Nhất Cuộc thi SESS 2025', cashAmount: 30000000, certificateCode: 'CTUT-2025-GN-001', awardedAt: date('2025-09-15'), decisionNumber: 'QD-01/2025/CTUT' },
+    leaderInfo: { fullName: 'Nguyễn Văn An', studentId: '2200101', className: 'CNTT K22A', faculty: 'Khoa Công nghệ Thông tin', email: 'sv.nguyenvanan@student.ctuet.edu.vn' },
   }));
   const s2 = await upsert(Project, { code: 'SESS-2025-002' }, projDoc('SESS-2025-002', {
-    title: 'Quan ly Nha may Say Nong san Nho bang IoT',
-    category: 'AGRI', faculty: 'Khoa Ky thuat - Cong nghe',
-    abstract: 'Giai phap quan ly nha may say nong san nho bang cam bien IoT.',
-    problemStatement: 'Nha may say nho khong co he thong quan ly nhiet do do am tu dong.',
-    solution: 'Cam bien IoT dieu khien may say, bao cao so lieu thuc te.',
-    businessModel: 'Ban thiet bi va dich vu lap dat.',
-    competitionId: 'SESS-2025', competitionTitle: 'Cuong thi Y tuong Khoi nghiep Sinh vien CTUT 2025',
+    title: 'Quản lý Nhà máy Sấy Nông sản Nhỏ bằng IoT',
+    category: 'AGRI', faculty: 'Khoa Kỹ thuật - Công nghệ',
+    abstract: 'Giải pháp quản lý nhà máy sấy nông sản nhỏ bằng cảm biến IoT.',
+    problemStatement: 'Nhà máy sấy nhỏ không có hệ thống quản lý nhiệt độ độ ẩm tự động.',
+    solution: 'Cảm biến IoT điều khiển máy sấy, báo cáo số liệu thực tế.',
+    businessModel: 'Bán thiết bị và dịch vụ lắp đặt.',
+    competitionId: 'SESS-2025', competitionTitle: 'Cuộc thi Ý tưởng Khởi nghiệp Sinh viên CTUT 2025',
     version: 1, status: PROJECT_STATUS.COMPLETED, level: PROJECT_LEVEL.UNIVERSITY,
     ownerId: sv2._id,
-    award: { rank: 'Giai Nhi', prizeName: 'Giai Nhi Cuong thi SESS 2025', cashAmount: 20000000, certificateCode: 'CTUT-2025-GN-002', awardedAt: date('2025-09-15'), decisionNumber: 'QD-01/2025/CTUT' },
-    leaderInfo: { fullName: 'Tran Thi Bich Ngoc', studentId: '2200205', className: 'KTCT K22B', faculty: 'Khoa Ky thuat - Cong nghe', email: 'sv.tranthibich@student.ctuet.edu.vn' },
+    award: { rank: 'Giải Nhì', prizeName: 'Giải Nhì Cuộc thi SESS 2025', cashAmount: 20000000, certificateCode: 'CTUT-2025-GN-002', awardedAt: date('2025-09-15'), decisionNumber: 'QD-01/2025/CTUT' },
+    leaderInfo: { fullName: 'Trần Thị Bích Ngọc', studentId: '2200205', className: 'KTCT K22B', faculty: 'Khoa Kỹ thuật - Công nghệ', email: 'sv.tranthibich@student.ctuet.edu.vn' },
   }));
   const s3 = await upsert(Project, { code: 'SESS-2025-003' }, projDoc('SESS-2025-003', {
-    title: 'Thiet bi Bon Phan Tu dong Cho Vuon Nha O',
-    category: 'ENV_TOUR', faculty: 'Khoa Quan ly Cong nghiep',
-    abstract: 'Thiet bo bon phan tu dong nho cho vườn nha o.',
-    problemStatement: 'Gia dinh khong co thiet bi bon phan tu dong cho cau cay nha o.',
-    solution: 'Thiet bo bon phan tu dong dieu khien qua app di dong.',
-    businessModel: 'Ban thiet bo gia dinh.',
-    competitionId: 'SESS-2025', competitionTitle: 'Cuong thi Y tuong Khoi nghiep Sinh vien CTUT 2025',
+    title: 'Thiết bị Bón Phân Tự động Cho Vườn Nhà Ở',
+    category: 'ENV_TOUR', faculty: 'Khoa Quản lý Công nghiệp',
+    abstract: 'Thiết bị bón phân tự động nhỏ cho vườn nhà ở.',
+    problemStatement: 'Gia đình không có thiết bị bón phân tự động cho cây cảnh nhà ở.',
+    solution: 'Thiết bị bón phân tự động điều khiển qua app di động.',
+    businessModel: 'Bán thiết bị gia đình.',
+    competitionId: 'SESS-2025', competitionTitle: 'Cuộc thi Ý tưởng Khởi nghiệp Sinh viên CTUT 2025',
     version: 1, status: PROJECT_STATUS.COMPLETED, level: PROJECT_LEVEL.UNIVERSITY,
     ownerId: sv3._id,
-    award: { rank: 'Giai Ba', prizeName: 'Giai Ba Cuong thi SESS 2025', cashAmount: 10000000, certificateCode: 'CTUT-2025-GN-003', awardedAt: date('2025-09-15'), decisionNumber: 'QD-01/2025/CTUT' },
-    leaderInfo: { fullName: 'Le Minh Hoang', studentId: '2200318', className: 'QLCT K22C', faculty: 'Khoa Quan ly Cong nghiep', email: 'sv.leminhhoang@student.ctuet.edu.vn' },
+    award: { rank: 'Giải Ba', prizeName: 'Giải Ba Cuộc thi SESS 2025', cashAmount: 10000000, certificateCode: 'CTUT-2025-GN-003', awardedAt: date('2025-09-15'), decisionNumber: 'QD-01/2025/CTUT' },
+    leaderInfo: { fullName: 'Lê Minh Hoàng', studentId: '2200318', className: 'QLCT K22C', faculty: 'Khoa Quản lý Công nghiệp', email: 'sv.leminhhoang@student.ctuet.edu.vn' },
   }));
-  console.log('[PROJECT] Upsert 3 du an SESS-2025 COMPLETED (Giai Nhat/Nhi/Ba)');
+  console.log('[PROJECT] Upsert 3 dự án SESS-2025 COMPLETED (Giải Nhất/Nhì/Ba)');
 
-  // ============ 6. THANH VIEN DU AN ============
+  // ============ 6. THÀNH VIÊN DỰ ÁN ============
   const ensureMember = async (project, user, role) => {
     const exists = await ProjectMember.findOne({ projectId: project._id, userId: user._id });
     const doc = { projectId: project._id, userId: user._id, email: user.email, role, status: 'ACCEPTED', invitedBy: adminNew._id, joinedAt: NOW };
     if (exists) await ProjectMember.findOneAndUpdate({ projectId: project._id, userId: user._id }, { $set: doc }, { new: true });
     else await ProjectMember.create(doc);
-    console.log(`[MEMBER] ${exists ? 'Cap nhat' : 'Tao'}: ${user.email} -> ${project.code} (${role})`);
+    console.log(`[MEMBER] ${exists ? 'Cập nhật' : 'Tạo'}: ${user.email} -> ${project.code} (${role})`);
   };
   await ensureMember(p1, sv1, 'OWNER');
   await ensureMember(p1, sv3, 'MEMBER');
@@ -391,19 +392,19 @@ async function main() {
   await ensureMember(s2, sv2, 'OWNER');
   await ensureMember(s3, sv3, 'OWNER');
 
-  // ============ 7. PHAN CONG MENTOR ============
+  // ============ 7. PHÂN CÔNG MENTOR ============
   const ensureAssignment = async (project, mentor, assignedBy) => {
     const exists = await MentorAssignment.findOne({ projectId: project._id, mentorId: mentor._id });
     const doc = { projectId: project._id, mentorId: mentor._id, assignedBy: assignedBy._id, status: ASSIGNMENT_STATUS.ASSIGNED, assignedAt: NOW, startedAt: NOW, note: '' };
     if (exists) await MentorAssignment.findOneAndUpdate({ projectId: project._id, mentorId: mentor._id }, { $set: doc }, { new: true });
     else await MentorAssignment.create(doc);
-    console.log(`[ASSIGNMENT] ${exists ? 'Cap nhat' : 'Tao'}: ${mentor.email} -> ${project.code}`);
+    console.log(`[ASSIGNMENT] ${exists ? 'Cập nhật' : 'Tạo'}: ${mentor.email} -> ${project.code}`);
   };
   await ensureAssignment(p1, mentor1, adminNew);
   await ensureAssignment(p2, mentor2, adminNew);
   await ensureAssignment(p3, mentor1, adminNew);
 
-  // ============ 8. MOC TIEN DO + MINH CHUNG + GOP Y ============
+  // ============ 8. MỐC TIẾN ĐỘ + MINH CHỨNG + GÓP Ý ============
   const ensureMilestone = async (project, creator, data) => {
     const exists = await ProjectMilestone.findOne({ projectId: project._id, title: data.title });
     const doc = {
@@ -413,86 +414,86 @@ async function main() {
     };
     if (exists) await ProjectMilestone.findOneAndUpdate({ projectId: project._id, title: data.title }, { $set: doc }, { new: true });
     else await ProjectMilestone.create(doc);
-    console.log(`[MILESTONE] ${exists ? 'Cap nhat' : 'Tao'}: ${data.title} (${project.code})`);
+    console.log(`[MILESTONE] ${exists ? 'Cập nhật' : 'Tạo'}: ${data.title} (${project.code})`);
   };
   const ensureFeedback = async (project, mentor, content) => {
     const exists = await ProjectFeedback.findOne({ projectId: project._id, mentorId: mentor._id, content });
-    if (exists) { console.log(`[FEEDBACK] Da co: ${project.code}`); return; }
+    if (exists) { console.log(`[FEEDBACK] Đã có: ${project.code}`); return; }
     await ProjectFeedback.create({ projectId: project._id, mentorId: mentor._id, content });
-    console.log('[FEEDBACK] Tao gop y mentor cho', project.code);
+    console.log('[FEEDBACK] Tạo góp ý mentor cho', project.code);
   };
 
   await ensureMilestone(p1, sv1, {
-    title: 'Lap dat he thong cam bien do man va ket noi IoT trung tam',
-    description: 'Lap cam bien do nuong, do man, ket noi trung dam dieu khien IoT.',
+    title: 'Lắp đặt hệ thống cảm biến độ ẩm và kết nối IoT trung tâm',
+    description: 'Lắp cảm biến độ ẩm, độ mặn, kết nối trung tâm điều khiển IoT.',
     startDate: date('2026-09-01'), dueDate: date('2026-10-05'),
     status: MILESTONE_STATUS.COMPLETED,
-    evidence: { submittedBy: sv1._id, url: 'https://drive.ctut.edu.vn/ev/sess2026-p1-m1.pdf', fileName: 'bao-cao-moc-1.pdf', note: 'Minh chung lap dat cam bien xong', submittedAt: date('2026-10-06'), isLate: false },
+    evidence: { submittedBy: sv1._id, url: 'https://drive.ctut.edu.vn/ev/sess2026-p1-m1.pdf', fileName: 'bao-cao-moc-1.pdf', note: 'Minh chứng lắp đặt cảm biến xong', submittedAt: date('2026-10-06'), isLate: false },
   });
   await ensureMilestone(p1, sv1, {
-    title: 'Phat tai ung dung dieu khien tuoi thong minh',
-    description: 'Ung dung di dong dieu khien he thong tuoi theo do am nuong thuc te.',
+    title: 'Phát hành ứng dụng điều khiển tưới thông minh',
+    description: 'Ứng dụng di động điều khiển hệ thống tưới theo độ ẩm nước thực tế.',
     startDate: date('2026-10-07'), dueDate: date('2026-10-25'),
     status: MILESTONE_STATUS.COMPLETED,
-    evidence: { submittedBy: sv1._id, url: 'https://drive.ctut.edu.vn/ev/sess2026-p1-m2.apk', fileName: 'app-tuoi.apk', note: 'Minh chung app dieu khien tuoi', submittedAt: date('2026-10-26'), isLate: false },
+    evidence: { submittedBy: sv1._id, url: 'https://drive.ctut.edu.vn/ev/sess2026-p1-m2.apk', fileName: 'app-tuoi.apk', note: 'Minh chứng app điều khiển tưới', submittedAt: date('2026-10-26'), isLate: false },
   });
-  await ensureFeedback(p1, mentor1, 'Minh chung 2 moc chuan, co the chay thuc te muc tiep. De nghi cap nhat tai lieu ke hoach kinh doanh.');
-  await ensureFeedback(p1, mentor1, 'Cam on doi da hoan thanh mang demo. De nghi sua loi mat mang cam bien o giai doan 2.');
+  await ensureFeedback(p1, mentor1, 'Minh chứng 2 mốc chuẩn, có thể chạy thực tế trực tiếp. Đề nghị cập nhật tài liệu kế hoạch kinh doanh.');
+  await ensureFeedback(p1, mentor1, 'Cảm ơn đội đã hoàn thành mạng demo. Đề nghị sửa lỗi mất mạng cảm biến ở giai đoạn 2.');
 
   await ensureMilestone(p2, sv2, {
-    title: 'Xay dung ma QR va ghi nguon goc Blockchain',
-    description: 'Sinh ma QR voi trang thong tin, luu nguon goc len chuoi Blockchain.',
+    title: 'Xây dựng mã QR và ghi nguồn gốc Blockchain',
+    description: 'Sinh mã QR với trang thông tin, lưu nguồn gốc lên chuỗi Blockchain.',
     startDate: date('2026-09-10'), dueDate: date('2026-10-20'),
     status: MILESTONE_STATUS.COMPLETED,
-    evidence: { submittedBy: sv2._id, url: 'https://drive.ctut.edu.vn/ev/sess2026-p2-m1.pdf', fileName: 'blockchain-demo.pdf', note: 'Minh chung demo blockchain', submittedAt: date('2026-10-21'), isLate: false },
+    evidence: { submittedBy: sv2._id, url: 'https://drive.ctut.edu.vn/ev/sess2026-p2-m1.pdf', fileName: 'blockchain-demo.pdf', note: 'Minh chứng demo blockchain', submittedAt: date('2026-10-21'), isLate: false },
   });
-  await ensureFeedback(p2, mentor2, 'Demo Blockchain chuan, co the tinh tien mo rong nguon goc.');
+  await ensureFeedback(p2, mentor2, 'Demo Blockchain chuẩn, có thể tính tiền mở rộng nguồn gốc.');
 
   await ensureMilestone(p3, sv1, {
-    title: 'Tap huan mo hinh AI phan loai rac thai',
-    description: 'Tap huan mo hinh nhan dang hinh anh phan loai rac thai nhua.',
+    title: 'Tập huấn mô hình AI phân loại rác thai',
+    description: 'Tập huấn mô hình nhận dạng hình ảnh phân loại rác thai nhựa.',
     startDate: date('2026-09-15'), dueDate: date('2026-10-18'),
     status: MILESTONE_STATUS.COMPLETED,
-    evidence: { submittedBy: sv1._id, url: 'https://drive.ctut.edu.vn/ev/sess2026-p3-m1.ipynb', fileName: 'ai-training.ipynb', note: 'Minh chung mo hinh AI da tap huan', submittedAt: date('2026-10-19'), isLate: false },
+    evidence: { submittedBy: sv1._id, url: 'https://drive.ctut.edu.vn/ev/sess2026-p3-m1.ipynb', fileName: 'ai-training.ipynb', note: 'Minh chứng mô hình AI đã tập huấn', submittedAt: date('2026-10-19'), isLate: false },
   });
-  await ensureFeedback(p3, mentor1, 'Mo hinh AI co chuan do chinh xac, de nghia bo sung tap du lieu rac nhua truong hoc.');
+  await ensureFeedback(p3, mentor1, 'Mô hình AI có chuẩn độ chính xác, đề nghị bổ sung tập dữ liệu rác nhựa trường học.');
 
-  // ============ 9. VONG DANH GIA + PHIEU CHAM ============
-  const round = await upsert(EvaluationRound, { roundNumber: 1, roundName: 'Vong chung ket SESS 2026' }, {
+  // ============ 9. VÒNG ĐÁNH GIÁ + PHIẾU CHẤM ============
+  const round = await upsert(EvaluationRound, { roundNumber: 1, roundName: 'Vòng chung kết SESS 2026' }, {
     roundNumber: 1,
-    roundName: 'Vong chung ket SESS 2026',
+    roundName: 'Vòng chung kết SESS 2026',
     rubricId: rubric._id,
     competitionId: comp2026._id,
     stageType: 'FINAL',
     status: 'CLOSED',
-    description: 'Vong chung ket danh gia 3 duan duyet cua SESS 2026.',
+    description: 'Vòng chung kết đánh giá 3 dự án duyệt của SESS 2026.',
     submissionOpenAt: date('2026-08-01'), submissionCloseAt: date('2026-10-31'),
     scoringOpenAt: date('2026-10-01'), scoringCloseAt: date('2026-11-20'),
     isActive: false, isPublished: true, publishedAt: date('2026-11-21'),
     createdBy: adminNew._id, updatedBy: adminNew._id,
   });
-  console.log('[ROUND] Tao vong chung ket SESS 2026');
+  console.log('[ROUND] Tạo vòng chung kết SESS 2026');
 
   const scores1 = [
-    { criterionId: criterionIds[0], score: 8.5, comment: 'Y tuong moi me, phu hop vung Dong Bang.' },
-    { criterionId: criterionIds[1], score: 9.0, comment: 'He thong IoT chat luong cao, demo tot.' },
-    { criterionId: criterionIds[2], score: 8.0, comment: 'Thuc te tot, co the mo rong.' },
-    { criterionId: criterionIds[3], score: 8.5, comment: 'Trinh bay ro rang, deck chuuan.' },
-    { criterionId: criterionIds[4], score: 7.5, comment: 'Tac dong xa hoi trung binh tro len cao.' },
+    { criterionId: criterionIds[0], score: 8.5, comment: 'Ý tưởng mới mẻ, phù hợp vùng Đồng Bằng.' },
+    { criterionId: criterionIds[1], score: 9.0, comment: 'Hệ thống IoT chất lượng cao, demo tốt.' },
+    { criterionId: criterionIds[2], score: 8.0, comment: 'Thực tế tốt, có thể mở rộng.' },
+    { criterionId: criterionIds[3], score: 8.5, comment: 'Trình bày rõ ràng, deck chuẩn.' },
+    { criterionId: criterionIds[4], score: 7.5, comment: 'Tác động xã hội trung bình trở lên cao.' },
   ];
   const scores2 = [
-    { criterionId: criterionIds[0], score: 8.0, comment: 'Y tuong nguon goc co y nghia.' },
-    { criterionId: criterionIds[1], score: 7.5, comment: 'Blockchain demo chua day du.' },
-    { criterionId: criterionIds[2], score: 8.5, comment: 'Thuc te cao nguoi tieu dung quan tam.' },
-    { criterionId: criterionIds[3], score: 6.5, comment: 'Trinh bay can sua doi them.' },
-    { criterionId: criterionIds[4], score: 7.0, comment: 'Tac dong xa hoi trung binh.' },
+    { criterionId: criterionIds[0], score: 8.0, comment: 'Ý tưởng nguồn gốc có ý nghĩa.' },
+    { criterionId: criterionIds[1], score: 7.5, comment: 'Blockchain demo chưa đầy đủ.' },
+    { criterionId: criterionIds[2], score: 8.5, comment: 'Thực tế cao người tiêu dùng quan tâm.' },
+    { criterionId: criterionIds[3], score: 6.5, comment: 'Trình bày cần sửa đổi thêm.' },
+    { criterionId: criterionIds[4], score: 7.0, comment: 'Tác động xã hội trung bình.' },
   ];
   const scores3 = [
-    { criterionId: criterionIds[0], score: 7.5, comment: 'Y tuong AI phu hop truong hoc.' },
-    { criterionId: criterionIds[1], score: 8.0, comment: 'Mo hinh nhan dang chuan.' },
-    { criterionId: criterionIds[2], score: 7.0, comment: 'Thuc te cua bo hoc duong trung binh.' },
-    { criterionId: criterionIds[3], score: 8.0, comment: 'Trinh bay tot, ung dung di dong.' },
-    { criterionId: criterionIds[4], score: 6.0, comment: 'Tac dong xa hoi hop ly.' },
+    { criterionId: criterionIds[0], score: 7.5, comment: 'Ý tưởng AI phù hợp trường học.' },
+    { criterionId: criterionIds[1], score: 8.0, comment: 'Mô hình nhận dạng chuẩn.' },
+    { criterionId: criterionIds[2], score: 7.0, comment: 'Thực tế của bộ học đường trung bình.' },
+    { criterionId: criterionIds[3], score: 8.0, comment: 'Trình bày tốt, ứng dụng di động.' },
+    { criterionId: criterionIds[4], score: 6.0, comment: 'Tác động xã hội hợp lý.' },
   ];
 
   const ensureEval = async (project, evaluator, scores, total, feedback) => {
@@ -503,18 +504,18 @@ async function main() {
     };
     if (exists) await HumanEvaluation.findOneAndUpdate({ evaluationRoundId: round._id, projectId: project._id, evaluatorId: evaluator._id }, { $set: doc }, { new: true });
     else await HumanEvaluation.create(doc);
-    console.log(`[EVAL] ${exists ? 'Cap nhat' : 'Tao'}: phieu cham ${evaluator.fullName} cho ${project.code} (${total})`);
+    console.log(`[EVAL] ${exists ? 'Cập nhật' : 'Tạo'}: phiếu chấm ${evaluator.fullName} cho ${project.code} (${total})`);
   };
-  await ensureEval(p1, judge1, scores1, 41.5, 'Du an xuat sac, de nhat giai SESS 2026.');
-  await ensureEval(p2, judge1, scores2, 37.5, 'Co nang, can hoan thien trinh bay.');
-  await ensureEval(p3, judge1, scores3, 36.5, 'Tot cho mo truong hoc, de nhat gop y them du lieu.');
-  console.log('[JUDGE2] Phan cong chua cham (duoc them vao mang project.judges, chua co phieu cham)');
+  await ensureEval(p1, judge1, scores1, 41.5, 'Dự án xuất sắc, đứng nhất giải SESS 2026.');
+  await ensureEval(p2, judge1, scores2, 37.5, 'Có tiềm năng, cần hoàn thiện trình bày.');
+  await ensureEval(p3, judge1, scores3, 36.5, 'Tốt cho mô trường học, đề nghị bổ sung thêm dữ liệu.');
+  console.log('[JUDGE2] Phan công chưa chấm (được thêm vào mảng project.judges, chưa có phiếu chấm)');
 
-  // ============ 10. CHIEN DICH BINH CHON ============
+  // ============ 10. CHIẾN DỊCH BÌNH CHỌN ============
   await upsert(VotingCampaign, { slug: 'binh-chon-sess-2026' }, {
-    title: 'Binh chon Du an Khoi nghiep SESS 2026',
+    title: 'Bình chọn Dự án Khởi nghiệp SESS 2026',
     slug: 'binh-chon-sess-2026',
-    description: 'Chien dich binh cong cong khai cac du an khoi nghiep sinh vien cua Cuong thi SESS 2026. Moi nguoc duoc binh chon mot lan cho duan yeu thich.',
+    description: 'Chiến dịch bình công công khai các dự án khởi nghiệp sinh viên của Cuộc thi SESS 2026. Mỗi người được bình chọn một lần cho dự án yêu thích.',
     competitionId: comp2026._id,
     projectIds: [p1._id, p2._id, p3._id],
     voteType: 'PROJECT',
@@ -534,54 +535,54 @@ async function main() {
   addVotes(p2._id, 29);
   addVotes(p3._id, 18);
   await ProjectVote.insertMany(votes, { ordered: false });
-  console.log('[VOTING] Tao cuoc dich ACTIVE showRealtimeResults=true; phieu: P1=42, P2=29, P3=18');
+  console.log('[BÌNH CHỌN] Tạo chiến dịch ACTIVE showRealtimeResults=true; phiếu: P1=42, P2=29, P3=18');
 
-  // ============ 11. PHUC KHAO + NHAN THUONG ============
+  // ============ 11. PHÚC KHÁNG + NHẬN THƯỞNG ============
   const appeal = await upsert(Appeal, { projectId: s2._id, submittedBy: sv2._id }, {
     projectId: s2._id, evaluationRoundId: round._id, submittedBy: sv2._id,
-    reason: 'Diem cham vong chung ket khong pha anh chat luong mo hinh da trien khai o truong. De quyet dinh danh gia lai.',
+    reason: 'Điểm chấm vòng chung kết không phản ánh chất lượng mô hình đã triển khai ở trường. Đề nghị quyết định đánh giá lại.',
     evidenceUrls: [],
     status: 'PENDING',
   });
-  console.log('[APPEAL] Tao yeu cau phuc khoa cua SV 2 tren duan SESS-2025-002 (Giai Nhi)');
+  console.log('[APPEAL] Tạo yêu cầu phúc kháng của SV 2 trên dự án SESS-2025-002 (Giải Nhì)');
 
   await upsert(RewardClaim, { projectId: s1._id, submittedBy: sv1._id }, {
     projectId: s1._id, submittedBy: sv1._id, status: 'PENDING',
-    bankName: 'Ngan hang TMCP Nong nghiep va Phat trien Nong thon Viet Nam - Agribank Chi nhanh Can Tho',
+    bankName: 'Ngân hàng TMCP Nông nghiệp và Phát triển Nông thôn Việt Nam - Agribank Chi nhánh Cần Thơ',
     accountNumber: '1234567890123',
-    accountHolder: 'Nguyen Van An',
+    accountHolder: 'Nguyễn Văn An',
     taxCode: '', idCardNumber: '', submittedAt: date('2025-09-20'),
-    note: 'Nhan tien thuong Giai Nhất cua muc giai SESS 2025.',
+    note: 'Nhận tiền thưởng Giải Nhất của mục giải SESS 2025.',
   });
-  console.log('[REWARD] Tao yeu cau nhan thuong duan Giai Nhất SESS 2025');
+  console.log('[REWARD] Tạo yêu cầu nhận thưởng dự án Giải Nhất SESS 2025');
 
-  // ============ 12. TIN TUC ============
+  // ============ 12. TIN TỨC ============
   const newsItems = [
-    { title: 'Thong bao phat dong Cuong thi Khoi nghiep Doi moi Sang tao Sinh vien CTUT 2026', slug: 'thong-bao-phat-dong-sess-2026', summary: 'Cuong thi Khoi nghiep Doi moi Sang tao Sinh vien CTUT 2026 chinh thuc khai mac, mo dang ky tu 10/01 den 30/06/2026.', content: '<p>Ban To chuc thong bao phat dong Cuong thi Khoi nghiep Doi moi Sang tao Sinh vien CTUT 2026. Dang ky tu ngay 10/01/2026 den 30/06/2026.</p>', category: 'Thong bao', publishedAt: date('2026-01-10') },
-    { title: 'Lich tap huon Pitching va Co van SESS 2026', slug: 'lich-tap-huon-pitching-co-van-sess-2026', summary: 'Buoi tap huon Pitching va co van cho cac doi nhom tham gia SESS 2026 buoi 15/11/2026.', content: '<p>Lich tap huon Pitching va Co van SESS 2026 duoc thong bao chi tiet.</p>', category: 'Su kien', publishedAt: date('2026-11-05') },
-    { title: 'Huong dan binh chon truc tuyen duan SESS 2026', slug: 'huong-dan-binh-chon-truc-tuyen-sess-2026', summary: 'Huong dan cach binh chon duan yeu thich o trang chu trong che do Dang binh chon.', content: '<p>Huong dan binh chon truc tuyen duan SESS 2026.</p>', category: 'Huong dan', publishedAt: date('2026-11-01') },
-    { title: 'Tong ket vinh danh Cuong thi Khoi nghiep Sinh vien CTUT 2025', slug: 'tong-ket-vinh-danh-sess-2025', summary: 'Cong bo Top 3 Giai Nhat Nhi Ba cua muc giai SESS 2025 va cac du an xuat sac.', content: '<p>Tong ket vinh danh muc giai SESS 2025.</p>', category: 'Tin tuc', publishedAt: date('2025-09-15') },
+    { title: 'Thông báo phát động Cuộc thi Khởi nghiệp Đổi mới Sáng tạo Sinh viên CTUT 2026', slug: 'thong-bao-phat-dong-sess-2026', summary: 'Cuộc thi Khởi nghiệp Đổi mới Sáng tạo Sinh viên CTUT 2026 chính thức khai mạc, mở đăng ký từ 10/01 đến 30/06/2026.', content: '<p>Bản Tổ chức thông báo phát động Cuộc thi Khởi nghiệp Đổi mới Sáng tạo Sinh viên CTUT 2026. Đăng ký từ ngày 10/01/2026 đến 30/06/2026.</p>', category: 'Thông báo', publishedAt: date('2026-01-10') },
+    { title: 'Lịch tập huấn Pitching và Cố vấn SESS 2026', slug: 'lich-tap-huon-pitching-co-van-sess-2026', summary: 'Buổi tập huấn Pitching và cố vấn cho các đội nhóm tham gia SESS 2026 buổi 15/11/2026.', content: '<p>Lịch tập huấn Pitching và Cố vấn SESS 2026 được thông báo chi tiết.</p>', category: 'Sự kiện', publishedAt: date('2026-11-05') },
+    { title: 'Hướng dẫn bình chọn trực tuyến dự án SESS 2026', slug: 'huong-dan-binh-chon-truc-tuyen-sess-2026', summary: 'Hướng dẫn cách bình chọn dự án yêu thích ở trang chủ trong chế độ Đang bình chọn.', content: '<p>Hướng dẫn bình chọn trực tuyến dự án SESS 2026.</p>', category: 'Hướng dẫn', publishedAt: date('2026-11-01') },
+    { title: 'Tổng kết vinh danh Cuộc thi Khởi nghiệp Sinh viên CTUT 2025', slug: 'tong-ket-vinh-danh-sess-2025', summary: 'Công bố Top 3 Giải Nhất Nhì Ba của mục giải SESS 2025 và các dự án xuất sắc.', content: '<p>Tổng kết vinh danh mục giải SESS 2025.</p>', category: 'Tin tức', publishedAt: date('2025-09-15') },
   ];
   for (const n of newsItems) {
     await upsert(News, { slug: n.slug }, { ...n, isPublished: true, authorId: adminNew._id });
   }
-  console.log('[NEWS] Upsert 4 bai tin PUBLISHED');
+  console.log('[NEWS] Upsert 4 bài tin PUBLISHED');
 
-  // ============ 13. THONG BAO (dung collection thuan de bo loi hook validate cua Model) ============
+  // ============ 13. THÔNG BÁO (dùng collection thuần để bỏ lỗi hook validate của Model) ============
   const notifsCol = mongoose.connection.collection('notifications');
   await notifsCol.deleteMany({ 'metadata.seed': 'init-official-ctut' });
   const notifDocs = [
-    { recipientId: sv1._id, recipientRole: 'student', title: 'Du an cua ban da duoc duyet tham gia SESS 2026', content: 'Du an He thong IoT Quan trac Do man cua ban da duoc Admin duyet trang thai APPROVED.', type: 'success', isRead: false, link: '/projects/' + p1._id, relatedEvaluationId: null, relatedProjectId: p1._id, userId: sv1._id, read: false, metadata: { seed: 'init-official-ctut' }, createdAt: NOW, updatedAt: NOW },
-    { recipientId: mentor1._id, recipientRole: 'mentor', title: 'Ban duoc phan cong co van du an', content: 'Ban duoc phan cong co van du an He thong IoT SESS-2026-001.', type: 'info', isRead: false, link: '/projects/' + p1._id, relatedEvaluationId: null, relatedProjectId: p1._id, userId: mentor1._id, read: false, metadata: { seed: 'init-official-ctut' }, createdAt: NOW, updatedAt: NOW },
-    { recipientId: judge1._id, recipientRole: 'judge', title: 'Co du an moi can cham diem', content: 'Vong chung ket SESS 2026 co 3 duan can ban cham tieu chi.', type: 'info', isRead: false, link: '/evaluate/' + round._id, relatedEvaluationId: null, relatedProjectId: null, userId: judge1._id, read: false, metadata: { seed: 'init-official-ctut' }, createdAt: NOW, updatedAt: NOW },
-    { recipientId: judge2._id, recipientRole: 'judge', title: 'Ban duoc phan cong lam giam coi chua ky NDA', content: 'Ban duoc them vao du an SESS-2026-001 chua cham. Vui long ky NDA trc khi cham diem.', type: 'warning', isRead: false, link: '/nda-accept', relatedEvaluationId: null, relatedProjectId: null, userId: judge2._id, read: false, metadata: { seed: 'init-official-ctut' }, createdAt: NOW, updatedAt: NOW },
-    { recipientId: sv2._id, recipientRole: 'student', title: 'Yeu cau phuc khoa cua ban da duoc nhan', content: 'Yeu cau phuc khoa cua ban tren duan Quan ly Nha may Say da duoc nhan, trang thai PENDING.', type: 'info', isRead: false, link: '/appeals/' + appeal._id, relatedEvaluationId: null, relatedProjectId: s2._id, userId: sv2._id, read: false, metadata: { seed: 'init-official-ctut' }, createdAt: NOW, updatedAt: NOW },
-    { recipientId: adminNew._id, recipientRole: 'admin', title: 'Co ho so du an moi cho duyet', content: 'Du an Thiet bi Say Nong san (SESS-2026-004) da nop, dang cho Admin duyet ho so.', type: 'warning', isRead: false, link: '/admin/projects/' + p4._id, relatedEvaluationId: null, relatedProjectId: p4._id, userId: adminNew._id, read: false, metadata: { seed: 'init-official-ctut' }, createdAt: NOW, updatedAt: NOW },
+    { recipientId: sv1._id, recipientRole: 'student', title: 'Dự án của bạn đã được duyệt tham gia SESS 2026', content: 'Dự án Hệ thống IoT Quản lý Độ ẩm của bạn đã được Admin duyệt trạng thái APPROVED.', type: 'success', isRead: false, link: '/projects/' + p1._id, relatedEvaluationId: null, relatedProjectId: p1._id, userId: sv1._id, read: false, metadata: { seed: 'init-official-ctut' }, createdAt: NOW, updatedAt: NOW },
+    { recipientId: mentor1._id, recipientRole: 'mentor', title: 'Bạn được phân công cố vấn dự án', content: 'Bạn được phân công cố vấn dự án Hệ thống IoT SESS-2026-001.', type: 'info', isRead: false, link: '/projects/' + p1._id, relatedEvaluationId: null, relatedProjectId: p1._id, userId: mentor1._id, read: false, metadata: { seed: 'init-official-ctut' }, createdAt: NOW, updatedAt: NOW },
+    { recipientId: judge1._id, recipientRole: 'judge', title: 'Có dự án mới cần chấm điểm', content: 'Vòng chung kết SESS 2026 có 3 dự án cần bạn chấm tiêu chí.', type: 'info', isRead: false, link: '/evaluate/' + round._id, relatedEvaluationId: null, relatedProjectId: null, userId: judge1._id, read: false, metadata: { seed: 'init-official-ctut' }, createdAt: NOW, updatedAt: NOW },
+    { recipientId: judge2._id, recipientRole: 'judge', title: 'Bạn được phân công làm giám coi chưa ký NDA', content: 'Bạn được thêm vào dự án SESS-2026-001 chưa chấm. Vui lòng ký NDA trước khi chấm điểm.', type: 'warning', isRead: false, link: '/nda-accept', relatedEvaluationId: null, relatedProjectId: null, userId: judge2._id, read: false, metadata: { seed: 'init-official-ctut' }, createdAt: NOW, updatedAt: NOW },
+    { recipientId: sv2._id, recipientRole: 'student', title: 'Yêu cầu phúc kháng của bạn đã được nhận', content: 'Yêu cầu phúc kháng của bạn trên dự án Quản lý Nhà máy Sấy đã được nhận, trạng thái PENDING.', type: 'info', isRead: false, link: '/appeals/' + appeal._id, relatedEvaluationId: null, relatedProjectId: s2._id, userId: sv2._id, read: false, metadata: { seed: 'init-official-ctut' }, createdAt: NOW, updatedAt: NOW },
+    { recipientId: adminNew._id, recipientRole: 'admin', title: 'Có hồ sơ dự án mới cho duyệt', content: 'Dự án Thiết bị Sấy Nông sản (SESS-2026-004) đã nộp, đang cho Admin duyệt hồ sơ.', type: 'warning', isRead: false, link: '/admin/projects/' + p4._id, relatedEvaluationId: null, relatedProjectId: p4._id, userId: adminNew._id, read: false, metadata: { seed: 'init-official-ctut' }, createdAt: NOW, updatedAt: NOW },
   ];
   await notifsCol.insertMany(notifDocs, { ordered: false });
-  console.log('[NOTIFICATION] Tao', notifDocs.length, 'thong bao cho Student/Mentor/Judge/Admin');
+  console.log('[NOTIFICATION] Tạo', notifDocs.length, 'thông báo cho Student/Mentor/Judge/Admin');
 
-  // ============ BAO CAO ============
+  // ============ BÁO CÁO ============
   const counts = {
     users: await User.countDocuments(),
     userprofiles: await UserProfile.countDocuments(),
@@ -605,10 +606,10 @@ async function main() {
     news: await News.countDocuments(),
     notifications: await Notification.countDocuments(),
   };
-  console.log('========== TONG SO BAN GHI DA NAP ==========');
+  console.log('========== TỔNG SỐ BẢN GHI ĐÃ NẠP ==========');
   for (const [key, val] of Object.entries(counts)) console.log(`  ${key}: ${val}`);
   console.log('===========================================');
-  console.log('[HOAN TAT] Da nap du lieu chinh thuc CTUT (idempotent, co chay lai duoc).');
+  console.log('[HOÀN TẤT] Đã nạp dữ liệu chính thức CTUT (idempotent, có chạy lại được).');
   await mongoose.disconnect();
 }
 
