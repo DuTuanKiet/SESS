@@ -1,8 +1,6 @@
-const mongoose = require('mongoose');
 const Competition = require('../models/Competition');
 const Project = require('../models/Project');
 const ProjectVote = require('../models/ProjectVote');
-const EvaluationSubmission = require('../models/EvaluationSubmission');
 
 const round2 = (n) => Math.round((n || 0) * 100) / 100;
 

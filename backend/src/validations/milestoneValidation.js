@@ -22,7 +22,7 @@ const milestoneIdParamsSchema = z.object({
 //Lấy ngày hôm nay theo múi giờ Việt Nam (Asia/Ho_Chi_Minh, UTC+7)
 function getTodayVietnam() {
   const todayStr = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
-  return new Date(todayStr);
+  return new Date(`${todayStr}T00:00:00+07:00`);
 }
 
 // Schema body tạo milestone (Mentor)
