@@ -36,9 +36,9 @@ const statusDot = (s) => {
 const levelLabel = (l) => ({ faculty: 'Cấp Khoa', university: 'Cấp Trường', ministry: 'Cấp Bộ' }[l] || 'Cấp Trường');
 
 const formatDate = (d) => {
-  if (!d) return '—';
+  if (!d) return 'Đang cập nhật';
   const dt = new Date(d);
-  return Number.isNaN(dt.getTime()) ? '—' : dt.toLocaleDateString('vi-VN');
+  return Number.isNaN(dt.getTime()) ? 'Đang cập nhật' : dt.toLocaleDateString('vi-VN');
 };
 
 const bannerSrc = computed(() => resolveMediaUrl(competition.value?.bannerUrl) || '');
@@ -83,16 +83,16 @@ onMounted(() => fetchDetail(route.params.id));
 </script>
 
 <template>
-  <section class="bg-[var(--sess-bg-page)] py-8 md:py-10 min-h-[55vh]">
-    <PublicPageHeader
-      kicker="CHI TIẾT CUỘC THI"
-      :breadcrumbs="[{ label: 'Trang chủ', to: '/' }, { label: 'Cuộc thi', to: '/competitions' }, { label: competition?.title || 'Cuộc thi' }]"
-      :title="competition?.title || 'Đang tải thông tin cuộc thi...'"
-      :description="competition?.shortDescription || (competition?.description ? competition.description.slice(0, 220) : 'Thông tin chi tiết về cuộc thi, thể lệ và các mốc thực thi.')"
-    />
+  <PublicPageHeader
+    kicker="CHI TIẾT CUỘC THI"
+    :breadcrumbs="[{ label: 'Trang chủ', to: '/' }, { label: 'Cuộc thi', to: '/competitions' }, { label: competition?.title || 'Cuộc thi' }]"
+    :title="competition?.title || 'Đang tải thông tin cuộc thi...'"
+    :description="competition?.shortDescription || (competition?.description ? competition.description.slice(0, 220) : 'Thông tin chi tiết về cuộc thi, thể lệ và các mốc thực thi.')"
+  />
 
+  <section class="bg-[var(--sess-bg-page)] pt-6 pb-14 md:pt-8 md:pb-16">
     <main class="sess-container">
-      <router-link to="/competitions" class="mb-8 inline-flex items-center gap-1 text-sm font-medium text-[var(--sess-gold-500)] hover:underline">Quay lại danh sách cuộc thi</router-link>
+      <router-link to="/competitions" class="mb-5 inline-flex items-center text-sm font-medium text-slate-600 hover:text-[var(--sess-navy-900)] transition-colors">← Quay lại danh sách cuộc thi</router-link>
 
       <div v-if="loading" class="sess-card py-14 text-center">
         <p class="text-sm text-[var(--sess-ink-muted)]">Đang tải thông tin cuộc thi...</p>
@@ -108,9 +108,13 @@ onMounted(() => fetchDetail(route.params.id));
         <div class="lg:col-span-8 space-y-8">
           <!-- Ảnh bìa -->
           <div class="sess-card overflow-hidden">
-            <div class="aspect-video bg-[var(--sess-navy-900)]">
+            <div class="aspect-[16/9] rounded-2xl overflow-hidden border border-slate-200/90 sess-cover-placeholder flex flex-col items-center justify-center text-center p-8">
               <img v-if="bannerSrc && !bannerFailed" :src="bannerSrc" :alt="competition.title" class="w-full h-full object-cover" @error="onBannerError" />
-              <div v-else class="w-full h-full sess-cover-placeholder flex items-center justify-center text-sm text-[var(--sess-ink-muted)]"></div>
+              <div v-else class="w-full flex flex-col items-center justify-center text-center">
+                <span class="text-3xl font-extrabold text-[#13294B]/80 leading-tight">SESS · CTUT</span>
+                <span class="mt-1 text-sm font-semibold text-[#13294B]/60">{{ competition.code || 'Mùa giải' }} {{ competition.season || competition.roundNumber ? ('Mùa ' + (competition.season || competition.roundNumber)) : '' }}</span>
+                <span class="mt-2 text-[12px] text-[#13294B]/40">Trường ĐH Kỹ thuật - Công nghệ Cần Thơ</span>
+              </div>
             </div>
           </div>
 

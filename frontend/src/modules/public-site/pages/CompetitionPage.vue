@@ -30,13 +30,14 @@
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100">
             <div class="flex items-center gap-1.5 flex-nowrap overflow-x-auto">
               <label class="ml-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--sess-ink-muted)] hidden md:block">Trạng thái</label>
-              <button :class="tabPill(activeStatus, '')" @click="activeStatus = ''" class="whitespace-nowrap shrink-0">Tất cả</button>
+              <button :class="tabPill(activeStatus, '')" @click="toggleStatus('')" class="whitespace-nowrap shrink-0">Tất cả</button>
               <button
                 v-for="opt in statusOptions"
                 :key="opt.value"
                 :class="tabPill(activeStatus, opt.value)"
-                @click="activeStatus = opt.value"
+                @click="toggleStatus(opt.value)"
                 class="whitespace-nowrap shrink-0"
+                title="Bấm lần nữa để bỏ lọc"
               >
                 {{ opt.label }}
               </button>
@@ -55,22 +56,30 @@
           <div class="pt-4 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-1.5 flex-nowrap overflow-x-auto">
               <label class="ml-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--sess-ink-muted)] hidden md:block">Cấp thi đua</label>
+              <button :class="tabPill(activeLevel, 'all')" @click="toggleLevel('all')" class="whitespace-nowrap shrink-0">Tất cả</button>
               <button
                 v-for="opt in levelOptions"
                 :key="opt.value"
                 :class="tabPill(activeLevel, opt.value)"
-                @click="activeLevel = opt.value"
+                @click="toggleLevel(opt.value)"
                 class="whitespace-nowrap shrink-0"
+                title="Bấm lần nữa để bỏ lọc"
               >
                 {{ opt.label }}
               </button>
             </div>
             <div class="flex items-center gap-2">
-              <span v-if="activeStatus || activeLevel !== 'all' || searchQuery" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-semibold text-[var(--sess-navy-900)] bg-[var(--sess-navy-900)]/5 border border-[var(--sess-navy-900)]/20">
-                <span v-if="activeStatus" class="font-semibold">{{ activeStatusLabel }}</span>
-                <span v-else-if="activeLevel !== 'all'" class="font-semibold">{{ activeLevelLabel }}</span>
-                <span v-else class="text-[var(--sess-ink-muted)] font-semibold">"{{ searchQuery }}"</span>
-              </span>
+              <div v-if="activeStatus || activeLevel !== 'all' || searchQuery" class="inline-flex items-center gap-1.5 flex-wrap">
+                <span v-if="activeStatus" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-semibold text-[var(--sess-navy-900)] bg-[var(--sess-navy-900)]/5 border border-[var(--sess-navy-900)]/20 cursor-pointer hover:bg-[var(--sess-navy-900)]/10 transition-colors" @click="toggleStatus('')">
+                  {{ activeStatusLabel }} ×
+                </span>
+                <span v-if="activeLevel !== 'all'" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-semibold text-[var(--sess-navy-900)] bg-[var(--sess-navy-900)]/5 border border-[var(--sess-navy-900)]/20 cursor-pointer hover:bg-[var(--sess-navy-900)]/10 transition-colors" @click="toggleLevel('all')">
+                  {{ activeLevelLabel }} ×
+                </span>
+                <span v-if="searchQuery" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-semibold text-[var(--sess-ink-muted)] bg-slate-100 border border-slate-200 cursor-pointer hover:bg-slate-200 transition-colors" @click="searchQuery = ''">
+                  "{{ searchQuery }}" ×
+                </span>
+              </div>
               <button @click="resetFilters" class="sess-btn-secondary text-[11px] sm:text-sm px-3">Đặt lại</button>
             </div>
           </div>
@@ -284,7 +293,6 @@ const levelOptions = [
   { value: 'all', label: 'Tất cả' },
   { value: 'faculty', label: 'Cấp Khoa' },
   { value: 'university', label: 'Cấp Trường' },
-  { value: 'national', label: 'Cấp Bộ' },
   { value: 'ministry', label: 'Cấp Bộ' },
 ];
 
@@ -346,11 +354,27 @@ const isUpcomingStatus = (status) => String(status || '').toLowerCase() === 'upc
 const isCompletedStatus = (status) => ['completed', 'ended', 'archived'].includes(String(status || '').toLowerCase());
 
 const tabPill = (active, value) => [
-  'px-3 py-2 text-sm font-medium transition-colors border-b-2 border-b-transparent pb-[2px]',
+  'px-3 py-1.5 rounded-lg font-medium transition-colors',
   active === value
-    ? 'text-[var(--sess-navy-900)] border-b-[var(--sess-navy-900)] font-semibold'
-    : 'text-[var(--sess-ink-muted)] hover:text-[var(--sess-navy-900)] hover:border-b-[var(--sess-border)]/50',
+    ? 'bg-[var(--sess-navy-900)] text-white'
+    : 'text-slate-600 hover:text-[var(--sess-navy-900)] hover:bg-slate-100',
 ];
+
+const toggleStatus = (value) => {
+  if (value !== '' && activeStatus.value === value) {
+    activeStatus.value = '';
+  } else {
+    activeStatus.value = value;
+  }
+};
+
+const toggleLevel = (value) => {
+  if (value !== 'all' && activeLevel.value === value) {
+    activeLevel.value = 'all';
+  } else {
+    activeLevel.value = value;
+  }
+};
 
 const activeStatusLabel = computed(() => {
   if (!activeStatus.value) return 'Tất cả';
