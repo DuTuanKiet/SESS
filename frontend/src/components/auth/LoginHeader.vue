@@ -33,7 +33,7 @@ defineProps({
     </p>
 
     <!-- Tên hệ thống / Cổng đăng nhập -->
-    <h1 class="mt-1 text-[13px] sm:text-[14.5px] font-bold text-[#1e3a8a] tracking-tight whitespace-nowrap">
+    <h1 class="mt-1 text-[13px] sm:text-[14.5px] font-bold text-[var(--sess-navy-900)] tracking-tight whitespace-nowrap">
       {{ systemTitle }}
     </h1>
   </div>
