@@ -7,7 +7,7 @@
     />
 
     <main class="sess-container py-12 lg:py-16 text-center">
-      <router-link to="/" class="mt-8 inline-flex items-center gap-2 rounded-xl bg-[var(--sess-navy-900)] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[var(--sess-navy-800)] transition">Về trang chủ</router-link>
+      <router-link to="/" class="mt-8 sess-btn-primary">Về trang chủ</router-link>
     </main>
   </section>
 </template>

@@ -18,7 +18,7 @@
           </ul>
           <div class="mt-6 bg-[var(--sess-navy-900)] text-white p-5">
             <p class="text-sm font-semibold mb-2">Chưa tìm thấy câu trả lời?</p>
-            <router-link to="/contact" class="text-sm text-slate-300/70 hover:underline">Liên hệ Ban Tổ chức →</router-link>
+            <router-link to="/contact" class="text-sm text-slate-200/70 hover:text-white hover:underline transition-colors">Liên hệ Ban Tổ chức →</router-link>
           </div>
         </aside>
 

@@ -35,14 +35,14 @@ function handleSelectCategory(category) {
 </script>
 
 <template>
-  <!-- Thanh tab danh mục cuộn ngang bám ngay dưới Navbar cố định 64px -->
+  <!-- Thanh tab danh mục cuộn ngang sticky cho trang bình chọn -->
   <section
-    class="border-b border-slate-200/90 bg-white/95 backdrop-blur-md py-2.5 sticky top-16 z-30 shadow-2xs"
+    class="border-b border-[var(--sess-border)] bg-[var(--sess-surface)]/95 backdrop-blur-md py-2.5 sticky top-16 z-30 shadow-2xs"
   >
     <div class="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 flex items-center gap-2">
       <button
         type="button"
-        class="h-8 w-8 rounded-full flex items-center justify-center text-slate-400 hover:text-[#1E56D9] hover:bg-[#EFF6FF] transition shrink-0 cursor-pointer"
+        class="h-8 w-8 rounded-full flex items-center justify-center text-[var(--sess-ink-muted)] hover:text-[var(--sess-gold-500)] hover:bg-[var(--sess-navy-900)]/5 transition shrink-0 cursor-pointer"
         title="Cuộn sang trái"
         aria-label="Cuộn danh mục sang trái"
         @click="handleScrollCategories(-240)"
@@ -61,22 +61,22 @@ function handleSelectCategory(category) {
           class="whitespace-nowrap py-2.5 px-1 text-xs sm:text-sm transition cursor-pointer relative"
           :class="
             category === selectedCategory
-              ? 'text-[#1E56D9] font-bold'
-              : 'text-slate-600 hover:text-slate-900 font-medium'
+              ? 'text-[var(--sess-gold-500)] font-bold'
+              : 'text-[var(--sess-ink-muted)] hover:text-[var(--sess-navy-900)] font-medium'
           "
           @click="handleSelectCategory(category)"
         >
           <span>{{ category }}</span>
           <span
             v-if="category === selectedCategory"
-            class="absolute bottom-0 left-0 right-0 h-0.5 bg-[#1E56D9] rounded-full"
+            class="absolute bottom-0 left-0 right-0 h-0.5 bg-[var(--sess-gold-500)] rounded-full"
           ></span>
         </button>
       </div>
 
       <button
         type="button"
-        class="h-8 w-8 rounded-full flex items-center justify-center text-slate-400 hover:text-[#1E56D9] hover:bg-[#EFF6FF] transition shrink-0 cursor-pointer"
+        class="h-8 w-8 rounded-full flex items-center justify-center text-[var(--sess-ink-muted)] hover:text-[var(--sess-gold-500)] hover:bg-[var(--sess-navy-900)]/5 transition shrink-0 cursor-pointer"
         title="Cuộn sang phải"
         aria-label="Cuộn danh mục sang phải"
         @click="handleScrollCategories(240)"

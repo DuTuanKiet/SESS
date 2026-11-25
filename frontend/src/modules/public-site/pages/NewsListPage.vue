@@ -39,9 +39,9 @@
         </div>
 
         <div v-if="totalPages > 1" class="flex items-center justify-center gap-2 pt-8 mt-8 border-t border-[var(--sess-border)]">
-          <button type="button" :disabled="page <= 1" @click="goToPage(page - 1)" class="px-4 py-2 text-sm font-medium border border-[var(--sess-border)] text-[var(--sess-gold-500)] hover:bg-[var(--sess-surface-muted)] disabled:opacity-40 disabled:cursor-not-allowed">Trước</button>
+          <button type="button" :disabled="page <= 1" @click="goToPage(page - 1)" class="sess-btn-outline disabled:opacity-40 disabled:cursor-not-allowed">Trước</button>
           <span class="text-sm text-[var(--sess-ink-muted)]">Trang {{ page }} / {{ totalPages }}</span>
-          <button type="button" :disabled="page >= totalPages" @click="goToPage(page + 1)" class="px-4 py-2 text-sm font-medium border border-[var(--sess-border)] text-[var(--sess-gold-500)] hover:bg-[var(--sess-surface-muted)] disabled:opacity-40 disabled:cursor-not-allowed">Sau</button>
+          <button type="button" :disabled="page >= totalPages" @click="goToPage(page + 1)" class="sess-btn-outline disabled:opacity-40 disabled:cursor-not-allowed">Sau</button>
         </div>
       </div>
     </main>

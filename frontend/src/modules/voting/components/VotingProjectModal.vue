@@ -99,19 +99,19 @@ onBeforeUnmount(() => {
       <div class="fixed inset-0 modal-backdrop" @click="handleCloseModal"></div>
 
       <div
-        class="relative w-full max-w-4xl h-[92vh] max-h-[92vh] rounded-3xl bg-white border border-slate-200/90 shadow-2xl overflow-hidden my-auto animate-fade-in z-10 flex flex-col"
+        class="relative w-full max-w-4xl h-[92vh] max-h-[92vh] rounded-3xl bg-[var(--sess-surface)] border border-[var(--sess-border)] shadow-2xl overflow-hidden my-auto animate-fade-in z-10 flex flex-col"
       >
         <div
-          class="px-5 py-3 sm:px-6 sm:py-3.5 border-b border-slate-200/90 bg-white flex items-center justify-between gap-4 shrink-0"
+          class="px-5 py-3 sm:px-6 sm:py-3.5 border-b border-[var(--sess-border)] bg-[var(--sess-surface)] flex items-center justify-between gap-4 shrink-0"
         >
           <h2
-            class="text-xs sm:text-sm md:text-base font-black text-slate-900 leading-snug uppercase line-clamp-2"
+            class="text-xs sm:text-sm md:text-base font-black text-[var(--sess-navy-900)] leading-snug uppercase line-clamp-2"
           >
             {{ project.title }}
           </h2>
           <button
             type="button"
-            class="text-slate-400 hover:text-slate-700 p-1.5 rounded-xl hover:bg-slate-100 transition shrink-0 cursor-pointer"
+            class="text-[var(--sess-ink-muted)] hover:text-[var(--sess-ink)] p-1.5 rounded-xl hover:bg-[var(--sess-surface-muted)] transition shrink-0 cursor-pointer"
             title="Đóng modal (Phím Esc)"
             aria-label="Đóng chi tiết đề tài"
             @click="handleCloseModal"
@@ -121,45 +121,45 @@ onBeforeUnmount(() => {
         </div>
 
         <div
-          class="flex-1 min-h-0 flex items-center justify-center p-3 sm:p-4 overflow-hidden bg-slate-50/50"
+          class="flex-1 min-h-0 flex items-center justify-center p-3 sm:p-4 overflow-hidden bg-[var(--sess-surface-muted)]/50"
         >
           <img
             v-if="project.poster"
             :src="project.poster"
             :alt="`Poster khoa học ${project.code}`"
-            class="max-h-full max-w-full w-auto h-auto object-contain rounded-xl shadow-md border border-slate-200/80 select-none cursor-pointer"
+            class="max-h-full max-w-full w-auto h-auto object-contain rounded-xl shadow-md border border-[var(--sess-border)]/80 select-none cursor-pointer"
             title="Nhấn để xem toàn màn hình"
             @click="handleOpenLightbox"
           />
           <div
             v-else
-            class="flex flex-col items-center justify-center gap-3 text-slate-400"
+            class="flex flex-col items-center justify-center gap-3 text-[var(--sess-ink-muted)]"
           >
             <span class="text-xs font-medium uppercase tracking-wider">Đề tài chưa có poster</span>
           </div>
         </div>
 
         <div
-          class="px-5 py-3 sm:px-6 sm:py-3.5 border-t border-slate-200 bg-white flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0"
+          class="px-5 py-3 sm:px-6 sm:py-3.5 border-t border-[var(--sess-border)] bg-[var(--sess-surface)] flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0"
         >
           <div
             class="flex items-center gap-6 sm:gap-10 text-xs w-full sm:w-auto justify-between sm:justify-start"
           >
             <div>
-              <span class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+              <span class="block text-[11px] font-semibold text-[var(--sess-ink-muted)] uppercase tracking-wider">
                 MÃ
               </span>
-              <span class="font-black text-slate-900 text-xs sm:text-sm">
+              <span class="font-black text-[var(--sess-navy-900)] text-xs sm:text-sm">
                 {{ project.code }}
               </span>
             </div>
 
             <div>
-              <span class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+              <span class="block text-[11px] font-semibold text-[var(--sess-ink-muted)] uppercase tracking-wider">
                 TÁC GIẢ
               </span>
               <span
-                class="font-bold text-slate-900 text-xs sm:text-sm truncate max-w-[140px] sm:max-w-xs block"
+                class="font-bold text-[var(--sess-navy-900)] text-xs sm:text-sm truncate max-w-[140px] sm:max-w-xs block"
                 :title="project.leader"
               >
                 {{ project.leader }}
@@ -167,13 +167,13 @@ onBeforeUnmount(() => {
             </div>
 
             <div>
-              <span class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+              <span class="block text-[11px] font-semibold text-[var(--sess-ink-muted)] uppercase tracking-wider">
                 LƯỢT BÌNH CHỌN
               </span>
-              <span class="font-black text-[#1E56D9] text-xs sm:text-sm" v-if="voteCount !== null">
+              <span class="font-black text-[var(--sess-gold-500)] text-xs sm:text-sm" v-if="voteCount !== null">
                 {{ voteCount }}
               </span>
-              <span class="font-medium text-slate-500 text-xs sm:text-sm" v-else>
+              <span class="font-medium text-[var(--sess-ink-muted)] text-xs sm:text-sm" v-else>
                 Đang ẩn kết quả
               </span>
             </div>
@@ -182,7 +182,7 @@ onBeforeUnmount(() => {
           <div class="flex items-center gap-3 w-full sm:w-auto justify-end">
             <button
               type="button"
-              class="text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 px-4 py-2 rounded-xl hover:bg-slate-100 transition cursor-pointer"
+              class="text-xs sm:text-sm font-semibold text-[var(--sess-ink-muted)] hover:text-[var(--sess-ink)] px-4 py-2 rounded-xl hover:bg-[var(--sess-surface-muted)] transition cursor-pointer"
               @click="handleCloseModal"
             >
               Đóng
@@ -192,7 +192,7 @@ onBeforeUnmount(() => {
               v-if="!isCampaignOpen"
               type="button"
               disabled
-              class="rounded-xl border border-slate-200 bg-slate-100 px-5 py-2.5 text-xs sm:text-sm font-semibold text-slate-400 cursor-not-allowed"
+              class="rounded-xl border border-[var(--sess-border)] bg-[var(--sess-surface-muted)] px-5 py-2.5 text-xs sm:text-sm font-semibold text-[var(--sess-ink-muted)] cursor-not-allowed"
             >
               Cổng bình chọn đã đóng
             </button>
@@ -200,7 +200,7 @@ onBeforeUnmount(() => {
             <button
               v-else-if="!isAuthenticated"
               type="button"
-              class="rounded-xl bg-[#1E56D9] hover:bg-blue-700 px-6 py-2.5 text-xs sm:text-sm font-bold text-white shadow-xs transition cursor-pointer"
+              class="rounded-xl bg-[var(--sess-navy-900)] hover:bg-[var(--sess-navy-800)] px-6 py-2.5 text-xs sm:text-sm font-bold text-white shadow-xs transition cursor-pointer"
               @click="emit('vote', project.id)"
             >
               Bình chọn
@@ -209,7 +209,7 @@ onBeforeUnmount(() => {
             <button
               v-else-if="!isStudent"
               type="button"
-              class="rounded-xl border border-[#C7D7F5] bg-[#F8FBFF] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#1E56D9] hover:bg-[#EFF6FF] transition cursor-pointer"
+              class="rounded-xl border border-[var(--sess-navy-900)]/20 bg-[var(--sess-navy-900)]/5 px-4 py-2.5 text-xs sm:text-sm font-semibold text-[var(--sess-navy-900)] hover:bg-[var(--sess-navy-900)]/10 transition cursor-pointer"
               title="Chỉ sinh viên CTUT mới có quyền bình chọn"
               @click="emit('vote', project.id)"
             >
@@ -219,7 +219,7 @@ onBeforeUnmount(() => {
             <button
               v-else-if="isVoted"
               type="button"
-              class="rounded-xl border border-[#C7D7F5] bg-[#F8FBFF] hover:bg-[#EFF6FF] px-5 py-2.5 text-xs sm:text-sm font-bold text-[#1E56D9] transition cursor-pointer flex items-center gap-1.5"
+              class="rounded-xl border border-[var(--sess-navy-900)]/20 bg-[var(--sess-navy-900)]/5 hover:bg-[var(--sess-navy-900)]/10 px-5 py-2.5 text-xs sm:text-sm font-bold text-[var(--sess-navy-900)] transition cursor-pointer flex items-center gap-1.5"
               title="Nhấn để rút lại phiếu bình chọn"
               @click="emit('vote', project.id)"
             >
@@ -229,7 +229,7 @@ onBeforeUnmount(() => {
             <button
               v-else
               type="button"
-              class="rounded-xl bg-[#1E56D9] hover:bg-blue-700 px-6 py-2.5 text-xs sm:text-sm font-bold text-white shadow-xs transition cursor-pointer"
+              class="rounded-xl bg-[var(--sess-navy-900)] hover:bg-[var(--sess-navy-800)] px-6 py-2.5 text-xs sm:text-sm font-bold text-white shadow-xs transition cursor-pointer"
               @click="emit('vote', project.id)"
             >
               Bình chọn
@@ -242,7 +242,7 @@ onBeforeUnmount(() => {
     <!-- Lightbox phóng to poster toàn màn hình -->
     <div
       v-if="project && isLightboxOpen"
-      class="fixed inset-0 flex items-center justify-center p-3 sm:p-6 bg-slate-950/85 backdrop-blur-md z-[9999]"
+      class="fixed inset-0 flex items-center justify-center p-3 sm:p-6 bg-[var(--sess-navy-950)]/85 backdrop-blur-md z-[9999]"
       role="dialog"
       aria-modal="true"
       aria-label="Poster toàn màn hình"
@@ -250,7 +250,7 @@ onBeforeUnmount(() => {
     >
       <button
         type="button"
-        class="absolute top-4 right-4 text-white/90 hover:text-white p-2.5 rounded-full bg-slate-800/90 hover:bg-slate-700 transition cursor-pointer shadow-lg border border-slate-700/80 z-10"
+        class="absolute top-4 right-4 text-white/90 hover:text-white p-2.5 rounded-full bg-[var(--sess-navy-900)]/90 hover:bg-[var(--sess-navy-800)] transition cursor-pointer shadow-lg border border-[var(--sess-navy-800)]/80 z-10"
         title="Đóng phóng to (Phím Esc)"
         aria-label="Đóng poster toàn màn hình"
         @click.stop="handleCloseLightbox"
@@ -260,7 +260,7 @@ onBeforeUnmount(() => {
       <img
         :src="project.poster"
         :alt="`Poster toàn màn hình ${project.code}`"
-        class="max-w-[95vw] max-h-[93vh] w-auto h-auto object-contain rounded-2xl shadow-2xl select-none border border-slate-700/80 bg-white"
+        class="max-w-[95vw] max-h-[93vh] w-auto h-auto object-contain rounded-2xl shadow-2xl select-none border border-[var(--sess-navy-800)]/80 bg-[var(--sess-surface)]"
         @click.stop
       />
     </div>

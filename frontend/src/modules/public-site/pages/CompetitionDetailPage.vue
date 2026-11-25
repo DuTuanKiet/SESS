@@ -21,15 +21,15 @@ const statusLabel = (s) => ({
 
 const statusPill = (s) => {
   const k = String(s || '').toLowerCase();
-  if (k === 'open' || k === 'ongoing' || k === 'judging') return 'bg-emerald-50 text-emerald-700 border-emerald-100';
-  if (k === 'upcoming') return 'bg-amber-50 text-amber-700 border-amber-100';
+  if (k === 'open' || k === 'ongoing' || k === 'judging') return 'bg-[var(--sess-navy-900)]/5 text-[var(--sess-navy-900)] border-[var(--sess-navy-900)]/20';
+  if (k === 'upcoming') return 'bg-[var(--sess-navy-900)]/5 text-[var(--sess-navy-900)] border-[var(--sess-navy-900)]/20';
   return 'bg-[var(--sess-surface-muted)] text-[var(--sess-ink-muted)] border-[var(--sess-border)]';
 };
 
 const statusDot = (s) => {
   const k = String(s || '').toLowerCase();
-  if (k === 'open' || k === 'ongoing' || k === 'judging') return 'bg-emerald-600';
-  if (k === 'upcoming') return 'bg-amber-600';
+  if (k === 'open' || k === 'ongoing' || k === 'judging') return 'bg-[var(--sess-gold-500)]';
+  if (k === 'upcoming') return 'bg-[var(--sess-gold-500)]';
   return 'bg-[var(--sess-ink-muted)]';
 };
 

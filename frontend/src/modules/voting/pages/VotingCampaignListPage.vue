@@ -28,19 +28,19 @@ const statusOptions = [
 const statusBadgeMap = {
   [CAMPAIGN_STATUS.ACTIVE]: {
     label: 'Đang mở bình chọn',
-    classes: 'bg-[#EFF6FF] text-[#1E56D9] border-[#C7D7F5]',
+    classes: 'bg-[var(--sess-navy-900)]/5 text-[var(--sess-navy-900)] border-[var(--sess-navy-900)]/20',
   },
   [CAMPAIGN_STATUS.DRAFT]: {
     label: 'Bản nháp',
-    classes: 'bg-slate-100 text-slate-600 border-slate-200',
+    classes: 'bg-[var(--sess-surface-muted)] text-[var(--sess-ink-muted)] border-[var(--sess-border)]',
   },
   [CAMPAIGN_STATUS.PAUSED]: {
     label: 'Tạm dừng',
-    classes: 'bg-[#FFF7ED] text-[#EA8F00] border-[#FDD9A5]',
+    classes: 'bg-[var(--sess-surface-muted)] text-[var(--sess-ink-muted)] border-[var(--sess-border)]',
   },
   [CAMPAIGN_STATUS.CLOSED]: {
     label: 'Đã kết thúc',
-    classes: 'bg-slate-100 text-slate-600 border-slate-200',
+    classes: 'bg-[var(--sess-surface-muted)] text-[var(--sess-ink-muted)] border-[var(--sess-border)]',
   },
 };
 
@@ -118,23 +118,23 @@ function handleResetFilters() {
 </script>
 
 <template>
-  <div class="min-h-[calc(100vh-4rem)] bg-[#F8FAFC] text-[#0F172A] flex flex-col">
+  <div class="min-h-[calc(100vh-4rem)] bg-[var(--sess-surface-muted)] text-[var(--sess-ink)] flex flex-col">
     <!-- Hero Banner giới thiệu Cổng Bình chọn (đồng bộ chiều cao với trang chi tiết để tránh giật layout) -->
     <section
-      class="relative overflow-hidden border-b border-[#162B54] bg-gradient-to-br from-[#0B1F4B] via-[#1034A6] to-[#1E56D9] min-h-[172px] sm:min-h-[184px] flex items-center py-7 sm:py-8 text-[#E8F0FE]"
+      class="relative overflow-hidden border-b border-[var(--sess-navy-900)]/20 bg-gradient-to-br from-[var(--sess-navy-950)] via-[var(--sess-navy-900)] to-[var(--sess-navy-800)] min-h-[172px] sm:min-h-[184px] flex items-center py-7 sm:py-8 text-white"
     >
       <div class="relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 hero-enter">
         <div class="mb-2.5 flex items-center min-h-[20px]">
-          <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#A5C4F3]">
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300/80">
             Cổng bình chọn trực tuyến - SESS
           </span>
         </div>
 
         <div class="w-full">
-          <h1 class="text-xl sm:text-2xl lg:text-[28px] font-extrabold text-[#E8F0FE] tracking-tight leading-snug text-balance">
+          <h1 class="text-xl sm:text-2xl lg:text-[28px] font-extrabold text-white tracking-tight leading-snug text-balance">
             Trao lá phiếu – Tiếp sức Ý tưởng SESS - CTUT
           </h1>
-          <p class="mt-2 text-xs sm:text-sm text-[#BDD0EE] leading-relaxed max-w-4xl">
+          <p class="mt-2 text-xs sm:text-sm text-slate-200/70 leading-relaxed max-w-4xl">
             Chọn cuộc thi đang mở bên dưới để khám phá các đề tài, sản phẩm khởi
             nghiệp sáng tạo và bình chọn cho đội thi bạn yêu thích.
           </p>
@@ -143,13 +143,13 @@ function handleResetFilters() {
     </section>
 
     <!-- Thanh tìm kiếm & lọc trạng thái cuộc bình chọn -->
-    <section class="border-b border-slate-200/80 bg-white py-4">
+    <section class="border-b border-[var(--sess-border)] bg-[var(--sess-surface)] py-4">
       <div
         class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-center md:justify-between gap-3"
       >
         <div class="relative flex-1 max-w-xl">
           <div
-            class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400"
+            class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-[var(--sess-ink-muted)]"
           >
             <Search class="w-4 h-4" />
           </div>
@@ -157,12 +157,12 @@ function handleResetFilters() {
             v-model="searchQuery"
             type="text"
             placeholder="Tìm cuộc bình chọn theo tên hoặc mã cuộc thi..."
-            class="w-full rounded-2xl border border-slate-200 bg-slate-50/80 pl-11 pr-10 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#1E56D9] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100 transition shadow-2xs"
+            class="w-full rounded-2xl border border-[var(--sess-border)] bg-[var(--sess-surface-muted)] pl-11 pr-10 py-2.5 text-sm text-[var(--sess-ink)] placeholder:text-[var(--sess-ink-muted)] focus:border-[var(--sess-gold-500)] focus:bg-[var(--sess-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--sess-gold-500)]/20 transition shadow-2xs"
           />
           <button
             v-if="searchQuery.trim().length > 0"
             type="button"
-            class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"
+            class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[var(--sess-ink-muted)] hover:text-[var(--sess-ink)] cursor-pointer"
             title="Xóa tìm kiếm"
             aria-label="Xóa từ khóa tìm kiếm"
             @click="searchQuery = ''"
@@ -179,8 +179,8 @@ function handleResetFilters() {
             class="rounded-full px-3.5 py-1.5 text-xs font-semibold border transition cursor-pointer"
             :class="
               selectedStatus === option.value
-                ? 'bg-[#1E56D9] text-white border-[#1E56D9] shadow-2xs'
-                : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:text-slate-900'
+                ? 'bg-[var(--sess-navy-900)] text-white border-[var(--sess-navy-900)] shadow-2xs'
+                : 'bg-[var(--sess-surface)] text-[var(--sess-ink-muted)] border-[var(--sess-border)] hover:border-[var(--sess-navy-900)] hover:text-[var(--sess-navy-900)]'
             "
             @click="selectedStatus = option.value"
           >
@@ -195,20 +195,20 @@ function handleResetFilters() {
       <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div
           v-if="campaignsLoading"
-          class="rounded-3xl border border-dashed border-slate-300 p-12 text-center bg-white my-4"
+          class="rounded-3xl border border-dashed border-[var(--sess-border)] p-12 text-center bg-[var(--sess-surface)] my-4"
         >
-          <div class="text-xs sm:text-sm text-slate-500">Đang tải danh sách cuộc bình chọn...</div>
+          <div class="text-xs sm:text-sm text-[var(--sess-ink-muted)]">Đang tải danh sách cuộc bình chọn...</div>
         </div>
 
         <div
           v-else-if="campaignsError"
-          class="rounded-3xl border border-rose-200 bg-rose-50 p-12 text-center bg-white my-4"
+          class="rounded-3xl border border-rose-200 bg-rose-50 p-12 text-center bg-[var(--sess-surface)] my-4"
         >
           <div class="text-base font-bold text-rose-800">Không tải được danh sách cuộc bình chọn</div>
           <p class="mt-1 text-xs sm:text-sm text-rose-600">{{ campaignsError }}</p>
           <button
             type="button"
-            class="mt-4 rounded-xl bg-[#1E56D9] px-4 py-2 text-xs font-bold text-white hover:bg-blue-700 transition cursor-pointer shadow-xs"
+            class="mt-4 rounded-xl bg-[var(--sess-navy-900)] px-4 py-2 text-xs font-bold text-white hover:bg-[var(--sess-navy-800)] transition cursor-pointer shadow-xs"
             @click="loadCampaigns"
           >
             Thử lại
@@ -222,7 +222,7 @@ function handleResetFilters() {
           <article
             v-for="campaign in filteredCampaigns"
             :key="campaign.id"
-            class="group rounded-2xl bg-white border border-slate-200/90 hover:border-blue-300 hover:shadow-lg transition-all duration-200 p-5 sm:p-6 flex flex-col justify-between shadow-2xs hover:-translate-y-0.5"
+            class="group rounded-2xl bg-[var(--sess-surface)] border border-[var(--sess-border)] hover:border-[var(--sess-navy-900)]/30 hover:shadow-lg transition-all duration-200 p-5 sm:p-6 flex flex-col justify-between shadow-2xs hover:-translate-y-0.5"
           >
             <div>
               <div class="flex items-center justify-between gap-2">
@@ -232,36 +232,36 @@ function handleResetFilters() {
                 >
                   {{ getStatusBadge(campaign.status).label }}
                 </span>
-                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                <span class="text-[11px] font-bold text-[var(--sess-ink-muted)] uppercase tracking-wider">
                   {{ campaign.competitionCode || campaign.competition?.code || campaign.slug }}
                 </span>
               </div>
 
               <h2
-                class="mt-3 text-base sm:text-lg font-extrabold text-slate-900 leading-snug group-hover:text-[#1E56D9] transition-colors"
+                class="mt-3 text-base sm:text-lg font-extrabold text-[var(--sess-navy-900)] leading-snug group-hover:text-[var(--sess-gold-500)] transition-colors"
               >
                 {{ campaign.name }}
               </h2>
 
-              <p class="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-2">
+              <p class="mt-2 text-xs sm:text-sm text-[var(--sess-ink-muted)] leading-relaxed line-clamp-2">
                 {{ campaign.description }}
               </p>
 
-              <div class="mt-4 pt-4 border-t border-slate-100 space-y-2 text-xs text-slate-600">
+              <div class="mt-4 pt-4 border-t border-[var(--sess-border)] space-y-2 text-xs text-[var(--sess-ink-muted)]">
                 <div>
                   Thời gian:
-                  <strong class="text-slate-800">
+                  <strong class="text-[var(--sess-navy-900)]">
                     {{ formatDate(campaign.startDate) }} – {{ formatDate(campaign.endDate) }}
                   </strong>
                 </div>
 
                 <div class="flex items-center justify-between gap-3">
                   <div>
-                    <strong class="text-slate-800">{{ campaign.projects.length }}</strong> đề tài
+                    <strong class="text-[var(--sess-navy-900)]">{{ campaign.projects.length }}</strong> đề tài
                   </div>
 
                   <div>
-                    <strong class="text-[#1E56D9]">
+                    <strong class="text-[var(--sess-gold-500)]">
                       {{ getCampaignTotalVotes(campaign).toLocaleString('vi-VN') }}
                     </strong>
                     lượt bình chọn
@@ -275,8 +275,8 @@ function handleResetFilters() {
                 class="mt-5 w-full inline-flex items-center justify-center rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold transition cursor-pointer shadow-xs"
                 :class="
                   campaign.status === CAMPAIGN_STATUS.CLOSED
-                    ? 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                    : 'bg-[#1E56D9] text-white hover:bg-blue-700'
+                    ? 'bg-[var(--sess-surface-muted)] text-[var(--sess-ink-muted)] hover:bg-[var(--sess-border)]'
+                    : 'bg-[var(--sess-navy-900)] text-white hover:bg-[var(--sess-navy-800)]'
                 "
                 @click="handleSelectCampaign(campaign.id)"
               >
@@ -292,12 +292,12 @@ function handleResetFilters() {
         <!-- Trạng thái trống khi chưa có dữ liệu hoặc không khớp bộ lọc -->
         <div
           v-else
-          class="rounded-3xl border border-dashed border-slate-300 p-12 text-center bg-white my-4"
+          class="rounded-3xl border border-dashed border-[var(--sess-border)] p-12 text-center bg-[var(--sess-surface)] my-4"
         >
-          <div class="text-base font-bold text-slate-800 mb-2">
+          <div class="text-base font-bold text-[var(--sess-navy-900)] mb-2">
             {{ campaigns.length === 0 ? 'Hiện chưa có cuộc bình chọn nào' : 'Không tìm thấy cuộc bình chọn phù hợp' }}
           </div>
-          <p class="mt-1 text-xs sm:text-sm text-slate-500">
+          <p class="mt-1 text-xs sm:text-sm text-[var(--sess-ink-muted)]">
             {{ campaigns.length === 0
               ? 'Các cuộc bình chọn sẽ xuất hiện tại đây khi Ban tổ chức công bố.'
               : 'Vui lòng thử từ khóa khác hoặc đặt lại bộ lọc trạng thái.' }}
@@ -305,7 +305,7 @@ function handleResetFilters() {
           <button
             v-if="hasActiveFilters"
             type="button"
-            class="mt-4 rounded-xl bg-[#1E56D9] px-4 py-2 text-xs font-bold text-white hover:bg-blue-700 transition cursor-pointer shadow-xs"
+            class="mt-4 rounded-xl bg-[var(--sess-navy-900)] px-4 py-2 text-xs font-bold text-white hover:bg-[var(--sess-navy-800)] transition cursor-pointer shadow-xs"
             @click="handleResetFilters"
           >
             Xem tất cả cuộc bình chọn

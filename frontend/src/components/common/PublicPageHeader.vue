@@ -1,8 +1,7 @@
 <template>
-  <header class="relative bg-[var(--sess-navy-900)] pt-16 pb-12 lg:pt-24 lg:pb-16">
-    <div class="absolute inset-0 bg-gradient-to-b from-[var(--sess-navy-900)] via-[var(--sess-navy-900)] to-[var(--sess-navy-950)]" />
+  <header class="relative bg-[var(--sess-navy-950)] pt-16 pb-12 lg:pt-24 lg:pb-16">
+    <div class="absolute inset-0 bg-gradient-to-b from-[var(--sess-navy-950)] via-[var(--sess-navy-950)] to-[var(--sess-navy-900)]" />
     <div class="absolute left-0 right-0 bottom-0 h-[2px] bg-[var(--sess-gold-500)] w-10" />
-    <div class="absolute inset-0 opacity-[0.02] bg-[url('data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cpath d=\'M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 36v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 6V0H4v4H0v2h4v4h2V6h4V4H6z\' fill=\'%23C29638\' fill-opacity=\'0.4\'/%3E%3C/g%3E%3C/svg%3E')]" />
 
     <div class="relative sess-container">
       <div class="max-w-[38ch]">
@@ -28,7 +27,7 @@
           <li v-for="(crumb, idx) in breadcrumbs" :key="crumb.label + idx" class="flex items-center gap-2">
             <router-link v-if="crumb.to && idx < breadcrumbs.length - 1" :to="crumb.to" class="hover:text-[var(--sess-gold-500)] transition-colors">{{ crumb.label }}</router-link>
             <span v-else class="text-white font-medium">{{ crumb.label }}</span>
-            <svg v-if="idx < breadcrumbs.length - 1" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+            <span v-if="idx < breadcrumbs.length - 1" class="text-slate-300/70" aria-hidden="true">/</span>
           </li>
         </ol>
       </nav>
@@ -40,7 +39,7 @@
           <li v-for="(crumb, idx) in breadcrumbs" :key="crumb.label + idx" class="flex items-center gap-2">
             <router-link v-if="crumb.to && idx < breadcrumbs.length - 1" :to="crumb.to" class="hover:text-[var(--sess-gold-500)] transition-colors">{{ crumb.label }}</router-link>
             <span v-else class="text-white font-medium">{{ crumb.label }}</span>
-            <svg v-if="idx < breadcrumbs.length - 1" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+            <span v-if="idx < breadcrumbs.length - 1" class="text-slate-300/70" aria-hidden="true">/</span>
           </li>
         </ol>
       </div>
