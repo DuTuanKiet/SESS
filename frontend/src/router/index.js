@@ -17,6 +17,8 @@ import CriteriaPage from '@/modules/public-site/pages/CriteriaPage.vue';
 import NewsListPage from '@/modules/public-site/pages/NewsListPage.vue';
 import NewsDetailPage from '@/modules/public-site/pages/NewsDetailPage.vue';
 import ContactPage from '@/modules/public-site/pages/ContactPage.vue';
+import SupportPage from '@/modules/public-site/pages/SupportPage.vue';
+import ResourcesPage from '@/modules/public-site/pages/ResourcesPage.vue';
 import NotFoundPage from '@/modules/public-site/pages/NotFoundPage.vue';
 
 import LoginView from '@/modules/auth/pages/LoginView.vue';
@@ -80,8 +82,8 @@ const routes = [
       { path: 'news', name: 'news', component: NewsListPage },
       { path: 'news/:id', name: 'news-detail', component: NewsDetailPage },
       { path: 'contact', name: 'contact', component: ContactPage },
-      { path: 'support', name: 'support', component: NotFoundPage },
-      { path: 'resources', name: 'resources', component: NotFoundPage },
+      { path: 'support', name: 'support', component: SupportPage },
+      { path: 'resources', name: 'resources', component: ResourcesPage },
       { path: 'competitions/:id', name: 'competition-detail', component: CompetitionsView },
       {
         path: 'competitions/:id/submit',
