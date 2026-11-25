@@ -130,6 +130,8 @@ const projectSchema = new mongoose.Schema(
     submissionRounds: { type: [submissionRoundSchema], default: [] },
     /** Thông tin giải do quy trình quản trị/seed ghi; project update không cho client sửa. */
     award: { type: awardSchema, default: null },
+    /** Điểm hội đồng tổng kết (thang 10), ghi từ quy trìnhBan Tổ Chúc/seed. */
+    finalScore: { type: Number, default: 0, min: 0, max: 10 },
     ownerId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null, index: true },
     version: { type: Number, default: 1, min: 1 },
     lastSubmittedAt: { type: Date, default: null },

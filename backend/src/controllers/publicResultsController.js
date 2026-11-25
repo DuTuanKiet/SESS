@@ -4,6 +4,17 @@ const ProjectVote = require('../models/ProjectVote');
 
 const round2 = (n) => Math.round((n || 0) * 100) / 100;
 
+const CATEGORY_VI = {
+  'AGRI': 'Nông nghiệp công nghệ cao',
+  'TECH': 'Công nghệ thông tin',
+  'IT_AI': 'Công nghệ thông tin',
+  'ECOM': 'Thương mại điện tử',
+  'EDU': 'Giáo dục',
+  'ENV_TOUR': 'Môi trường & Du lịch',
+};
+
+const categoryVi = (code) => CATEGORY_VI[String(code || '').trim().toUpperCase()] || String(code || '').trim() || 'Lĩnh vực đang cập nhật';
+
 const listResults = async (req, res, next) => {
   try {
     const competitions = await Competition.find({ isPublic: true }).sort({ createdAt: -1 }).limit(20).lean();
@@ -23,17 +34,25 @@ const listResults = async (req, res, next) => {
     const voteMap = new Map(voteCounts.map((v) => [String(v._id), v.count]));
     const winners = published ? projects.map((p) => ({
       projectId: p._id,
-      projectCode: p.code || p.code,
-      projectName: p.title || p.name,
-      category: p.category || p.field,
+      projectCode: p.code || '',
+      title: p.title || p.name || '',
+      projectName: p.title || p.name || '',
+      category: categoryVi(p.category || p.field),
       teamName: p.leaderInfo?.fullName || '',
+      leaderName: p.leaderInfo?.fullName || '',
       award: p.award?.prizeName || '',
+      awardName: p.award?.rank || p.award?.prizeName || '',
       rank: p.award?.rank || '',
-      finalScore: round2(0),
+      finalScore: round2(p.finalScore || 0),
       voteCount: voteMap.get(String(p._id)) || 0,
     })) : [];
 
-    const votingLeaderboard = projects.map((p) => ({ projectId: p._id, projectName: p.title || p.name, voteCount: voteMap.get(String(p._id)) || 0 }));
+    const votingLeaderboard = projects.map((p) => ({
+      projectId: p._id,
+      projectName: p.title || p.name || '',
+      category: categoryVi(p.category || p.field),
+      voteCount: voteMap.get(String(p._id)) || 0,
+    }));
     const mostVotedProject = votingLeaderboard.reduce((a, b) => (b.voteCount > (a?.voteCount || 0) ? b : a), null);
 
     res.status(200).json({

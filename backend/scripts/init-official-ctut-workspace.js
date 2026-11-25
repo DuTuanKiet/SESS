@@ -274,7 +274,8 @@ async function main() {
     businessModel: data.businessModel || '', faculty: data.faculty, competitionId: data.competitionId, competitionTitle: data.competitionTitle,
     currentVersion: data.version || 1, version: data.version || 1, status: data.status, level: data.level,
     ownerId: data.ownerId, judges: data.judges || [], needsAdminReview: data.needsAdminReview || false,
-    adminReviewReason: data.adminReviewReason || '', leaderInfo: data.leaderInfo || {},
+    adminReviewReason: data.adminReviewReason || '', award: data.award || null, finalScore: data.finalScore || 0,
+    leaderInfo: data.leaderInfo || {},
     advisorInfo: data.advisorInfo || {},
   });
 
@@ -349,6 +350,7 @@ async function main() {
     version: 1, status: PROJECT_STATUS.COMPLETED, level: PROJECT_LEVEL.UNIVERSITY,
     ownerId: sv1._id,
     award: { rank: 'Giải Nhất', prizeName: 'Giải Nhất Cuộc thi SESS 2025', cashAmount: 30000000, certificateCode: 'CTUT-2025-GN-001', awardedAt: date('2025-09-15'), decisionNumber: 'QD-01/2025/CTUT' },
+    finalScore: 9.2,
     leaderInfo: { fullName: 'Nguyễn Văn An', studentId: '2200101', className: 'CNTT K22A', faculty: 'Khoa Công nghệ Thông tin', email: 'sv.nguyenvanan@student.ctuet.edu.vn' },
   }));
   const s2 = await upsert(Project, { code: 'SESS-2025-002' }, projDoc('SESS-2025-002', {
@@ -362,6 +364,7 @@ async function main() {
     version: 1, status: PROJECT_STATUS.COMPLETED, level: PROJECT_LEVEL.UNIVERSITY,
     ownerId: sv2._id,
     award: { rank: 'Giải Nhì', prizeName: 'Giải Nhì Cuộc thi SESS 2025', cashAmount: 20000000, certificateCode: 'CTUT-2025-GN-002', awardedAt: date('2025-09-15'), decisionNumber: 'QD-01/2025/CTUT' },
+    finalScore: 8.7,
     leaderInfo: { fullName: 'Trần Thị Bích Ngọc', studentId: '2200205', className: 'KTCT K22B', faculty: 'Khoa Kỹ thuật - Công nghệ', email: 'sv.tranthibich@student.ctuet.edu.vn' },
   }));
   const s3 = await upsert(Project, { code: 'SESS-2025-003' }, projDoc('SESS-2025-003', {
@@ -375,6 +378,7 @@ async function main() {
     version: 1, status: PROJECT_STATUS.COMPLETED, level: PROJECT_LEVEL.UNIVERSITY,
     ownerId: sv3._id,
     award: { rank: 'Giải Ba', prizeName: 'Giải Ba Cuộc thi SESS 2025', cashAmount: 10000000, certificateCode: 'CTUT-2025-GN-003', awardedAt: date('2025-09-15'), decisionNumber: 'QD-01/2025/CTUT' },
+    finalScore: 8.3,
     leaderInfo: { fullName: 'Lê Minh Hoàng', studentId: '2200318', className: 'QLCT K22C', faculty: 'Khoa Quản lý Công nghiệp', email: 'sv.leminhhoang@student.ctuet.edu.vn' },
   }));
   console.log('[PROJECT] Upsert 3 dự án SESS-2025 COMPLETED (Giải Nhất/Nhì/Ba)');

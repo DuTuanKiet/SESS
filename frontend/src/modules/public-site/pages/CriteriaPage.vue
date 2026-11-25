@@ -21,12 +21,12 @@
       <div class="sess-card overflow-hidden mb-10">
         <table class="w-full text-left border-collapse">
           <thead>
-            <tr class="bg-[var(--sess-navy-900)] text-white">
-              <th class="px-5 py-3.5 text-[11px] font-semibold uppercase tracking-wider text-left w-[16%]">Mã tiêu chí</th>
-              <th class="px-5 py-3.5 text-[11px] font-semibold uppercase tracking-wider text-left w-[26%]">Tên tiêu chí</th>
-              <th class="px-5 py-3.5 text-[11px] font-semibold uppercase tracking-wider text-left">Nội dung đánh giá</th>
-              <th class="px-5 py-3.5 text-[11px] font-semibold uppercase tracking-wider text-right w-[14%]">Trọng số</th>
-              <th class="px-5 py-3.5 text-[11px] font-semibold uppercase tracking-wider text-center w-[14%]">Thang điểm</th>
+            <tr class="bg-[#F1F5F9] border-b border-slate-200">
+              <th class="px-5 py-3.5 text-[11px] font-bold uppercase tracking-[0.1em] text-slate-600 text-left w-[16%]">Mã tiêu chí</th>
+              <th class="px-5 py-3.5 text-[11px] font-bold uppercase tracking-[0.1em] text-slate-600 text-left w-[26%]">Tên tiêu chí</th>
+              <th class="px-5 py-3.5 text-[11px] font-bold uppercase tracking-[0.1em] text-slate-600 text-left">Nội dung đánh giá</th>
+              <th class="px-5 py-3.5 text-[11px] font-bold uppercase tracking-[0.1em] text-slate-600 text-right w-[14%]">Trọng số</th>
+              <th class="px-5 py-3.5 text-[11px] font-bold uppercase tracking-[0.1em] text-slate-600 text-center w-[14%]">Thang điểm</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-[var(--sess-border)]">
