@@ -90,7 +90,7 @@
           <h3 class="font-semibold uppercase tracking-widest text-white text-[11px]">Thông tin liên hệ</h3>
           <div class="space-y-1.5 text-slate-300 text-xs leading-relaxed">
             <div class="flex items-start gap-2">
-              <span class="text-sky-300 font-medium shrink-0">ĐC:</span>
+              <span class="text-sky-300 font-medium shrink-0">Địa Chỉ:</span>
               <span>256 Nguyễn Văn Cừ, P. An Hòa, Q. Ninh Kiều, TP. Cần Thơ</span>
             </div>
             <div class="flex items-center gap-2">

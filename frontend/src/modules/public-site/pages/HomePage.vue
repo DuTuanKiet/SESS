@@ -5,24 +5,24 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 h-full flex items-center">
       <div class="max-w-[44%] shrink-0 pr-12 pt-10">
         <h1 class="text-3xl sm:text-4xl lg:text-4xl font-extrabold leading-[1.15] tracking-tight">
-          <span class="bg-gradient-to-r from-[#0B1F4B] via-[#1034A6] to-[#1E56D9] bg-clip-text text-transparent">
+          <span class="bg-gradient-to-r from-[var(--sess-navy-900)] via-[var(--sess-accent)] to-[var(--sess-accent)] bg-clip-text text-transparent">
             Hệ thống Hỗ trợ<br />
             Sinh viên Khởi nghiệp - SESS
           </span>
         </h1>
-        <div class="mt-3 w-16 h-[3px] bg-[#0B1F4B]"></div>
-        <p class="mt-4 text-sm sm:text-base text-[#4B5B7A] leading-relaxed max-w-[480px]">
+        <div class="mt-3 w-16 h-[3px] bg-[var(--sess-accent)]"></div>
+        <p class="mt-4 text-sm sm:text-base text-[var(--sess-ink-muted)] leading-relaxed max-w-[480px]">
           Nền tảng số hỗ trợ sinh viên CTUT đăng ký dự án, kết nối cố vấn và thi đấu Cuộc thi Khởi nghiệp Sinh viên theo quy trình minh bạch, công bằng.
         </p>
         <div class="mt-5 flex flex-wrap items-center gap-3">
-          <router-link to="/competitions" class="inline-flex items-center gap-2 px-7 py-2.5 bg-[#1E56D9] text-white rounded-full hover:bg-[#1d4ed8] font-medium shadow-[0_14px_44px_rgba(30,86,217,0.24)] transition-colors">
+          <router-link to="/competitions" class="sess-btn-primary shadow-[0_14px_44px_rgba(29,78,216,0.24)]">
             Xem các cuộc thi
           </router-link>
-          <router-link to="/about" class="inline-flex items-center gap-2 px-6 py-2.5 bg-white text-[#1E56D9] border border-[#C7D7F5] rounded-full hover:bg-[#F8FBFF] font-medium transition-colors">
+          <router-link to="/about" class="sess-btn-secondary">
             Giới thiệu SESS
           </router-link>
-          <router-link to="/results" class="inline-flex items-center gap-2 px-6 py-2.5 bg-white text-[#1E56D9] border border-[#C7D7F5] rounded-full hover:bg-[#F8FBFF] font-medium transition-colors">
-            Kết quả &amp; Vinh danh
+          <router-link to="/results" class="sess-btn-secondary">
+            Kết quả & Vinh danh
           </router-link>
         </div>
       </div>
@@ -52,23 +52,23 @@
 
   <!-- Feature Cards: pushed up, overlapping Hero bottom for layered depth -->
   <section class="relative -mt-12 z-30 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 divide-y md:divide-y-0 lg:divide-x divide-[#E3EAF6]">
+    <div class="sess-card overflow-hidden">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 divide-y md:divide-y-0 lg:divide-x divide-[var(--sess-border)/60]">
         <div class="p-6">
-          <h3 class="text-[15px] font-semibold text-[#0B1F4B] mb-1">Phát triển ý tưởng</h3>
-          <p class="text-[13px] text-[#5B6B8A] leading-relaxed">Biến ý tưởng sáng tạo thành dự án khởi nghiệp thực tế.</p>
+          <h3 class="text-[15px] font-semibold text-[var(--sess-navy-900)] mb-1">Phát triển ý tưởng</h3>
+          <p class="text-[13px] text-[var(--sess-ink-muted)] leading-relaxed">Biến ý tưởng sáng tạo thành dự án khởi nghiệp thực tế.</p>
         </div>
         <div class="p-6">
-          <h3 class="text-[15px] font-semibold text-[#0B1F4B] mb-1">Kết nối chuyên gia</h3>
-          <p class="text-[13px] text-[#5B6B8A] leading-relaxed">Gặp gỡ cố vấn, giảng viên và chuyên gia trong và ngoài trường.</p>
+          <h3 class="text-[15px] font-semibold text-[var(--sess-navy-900)] mb-1">Kết nối chuyên gia</h3>
+          <p class="text-[13px] text-[var(--sess-ink-muted)] leading-relaxed">Gặp gỡ cố vấn, giảng viên và chuyên gia trong và ngoài trường.</p>
         </div>
         <div class="p-6">
-          <h3 class="text-[15px] font-semibold text-[#0B1F4B] mb-1">Đánh giá minh bạch</h3>
-          <p class="text-[13px] text-[#5B6B8A] leading-relaxed">Chấm điểm theo tiêu chí rõ ràng, khách quan và công bằng.</p>
+          <h3 class="text-[15px] font-semibold text-[var(--sess-navy-900)] mb-1">Đánh giá minh bạch</h3>
+          <p class="text-[13px] text-[var(--sess-ink-muted)] leading-relaxed">Chấm điểm theo tiêu chí rõ ràng, khách quan và công bằng.</p>
         </div>
         <div class="p-6">
-          <h3 class="text-[15px] font-semibold text-[#0B1F4B] mb-1">Hành trình bền vững</h3>
-          <p class="text-[13px] text-[#5B6B8A] leading-relaxed">Đồng hành cùng sinh viên trên con đường khởi nghiệp bền vững.</p>
+          <h3 class="text-[15px] font-semibold text-[var(--sess-navy-900)] mb-1">Hành trình bền vững</h3>
+          <p class="text-[13px] text-[var(--sess-ink-muted)] leading-relaxed">Đồng hành cùng sinh viên trên con đường khởi nghiệp bền vững.</p>
         </div>
       </div>
     </div>
@@ -83,18 +83,18 @@
           <div class="flex flex-col lg:flex-row items-center justify-between gap-8">
             <!-- Khối văn bản bên trái -->
             <div class="w-full lg:w-[55%]">
-              <div class="text-xl uppercase tracking-[0.25em] text-[#1E56D9] font-medium mb-2">— VỀ SESS</div>
+              <div class="text-xl uppercase tracking-[0.25em] text-[var(--sess-accent)] font-medium mb-2">— VỀ SESS</div>
               <h2 class="text-[20px] sm:text-[24px] lg:text-[28px] font-bold leading-snug mb-4">
-                <span class="text-[#0B1F4B]">Nền tảng kết nối</span><br />
-                <span class="bg-gradient-to-r from-[#0B1F4B] via-[#0F3899] to-[#1E56D9] bg-clip-text text-transparent whitespace-nowrap">
+                <span class="text-[var(--sess-navy-900)]">Nền tảng kết nối</span><br />
+                <span class="bg-gradient-to-r from-[var(--sess-navy-900)] via-[var(--sess-accent)] to-[var(--sess-accent)] bg-clip-text text-transparent whitespace-nowrap">
                   và thúc đẩy khởi nghiệp sinh viên
                 </span>
               </h2>
-              <div class="w-14 h-[3px] bg-[#1E56D9] mb-6"></div>
-              <p class="text-[15px] text-[#4B5B7A] leading-relaxed mb-6">
+              <div class="w-14 h-[3px] bg-[var(--sess-accent)] mb-6"></div>
+              <p class="text-[15px] text-[var(--sess-ink-muted)] leading-relaxed mb-6">
                 SESS-CTUT là hệ thống hỗ trợ sinh viên trong quá trình khởi nghiệp, từ việc phát triển ý tưởng, xây dựng dự án đến kết nối cố vấn, đánh giá và tham gia các cuộc thi. Chúng tôi tin rằng mỗi ý tưởng đều có giá trị và xứng đáng được lắng nghe, hỗ trợ và phát triển.
               </p>
-              <router-link to="/about" class="inline-flex items-center gap-2 px-6 py-2.5 bg-white text-[#1E56D9] border border-[#C7D7F5] rounded-full hover:bg-[#F8FBFF] font-medium transition-colors active:scale-95">
+              <router-link to="/about" class="sess-btn-secondary">
                 Tìm hiểu thêm
               </router-link>
             </div>
@@ -110,40 +110,40 @@
         <!-- Col 2: Tin tức & Thông báo -->
         <div class="lg:col-span-4">
           <div class="flex items-center justify-between mb-4">
-            <h2 class="text-lg sm:text-xl font-bold text-[#0B1F4B]">Tin tức &amp; Thông báo</h2>
-            <router-link to="/news" class="hidden sm:inline-flex whitespace-nowrap text-xs sm:text-xs font-medium text-[#1E56D9] hover:underline">
+            <h2 class="text-lg sm:text-xl font-bold text-[var(--sess-navy-900)]">Tin tức & Thông báo</h2>
+            <router-link to="/news" class="hidden sm:inline-flex whitespace-nowrap text-xs sm:text-xs font-medium text-[var(--sess-accent)] hover:underline">
               Xem tất cả
             </router-link>
           </div>
-          <div class="w-14 h-[3px] bg-[#1E56D9] mb-4"></div>
+          <div class="w-14 h-[3px] bg-[var(--sess-accent)] mb-4"></div>
           <div class="space-y-3">
-            <article v-for="(item, idx) in newsList" :key="item._id || item.id || idx" class="flex items-start gap-3 p-2 bg-white border border-[#E4ECF7] rounded-xl hover:shadow-sm transition-all">
+            <article v-for="(item, idx) in newsList" :key="item._id || item.id || idx" class="sess-card p-2 flex items-start gap-3 hover:shadow-md transition-all">
               <!-- Thumbnail ảnh bài viết bên trái -->
-              <div class="w-20 h-14 rounded-lg bg-[#F1F7FF] overflow-hidden flex-shrink-0">
+              <div class="w-20 h-14 rounded-lg bg-[var(--sess-surface-muted)] overflow-hidden flex-shrink-0">
                 <img v-if="resolveMediaUrl(item.thumbnailUrl || item.thumbnail || item.image)" :src="resolveMediaUrl(item.thumbnailUrl || item.thumbnail || item.image)" :alt="item.title" class="w-full h-full object-cover" />
               </div>
               <!-- Nội dung bên phải thumbnail -->
               <div class="flex-1 flex flex-col justify-center">
                 <div class="flex items-center gap-1.5 mb-1">
-                  <span class="inline-flex px-2 py-0.5 rounded bg-[#EFF6FF] text-[#1E56D9] text-[10px] font-medium">
+                  <span class="inline-flex px-2 py-0.5 rounded bg-[var(--sess-accent)/10] text-[var(--sess-accent)] text-[10px] font-medium">
                     {{ item.category || 'Thông báo' }}
                   </span>
-                  <span class="text-[10px] text-[#6B7280]">
+                  <span class="text-[10px] text-[var(--sess-ink-muted)]">
                     {{ formatDate(item.publishedAt || item.createdAt) }}
                   </span>
                 </div>
-                <h3 class="text-xs sm:text-sm font-semibold text-[#0B1F4B] leading-tight line-clamp-1 hover:text-[#1E56D9] transition-colors">{{ item.title }}</h3>
+                <h3 class="text-xs sm:text-sm font-semibold text-[var(--sess-navy-900)] leading-tight line-clamp-1 hover:text-[var(--sess-accent)] transition-colors">{{ item.title }}</h3>
               </div>
             </article>
 
             <!-- Empty / loading state -->
-            <div v-if="!newsLoading && newsList.length === 0" class="flex flex-col items-center justify-center py-8 rounded-xl border border-dashed border-[#E4ECF7] bg-white text-center">
-              <p class="text-xs text-[#6B7280]">
+            <div v-if="!newsLoading && newsList.length === 0" class="flex flex-col items-center justify-center py-8 rounded-xl border-2 border-dashed border-[var(--sess-border)] bg-white text-center">
+              <p class="text-xs text-[var(--sess-ink-muted)]">
                 {{ newsLoadError ? 'Hiện chưa thể tải tin tức.' : 'Chưa có tin tức nào được đăng.' }}
               </p>
             </div>
             <div v-else-if="newsLoading" class="flex flex-col items-center justify-center py-8 text-center">
-              <p class="text-xs text-[#6B7280]">Đang tải tin tức...</p>
+              <p class="text-xs text-[var(--sess-ink-muted)]">Đang tải tin tức...</p>
             </div>
           </div>
         </div>

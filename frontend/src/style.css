@@ -1,11 +1,12 @@
 @import "tailwindcss";
 
 :root {
-  --sess-navy-950: #020617;
-  --sess-navy-900: #0F172A;
-  --sess-navy-800: #132F54;
-  --sess-gold-600: #A67C22;
-  --sess-gold-500: #C29638;
+  --sess-navy-950: #0A1628;
+  --sess-navy-900: #132238;
+  --sess-navy-800: #1E2D45;
+  --sess-accent: #1D4ED8;
+  --sess-gold-500: #C69B3C;
+  --sess-bg-page: #F8FAFC;
   --sess-surface: #FFFFFF;
   --sess-surface-muted: #F6F8FB;
   --sess-ink: #0F172A;
@@ -18,7 +19,7 @@ html, body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   color: var(--sess-ink);
-  background: var(--sess-surface);
+  background: var(--sess-bg-page);
 }
 
 .sess-container {
@@ -48,6 +49,7 @@ html, body {
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.16em;
+  color: var(--sess-gold-500);
 }
 
 .sess-section-title {
@@ -63,17 +65,16 @@ html, body {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  height: 2.5rem;
-  padding: 0 1.25rem;
+  border-radius: 0.5rem;
+  padding: 0.625rem 1.25rem;
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.25rem;
-  border-radius: 9999px;
-  border: 1px solid transparent;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease;
   background: var(--sess-navy-900);
   color: var(--sess-surface);
+  border: none;
 }
 .sess-btn-primary:hover:not(:disabled) {
   background: var(--sess-navy-800);
@@ -86,33 +87,39 @@ html, body {
   cursor: not-allowed;
 }
 
-.sess-btn-outline {
+.sess-btn-secondary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  height: 2.5rem;
-  padding: 0 1.25rem;
+  border-radius: 0.5rem;
+  padding: 0.625rem 1.25rem;
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.25rem;
-  border-radius: 9999px;
-  border: 1px solid var(--sess-navy-900);
   cursor: pointer;
   transition: all 0.2s ease;
-  background: transparent;
+  background: var(--sess-surface);
+  color: var(--sess-ink);
+  border: 1px solid var(--sess-border);
+}
+.sess-btn-secondary:hover:not(:disabled) {
+  border-color: var(--sess-navy-900);
   color: var(--sess-navy-900);
 }
-.sess-btn-outline:hover:not(:disabled) {
-  background: var(--sess-navy-900);
-  color: var(--sess-surface);
-}
-.sess-btn-outline:active:not(:disabled) {
+.sess-btn-secondary:active:not(:disabled) {
   transform: scale(0.97);
 }
-.sess-btn-outline:disabled {
+.sess-btn-secondary:disabled {
   opacity: 0.55;
   cursor: not-allowed;
+}
+
+.sess-card {
+  border-radius: 0.75rem;
+  border: 1px solid var(--sess-border)/90;
+  background: var(--sess-surface);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
 .line-clamp-2 {
