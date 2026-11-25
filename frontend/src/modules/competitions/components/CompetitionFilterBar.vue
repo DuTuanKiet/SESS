@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 
 const props = defineProps({
   statusOptions: {
@@ -41,13 +41,23 @@ const tabClass = (active, value) => [
     ? 'text-[var(--sess-navy-900)] border-b-[var(--sess-navy-900)] font-semibold'
     : 'text-[var(--sess-ink-muted)] hover:text-[var(--sess-navy-900)] hover:border-b-[var(--sess-border)]/50',
 ];
+
+const activeStatusLabel = computed(() => {
+  if (!props.activeStatus) return 'Tất cả';
+  return props.statusOptions.find((opt) => opt.value === props.activeStatus)?.label || props.activeStatus;
+});
+
+const activeLevelLabel = computed(() => {
+  if (props.activeLevel === 'all') return 'Tất cả';
+  return props.levelOptions.find((opt) => opt.value === props.activeLevel)?.label || props.activeLevel;
+});
 </script>
 
 <template>
   <div class="sess-card p-6 sm:p-8">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
       <!-- Tabs trạng thái: gạch chân tinh tế -->
-      <div class="lg:col-span-5 space-y-6">
+      <div class="lg:col-span-4 space-y-6">
         <div>
           <label class="block text-[11px] font-bold text-[var(--sess-ink-muted)] uppercase tracking-wider mb-3">Trạng thái</label>
           <div class="flex flex-wrap gap-4 border-b border-slate-200 pb-2">
@@ -70,7 +80,7 @@ const tabClass = (active, value) => [
       </div>
 
       <!-- Tabs cấp độ -->
-      <div class="lg:col-span-5 space-y-6">
+      <div class="lg:col-span-4 space-y-6">
         <div>
           <label class="block text-[11px] font-bold text-[var(--sess-ink-muted)] uppercase tracking-wider mb-3">Cấp thi đua</label>
           <div class="flex flex-wrap gap-4 border-b border-slate-200 pb-2">
@@ -87,14 +97,14 @@ const tabClass = (active, value) => [
       </div>
 
       <!-- Tìm kiếm -->
-      <div class="lg:col-span-2">
+      <div class="lg:col-span-4">
         <label class="block text-[11px] font-bold text-[var(--sess-ink-muted)] uppercase tracking-wider mb-3">Tìm kiếm nhanh</label>
         <div class="relative">
           <input
             :value="searchQuery"
             type="text"
-            placeholder="Tên cuộc thi hoặc mã định danh"
-            class="w-full pl-4 pr-3 py-3 text-sm bg-[var(--sess-surface-muted)] border border-[var(--sess-border)] rounded-lg focus:ring-2 focus:ring-[var(--sess-gold-500)] focus:border-[var(--sess-gold-500)] outline-none transition-colors"
+            placeholder="Tìm theo tên hoặc mã cuộc thi..."
+            class="w-full min-w-[260px] lg:w-72 pl-4 pr-3 py-3 text-sm bg-[var(--sess-surface-muted)] border border-[var(--sess-border)] rounded-lg focus:ring-2 focus:ring-[var(--sess-gold-500)] focus:border-[var(--sess-gold-500)] outline-none transition-colors"
             @input="$emit('update:searchQuery', $event.target.value)"
           />
         </div>
@@ -104,8 +114,8 @@ const tabClass = (active, value) => [
     <!-- Bộ lọc đang áp dụng -->
     <div v-if="activeStatus || activeLevel !== 'all' || searchQuery" class="mt-6 flex flex-wrap gap-2 pt-6 border-t border-[var(--sess-border)]">
       <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-[11px] font-medium text-[var(--sess-navy-900)] bg-[var(--sess-navy-900)]/5 border border-[var(--sess-navy-900)]/20">
-        <span v-if="activeStatus" class="font-semibold">{{ activeStatus }}</span>
-        <span v-if="activeLevel !== 'all'" class="font-semibold">{{ activeLevel }}</span>
+        <span v-if="activeStatus" class="font-semibold">{{ activeStatusLabel }}</span>
+        <span v-if="activeLevel !== 'all'" class="font-semibold">{{ activeLevelLabel }}</span>
         <span v-if="searchQuery" class="text-[var(--sess-ink-muted)] font-semibold">"{{ searchQuery }}"</span>
         <button
           @click="$emit('update:activeStatus', ''); $emit('update:activeLevel', 'all'); $emit('update:searchQuery', '')"

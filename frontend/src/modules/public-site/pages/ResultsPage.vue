@@ -1,10 +1,10 @@
 <template>
-  <section class="relative w-full overflow-hidden bg-[var(--sess-bg-page)] py-10 md:py-12">
+  <section class="bg-[#F5F7FA] py-8 md:py-10 min-h-[55vh]">
     <PublicPageHeader
       kicker="KẾT QUẢ &amp; VINH DANH"
-      :breadcrumbs="[{ label: 'Trang chủ', to: '/' }, { label: 'Kết quả &amp; Vinh danh' }]"
+      :breadcrumbs="[{ label: 'Trang chủ', to: '/' }, { label: 'Cuộc thi', to: '/competitions' }, { label: 'Kết quả &amp; Vinh danh' }]"
       title="Công bố danh sách dự án đạt giải"
-      description="Tất cả kết quả dưới đây được công bố chính thức từ hệ thống SESS-CTUT: điểm hội đồng đánh giá và số lượt bình chọn cộng đồng thật từ cơ sở dữ liệu cuộc thi."
+      description="Tất cả kết quả dưới đây được công bố chính thức từ hệ thống SESS-CTUT: điểm hội đồng đánh giá và số lượt bình chọn thật từ cơ sở dữ liệu cuộc thi."
     />
 
     <main class="sess-container">
@@ -56,10 +56,13 @@
 
         <!-- Không có cuộc thi công khai nào -->
         <div v-else-if="!selected" class="mb-10 lg:mb-12 sess-card p-6 sm:p-8 text-center">
-          <h2 class="text-lg sm:text-xl font-bold text-[var(--sess-navy-900)] mb-2">Chưa có cuộc thi công khai kết quả</h2>
-          <p class="text-sm text-[var(--sess-ink-muted)] max-w-[420px] mx-auto mb-6">Hệ thống chưa có cuộc thi nào được công khai công bố kết quả trên sàn công cộng.</p>
+          <h2 class="text-lg sm:text-xl font-bold text-[var(--sess-navy-900)] mb-2">Chưa có kết quả cuộc thi được công bố</h2>
+          <p class="text-sm text-[var(--sess-ink-muted)] max-w-[420px] mx-auto mb-6">
+            Danh sách dự án đạt giải và kết quả bình chọn sẽ được cập nhật chính thức ngay khi Ban Tổ chức hoàn tất tổng kết mùa giải.
+          </p>
           <div class="flex flex-col sm:flex-row justify-center gap-3">
-            <router-link to="/competitions" class="sess-btn-primary">Xem cuộc thi</router-link>
+            <router-link to="/competitions" class="sess-btn-primary">Xem danh sách cuộc thi</router-link>
+            <router-link to="/competitions" class="sess-btn-secondary">Tìm hiểu thể lệ</router-link>
           </div>
         </div>
 

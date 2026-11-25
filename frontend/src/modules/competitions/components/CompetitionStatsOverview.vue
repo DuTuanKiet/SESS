@@ -8,20 +8,13 @@ const props = defineProps({
 </script>
 
 <template>
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-    <div
-      v-for="(stat, idx) in props.stats"
-      :key="idx"
-      class="rounded-xl border border-[var(--sess-border)] bg-[var(--sess-surface)] p-5 sm:p-6 shadow-sm"
-    >
-      <div class="text-2xl sm:text-3xl font-extrabold text-[var(--sess-navy-900)] leading-tight mb-1">
+  <div class="bg-white rounded-xl border border-slate-200/90 grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 divide-slate-200/80">
+    <div v-for="(stat, idx) in props.stats" :key="idx" class="px-4 py-4 sm:px-6 sm:py-5">
+      <div class="text-2xl font-bold tabular-nums text-[var(--sess-navy-900)] leading-tight">
         {{ stat.value }}
       </div>
-      <div class="text-xs sm:text-sm text-[var(--sess-ink-muted)] font-medium uppercase tracking-wider leading-tight">
+      <div class="mt-1 text-xs sm:text-sm text-[var(--sess-ink-muted)] font-medium leading-tight truncate">
         {{ stat.label }}
-      </div>
-      <div class="text-[10px] text-[var(--sess-ink-muted)] uppercase tracking-wider mt-0.5">
-        {{ stat.sub }}
       </div>
     </div>
   </div>

@@ -1,10 +1,10 @@
 ﻿<template>
-  <section class="relative w-full overflow-hidden bg-[var(--sess-bg-page)] py-10 md:py-12">
+  <section class="bg-[#F5F7FA] py-8 md:py-10 min-h-[55vh]">
     <PublicPageHeader
-      kicker="DANH SÁCH CUỘC THI"
       :breadcrumbs="[{ label: 'Trang chủ', to: '/' }, { label: 'Cuộc thi' }]"
-      title="Cuộc thi khởi nghiệp sinh viên"
-      description="Thông tin tổng quan về cuộc thi, thể lệ tham gia và các mốc quan trọng."
+      kicker="CUỘC THI KHỞI NGHIỆP"
+      title="Cuộc thi Khởi nghiệp Sinh viên"
+      description="Tổng hợp các cuộc thi khởi nghiệp dành cho sinh viên CTUT: cấp Khoa, cấp Trường và cấp Bộ. Xem lịch trình, thể lệ và đăng ký tham gia các cuộc thi đang mở."
     />
 
     <main class="sess-container">

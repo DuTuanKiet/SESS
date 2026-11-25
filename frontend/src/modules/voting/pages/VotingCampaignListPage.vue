@@ -20,8 +20,6 @@ const selectedStatus = ref('ALL');
 const statusOptions = [
   { value: 'ALL', label: 'Tất cả' },
   { value: CAMPAIGN_STATUS.ACTIVE, label: 'Đang mở' },
-  { value: CAMPAIGN_STATUS.DRAFT, label: 'Bản nháp' },
-  { value: CAMPAIGN_STATUS.PAUSED, label: 'Tạm dừng' },
   { value: CAMPAIGN_STATUS.CLOSED, label: 'Đã kết thúc' },
 ];
 
@@ -29,14 +27,6 @@ const statusBadgeMap = {
   [CAMPAIGN_STATUS.ACTIVE]: {
     label: 'Đang mở bình chọn',
     classes: 'bg-[var(--sess-navy-900)]/5 text-[var(--sess-navy-900)] border-[var(--sess-navy-900)]/20',
-  },
-  [CAMPAIGN_STATUS.DRAFT]: {
-    label: 'Bản nháp',
-    classes: 'bg-[var(--sess-surface-muted)] text-[var(--sess-ink-muted)] border-[var(--sess-border)]',
-  },
-  [CAMPAIGN_STATUS.PAUSED]: {
-    label: 'Tạm dừng',
-    classes: 'bg-[var(--sess-surface-muted)] text-[var(--sess-ink-muted)] border-[var(--sess-border)]',
   },
   [CAMPAIGN_STATUS.CLOSED]: {
     label: 'Đã kết thúc',
@@ -46,6 +36,11 @@ const statusBadgeMap = {
 
 const hasActiveFilters = computed(() => {
   return Boolean(searchQuery.value.trim()) || selectedStatus.value !== 'ALL';
+});
+
+const activeStatusLabel = computed(() => {
+  const map = { ALL: 'Tất cả', [CAMPAIGN_STATUS.ACTIVE]: 'Đang mở', [CAMPAIGN_STATUS.CLOSED]: 'Đã kết thúc' };
+  return map[selectedStatus.value] || selectedStatus.value;
 });
 
 const filteredCampaigns = computed(() => {
@@ -125,7 +120,7 @@ const tabClass = (active, value) => [
 </script>
 
 <template>
-  <section class="relative w-full overflow-hidden bg-[var(--sess-bg-page)] py-10 md:py-12">
+  <section class="bg-[#F5F7FA] py-8 md:py-10 min-h-[55vh]">
     <PublicPageHeader
       kicker="CỔNG BÌNH CHỌN TRỰC TUYẾN"
       :breadcrumbs="[{ label: 'Trang chủ', to: '/' }, { label: 'Bình chọn' }]"
@@ -141,10 +136,9 @@ const tabClass = (active, value) => [
             <input
               v-model="searchQuery"
               type="text"
-              placeholder="Tìm cuộc bình chọn theo tên hoặc mã cuộc thi..."
-              class="w-full pl-10 pr-10 py-2.5 text-sm bg-[var(--sess-surface-muted)] border border-[var(--sess-border)] rounded-lg focus:ring-2 focus:ring-[var(--sess-gold-500)] focus:border-[var(--sess-gold-500)] outline-none transition-colors"
+              placeholder="Tìm theo tên hoặc mã cuộc bình chọn..."
+              class="w-full px-3.5 py-2.5 text-sm bg-[var(--sess-surface-muted)] border border-[var(--sess-border)] rounded-lg focus:ring-2 focus:ring-[var(--sess-gold-500)] focus:border-[var(--sess-gold-500)] outline-none transition-colors"
             />
-            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[var(--sess-ink-muted)]">Tìm kiếm</span>
             <button
               v-if="searchQuery.trim().length > 0"
               type="button"
@@ -174,7 +168,7 @@ const tabClass = (active, value) => [
         <div v-if="hasActiveFilters" class="mt-4 flex flex-wrap gap-2 pt-4 border-t border-[var(--sess-border)]">
           <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-[11px] font-medium text-[var(--sess-navy-900)] bg-[var(--sess-navy-900)]/5 border border-[var(--sess-navy-900)]/20">
             <span v-if="searchQuery.trim()" class="font-semibold">"{{ searchQuery.trim() }}"</span>
-            <span v-if="selectedStatus !== 'ALL'" class="font-semibold">{{ selectedStatus }}</span>
+            <span v-if="selectedStatus !== 'ALL'" class="font-semibold">{{ activeStatusLabel }}</span>
             <button
               @click="handleResetFilters"
               class="ml-2 text-[var(--sess-ink-muted)] hover:text-[var(--sess-navy-900)] p-1"

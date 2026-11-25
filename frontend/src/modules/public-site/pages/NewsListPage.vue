@@ -1,5 +1,5 @@
 ﻿<template>
-  <section class="relative w-full overflow-hidden bg-[var(--sess-bg-page)] py-10 md:py-12">
+  <section class="bg-[#F5F7FA] py-8 md:py-10 min-h-[55vh]">
     <PublicPageHeader
       kicker="TIN TỨC"
       :breadcrumbs="[{ label: 'Trang chủ', to: '/' }, { label: 'Tin tức' }]"
@@ -15,7 +15,10 @@
         <p class="text-sm text-[var(--sess-ink-muted)]">Hiện chưa thể tải tin tức. Vui lòng thử lại sau.</p>
       </div>
       <div v-else-if="newsList.length === 0" class="sess-card py-14 text-center">
-        <p class="text-sm text-[var(--sess-ink-muted)]">Chưa có tin tức.</p>
+        <h2 class="text-base font-bold text-[var(--sess-navy-900)] mb-2">Hiện chưa có bản tin hoặc thông báo mới</h2>
+        <p class="text-sm text-[var(--sess-ink-muted)]">
+          Các kế hoạch phát động, lịch tập huấn và thông báo từ Ban Tổ chức sẽ được đăng tải tại đây.
+        </p>
       </div>
 
       <div v-else>

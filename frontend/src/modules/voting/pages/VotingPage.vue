@@ -253,7 +253,7 @@ async function handleVoteAction(projectId) {
 </script>
 
 <template>
-  <section class="relative w-full overflow-hidden bg-[var(--sess-bg-page)] py-10 md:py-12">
+  <section class="bg-[#F5F7FA] py-8 md:py-10 min-h-[55vh]">
     <template v-if="campaignLoading && !campaign">
       <PublicPageHeader
         kicker="BÌNH CHỌN"
@@ -307,14 +307,13 @@ async function handleVoteAction(projectId) {
           </div>
 
           <div class="relative w-full">
-            <input
-              v-model="searchQuery"
-              type="text"
-              placeholder="Tìm theo mã, tên hoặc tác giả..."
-              class="w-full pl-10 pr-10 py-3 text-sm bg-[var(--sess-surface-muted)] border border-[var(--sess-border)] rounded-lg focus:border-[var(--sess-gold-500)] focus:bg-[var(--sess-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--sess-gold-500)]/20 transition shadow-2xs"
-            />
-            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[var(--sess-ink-muted)]">Tìm kiếm</span>
-            <button
+              <input
+                v-model="searchQuery"
+                type="text"
+                placeholder="Tìm theo tên hoặc mã cuộc bình chọn..."
+                class="w-full px-3.5 py-2.5 text-sm bg-[var(--sess-surface-muted)] border border-[var(--sess-border)] rounded-lg focus:border-[var(--sess-gold-500)] focus:bg-[var(--sess-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--sess-gold-500)]/20 transition shadow-2xs"
+              />
+              <button
               v-if="searchQuery.trim().length > 0"
               type="button"
               title="Xóa tìm kiếm"

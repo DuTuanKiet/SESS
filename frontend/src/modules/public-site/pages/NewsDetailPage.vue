@@ -1,5 +1,5 @@
 ﻿<template>
-  <section class="relative w-full overflow-hidden bg-[var(--sess-bg-page)] py-10 md:py-12">
+  <section class="bg-[#F5F7FA] py-8 md:py-10 min-h-[55vh]">
     <PublicPageHeader
       v-if="!loading && !loadError && article"
       :kicker="article.category || 'Thông báo'"
