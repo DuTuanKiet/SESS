@@ -73,7 +73,9 @@
     </div>
   </section>
 
-  <HomeShowcaseCarousel />
+  <section class="w-full">
+    <HomeShowcaseCarousel />
+  </section>
 
   <!-- 2-Column Section: Về SESS-CTUT | Tin tức & Thông báo (tỷ lệ vàng 8:4) -->
   <section class="py-12 lg:py-16 bg-white">
