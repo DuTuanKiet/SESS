@@ -1,34 +1,42 @@
 <template>
-  <section class="w-full bg-[#F5F7FA]">
+  <section class="w-full bg-white">
     <!-- Carousel Track (full-bleed) -->
     <div class="overflow-hidden relative" @mouseenter="pause" @mouseleave="resume">
       <div
         class="flex transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
         :style="{ transform: `translateX(-${activeSlide * 100}%)` }"
       >
-        <!-- Slide 1: Top 3 Podium with Fireworks Canvas -->
+        <!-- Slide 1: Top 3 Honors - Harvard Ceremonial Light Stage -->
         <div class="w-full shrink-0">
           <div
             class="relative"
             style="
-               background: linear-gradient(180deg, #122747 0%, #0D1F3C 55%, #0B1A33 100%);
-              border-bottom: 1px solid rgba(255,255,255,0.08);
+              background: linear-gradient(180deg, #FAF8F3 0%, #FDFCF9 50%, #F4F7FB 100%);
+              border-top: 1px solid rgba(148,163,184,0.6);
+              border-bottom: 1px solid rgba(148,163,184,0.6);
             "
           >
-            <!-- Fireworks Canvas (behind content) -->
-            <canvas
-               ref="fireworksCanvas"
-               class="pointer-events-none absolute inset-0 h-full w-full opacity-80"
-               aria-hidden="true"
-               style="z-index: 0;"
+            <!-- Subtle Champagne Light Streak (center horizontal) -->
+            <div
+              class="absolute left-0 right-0 top-1/2 h-[1px] pointer-events-none -translate-y-1/2"
+              style="background: linear-gradient(90deg, transparent, rgba(198,155,60,0.18), transparent);"
+              aria-hidden="true"
             />
 
-            <!-- Mode Toggle (when both live and past data exist) -->
-            <div v-if="hasBothModes" class="absolute top-4 right-4 z-20 flex gap-1 bg-white/10 backdrop-blur-sm rounded-lg border border-white/15 p-1">
+            <!-- Fireworks Canvas (behind content) -->
+            <canvas
+              ref="fireworksCanvas"
+              class="pointer-events-none absolute inset-0 h-full w-full"
+              aria-hidden="true"
+              style="z-index: 0;"
+            />
+
+            <!-- Mode Toggle (centered pill) -->
+            <div v-if="hasBothModes" class="absolute top-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1 bg-white/90 border border-slate-200/90 rounded-full p-1 shadow-xs backdrop-blur-sm">
               <button
                 type="button"
-                class="px-3 py-1.5 text-[11px] font-semibold rounded-md transition-colors"
-                :class="leaderboardMode === 'live' ? 'bg-white/20 text-white' : 'text-white/80 hover:bg-white/10'"
+                class="px-4 py-1.5 text-[11px] font-semibold rounded-full transition-colors"
+                :class="leaderboardMode === 'live' ? 'bg-[#0F2342] text-white shadow-[0_2px_8px_-2px_rgba(15,35,66,0.3)]' : 'text-slate-600 hover:bg-slate-100'"
                 @click="switchMode('live')"
                 aria-label="Xem bảng xếp hạng đang bình chọn"
               >
@@ -36,8 +44,8 @@
               </button>
               <button
                 type="button"
-                class="px-3 py-1.5 text-[11px] font-semibold rounded-md transition-colors"
-                :class="leaderboardMode === 'past' ? 'bg-white/20 text-white' : 'text-white/80 hover:bg-white/10'"
+                class="px-4 py-1.5 text-[11px] font-semibold rounded-full transition-colors"
+                :class="leaderboardMode === 'past' ? 'bg-[#0F2342] text-white shadow-[0_2px_8px_-2px_rgba(15,35,66,0.3)]' : 'text-slate-600 hover:bg-slate-100'"
                 @click="switchMode('past')"
                 aria-label="Xem kết quả mùa giải trước"
               >
@@ -45,261 +53,217 @@
               </button>
             </div>
 
-            <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-12">
-              <div class="flex items-center justify-between mb-6">
-                <div>
-                  <span
-                    class="text-[11px] font-semibold uppercase tracking-[0.14em]"
-                    :class="modeKickerClass"
-                  >
-                    {{ modeKicker }}
-                  </span>
-                   <h3 class="text-xl md:text-2xl font-bold text-white mt-1">{{ currentCompetitionName }}</h3>
-                  <p class="text-xs text-white/60 mt-1">{{ modeDescription }}</p>
-                </div>
-                <router-link :to="modeCtaRoute" class="text-xs font-medium text-amber-300 hover:text-amber-200 transition-colors">{{ modeCtaLabel }}</router-link>
+            <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-8">
+              <!-- Header -->
+              <div class="text-center mb-8">
+                <span
+                  class="inline-flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#9A7228] mb-3"
+                >
+                  <span v-if="leaderboardMode === 'live'" class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" aria-hidden="true" />
+                  {{ modeKicker }}
+                </span>
+                <h3 class="text-2xl md:text-[30px] font-bold tracking-[-0.02em] text-[#0F2342] leading-tight">{{ currentCompetitionName }}</h3>
+                <p class="mt-2 text-sm text-slate-600 max-w-2xl mx-auto">{{ modeDescription }}</p>
               </div>
 
-              <!-- Podium with Data -->
-              <div v-if="currentTop3.length" class="grid grid-cols-1 md:grid-cols-3 items-end gap-6 md:gap-8 max-w-4xl mx-auto pt-6 pb-2">
+              <!-- Top 3 Podium -->
+              <div v-if="currentTop3.length" class="grid grid-cols-1 md:grid-cols-3 items-end gap-8 md:gap-10 max-w-4xl mx-auto pt-8 pb-4">
                 <!-- Rank 2 (Left) -->
-                <div class="flex flex-col items-center order-2 md:order-1 podium-item">
-                  <div class="relative w-full flex flex-col items-center">
-                    <div
-                      class="relative w-24 h-24 md:w-28 md:h-28 rounded-full object-cover ring-4 ring-white/20 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.4)] transition-all duration-300 group-hover:-translate-y-1.5"
-                      style="background: linear-gradient(135deg, rgba(148,163,184,0.4), rgba(100,116,139,0.3));"
-                    >
+                <RouterLink
+                  :to="currentTop3[1] ? `/projects/${currentTop3[1].projectId || currentTop3[1]._id || currentTop3[1].id}` : '#'"
+                  class="group flex flex-col items-center text-center transition-transform duration-300 hover:-translate-y-1.5 order-2 md:order-1"
+                  :aria-label="`Xem chi tiết ${currentTop3[1]?.projectName || 'dự án Hạng 02'}`"
+                >
+                  <div class="relative flex flex-col items-center">
+                    <div class="relative w-24 h-24 md:w-28 md:h-28 rounded-full bg-white shadow-[0_10px_24px_-10px_rgba(15,35,66,0.18)] ring-2 ring-slate-300 ring-offset-4 ring-offset-[#FAF8F3] overflow-hidden">
                       <img
                         v-if="resolveMediaUrl(currentTop3[1]?.projectImage || currentTop3[1]?.posterUrl)"
                         :src="resolveMediaUrl(currentTop3[1]?.projectImage || currentTop3[1]?.posterUrl)"
                         class="w-full h-full rounded-full object-cover"
                         :alt="currentTop3[1]?.projectName"
                       />
-<div v-else class="w-full h-full rounded-full flex items-center justify-center text-white font-bold text-lg bg-[#0D1F3C] border border-white/20">
-  {{ initials(currentTop3[1]?.projectName) }}
-</div>
+                      <div v-else class="w-full h-full rounded-full flex items-center justify-center font-bold text-[#0F2342] bg-[#F1F5F9] text-[20px] md:text-[24px] select-none">
+                        {{ initials(currentTop3[1]?.projectName) }}
+                      </div>
                     </div>
+                    <!-- Rank Label on medallion -->
+                    <span class="absolute bottom-[-6px] left-1/2 -translate-x-1/2 inline-flex items-center gap-1 px-2.5 py-0.5 bg-white border border-slate-200/90 rounded-full text-[10px] font-bold text-slate-700 shadow-sm whitespace-nowrap">
+                      Hạng 02
+                    </span>
                   </div>
-                  <div class="mt-3.5 mb-4 text-center w-full">
-                    <p class="text-sm md:text-[15px] font-semibold text-white text-center line-clamp-2 max-w-[230px]">{{ currentTop3[1]?.projectName }}</p>
-                    <p class="text-xs text-white/50 text-center">{{ currentTop3[1]?.category }}</p>
-                    <p class="text-xs font-semibold text-amber-300 mt-1">{{ formatMetric(currentTop3[1], true) }}</p>
-                    <span class="inline-block mt-2 px-2 py-0.5 bg-slate-500/90 text-white text-[10px] font-bold rounded border border-slate-400/30">Hạng 02</span>
+                  <!-- Project Info -->
+                  <div class="mt-5 w-full">
+                    <p class="text-[15px] md:text-base font-bold text-[#0F2342] leading-snug line-clamp-2 max-w-[260px] mx-auto group-hover:text-[#1D4ED8] transition-colors">{{ currentTop3[1]?.projectName }}</p>
+                    <p class="mt-1 text-xs text-slate-500">{{ categoryLabel(currentTop3[1]?.category) }}</p>
+                    <span class="mt-2 inline-flex rounded-full bg-white/90 border border-slate-200/90 px-3 py-1 text-xs font-semibold text-[#0F2342] tabular-nums">{{ formatMetric(currentTop3[1], true) }}</span>
                   </div>
-                  <!-- Pedestal for Rank 2 -->
-                  <div class="w-[84%] h-14 rounded-t-2xl border border-white/15 backdrop-blur-sm relative" style="background: linear-gradient(to bottom, rgba(255,255,255,0.11), rgba(255,255,255,0.03));">
-                    <div class="absolute inset-0 flex items-center justify-center text-white/20 font-bold text-2xl md:text-3xl select-none">02</div>
-                  </div>
-                </div>
+                </RouterLink>
 
                 <!-- Rank 1 (Center - Largest) -->
-                <div class="flex flex-col items-center order-1 md:order-2 podium-item">
-                  <div class="relative w-full flex flex-col items-center">
+                <RouterLink
+                  :to="currentTop3[0] ? `/projects/${currentTop3[0].projectId || currentTop3[0]._id || currentTop3[0].id}` : '#'"
+                  class="group flex flex-col items-center text-center transition-transform duration-300 hover:-translate-y-1.5 order-1 md:order-2 md:-translate-y-4"
+                  :aria-label="`Xem chi tiết ${currentTop3[0]?.projectName || 'dự án Hạng 01'}`"
+                >
+                  <div class="relative flex flex-col items-center">
                     <!-- Glow ring behind Rank 1 -->
                     <div
-                      class="absolute -inset-2 rounded-full opacity-30 pointer-events-none"
-                      style="background: radial-gradient(circle at center, rgba(217,174,86,0.5) 0%, transparent 70%); animation: podium-ring-pulse 4.5s ease-in-out infinite;"
+                      class="absolute -inset-3 rounded-full opacity-30 pointer-events-none"
+                      style="background: radial-gradient(circle at center, rgba(198,155,60,0.35) 0%, transparent 70%); animation: podium-ring-pulse 4.5s ease-in-out infinite;"
                       aria-hidden="true"
                     />
-                    <div
-                      class="relative w-32 h-32 md:w-36 md:h-36 rounded-full object-cover ring-4 ring-amber-300/60 shadow-[0_12px_32px_-10px_rgba(217,174,86,0.35)] transition-all duration-300 group-hover:-translate-y-1.5"
-                      style="animation: podium-float 4.5s ease-in-out infinite;"
-                    >
+                    <div class="relative w-32 h-32 md:w-36 md:h-36 rounded-full bg-white shadow-[0_14px_34px_-10px_rgba(198,155,60,0.45)] ring-[3px] ring-[#C69B3C] ring-offset-4 ring-offset-[#FAF8F3] overflow-hidden" style="animation: podium-float 4.5s ease-in-out infinite;">
                       <img
                         v-if="resolveMediaUrl(currentTop3[0]?.projectImage || currentTop3[0]?.posterUrl)"
                         :src="resolveMediaUrl(currentTop3[0]?.projectImage || currentTop3[0]?.posterUrl)"
                         class="w-full h-full rounded-full object-cover"
                         :alt="currentTop3[0]?.projectName"
                       />
-<div v-else class="w-full h-full rounded-full flex items-center justify-center text-white font-bold text-xl bg-[#0D1F3C] border border-white/20">
-  {{ initials(currentTop3[0]?.projectName) }}
-</div>
+                      <div v-else class="w-full h-full rounded-full flex items-center justify-center font-bold text-[#0F2342] bg-gradient-to-br from-[#FFFDF7] to-[#F5E9CE] text-[24px] md:text-[28px] select-none">
+                        {{ initials(currentTop3[0]?.projectName) }}
+                      </div>
                     </div>
-                  </div>
-                  <div class="mt-3.5 mb-4 text-center w-full">
-                    <p class="text-sm md:text-[15px] font-semibold text-white text-center line-clamp-2 max-w-[230px]">{{ currentTop3[0]?.projectName }}</p>
-                    <p class="text-xs text-white/50 text-center">{{ currentTop3[0]?.category }}</p>
-                    <p class="text-xs font-semibold text-amber-300 mt-1">{{ formatMetric(currentTop3[0], true) }}</p>
-                    <span class="inline-block mt-2 px-3 py-1 rounded bg-[#0F2342] text-white text-[11px] font-semibold border border-amber-300/40 shadow-[0_4px_16px_-4px_rgba(217,174,86,0.3)]">
+                    <!-- Rank Label on medallion -->
+                    <span class="absolute bottom-[-6px] left-1/2 -translate-x-1/2 inline-flex items-center gap-1 px-3 py-0.5 bg-[#0F2342] text-[#F3DC9B] rounded-full text-[10px] font-bold shadow-[0_2px_8px_-2px_rgba(198,155,60,0.4)] whitespace-nowrap">
                       {{ rank1Label }}
                     </span>
                     <!-- Live indicator dot -->
                     <span
                       v-if="leaderboardMode === 'live'"
-                      class="absolute -top-2 right-2 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-white animate-pulse"
+                      class="absolute -top-2 right-2 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white animate-pulse"
                       title="Đang mở bình chọn"
                       aria-label="Đang mở bình chọn"
                     ></span>
                   </div>
-                  <!-- Pedestal for Rank 1 -->
-                  <div class="w-[90%] h-20 rounded-t-2xl border border-white/15 backdrop-blur-sm relative" style="background: linear-gradient(to bottom, rgba(255,255,255,0.13), rgba(255,255,255,0.04));">
-                    <div class="absolute top-0 left-0 right-0 h-1.5" style="background: linear-gradient(90deg, transparent, rgba(217,174,86,0.7), transparent);" aria-hidden="true" />
-                    <div class="absolute inset-0 flex items-center justify-center text-white/30 font-bold text-3xl md:text-4xl select-none">01</div>
+                  <!-- Project Info -->
+                  <div class="mt-5 w-full">
+                    <p class="text-[15px] md:text-base font-bold text-[#0F2342] leading-snug line-clamp-2 max-w-[260px] mx-auto group-hover:text-[#1D4ED8] transition-colors">{{ currentTop3[0]?.projectName }}</p>
+                    <p class="mt-1 text-xs text-slate-500">{{ categoryLabel(currentTop3[0]?.category) }}</p>
+                    <span class="mt-2 inline-flex rounded-full bg-white/90 border border-slate-200/90 px-3 py-1 text-xs font-semibold text-[#0F2342] tabular-nums">{{ formatMetric(currentTop3[0], true) }}</span>
                   </div>
-                </div>
+                </RouterLink>
 
                 <!-- Rank 3 (Right) -->
-                <div class="flex flex-col items-center order-3 podium-item">
-                  <div class="relative w-full flex flex-col items-center">
-                    <div
-                      class="relative w-24 h-24 md:w-28 md:h-28 rounded-full object-cover ring-4 ring-white/20 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.4)] transition-all duration-300 group-hover:-translate-y-1.5"
-                      style="background: linear-gradient(135deg, rgba(180,83,9,0.35), rgba(120,53,15,0.3));"
-                    >
+                <RouterLink
+                  :to="currentTop3[2] ? `/projects/${currentTop3[2].projectId || currentTop3[2]._id || currentTop3[2].id}` : '#'"
+                  class="group flex flex-col items-center text-center transition-transform duration-300 hover:-translate-y-1.5 order-3"
+                  :aria-label="`Xem chi tiết ${currentTop3[2]?.projectName || 'dự án Hạng 03'}`"
+                >
+                  <div class="relative flex flex-col items-center">
+                    <div class="relative w-24 h-24 md:w-28 md:h-28 rounded-full bg-white shadow-[0_10px_24px_-10px_rgba(180,83,9,0.18)] ring-2 ring-[#B87333]/70 ring-offset-4 ring-offset-[#FAF8F3] overflow-hidden">
                       <img
                         v-if="resolveMediaUrl(currentTop3[2]?.projectImage || currentTop3[2]?.posterUrl)"
                         :src="resolveMediaUrl(currentTop3[2]?.projectImage || currentTop3[2]?.posterUrl)"
                         class="w-full h-full rounded-full object-cover"
                         :alt="currentTop3[2]?.projectName"
                       />
-<div v-else class="w-full h-full rounded-full flex items-center justify-center text-white font-bold text-lg bg-[#0D1F3C] border border-white/20">
-  {{ initials(currentTop3[2]?.projectName) }}
-</div>
+                      <div v-else class="w-full h-full rounded-full flex items-center justify-center font-bold text-[#0F2342] bg-[#F1F5F9] text-[20px] md:text-[24px] select-none">
+                        {{ initials(currentTop3[2]?.projectName) }}
+                      </div>
                     </div>
+                    <!-- Rank Label on medallion -->
+                    <span class="absolute bottom-[-6px] left-1/2 -translate-x-1/2 inline-flex items-center gap-1 px-2.5 py-0.5 bg-white border border-[#B87333]/30 rounded-full text-[10px] font-bold text-[#B87333] shadow-sm whitespace-nowrap">
+                      Hạng 03
+                    </span>
                   </div>
-                  <div class="mt-3.5 mb-4 text-center w-full">
-                    <p class="text-sm md:text-[15px] font-semibold text-white text-center line-clamp-2 max-w-[230px]">{{ currentTop3[2]?.projectName }}</p>
-                    <p class="text-xs text-white/50 text-center">{{ currentTop3[2]?.category }}</p>
-                    <p class="text-xs font-semibold text-amber-700 mt-1">{{ formatMetric(currentTop3[2], true) }}</p>
-                    <span class="inline-block mt-2 px-2 py-0.5 bg-amber-700/90 text-white text-[10px] font-bold rounded border border-amber-600/30">Hạng 03</span>
+                  <!-- Project Info -->
+                  <div class="mt-5 w-full">
+                    <p class="text-[15px] md:text-base font-bold text-[#0F2342] leading-snug line-clamp-2 max-w-[260px] mx-auto group-hover:text-[#1D4ED8] transition-colors">{{ currentTop3[2]?.projectName }}</p>
+                    <p class="mt-1 text-xs text-slate-500">{{ categoryLabel(currentTop3[2]?.category) }}</p>
+                    <span class="mt-2 inline-flex rounded-full bg-white/90 border border-slate-200/90 px-3 py-1 text-xs font-semibold text-[#0F2342] tabular-nums">{{ formatMetric(currentTop3[2], true) }}</span>
                   </div>
-                  <!-- Pedestal for Rank 3 -->
-                  <div class="w-[84%] h-10 rounded-t-2xl border border-white/15 backdrop-blur-sm relative" style="background: linear-gradient(to bottom, rgba(255,255,255,0.11), rgba(255,255,255,0.03));">
-                    <div class="absolute inset-0 flex items-center justify-center text-white/20 font-bold text-xl md:text-2xl select-none">03</div>
-                  </div>
-                </div>
+                </RouterLink>
               </div>
 
               <!-- Empty State Podium -->
-              <div v-else class="grid grid-cols-1 md:grid-cols-3 items-end gap-6 md:gap-8 max-w-4xl mx-auto pt-6 pb-2">
-                <!-- Rank 2 Empty -->
+              <div v-else class="grid grid-cols-1 md:grid-cols-3 items-end gap-8 md:gap-10 max-w-4xl mx-auto pt-8 pb-4">
                 <div class="flex flex-col items-center order-2 md:order-1">
-                  <div class="relative w-full flex flex-col items-center">
-                    <div class="relative w-24 h-24 md:w-28 md:h-28 rounded-full border-2 border-white/20 flex items-center justify-center text-white/40 font-bold text-xl" style="background: rgba(255,255,255,0.03);">
-                      02
-                    </div>
-                  </div>
-                  <div class="mt-3.5 mb-4 text-center w-full">
-                    <p class="font-bold text-white text-sm md:text-[15px] text-center">Vị trí Hạng 02</p>
-                  </div>
-                  <div class="w-[84%] h-14 rounded-t-2xl border border-white/15 backdrop-blur-sm relative" style="background: linear-gradient(to bottom, rgba(255,255,255,0.08), rgba(255,255,255,0.02));">
-                    <div class="absolute inset-0 flex items-center justify-center text-white/15 font-bold text-2xl md:text-3xl select-none">02</div>
-                  </div>
+                  <div class="relative w-24 h-24 md:w-28 md:h-28 rounded-full border-2 border-slate-200/90 flex items-center justify-center text-slate-300 font-bold text-xl bg-[#F8FAFC]">02</div>
+                  <p class="mt-3.5 font-bold text-slate-400 text-sm md:text-[15px] text-center">Vị trí Hạng 02</p>
                 </div>
-                <!-- Rank 1 Empty -->
-                <div class="flex flex-col items-center order-1 md:order-2">
-                  <div class="relative w-full flex flex-col items-center">
-                    <div
-                      class="absolute -inset-2 rounded-full opacity-20 pointer-events-none"
-                      style="background: radial-gradient(circle at center, rgba(217,174,86,0.4) 0%, transparent 70%); animation: podium-ring-pulse 4.5s ease-in-out infinite;"
-                      aria-hidden="true"
-                    />
-                    <div class="relative w-32 h-32 md:w-36 md:h-36 rounded-full border-2 border-amber-300/30 flex items-center justify-center text-amber-300/70 font-bold text-2xl" style="background: rgba(217,174,86,0.08); animation: podium-float 4.5s ease-in-out infinite;">
-                      01
-                    </div>
-                  </div>
-                  <div class="mt-3.5 mb-4 text-center w-full">
-                    <p class="font-bold text-white text-base md:text-lg text-center">Vị trí Hạng 01</p>
-                  </div>
-                  <div class="w-[90%] h-20 rounded-t-2xl border border-white/15 backdrop-blur-sm relative" style="background: linear-gradient(to bottom, rgba(255,255,255,0.1), rgba(255,255,255,0.03));">
-                    <div class="absolute top-0 left-0 right-0 h-1.5" style="background: linear-gradient(90deg, transparent, rgba(217,174,86,0.5), transparent);" aria-hidden="true" />
-                    <div class="absolute inset-0 flex items-center justify-center text-white/25 font-bold text-3xl md:text-4xl select-none">01</div>
-                  </div>
+                <div class="flex flex-col items-center order-1 md:order-2 md:-translate-y-4">
+                  <div class="relative w-32 h-32 md:w-36 md:h-36 rounded-full border-2 border-[#C69B3C]/30 flex items-center justify-center text-[#C69B3C]/70 font-bold text-2xl bg-gradient-to-br from-[#FFFDF7] to-[#F5E9CE]" style="animation: podium-float 4.5s ease-in-out infinite;">01</div>
+                  <p class="mt-3.5 font-bold text-slate-400 text-base md:text-lg text-center">Vị trí Hạng 01</p>
                 </div>
-                <!-- Rank 3 Empty -->
                 <div class="flex flex-col items-center order-3">
-                  <div class="relative w-full flex flex-col items-center">
-                    <div class="relative w-24 h-24 md:w-28 md:h-28 rounded-full border-2 border-white/20 flex items-center justify-center text-white/40 font-bold text-xl" style="background: rgba(255,255,255,0.03);">
-                      03
-                    </div>
-                  </div>
-                  <div class="mt-3.5 mb-4 text-center w-full">
-                    <p class="font-bold text-white text-sm md:text-[15px] text-center">Vị trí Hạng 03</p>
-                  </div>
-                  <div class="w-[84%] h-10 rounded-t-2xl border border-white/15 backdrop-blur-sm relative" style="background: linear-gradient(to bottom, rgba(255,255,255,0.08), rgba(255,255,255,0.02));">
-                    <div class="absolute inset-0 flex items-center justify-center text-white/15 font-bold text-xl md:text-2xl select-none">03</div>
-                  </div>
+                  <div class="relative w-24 h-24 md:w-28 md:h-28 rounded-full border-2 border-slate-200/90 flex items-center justify-center text-slate-300 font-bold text-xl bg-[#F8FAFC]">03</div>
+                  <p class="mt-3.5 font-bold text-slate-400 text-sm md:text-[15px] text-center">Vị trí Hạng 03</p>
                 </div>
               </div>
 
-              <p v-if="!currentTop3.length" class="text-center text-xs text-white/50 mt-4">Top 03 dự án dẫn đầu sẽ hiển thị trực tiếp tại đây ngay khi Ban Tổ chức mở đợt bình chọn hoặc công bố kết quả.</p>
-              <div v-if="!currentTop3.length" class="flex justify-center gap-3 mt-4 pb-10 md:pb-12">
-                <router-link to="/voting" class="px-5 py-2.5 bg-white text-[#0F2342] font-semibold rounded-xl hover:bg-white/90 transition-all duration-200 shadow-[0_4px_16px_-4px_rgba(255,255,255,0.3)]">
-                  Tham gia bình chọn
-                </router-link>
-                <router-link to="/results" class="px-5 py-2.5 bg-white/10 text-white font-semibold rounded-xl border border-white/20 hover:bg-white/15 hover:border-white/30 transition-all duration-200">
-                  Xem kết quả
-                </router-link>
-              </div>
+              <p v-if="!currentTop3.length" class="text-center text-xs text-slate-500 mt-4">Top 03 dự án dẫn đầu sẽ hiển thị trực tiếp tại đây ngay khi Ban Tổ chức mở đợt bình chọn hoặc công bố kết quả.</p>
 
-              <!-- Main CTA Button for Live Voting Mode -->
-              <div v-if="leaderboardMode === 'live' && liveVotingCampaign && currentTop3.length" class="mt-6 text-center">
+              <!-- Action Buttons -->
+              <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
                 <router-link
-                  :to="`/voting/${liveVotingCampaign.slug || liveVotingCampaign.id}`"
-                  class="px-6 py-3 bg-white text-[#0F2342] font-semibold rounded-xl hover:bg-white/90 transition-all duration-200 shadow-[0_10px_24px_-8px_rgba(255,255,255,0.3)] inline-flex items-center gap-2"
+                  v-if="leaderboardMode === 'live'"
+                  :to="liveVotingCampaign ? `/voting/${liveVotingCampaign.slug || liveVotingCampaign.id}` : '/voting'"
+                  class="sess-btn-primary"
                 >
                   Tham gia bình chọn ngay
                 </router-link>
-                <p class="mt-2 text-[11px] text-white/60">Bạn đang xem Top 3 dẫn đầu cuộc bình chọn <strong class="text-white">{{ liveVotingCampaign.name }}</strong></p>
+                <router-link
+                  v-else
+                  to="/results"
+                  class="sess-btn-primary"
+                >
+                  Xem bảng vinh danh
+                </router-link>
+                <router-link
+                  v-if="leaderboardMode === 'live'"
+                  to="/results"
+                  class="sess-btn-secondary"
+                >
+                  Xem kết quả
+                </router-link>
+                <router-link
+                  v-else
+                  to="/competitions"
+                  class="sess-btn-secondary"
+                >
+                  Xem tất cả cuộc thi
+                </router-link>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Slide 2: Competition & Registration (Bright Architectural) -->
+        <!-- Slide 2: Competition & Registration - Editorial Academic Style -->
         <div class="w-full shrink-0">
           <div
             class="relative"
             style="
-              background: linear-gradient(to bottom right, #ffffff, #F4F8FF, #E6F0FD);
-              border-bottom: 1px solid rgba(148,163,184,0.3);
+              background: linear-gradient(to bottom right, #F8FAFC, #ffffff, #F2F6FB);
+              border-top: 1px solid rgba(148,163,184,0.6);
+              border-bottom: 1px solid rgba(148,163,184,0.6);
             "
           >
-            <!-- Architectural Grid Pattern (Top Right) -->
-            <div
-              class="absolute top-0 right-0 w-[40%] h-[60%] pointer-events-none opacity-50"
-              style="
-                background-image:
-                  linear-gradient(rgba(15,35,66,0.035) 1px, transparent 1px),
-                  linear-gradient(90deg, rgba(15,35,66,0.035) 1px, transparent 1px);
-                background-size: 32px 32px;
-              "
-              aria-hidden="true"
-            />
-            <!-- Subtle Light Streak -->
-            <div
-              class="absolute top-1/3 right-1/4 w-[30%] h-[0.5px] pointer-events-none"
-              style="background: linear-gradient(90deg, transparent, rgba(125,211,252,0.6), transparent); filter: blur(1px);"
-              aria-hidden="true"
-            />
-
-            <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+            <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
               <!-- Left Column: Info & CTA -->
-              <div class="lg:col-span-6 lg:pl-2 p-2 md:p-4 flex flex-col justify-center relative z-10">
-                <span class="w-fit px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-[0.14em]" style="background: rgba(15,35,66,0.07); color: #0F2342;">
-                  <span class="relative inline-flex items-center gap-1.5">
-                    <span class="w-1.5 h-1.5 rounded-full bg-sky-500" style="animation: status-pulse 2s ease-in-out infinite;" aria-hidden="true" />
-                    {{ openComp ? (openComp.status === 'OPEN' ? 'ĐANG MỞ ĐĂNG KÝ' : 'SẮP DIỄN RA') : 'MÙA GIẢI MỚI' }}
-                  </span>
+              <div class="lg:col-span-6 lg:pl-2">
+                <span class="inline-flex items-center justify-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-700 bg-emerald-50 border border-emerald-200/80">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" />
+                  {{ openComp ? (['OPEN', 'ACTIVE'].includes(String(openComp.status).toUpperCase()) ? 'ĐANG MỞ ĐĂNG KÝ' : 'SẮP DIỄN RA') : 'MÙA GIẢI MỚI' }}
                 </span>
-                <h3 class="text-2xl md:text-[32px] lg:text-[36px] font-extrabold tracking-[-0.02em] leading-[1.2] mt-3" style="color: #0F2342;">
+                <h3 class="text-2xl md:text-[32px] font-bold tracking-[-0.02em] leading-tight mt-3 text-[#0F2342]">
                   {{ openComp?.name || 'Chuẩn bị ý tưởng cho Mùa giải Khởi nghiệp Sinh viên CTUT' }}
                 </h3>
-                <p class="text-[15px] leading-relaxed mt-3" style="color: #475569;">
+                <p class="text-[15px] leading-relaxed mt-3 text-slate-600">
                   {{ openComp?.description || 'Đồng hành cùng Cố vấn chuyên môn, đánh giá Rubric minh bạch, cơ hội dự thi cấp Trường & cấp Bộ.' }}
                 </p>
 
-                <div v-if="openComp" class="mt-5 flex flex-wrap gap-4 text-sm" style="color: #334155;">
-                  <div class="flex items-center gap-2" v-if="openComp.registrationDeadline">
-                    <span class="w-1.5 h-1.5 rounded-full" style="background: #0F2342;" aria-hidden="true" />
-                    <span>Hạn đăng ký: <strong>{{ fmtDate(openComp.registrationDeadline) }}</strong></span>
+                <div v-if="openComp" class="mt-5 flex flex-wrap gap-4 text-sm text-slate-600">
+                  <div class="flex items-center gap-2" v-if="openComp.registrationDeadline || openComp.registration_deadline">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#0F2342]" aria-hidden="true" />
+                    <span>Hạn nộp hồ sơ: <strong class="text-[#0F2342]">{{ fmtDate(openComp.registrationDeadline || openComp.registration_deadline) }}</strong></span>
                   </div>
-                  <div class="flex items-center gap-2 border-l border-slate-200 pl-4" v-if="openComp.registeredTeams != null">
-                    <span class="w-1.5 h-1.5 rounded-full" style="background: #0F2342;" aria-hidden="true" />
-                    <span>Số đội đăng ký: <strong>{{ openComp.registeredTeams }}</strong></span>
+                  <div class="flex items-center gap-2 border-l border-slate-200/80 pl-4" v-if="openComp.registeredTeams != null || openComp.registered_teams != null">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#0F2342]" aria-hidden="true" />
+                    <span>Số đội đăng ký: <strong class="text-[#0F2342]">{{ openComp.registeredTeams ?? openComp.registered_teams }}</strong></span>
                   </div>
-                  <div class="flex items-center gap-2 border-l border-slate-200 pl-4" v-if="openComp.organizerLevel">
-                    <span class="w-1.5 h-1.5 rounded-full" style="background: #0F2342;" aria-hidden="true" />
-                    <span>Cấp tổ chức: <strong>{{ openComp.organizerLevel }}</strong></span>
+                  <div class="flex items-center gap-2 border-l border-slate-200/80 pl-4" v-if="openComp.organizerLevel || openComp.organizer_level">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#0F2342]" aria-hidden="true" />
+                    <span>Cấp tổ chức: <strong class="text-[#0F2342]">{{ openComp.organizerLevel || openComp.organizer_level }}</strong></span>
                   </div>
                 </div>
 
@@ -308,14 +272,14 @@
                   <router-link
                     v-if="openComp"
                     :to="`/competitions/${openComp.id || openComp._id}`"
-                    class="px-6 py-3 bg-[#0F2342] hover:bg-[#193A6E] text-white font-semibold rounded-xl shadow-[0_10px_24px_-8px_rgba(15,35,66,0.5)] hover:-translate-y-0.5 transition-all duration-200 inline-flex items-center justify-center"
+                    class="sess-btn-primary"
                   >
-                    Đăng ký tham gia ngay
+                    Đăng ký dự thi ngay
                   </router-link>
                   <router-link
                     v-else
                     to="/register"
-                    class="px-6 py-3 bg-[#0F2342] hover:bg-[#193A6E] text-white font-semibold rounded-xl shadow-[0_10px_24px_-8px_rgba(15,35,66,0.5)] hover:-translate-y-0.5 transition-all duration-200 inline-flex items-center justify-center"
+                    class="sess-btn-primary"
                   >
                     Đăng ký tài khoản sinh viên
                   </router-link>
@@ -323,74 +287,113 @@
                   <router-link
                     v-if="openComp"
                     :to="`/competitions/${openComp.id || openComp._id}`"
-                    class="px-6 py-3 bg-white hover:bg-slate-50 text-[#0F2342] font-semibold rounded-xl border border-slate-300 hover:border-[#0F2342] transition-all duration-200 inline-flex items-center justify-center"
+                    class="sess-btn-secondary"
                   >
-                    Xem chi tiết cuộc thi
+                    Xem thể lệ cuộc thi
                   </router-link>
                   <router-link
                     v-else
                     to="/rules"
-                    class="px-6 py-3 bg-white hover:bg-slate-50 text-[#0F2342] font-semibold rounded-xl border border-slate-300 hover:border-[#0F2342] transition-all duration-200 inline-flex items-center justify-center"
+                    class="sess-btn-secondary"
                   >
                     Xem thể lệ tham gia
                   </router-link>
                 </div>
               </div>
 
-              <!-- Right Column: Banner Image OR 3-Step Journey Card -->
-              <div class="lg:col-span-6 lg:pr-2 p-2 md:p-4 flex items-center justify-center relative z-10 min-h-[280px]">
+              <!-- Right Column: Banner OR Official Info Table -->
+              <div class="lg:col-span-6 lg:pr-2 flex items-center justify-center min-h-[280px]">
                 <!-- Real Competition Banner -->
-                <div v-if="openComp && resolveMediaUrl(openComp.coverImage || openComp.bannerUrl)" class="w-full group">
-                  <div class="rounded-2xl overflow-hidden border border-white shadow-[0_18px_40px_-15px_rgba(15,23,42,0.22)] aspect-[16/10]">
+                <div v-if="openComp && resolveMediaUrl(openComp.coverImage || openComp.bannerUrl || openComp.banner_image)" class="w-full group">
+                  <div class="rounded-2xl overflow-hidden border border-slate-200/90 shadow-[0_18px_40px_-15px_rgba(15,23,42,0.18)] aspect-[16/10]">
                     <img
-                      :src="resolveMediaUrl(openComp.coverImage || openComp.bannerUrl)"
+                      :src="resolveMediaUrl(openComp.coverImage || openComp.bannerUrl || openComp.banner_image)"
                       :alt="openComp.name"
-                      class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                      class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
                     />
-                    <div class="absolute bottom-0 left-0 right-0 p-3 text-[11px] text-white/90 text-right" style="background: linear-gradient(to top, rgba(15,35,66,0.7), transparent); backdrop-filter: blur(8px);">
-                      Ảnh minh họa cuộc thi
+                  </div>
+                  <!-- 3 Stats below banner -->
+                  <div class="mt-4 grid grid-cols-3 gap-3 text-center">
+                    <div class="bg-white rounded-xl border border-slate-200/90 p-3 shadow-sm" v-if="openComp.registrationDeadline || openComp.registration_deadline">
+                      <p class="text-[10px] font-bold uppercase tracking-[0.1em] text-slate-400 mb-0.5">Hạn nộp hồ sơ</p>
+                      <p class="text-sm font-semibold text-[#0F2342]">{{ fmtDate(openComp.registrationDeadline || openComp.registration_deadline) }}</p>
+                    </div>
+                    <div class="bg-white rounded-xl border border-slate-200/90 p-3 shadow-sm" v-if="openComp.prizeStructure || openComp.prize_structure || openComp.totalPrize || openComp.total_prize">
+                      <p class="text-[10px] font-bold uppercase tracking-[0.1em] text-slate-400 mb-0.5">Cơ cấu giải thưởng</p>
+                      <p class="text-sm font-semibold text-[#0F2342]">{{ openComp.prizeStructure || openComp.prize_structure || openComp.totalPrize || openComp.total_prize || 'Xem thể lệ' }}</p>
+                    </div>
+                    <div class="bg-white rounded-xl border border-slate-200/90 p-3 shadow-sm" v-if="openComp.registeredTeams != null || openComp.registered_teams != null">
+                      <p class="text-[10px] font-bold uppercase tracking-[0.1em] text-slate-400 mb-0.5">Số đội đăng ký</p>
+                      <p class="text-sm font-semibold text-[#0F2342]" style="font-variant-numeric: tabular-nums;">{{ openComp.registeredTeams ?? openComp.registered_teams }}</p>
                     </div>
                   </div>
                 </div>
 
-                <!-- Architectural 3-Step Journey Card (When No Open Competition) -->
-                <div v-else class="w-full rounded-2xl border border-slate-200/90 shadow-[0_14px_34px_-16px_rgba(15,23,42,0.14)] p-6 md:p-7" style="background: rgba(255,255,255,0.95); backdrop-filter: blur(12px);">
-                  <div class="flex items-center justify-between mb-5">
-                    <div>
-                      <p class="text-[11px] font-bold uppercase tracking-[0.14em]" style="color: #0F2342;">LỘ TRÌNH THAM GIA · 03 BƯỚC</p>
-                      <p class="text-[10px] font-medium mt-0.5" style="color: #64748B;">Trực tuyến trên SESS</p>
-                    </div>
-                    <div class="w-8 h-8 rounded-xl flex items-center justify-center text-white text-[11px] font-bold" style="background: linear-gradient(135deg, #0F2342, #1B3B6F);">SESS</div>
+                <!-- Official Info Table (When No Banner or No Open Competition) -->
+                <div v-else class="w-full rounded-xl border border-slate-200/90 shadow-[0_12px_30px_-16px_rgba(15,23,42,0.12)] overflow-hidden bg-white">
+                  <!-- Header -->
+                  <div class="px-5 py-3 bg-[#F8FAFC] border-b border-slate-200/80">
+                    <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-[#9A7228]">THÔNG TIN MÙA GIẢI · SESS-CTUT</p>
                   </div>
-
-                  <div class="space-y-0 relative">
-                    <!-- Connecting Line -->
-                    <div class="absolute left-6 top-0 bottom-0 w-0.5" style="background: linear-gradient(to bottom, transparent, rgba(15,35,66,0.12), transparent);" aria-hidden="true" />
-
-                    <!-- Step 1 -->
-                    <div class="relative pl-14 py-3.5 group rounded-xl border border-transparent hover:border-slate-200 hover:bg-[#F8FAFC] transition-all duration-300 hover:-translate-x-0.5">
-                      <div class="absolute left-0 top-1/2 -translate-y-1/2 w-12 h-12 rounded-xl flex items-center justify-center text-white font-bold text-[13px]" style="background: linear-gradient(135deg, #0F2342, #1B3B6F); box-shadow: 0 4px 12px -4px rgba(15,35,66,0.4);">01</div>
-                      <div class="ms-2">
-                        <p class="font-semibold text-[14px]" style="color: #0F2342;">Tạo tài khoản & Lập nhóm dự thi</p>
-                        <p class="text-[13px] mt-0.5" style="color: #64748B;">Đăng ký tài khoản sinh viên CTUT, lập nhóm 02–05 thành viên và kết nối Giảng viên Cố vấn.</p>
+                  <!-- Rows -->
+                  <div class="divide-y divide-slate-200/80">
+                    <!-- Row 1: Deadline / Step 1 -->
+                    <div class="px-5 py-4 flex items-center justify-between gap-4">
+                      <div class="flex items-center gap-3 min-w-0">
+                        <span class="flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-white font-bold text-[11px]" style="background: #9A7228;">01</span>
+                        <div>
+                          <p v-if="openComp && (openComp.registrationDeadline || openComp.registration_deadline)" class="font-semibold text-[14px] text-[#0F2342]">Hạn nộp hồ sơ</p>
+                          <p v-else class="font-semibold text-[14px] text-[#0F2342]">Tạo tài khoản & Lập nhóm dự thi</p>
+                          <p class="text-[12px] text-slate-500 mt-0.5">
+                            {{ openComp && (openComp.registrationDeadline || openComp.registration_deadline)
+                              ? `Chốt ngày ${fmtDate(openComp.registrationDeadline || openComp.registration_deadline)}`
+                              : 'Đăng ký tài khoản sinh viên CTUT, lập nhóm 2–5 thành viên và kết nối Giảng viên Cố vấn.' }}
+                          </p>
+                        </div>
+                      </div>
+                      <div v-if="openComp && (openComp.registrationDeadline || openComp.registration_deadline)" class="flex-shrink-0 text-right">
+                        <p class="text-[11px] text-slate-400">Ngày chốt</p>
+                        <p class="font-semibold text-[13px] text-[#0F2342] tabular-nums">{{ fmtDate(openComp.registrationDeadline || openComp.registration_deadline) }}</p>
                       </div>
                     </div>
 
-                    <!-- Step 2 -->
-                    <div class="relative pl-14 py-3.5 group rounded-xl border border-transparent hover:border-slate-200 hover:bg-[#F8FAFC] transition-all duration-300 hover:-translate-x-0.5">
-                      <div class="absolute left-0 top-1/2 -translate-y-1/2 w-12 h-12 rounded-xl flex items-center justify-center text-white font-bold text-[13px]" style="background: linear-gradient(135deg, #1B3B6F, #2D5A9E); box-shadow: 0 4px 12px -4px rgba(27,59,111,0.4);">02</div>
-                      <div class="ms-2">
-                        <p class="font-semibold text-[14px]" style="color: #0F2342;">Nộp đề xuất & Cập nhật minh chứng</p>
-                        <p class="text-[13px] mt-0.5" style="color: #64748B;">Đăng ký đề tài trực tuyến, hoàn thiện sản phẩm theo từng mốc tiến độ cùng Cố vấn.</p>
+                    <!-- Row 2: Prize Structure / Step 2 -->
+                    <div class="px-5 py-4 flex items-center justify-between gap-4">
+                      <div class="flex items-center gap-3 min-w-0">
+                        <span class="flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-white font-bold text-[11px]" style="background: #9A7228;">02</span>
+                        <div>
+                          <p v-if="openComp && (openComp.prizeStructure || openComp.prize_structure || openComp.organizerLevel || openComp.organizer_level)" class="font-semibold text-[14px] text-[#0F2342]">Cấp tổ chức & Cơ cấu giải thưởng</p>
+                          <p v-else class="font-semibold text-[14px] text-[#0F2342]">Nộp đề xuất & Cập nhật minh chứng</p>
+                          <p class="text-[12px] text-slate-500 mt-0.5">
+                            {{ openComp && (openComp.prizeStructure || openComp.prize_structure || openComp.organizerLevel || openComp.organizer_level)
+                              ? (openComp.prizeStructure || openComp.prize_structure || `Cấp tổ chức: ${openComp.organizerLevel || openComp.organizer_level}`)
+                              : 'Đăng ký đề tài trực tuyến, hoàn thiện sản phẩm theo từng mốc tiến độ cùng Cố vấn.' }}
+                          </p>
+                        </div>
+                      </div>
+                      <div v-if="openComp && (openComp.prizeStructure || openComp.prize_structure)" class="flex-shrink-0 text-right">
+                        <p class="text-[11px] text-slate-400">Cơ cấu giải</p>
+                        <p class="font-semibold text-[13px] text-[#0F2342]">{{ openComp.prizeStructure || openComp.prize_structure }}</p>
                       </div>
                     </div>
 
-                    <!-- Step 3 -->
-                    <div class="relative pl-14 py-3.5 group rounded-xl border border-transparent hover:border-slate-200 hover:bg-[#F8FAFC] transition-all duration-300 hover:-translate-x-0.5">
-                      <div class="absolute left-0 top-1/2 -translate-y-1/2 w-12 h-12 rounded-xl flex items-center justify-center text-white font-bold text-[13px]" style="background: linear-gradient(135deg, #2D5A9E, #7DD3FC); box-shadow: 0 4px 12px -4px rgba(45,90,158,0.4);">03</div>
-                      <div class="ms-2">
-                        <p class="font-semibold text-[14px]" style="color: #0F2342;">Chấm điểm Rubric & Bình chọn</p>
-                        <p class="text-[13px] mt-0.5" style="color: #64748B;">Hội đồng chuyên môn đánh giá công khai, kết hợp bình chọn cộng đồng và vinh danh mùa giải.</p>
+                    <!-- Row 3: Registered Teams & Process / Step 3 -->
+                    <div class="px-5 py-4 flex items-center justify-between gap-4">
+                      <div class="flex items-center gap-3 min-w-0">
+                        <span class="flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-white font-bold text-[11px]" style="background: #9A7228;">03</span>
+                        <div>
+                          <p v-if="openComp && (openComp.registeredTeams != null || openComp.registered_teams != null)" class="font-semibold text-[14px] text-[#0F2342]">Số đội đã đăng ký & Quy trình 03 bước</p>
+                          <p v-else class="font-semibold text-[14px] text-[#0F2342]">Chấm điểm Rubric & Bình chọn</p>
+                          <p class="text-[12px] text-slate-500 mt-0.5">
+                            {{ openComp && (openComp.registeredTeams != null || openComp.registered_teams != null)
+                              ? `${openComp.registeredTeams ?? openComp.registered_teams} đội đã đăng ký · Đăng ký → Hoàn thiện → Đánh giá`
+                              : 'Hội đồng chuyên môn đánh giá công khai, kết hợp bình chọn cộng đồng và vinh danh mùa giải.' }}
+                          </p>
+                        </div>
+                      </div>
+                      <div v-if="openComp && (openComp.registeredTeams != null || openComp.registered_teams != null)" class="flex-shrink-0 text-right">
+                        <p class="text-[11px] text-slate-400">Đã đăng ký</p>
+                        <p class="font-semibold text-[13px] text-[#0F2342] tabular-nums">{{ openComp.registeredTeams ?? openComp.registered_teams }}</p>
                       </div>
                     </div>
                   </div>
@@ -515,11 +518,6 @@ const modeKicker = computed(() => {
   return 'BẢNG XẾP HẠNG & VINH DANH';
 });
 
-const modeKickerClass = computed(() => {
-  if (leaderboardMode.value === 'live') return 'text-emerald-300';
-  return 'text-amber-300';
-});
-
 const modeDescription = computed(() => {
   if (leaderboardMode.value === 'live') {
     return liveVotingCampaign.value
@@ -529,31 +527,16 @@ const modeDescription = computed(() => {
   return 'Top 03 dự án đạt giải chính thức theo đánh giá Hội đồng & Bình chọn';
 });
 
-const modeCtaRoute = computed(() => {
-  if (leaderboardMode.value === 'live' && liveVotingCampaign.value) {
-    return `/voting/${liveVotingCampaign.value.slug || liveVotingCampaign.value.id}`;
-  }
-  return '/results';
-});
-
-const modeCtaLabel = computed(() => {
-  if (leaderboardMode.value === 'live') return 'Tham gia bình chọn →';
-  return 'Xem bảng kết quả chi tiết →';
-});
-
 const rank1Label = computed(() => {
-  if (leaderboardMode.value === 'live') return 'Hạng 01 · Đang dẫn đầu';
+  if (leaderboardMode.value === 'live') return 'Hạng 01 · Dẫn đầu';
   return 'Hạng 01 · Giải Nhất';
-});
-
-const emptyStateMessage = computed(() => {
-  return 'Top 03 dự án dẫn đầu sẽ hiển thị trực tiếp tại đây ngay khi Ban Tổ chức mở đợt bình chọn hoặc công bố kết quả.';
 });
 
 const initials = (name) => (name || '').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase() || 'DA';
 
 const categoryMap = { AGRI: 'Nông nghiệp công nghệ cao', ENV_TOUR: 'Môi trường & Du lịch', TECH: 'Công nghệ thông tin', EDU: 'Giáo dục' };
 const categoryLabel = (code) => categoryMap[String(code || '').toUpperCase()] || code || '—';
+
 const projectName = (item) => item?.project?.title || item?.project?.name || item?.projectName || item?.title || item?.name || 'Dự án';
 const normalizeProject = (item) => ({ ...item, projectName: projectName(item), category: categoryLabel(item?.category || item?.project?.category) });
 
@@ -651,14 +634,23 @@ async function loadPastResultsData() {
   }
 }
 
-// Load Upcoming/Open Competition for Slide 2
+// Load Upcoming/Open Competition for Slide 2 - FIXED: case-insensitive, prioritize OPEN/ACTIVE/UPCOMING
 async function loadOpenCompetition() {
   openCompLoading.value = true;
   openCompError.value = null;
   try {
     const res = await httpClient.get('/competitions');
     const list = Array.isArray(res.data) ? res.data : (res.data?.data || res.data?.items || []);
-    const found = list.find(c => c.status === 'OPEN') || list.find(c => c.status === 'UPCOMING');
+
+    // Normalize status to uppercase for case-insensitive matching
+    const normalizedList = list.map(c => ({ ...c, statusNorm: String(c.status || '').toUpperCase() }));
+
+    // Priority: OPEN > ACTIVE > UPCOMING > others
+    const found = normalizedList.find(c => c.statusNorm === 'OPEN')
+      || normalizedList.find(c => c.statusNorm === 'ACTIVE')
+      || normalizedList.find(c => c.statusNorm === 'UPCOMING')
+      || null;
+
     openComp.value = found || null;
   } catch (error) {
     openCompError.value = error.response?.data?.message || 'Không tải được thông tin cuộc thi.';
@@ -713,11 +705,6 @@ onUnmounted(() => {
   50% { transform: scale(1.08); opacity: 0.35; }
 }
 
-@keyframes status-pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.5; transform: scale(0.85); }
-}
-
 @keyframes progress-bar {
   from { transform: scaleX(0); }
   to { transform: scaleX(1); }
@@ -737,5 +724,10 @@ onUnmounted(() => {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Smooth slide transition */
+.flex.transition-transform {
+  will-change: transform;
 }
 </style>
