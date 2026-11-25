@@ -1,34 +1,64 @@
-@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Dancing+Script:wght@600&subset=vietnamese&display=swap');
 @import "tailwindcss";
 
 :root {
-  --color-primary: #1E56D9;
-  --color-primary-dark: #1d4ed8;
-  --color-dark: #0B1F4B;
-  --color-dark-2: #1E3A78;
-  --color-muted: #4B5B7A;
-  --color-border: #E4ECF7;
-  --color-bg-soft: #F1F7FF;
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.06), 0 2px 4px -2px rgb(0 0 0 / 0.03);
+  --sess-navy-950: #08172C;
+  --sess-navy-900: #0B1F3A;
+  --sess-navy-800: #132F54;
+  --sess-gold-600: #A67C22;
+  --sess-gold-500: #C29638;
+  --sess-surface: #FFFFFF;
+  --sess-surface-muted: #F6F8FB;
+  --sess-ink: #0F172A;
+  --sess-ink-muted: #475569;
+  --sess-border: #E2E8F0;
 }
 
-body {
-  font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
-  color: #111827;
-  background: #ffffff;
+html, body {
+  font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  color: var(--sess-ink);
+  background: var(--sess-surface);
 }
 
-.line-clamp-2 {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+.sess-container {
+  width: 100%;
+  max-width: 80rem;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+@media (min-width: 640px) {
+  .sess-container {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+}
+@media (min-width: 1024px) {
+  .sess-container {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
 }
 
-.base-button {
+.sess-kicker {
+  display: inline-block;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+}
+
+.sess-section-title {
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--sess-navy-900);
+}
+
+.sess-btn-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -42,32 +72,60 @@ body {
   border: 1px solid transparent;
   cursor: pointer;
   transition: all 0.2s ease;
-  background: #ffffff;
-  color: #111827;
-  border-color: #d1d5db;
-  box-shadow: var(--shadow-sm);
+  background: var(--sess-navy-900);
+  color: var(--sess-surface);
 }
-
-.base-button:hover:not(:disabled) {
-  border-color: #9ca3af;
-  box-shadow: var(--shadow-md);
+.sess-btn-primary:hover:not(:disabled) {
+  background: var(--sess-navy-800);
 }
-
-.base-button:active:not(:disabled) {
+.sess-btn-primary:active:not(:disabled) {
   transform: scale(0.97);
 }
-
-.base-button:disabled {
+.sess-btn-primary:disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }
 
-/* Tiện ích ẩn thanh cuộn nhưng vẫn cho phép cuộn nội dung */
-.no-scrollbar {
-  -ms-overflow-style: none; /* IE và Edge */
-  scrollbar-width: none; /* Firefox */
+.sess-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 2.5rem;
+  padding: 0 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  border-radius: 9999px;
+  border: 1px solid var(--sess-navy-900);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  background: transparent;
+  color: var(--sess-navy-900);
+}
+.sess-btn-outline:hover:not(:disabled) {
+  background: var(--sess-navy-900);
+  color: var(--sess-surface);
+}
+.sess-btn-outline:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.sess-btn-outline:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
 .no-scrollbar::-webkit-scrollbar {
-  display: none; /* Chrome, Safari, Opera */
+  display: none;
 }

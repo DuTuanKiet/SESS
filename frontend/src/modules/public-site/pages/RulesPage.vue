@@ -1,35 +1,26 @@
 ﻿<template>
   <section class="relative w-full overflow-hidden">
-    <!-- Editorial Header: signature navy, đồng bộ với About / Contact (Design-1) -->
-    <header class="relative bg-[#0B1F4B] pt-16 pb-12 lg:pt-24 lg:pb-16">
-      <div class="absolute inset-0 bg-gradient-to-b from-[#0B1F4B] via-[#0B1F4B] to-[#0F172A]"></div>
-      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <span class="inline-block text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-300/80 mb-4">THỂ LỆ CUỘC THI</span>
-        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-[1.1] tracking-tight text-white max-w-[38ch]">
-          Thể lệ cuộc thi Khởi nghiệp Sinh viên
-        </h1>
-        <div class="mt-5 w-14 h-[3px] bg-[#1E56D9]"></div>
-        <p class="mt-5 text-sm sm:text-base text-slate-200/70 leading-relaxed max-w-[480px]">
-          Quy trình và quy định tham gia cuộc thi, triển khai trên Hệ thống Hỗ trợ Sinh viên Khởi nghiệp (SESS) của Trường Đại học Kỹ thuật - Công nghệ Cần Thơ (CTUT).
-        </p>
-      </div>
-    </header>
+    <PublicPageHeader
+      kicker="THỂ LỆ CUỘC THI"
+      title="Thể lệ cuộc thi Khởi nghiệp Sinh viên"
+      description="Quy trình và quy định tham gia cuộc thi, triển khai trên Hệ thống Hỗ trợ Sinh viên Khởi nghiệp (SESS) của Trường Đại học Kỹ thuật - Công nghệ Cần Thơ (CTUT)."
+    />
 
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+    <main class="sess-container py-12 lg:py-16">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
         <!-- Cột trái: Mục lục số (sticky trên Desktop) -->
         <aside class="lg:col-span-3 space-y-6">
           <div class="lg:sticky lg:top-20">
-            <h3 class="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 mb-4">Mục lục</h3>
+            <h3 class="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--sess-ink-muted)] mb-4">Mục lục</h3>
             <nav class="space-y-1.5">
               <a
                 v-for="(item, idx) in toc"
                 :key="item.id"
                 :href="item.href"
-                class="block px-3 py-2.5 rounded-lg text-sm text-slate-600 hover:bg-[#F1F7FF] hover:text-[#1E56D9] border border-transparent hover:border-[#E4ECF7] transition-colors"
+                class="block px-3 py-2.5 rounded-lg text-sm text-[var(--sess-ink-muted)] hover:bg-[var(--sess-surface-muted)] hover:text-[var(--sess-navy-900)] border border-transparent hover:border-[var(--sess-border)] transition-colors"
                 @click="scrollTo(item.id)"
               >
-                <span class="inline-block w-8 mr-2.5 text-[11px] font-mono font-bold text-[#0B1F4B]">{{ pad(idx + 1) }}</span>
+                <span class="inline-block w-8 mr-2.5 text-[11px] font-mono font-bold text-[var(--sess-navy-900)]">{{ pad(idx + 1) }}</span>
                 {{ item.label }}
               </a>
             </nav>
@@ -42,21 +33,21 @@
             v-for="(article, idx) in articles"
             :key="article.id"
             :id="article.id"
-            class="scroll-section relative rounded-xl border border-slate-200 bg-white p-8 sm:p-10 shadow-sm"
+            class="scroll-section relative rounded-xl border border-[var(--sess-border)] bg-[var(--sess-surface)] p-8 sm:p-10 shadow-sm"
           >
             <div class="absolute -left-10 top-8 lg:-left-14 hidden lg:block">
-              <span class="text-[11px] font-mono font-bold text-slate-200">{{ pad(idx + 1) }}</span>
+              <span class="text-[11px] font-mono font-bold text-[var(--sess-border)]">{{ pad(idx + 1) }}</span>
             </div>
             <div class="flex items-start gap-3 mb-4">
-              <span class="flex-shrink-0 w-10 h-10 rounded border border-[#E4ECF7] bg-[#F8FAFC] flex items-center justify-center text-[11px] font-extrabold text-[#0B1F4B]">{{ pad(idx + 1) }}</span>
+              <span class="flex-shrink-0 w-10 h-10 rounded border border-[var(--sess-border)] bg-[var(--sess-surface-muted)] flex items-center justify-center text-[11px] font-extrabold text-[var(--sess-navy-900)]">{{ pad(idx + 1) }}</span>
               <div>
-                <h2 class="text-lg font-bold text-[#0B1F4B] tracking-tight">{{ article.title }}</h2>
+                <h2 class="text-lg font-bold text-[var(--sess-navy-900)] tracking-tight">{{ article.title }}</h2>
               </div>
             </div>
-            <div class="space-y-4 text-slate-700 leading-relaxed text-sm sm:text-base">
-              <p v-for="(para, pIdx) in article.body" :key="pIdx" v-html="para" class="text-slate-700 leading-relaxed"></p>
+            <div class="space-y-4 text-[var(--sess-ink-muted)] leading-relaxed text-sm sm:text-base">
+              <p v-for="(para, pIdx) in article.body" :key="pIdx" v-html="para" class="text-[var(--sess-ink-muted)] leading-relaxed"></p>
             </div>
-            <p v-if="article.note" class="mt-4 pt-4 border-t border-[#E4ECF7] text-sm text-slate-500 leading-relaxed">{{ article.note }}</p>
+            <p v-if="article.note" class="mt-4 pt-4 border-t border-[var(--sess-border)] text-sm text-[var(--sess-ink-muted)] leading-relaxed">{{ article.note }}</p>
           </article>
         </div>
       </div>
@@ -66,6 +57,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue';
+import PublicPageHeader from '@/components/common/PublicPageHeader.vue';
 
 const pad = (n) => String(n).padStart(2, '0');
 
