@@ -108,12 +108,10 @@ onMounted(() => fetchDetail(route.params.id));
         <div class="lg:col-span-8 space-y-8">
           <!-- Ảnh bìa -->
           <div class="sess-card overflow-hidden">
-            <div class="aspect-[16/9] rounded-2xl overflow-hidden border border-slate-200/90 sess-cover-placeholder flex flex-col items-center justify-center text-center p-8">
-              <img v-if="bannerSrc && !bannerFailed" :src="bannerSrc" :alt="competition.title" class="w-full h-full object-cover" @error="onBannerError" />
-              <div v-else class="w-full flex flex-col items-center justify-center text-center">
-                <span class="text-3xl font-extrabold text-[#13294B]/80 leading-tight">SESS · CTUT</span>
-                <span class="mt-1 text-sm font-semibold text-[#13294B]/60">{{ competition.code || 'Mùa giải' }} {{ competition.season || competition.roundNumber ? ('Mùa ' + (competition.season || competition.roundNumber)) : '' }}</span>
-                <span class="mt-2 text-[12px] text-[#13294B]/40">Trường ĐH Kỹ thuật - Công nghệ Cần Thơ</span>
+            <div class="max-h-[300px] rounded-xl overflow-hidden border border-slate-200/90 relative">
+              <img v-if="bannerSrc && !bannerFailed" :src="bannerSrc" :alt="competition.title" class="w-full h-full object-cover max-h-[300px]" @error="onBannerError" />
+              <div v-else class="h-44 rounded-lg bg-[#F1F5F9] flex items-center justify-center">
+                <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">SESS · CTUT</span>
               </div>
             </div>
           </div>

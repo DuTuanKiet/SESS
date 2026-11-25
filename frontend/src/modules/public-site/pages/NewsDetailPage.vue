@@ -19,24 +19,15 @@
         <p class="text-sm text-[var(--sess-ink-muted)]">Không tìm thấy bài viết.</p>
       </div>
 
-      <article v-else class="sess-card max-w-3xl mx-auto">
-        <img
-          v-if="resolveMediaUrl(article.thumbnailUrl)"
-          :src="resolveMediaUrl(article.thumbnailUrl)"
-          :alt="article.title"
-          class="w-full aspect-[16/9] object-cover rounded-xl mb-6"
-        />
-        <div v-else class="w-full aspect-[16/9] flex flex-col items-center justify-center px-6 text-center sess-cover-placeholder rounded-xl mb-6">
-          <span class="text-3xl font-extrabold text-[#13294B]/80 leading-tight">SESS · CTUT</span>
-          <span class="mt-1 text-sm font-semibold text-[#13294B]/60">Chưa có ảnh bìa</span>
+      <article v-else class="sess-card p-6 md:p-9 max-w-3xl mx-auto">
+        <img v-if="resolveMediaUrl(article.thumbnailUrl)" :src="resolveMediaUrl(article.thumbnailUrl)" :alt="article.title" class="w-full mb-6 rounded-xl overflow-hidden max-h-[380px] object-cover" />
+        <div class="pb-4 mb-6 border-b border-slate-200/80">
+          <div class="text-[11px] font-semibold tracking-[0.08em] text-slate-400 mb-2">
+            {{ article.category || 'Danh mục' }} · {{ formatDate(article.publishedAt || article.createdAt) }} · Ban Tổ chức SESS-CTUT
+          </div>
         </div>
-        <div class="text-[11px] font-semibold uppercase tracking-[0.15em] text-[var(--sess-gold-500)] mb-2">
-          {{ article.category || 'Thông báo' }} · {{ formatDate(article.publishedAt || article.createdAt) }}
-        </div>
-        <h1 class="text-3xl sm:text-4xl font-extrabold text-[var(--sess-navy-900)] leading-snug mb-6">{{ article.title }}</h1>
-        <div class="sess-card p-6 md:p-10">
-          <div class="prose prose-slate max-w-none text-[var(--sess-ink-muted)] leading-relaxed" v-html="article.content || article.body || ''" />
-        </div>
+        <div class="prose prose-slate max-w-none text-[15px] leading-7 text-slate-700 space-y-4" v-html="article.content || article.body || ''" />
+        <router-link to="/news" class="mt-8 inline-flex items-center text-[13px] font-medium text-slate-600 hover:text-[var(--sess-navy-900)] transition-colors">← Quay lại danh sách Tin tức</router-link>
       </article>
     </main>
   </section>

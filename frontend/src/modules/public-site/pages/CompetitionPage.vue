@@ -26,10 +26,10 @@
 
       <!-- Khối 2: Thanh lọc & Tìm kiếm sắc nét -->
       <div class="mb-10 lg:mb-12">
-        <div class="sess-card p-5 sm:p-6">
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+        <div class="sess-card p-4 md:p-5">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-3.5 border-b border-slate-100">
             <div class="flex items-center gap-1.5 flex-nowrap overflow-x-auto">
-              <label class="ml-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--sess-ink-muted)] hidden md:block">Trạng thái</label>
+              <label class="ml-2 text-[11px] font-semibold tracking-[0.08em] text-slate-400 hidden md:block">TRẠNG THÁI</label>
               <button :class="tabPill(activeStatus, '')" @click="toggleStatus('')" class="whitespace-nowrap shrink-0">Tất cả</button>
               <button
                 v-for="opt in statusOptions"
@@ -43,19 +43,19 @@
               </button>
             </div>
             <div class="relative w-full md:w-80 shrink-0">
-              <label class="mb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--sess-ink-muted)] hidden md:block">Tìm kiếm nhanh</label>
+              <label class="mb-1 text-[11px] font-semibold tracking-[0.08em] text-slate-400 hidden md:block">TÌM KIẾM NHANH</label>
               <input
                 v-model="searchQuery"
                 type="text"
                 placeholder="Tìm theo tên hoặc mã cuộc thi..."
-                class="w-full pl-4 pr-3 py-2.5 text-sm border border-[var(--sess-border)] rounded-lg bg-[var(--sess-surface-muted)] focus:ring-2 focus:ring-[var(--sess-gold-500)]/30 focus:border-[var(--sess-gold-500)] outline-none transition-colors"
+                class="w-full h-9 text-[13px] px-3.5 border border-[var(--sess-border)] rounded-lg bg-[var(--sess-surface-muted)] focus:ring-2 focus:ring-[var(--sess-gold-500)]/30 focus:border-[var(--sess-gold-500)] outline-none transition-colors"
               />
             </div>
           </div>
 
-          <div class="pt-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="pt-3.5 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-1.5 flex-nowrap overflow-x-auto">
-              <label class="ml-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--sess-ink-muted)] hidden md:block">Cấp thi đua</label>
+              <label class="ml-2 text-[11px] font-semibold tracking-[0.08em] text-slate-400 hidden md:block">CẤP THI ĐUA</label>
               <button
                 v-for="opt in levelOptions"
                 :key="opt.value"
@@ -79,7 +79,7 @@
                   "{{ searchQuery }}" ×
                 </span>
               </div>
-              <button @click="resetFilters" class="sess-btn-secondary text-[11px] sm:text-sm px-3">Đặt lại</button>
+              <button @click="resetFilters" class="sess-btn-secondary h-9 text-[13px] px-3.5 rounded-lg">Đặt lại</button>
             </div>
           </div>
         </div>
@@ -353,10 +353,10 @@ const isUpcomingStatus = (status) => String(status || '').toLowerCase() === 'upc
 const isCompletedStatus = (status) => ['completed', 'ended', 'archived'].includes(String(status || '').toLowerCase());
 
 const tabPill = (active, value) => [
-  'px-3 py-1.5 rounded-lg font-medium transition-colors',
+  'text-[13px] font-medium px-3 py-1.5 rounded-lg transition-colors',
   active === value
-    ? 'bg-[var(--sess-navy-900)] text-white'
-    : 'text-slate-600 hover:text-[var(--sess-navy-900)] hover:bg-slate-100',
+    ? 'bg-[#0F2342] text-white'
+    : 'text-slate-600 hover:bg-slate-100 hover:text-[#0F2342]',
 ];
 
 const toggleStatus = (value) => {

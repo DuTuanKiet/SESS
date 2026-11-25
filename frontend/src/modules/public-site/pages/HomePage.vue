@@ -3,11 +3,11 @@
   <section class="relative w-full overflow-hidden bg-white" style="min-height: clamp(400px, 28vw, 500px);">
     <!-- Text Content: left side, constrained in max-w-7xl -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 h-full flex items-center">
-      <div class="max-w-[44%] shrink-0 pr-12 pt-10">
-        <h1 class="text-3xl sm:text-4xl lg:text-4xl font-extrabold leading-[1.15] tracking-tight">
+      <div class="max-w-xl shrink-0 pr-12 pt-10">
+        <h1 class="text-3xl sm:text-4xl lg:text-[40px] xl:text-[44px] font-extrabold leading-[1.18] tracking-tight">
           <span class="bg-gradient-to-r from-[var(--sess-navy-900)] via-[var(--sess-accent)] to-[var(--sess-accent)] bg-clip-text text-transparent">
             Hệ thống Hỗ trợ<br />
-            Sinh viên Khởi nghiệp - SESS
+            <span class="whitespace-nowrap">Sinh viên Khởi nghiệp – SESS</span>
           </span>
         </h1>
         <div class="mt-3 w-16 h-[3px] bg-[var(--sess-navy-900)]"></div>
@@ -78,11 +78,11 @@
   </section>
 
   <!-- 2-Column Section: Về SESS-CTUT | Tin tức & Thông báo (tỷ lệ vàng 8:4) -->
-  <section class="pt-12 md:pt-14 bg-white">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+  <section class="py-14 md:py-20 bg-white">
+    <div class="sess-container pb-16 md:pb-20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
         <!-- Col 1: Về SESS-CTUT (chữ + ảnh song song) -->
-        <div class="lg:col-span-8">
+        <div class="lg:col-span-7">
           <div class="flex flex-col lg:flex-row items-center justify-between gap-8">
             <!-- Khối văn bản bên trái -->
             <div class="w-full lg:w-[55%]">
@@ -111,7 +111,7 @@
         </div>
 
         <!-- Col 2: Tin tức & Thông báo -->
-        <div class="lg:col-span-4">
+        <div class="lg:col-span-5">
           <div class="flex items-center justify-between mb-4">
             <h2 class="text-lg sm:text-xl font-bold text-[var(--sess-navy-900)]">Tin tức & Thông báo</h2>
             <router-link to="/news" class="hidden sm:inline-flex whitespace-nowrap text-xs sm:text-xs font-medium text-[var(--sess-accent)] hover:underline">
@@ -122,8 +122,12 @@
           <div class="space-y-3">
             <article v-for="(item, idx) in newsList" :key="item._id || item.id || idx" class="sess-card p-2 flex items-start gap-3 hover:shadow-md transition-all">
               <!-- Thumbnail ảnh bài viết bên trái -->
-              <div class="w-20 h-14 rounded-lg bg-[var(--sess-surface-muted)] overflow-hidden flex-shrink-0">
-                <img v-if="resolveMediaUrl(item.thumbnailUrl || item.thumbnail || item.image)" :src="resolveMediaUrl(item.thumbnailUrl || item.thumbnail || item.image)" :alt="item.title" class="w-full h-full object-cover" />
+              <div v-if="resolveMediaUrl(item.thumbnailUrl || item.thumbnail || item.image)" class="w-14 h-14 shrink-0 rounded-lg bg-[var(--sess-surface-muted)] overflow-hidden flex-shrink-0">
+                <img :src="resolveMediaUrl(item.thumbnailUrl || item.thumbnail || item.image)" :alt="item.title" class="w-full h-full object-cover" />
+              </div>
+              <div v-else class="w-14 h-14 shrink-0 rounded-lg bg-[#F1F5F9] border border-slate-200/80 flex flex-col items-center justify-center">
+                <span class="text-[18px] font-bold text-[var(--sess-navy-900)] leading-none">05</span>
+                <span class="text-[10px] font-semibold text-[var(--sess-ink-muted)]">11/26</span>
               </div>
               <!-- Nội dung bên phải thumbnail -->
               <div class="flex-1 flex flex-col justify-center">
