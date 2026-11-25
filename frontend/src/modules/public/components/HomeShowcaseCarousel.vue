@@ -11,16 +11,16 @@
           <div
             class="relative"
             style="
-              background: linear-gradient(180deg, #050C1B 0%, #0B1D3A 55%, #112A4F 100%);
+               background: linear-gradient(180deg, #122747 0%, #0D1F3C 55%, #0B1A33 100%);
               border-bottom: 1px solid rgba(255,255,255,0.08);
             "
           >
             <!-- Fireworks Canvas (behind content) -->
             <canvas
-              ref="fireworksCanvas"
-              class="pointer-events-none absolute inset-0 h-full w-full"
-              aria-hidden="true"
-              style="z-index: 0;"
+               ref="fireworksCanvas"
+               class="pointer-events-none absolute inset-0 h-full w-full opacity-80"
+               aria-hidden="true"
+               style="z-index: 0;"
             />
 
             <!-- Mode Toggle (when both live and past data exist) -->
@@ -54,7 +54,7 @@
                   >
                     {{ modeKicker }}
                   </span>
-                  <h3 class="text-lg sm:text-xl font-bold text-white mt-1">{{ currentCompetitionName }}</h3>
+                   <h3 class="text-xl md:text-2xl font-bold text-white mt-1">{{ currentCompetitionName }}</h3>
                   <p class="text-xs text-white/60 mt-1">{{ modeDescription }}</p>
                 </div>
                 <router-link :to="modeCtaRoute" class="text-xs font-medium text-amber-300 hover:text-amber-200 transition-colors">{{ modeCtaLabel }}</router-link>
@@ -75,14 +75,14 @@
                         class="w-full h-full rounded-full object-cover"
                         :alt="currentTop3[1]?.projectName"
                       />
-                      <div v-else class="w-full h-full rounded-full flex items-center justify-center text-white font-bold text-lg">
-                        {{ initials(currentTop3[1]?.projectName) }}
-                      </div>
+<div v-else class="w-full h-full rounded-full flex items-center justify-center text-white font-bold text-lg bg-[#0D1F3C] border border-white/20">
+  {{ initials(currentTop3[1]?.projectName) }}
+</div>
                     </div>
                   </div>
                   <div class="mt-3.5 mb-4 text-center w-full">
-                    <p class="font-bold text-white text-sm md:text-[15px] text-center line-clamp-2">{{ currentTop3[1]?.projectName }}</p>
-                    <p class="text-xs text-white/50 text-center">{{ currentTop3[1]?.category || '—' }} · {{ currentTop3[1]?.teamName || '—' }}</p>
+                    <p class="text-sm md:text-[15px] font-semibold text-white text-center line-clamp-2 max-w-[230px]">{{ currentTop3[1]?.projectName }}</p>
+                    <p class="text-xs text-white/50 text-center">{{ currentTop3[1]?.category }}</p>
                     <p class="text-xs font-semibold text-amber-300 mt-1">{{ formatMetric(currentTop3[1], true) }}</p>
                     <span class="inline-block mt-2 px-2 py-0.5 bg-slate-500/90 text-white text-[10px] font-bold rounded border border-slate-400/30">Hạng 02</span>
                   </div>
@@ -111,14 +111,14 @@
                         class="w-full h-full rounded-full object-cover"
                         :alt="currentTop3[0]?.projectName"
                       />
-                      <div v-else class="w-full h-full rounded-full flex items-center justify-center text-white font-bold text-xl">
-                        {{ initials(currentTop3[0]?.projectName) }}
-                      </div>
+<div v-else class="w-full h-full rounded-full flex items-center justify-center text-white font-bold text-xl bg-[#0D1F3C] border border-white/20">
+  {{ initials(currentTop3[0]?.projectName) }}
+</div>
                     </div>
                   </div>
                   <div class="mt-3.5 mb-4 text-center w-full">
-                    <p class="font-bold text-white text-base md:text-lg text-center line-clamp-2">{{ currentTop3[0]?.projectName }}</p>
-                    <p class="text-xs text-white/50 text-center">{{ currentTop3[0]?.category || '—' }} · {{ currentTop3[0]?.teamName || '—' }}</p>
+                    <p class="text-sm md:text-[15px] font-semibold text-white text-center line-clamp-2 max-w-[230px]">{{ currentTop3[0]?.projectName }}</p>
+                    <p class="text-xs text-white/50 text-center">{{ currentTop3[0]?.category }}</p>
                     <p class="text-xs font-semibold text-amber-300 mt-1">{{ formatMetric(currentTop3[0], true) }}</p>
                     <span class="inline-block mt-2 px-3 py-1 rounded bg-[#0F2342] text-white text-[11px] font-semibold border border-amber-300/40 shadow-[0_4px_16px_-4px_rgba(217,174,86,0.3)]">
                       {{ rank1Label }}
@@ -151,14 +151,14 @@
                         class="w-full h-full rounded-full object-cover"
                         :alt="currentTop3[2]?.projectName"
                       />
-                      <div v-else class="w-full h-full rounded-full flex items-center justify-center text-white font-bold text-lg">
-                        {{ initials(currentTop3[2]?.projectName) }}
-                      </div>
+<div v-else class="w-full h-full rounded-full flex items-center justify-center text-white font-bold text-lg bg-[#0D1F3C] border border-white/20">
+  {{ initials(currentTop3[2]?.projectName) }}
+</div>
                     </div>
                   </div>
                   <div class="mt-3.5 mb-4 text-center w-full">
-                    <p class="font-bold text-white text-sm md:text-[15px] text-center line-clamp-2">{{ currentTop3[2]?.projectName }}</p>
-                    <p class="text-xs text-white/50 text-center">{{ currentTop3[2]?.category || '—' }} · {{ currentTop3[2]?.teamName || '—' }}</p>
+                    <p class="text-sm md:text-[15px] font-semibold text-white text-center line-clamp-2 max-w-[230px]">{{ currentTop3[2]?.projectName }}</p>
+                    <p class="text-xs text-white/50 text-center">{{ currentTop3[2]?.category }}</p>
                     <p class="text-xs font-semibold text-amber-700 mt-1">{{ formatMetric(currentTop3[2], true) }}</p>
                     <span class="inline-block mt-2 px-2 py-0.5 bg-amber-700/90 text-white text-[10px] font-bold rounded border border-amber-600/30">Hạng 03</span>
                   </div>
@@ -552,6 +552,11 @@ const emptyStateMessage = computed(() => {
 
 const initials = (name) => (name || '').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase() || 'DA';
 
+const categoryMap = { AGRI: 'Nông nghiệp công nghệ cao', ENV_TOUR: 'Môi trường & Du lịch', TECH: 'Công nghệ thông tin', EDU: 'Giáo dục' };
+const categoryLabel = (code) => categoryMap[String(code || '').toUpperCase()] || code || '—';
+const projectName = (item) => item?.project?.title || item?.project?.name || item?.projectName || item?.title || item?.name || 'Dự án';
+const normalizeProject = (item) => ({ ...item, projectName: projectName(item), category: categoryLabel(item?.category || item?.project?.category) });
+
 const fmtDate = (d) => {
   try { return new Date(d).toLocaleDateString('vi-VN'); } catch { return ''; }
 };
@@ -612,7 +617,7 @@ async function loadLiveVotingData() {
 
     const lbRes = await votingService.getLeaderboard({ campaignId: activeCampaign.id });
     const leaderboard = lbRes?.data ?? [];
-    liveVotingLeaderboard.value = [...leaderboard].sort((a, b) => (b.voteCount || 0) - (a.voteCount || 0));
+    liveVotingLeaderboard.value = [...leaderboard].sort((a, b) => (b.voteCount || 0) - (a.voteCount || 0)).map(normalizeProject);
   } catch (error) {
     liveVotingError.value = error.response?.data?.message || 'Không tải được dữ liệu bình chọn trực tiếp.';
     liveVotingCampaign.value = null;
@@ -630,7 +635,11 @@ async function loadPastResultsData() {
     const res = await httpClient.get('/public/results');
     const data = res.data?.data || res.data || {};
     if (data.isResultsPublished && (data.winners?.length > 0 || data.votingLeaderboard?.length > 0)) {
-      pastResultsData.value = data;
+      pastResultsData.value = {
+        ...data,
+        winners: (data.winners || []).map(normalizeProject),
+        votingLeaderboard: (data.votingLeaderboard || []).map(normalizeProject),
+      };
     } else {
       pastResultsData.value = null;
     }

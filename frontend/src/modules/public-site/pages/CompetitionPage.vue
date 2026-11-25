@@ -30,17 +30,18 @@
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-end">
             <div class="lg:col-span-4">
               <label class="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--sess-ink-muted)] mb-2">Trạng thái</label>
-              <div class="flex flex-wrap gap-2">
-                <button
-                  v-for="opt in statusOptions"
-                  :key="opt.value"
-                  :class="tabPill(activeStatus, opt.value)"
-                  @click="activeStatus = opt.value"
-                >
-                  {{ opt.label }}
-                </button>
-                <button :class="tabPill(activeStatus, '')" @click="activeStatus = ''">Tất cả</button>
-              </div>
+<div class="flex flex-wrap gap-2">
+  <button :class="tabPill(activeStatus, '')" @click="activeStatus = ''" class="whitespace-nowrap">Tất cả</button>
+  <button
+    v-for="opt in statusOptions"
+    :key="opt.value"
+    :class="tabPill(activeStatus, opt.value)"
+    @click="activeStatus = opt.value"
+    class="whitespace-nowrap"
+  >
+    {{ opt.label }}
+  </button>
+</div>
             </div>
 
             <div class="lg:col-span-4">

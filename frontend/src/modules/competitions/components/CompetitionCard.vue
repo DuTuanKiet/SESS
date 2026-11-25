@@ -21,9 +21,12 @@ const formatDate = (d) => {
 };
 
 const statusConfig = {
-  ongoing: { label: 'Đang nhận hồ sơ', dot: 'bg-[var(--sess-gold-500)]', pill: 'bg-[var(--sess-navy-900)]/5 text-[var(--sess-navy-900)] border-[var(--sess-navy-900)]/20' },
-  upcoming: { label: 'Sắp khởi động', dot: 'bg-[var(--sess-gold-500)]', pill: 'bg-[var(--sess-navy-900)]/5 text-[var(--sess-navy-900)] border-[var(--sess-navy-900)]/20' },
-  ended: { label: 'Đã tổng kết', dot: 'bg-[var(--sess-ink-muted)]', pill: 'bg-[var(--sess-surface-muted)] text-[var(--sess-ink-muted)] border-[var(--sess-border)]' },
+  open: { label: 'Đang diễn ra', dot: 'bg-[var(--sess-gold-500)]', pill: 'bg-[var(--sess-navy-900)]/5 text-[var(--sess-navy-900)] border-[var(--sess-navy-900)]/20' },
+  ongoing: { label: 'Đang diễn ra', dot: 'bg-[var(--sess-gold-500)]', pill: 'bg-[var(--sess-navy-900)]/5 text-[var(--sess-navy-900)] border-[var(--sess-navy-900)]/20' },
+  upcoming: { label: 'Sắp diễn ra', dot: 'bg-[var(--sess-gold-500)]', pill: 'bg-[var(--sess-navy-900)]/5 text-[var(--sess-navy-900)] border-[var(--sess-navy-900)]/20' },
+  completed: { label: 'Đã kết thúc', dot: 'bg-[var(--sess-ink-muted)]', pill: 'bg-[var(--sess-surface-muted)] text-[var(--sess-ink-muted)] border-[var(--sess-border)]' },
+  closed: { label: 'Đã đóng', dot: 'bg-[var(--sess-ink-muted)]', pill: 'bg-[var(--sess-surface-muted)] text-[var(--sess-ink-muted)] border-[var(--sess-border)]' },
+  ended: { label: 'Đã kết thúc', dot: 'bg-[var(--sess-ink-muted)]', pill: 'bg-[var(--sess-surface-muted)] text-[var(--sess-ink-muted)] border-[var(--sess-border)]' },
 };
 
 const levelConfig = {
@@ -63,10 +66,10 @@ const bannerSrc = () => resolveMediaUrl(props.competition.bannerUrl) || '';
 <template>
   <article class="sess-card flex flex-col shadow-sm hover:shadow-md transition-shadow group">
     <!-- Ảnh bìa: aspect-video, phẳng sạch -->
-    <div class="aspect-video relative overflow-hidden bg-[var(--sess-navy-900)] rounded-t-xl">
-      <img v-if="bannerSrc()" :src="bannerSrc()" :alt="competition.title" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-      <div v-else class="w-full h-full flex items-center justify-center text-sm text-[var(--sess-ink-muted)]">Ảnh bìa chưa có</div>
-    </div>
+<div class="aspect-video relative overflow-hidden bg-gradient-to-br from-[#13294B] via-[#1B3A6B] to-[#0E203D] rounded-t-xl">
+  <img v-if="bannerSrc()" :src="bannerSrc()" :alt="competition.title" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+  <div v-else class="w-full h-full flex items-center justify-center text-sm text-white/90 font-semibold">{{ competition.code || 'SESS 2025' }} · {{ levelConfig[competition.level] || 'Cấp Trường' }} · Trường ĐH Kỹ thuật - Công nghệ Cần Thơ</div>
+</div>
 
     <div class="p-5 sm:p-6 flex-1 flex flex-col">
       <div class="mb-3">
@@ -84,35 +87,35 @@ const bannerSrc = () => resolveMediaUrl(props.competition.bannerUrl) || '';
       <p v-if="competition.description" class="text-sm text-[var(--sess-ink-muted)] leading-relaxed line-clamp-2 mb-4">{{ competition.description }}</p>
 
       <!-- Ngày mốc và số đội thật, căn hàng ngăn nắp -->
-      <dl class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
-        <div class="rounded-lg border border-[var(--sess-border)] bg-[var(--sess-surface-muted)] p-3">
-          <dt class="text-[10px] uppercase tracking-wider text-[var(--sess-ink-muted)] mb-1">Hồ sơ sơ khảo</dt>
-          <dd class="text-sm font-semibold text-[var(--sess-navy-900)]">{{ formatDate(competition.milestones?.proposal) }}</dd>
-        </div>
-        <div class="rounded-lg border border-[var(--sess-border)] bg-[var(--sess-surface-muted)] p-3">
-          <dt class="text-[10px] uppercase tracking-wider text-[var(--sess-ink-muted)] mb-1">Chung kết</dt>
-          <dd class="text-sm font-semibold text-[var(--sess-navy-900)]">{{ formatDate(competition.milestones?.final) }}</dd>
-        </div>
-        <div class="rounded-lg border border-[var(--sess-border)] bg-[var(--sess-surface-muted)] p-3">
-          <dt class="text-[10px] uppercase tracking-wider text-[var(--sess-ink-muted)] mb-1">Đội đã tham gia</dt>
-          <dd class="text-sm font-bold text-[var(--sess-navy-900)]">{{ competition.teamCount ?? 0 }} đội</dd>
-        </div>
-        <div class="rounded-lg border border-[var(--sess-border)] bg-[var(--sess-surface-muted)] p-3">
-          <dt class="text-[10px] uppercase tracking-wider text-[var(--sess-ink-muted)] mb-1">Cấp tổ chức</dt>
-          <dd class="text-sm font-bold text-[var(--sess-navy-900)]">{{ levelConfig[competition.level] || competition.level }}</dd>
-        </div>
-      </dl>
+<dl class="grid grid-cols-2 gap-2.5 mb-4">
+  <div class="rounded-lg border border-[var(--sess-border)] bg-[var(--sess-surface-muted)] p-3">
+    <dt class="text-[11px] uppercase tracking-wider text-slate-400 mb-1">Hồ sơ sơ khảo</dt>
+    <dd class="text-[13px] font-semibold text-slate-800 whitespace-nowrap tabular-nums">{{ formatDate(competition.milestones?.proposal) }}</dd>
+  </div>
+  <div class="rounded-lg border border-[var(--sess-border)] bg-[var(--sess-surface-muted)] p-3">
+    <dt class="text-[11px] uppercase tracking-wider text-slate-400 mb-1">Chung kết</dt>
+    <dd class="text-[13px] font-semibold text-slate-800 whitespace-nowrap tabular-nums">{{ formatDate(competition.milestones?.final) }}</dd>
+  </div>
+  <div class="rounded-lg border border-[var(--sess-border)] bg-[var(--sess-surface-muted)] p-3">
+    <dt class="text-[11px] uppercase tracking-wider text-slate-400 mb-1">Đội đã tham gia</dt>
+    <dd class="text-[13px] font-semibold text-slate-800 whitespace-nowrap tabular-nums">{{ competition.teamCount ?? 0 }} đội</dd>
+  </div>
+  <div class="rounded-lg border border-[var(--sess-border)] bg-[var(--sess-surface-muted)] p-3">
+    <dt class="text-[11px] uppercase tracking-wider text-slate-400 mb-1">Cấp tổ chức</dt>
+    <dd class="text-[13px] font-semibold text-slate-800 whitespace-nowrap tabular-nums">{{ levelConfig[competition.level] || competition.level }}</dd>
+  </div>
+</dl>
     </div>
 
     <!-- Hành động: màu xanh navy chuẩn mực -->
     <div class="mt-auto border-t border-[var(--sess-border)] bg-[var(--sess-surface-muted)]/50 p-5 sm:p-6 rounded-b-xl">
       <div class="grid grid-cols-2 gap-3">
-        <router-link
-          :to="{ name: 'competition-detail', params: { id: competition.id } }"
-          class="sess-btn-secondary text-sm"
-        >
-          Xem chi tiết thể lệ
-        </router-link>
+<router-link
+  :to="{ name: 'competition-detail', params: { id: competition.id } }"
+  class="sess-btn-secondary text-sm w-full justify-center whitespace-nowrap"
+>
+  Xem chi tiết cuộc thi
+</router-link>
         <button
           v-if="isOpen(competition.status)"
           @click="handleSubmit"

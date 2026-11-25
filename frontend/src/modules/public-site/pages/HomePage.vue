@@ -73,7 +73,7 @@
     </div>
   </section>
 
-  <section class="w-full">
+  <section class="w-full pb-10 md:pb-14 bg-[#F8FAFC]">
     <HomeShowcaseCarousel />
   </section>
 
