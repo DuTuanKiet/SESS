@@ -7,7 +7,7 @@
       description="Khung chấm điểm chuẩn của Cuộc thi Khởi nghiệp Sinh viên CTUT: bảng tiêu chí, trọng số phần trăm và công thức tính điểm tổng kết."
     />
 
-    <main class="sess-container py-8 md:py-10">
+    <main class="sess-container pt-8 pb-14 md:pt-10 md:pb-16">
       <!-- Trạng thái dữ liệu rubric -->
       <div v-if="liveRubric" class="mb-10 rounded-lg border border-[var(--sess-border)] bg-[var(--sess-surface-muted)] px-4 py-3 text-sm text-[var(--sess-ink-muted)]">
         <span class="font-semibold">Dữ liệu trực tiếp:</span> đang sử dụng rubric <strong>{{ liveRubric.name }}</strong>

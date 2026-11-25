@@ -1,5 +1,5 @@
 <template>
-  <section class="bg-[#F5F7FA] py-8 md:py-10 min-h-[55vh]">
+  <section class="bg-[#F5F7FA] min-h-[55vh]">
     <PublicPageHeader
       kicker="KẾT QUẢ &amp; VINH DANH"
       :breadcrumbs="[{ label: 'Trang chủ', to: '/' }, { label: 'Cuộc thi', to: '/competitions' }, { label: 'Kết quả &amp; Vinh danh' }]"
@@ -7,7 +7,7 @@
       description="Tất cả kết quả dưới đây được công bố chính thức từ hệ thống SESS-CTUT: điểm hội đồng đánh giá và số lượt bình chọn thật từ cơ sở dữ liệu cuộc thi."
     />
 
-    <main class="sess-container">
+    <main class="sess-container pt-8 pb-14 md:pt-10 md:pb-16">
       <!-- Loading -->
       <div v-if="loading" class="sess-card py-14 text-center">
         <p class="text-sm text-[var(--sess-ink-muted)]">Đang tải công bố kết quả từ hệ thống...</p>

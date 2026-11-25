@@ -11,7 +11,7 @@
       </template>
     </PublicPageHeader>
 
-    <main class="sess-container py-8 md:py-10">
+    <main class="sess-container pt-8 pb-14 md:pt-10 md:pb-16">
       <div class="grid grid-cols-1 lg:grid-cols-[270px_minmax(0,1fr)] gap-6 lg:gap-8 items-start">
         <!-- Cột trái: Mục lục số (sticky trên Desktop) -->
         <aside class="lg:sticky lg:top-24">

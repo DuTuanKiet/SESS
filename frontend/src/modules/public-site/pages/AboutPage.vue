@@ -7,7 +7,7 @@
       description="Nền tảng số đồng hành sinh viên CTUT từ ý tưởng đến dự án khởi nghiệp thực tế — quy trình minh bạch, đánh giá công bằng, dữ liệu trung tâm."
     />
 
-    <main class="sess-container py-8 md:py-10 space-y-6">
+    <main class="sess-container pt-8 pb-14 md:pt-10 md:pb-16 space-y-6">
       <!-- Tổng quan SESS-CTUT -->
       <section class="sess-card p-6 md:p-8" aria-labelledby="overview-title">
         <header class="mb-6">

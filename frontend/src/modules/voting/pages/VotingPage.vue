@@ -253,7 +253,7 @@ async function handleVoteAction(projectId) {
 </script>
 
 <template>
-  <section class="bg-[#F5F7FA] py-8 md:py-10 min-h-[55vh]">
+  <section class="bg-[#F5F7FA] min-h-[55vh]">
     <template v-if="campaignLoading && !campaign">
       <PublicPageHeader
         kicker="BÌNH CHỌN"
@@ -261,7 +261,7 @@ async function handleVoteAction(projectId) {
         title="Đang tải..."
         description="Vui lòng chờ trong khi chúng tôi tải chi tiết cuộc bình chọn."
       />
-      <main class="sess-container">
+      <main class="sess-container pt-8 pb-14 md:pt-10 md:pb-16">
         <div class="sess-card py-14 text-center">
           <p class="text-xs sm:text-sm text-[var(--sess-ink-muted)]">Đang tải chi tiết cuộc bình chọn...</p>
         </div>
@@ -275,7 +275,7 @@ async function handleVoteAction(projectId) {
         title="Không tìm thấy cuộc bình chọn"
         description="Cuộc bình chọn bạn đang tìm không tồn tại hoặc đã bị gỡ khỏi hệ thống."
       />
-      <main class="sess-container">
+      <main class="sess-container pt-8 pb-14 md:pt-10 md:pb-16">
         <div class="sess-card py-14 text-center max-w-md mx-auto">
           <h1 class="text-lg font-extrabold text-[var(--sess-navy-900)]">Không tìm thấy cuộc bình chọn</h1>
           <p class="mt-2 text-xs sm:text-sm text-[var(--sess-ink-muted)] leading-relaxed">
@@ -299,7 +299,7 @@ async function handleVoteAction(projectId) {
         :description="campaign.description"
       />
 
-      <main class="sess-container">
+      <main class="sess-container pt-8 pb-14 md:pt-10 md:pb-16">
         <!-- Khu vực tìm kiếm đề tài -->
         <div class="mb-8 lg:mb-10 sess-card p-6">
           <div class="text-xs sm:text-sm font-semibold text-[var(--sess-ink-muted)] mb-2 pl-1">

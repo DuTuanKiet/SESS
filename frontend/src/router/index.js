@@ -12,7 +12,6 @@ import HomePage from '@/modules/public-site/pages/HomePage.vue';
 import AboutPage from '@/modules/public-site/pages/AboutPage.vue';
 import CompetitionPage from '@/modules/public-site/pages/CompetitionPage.vue';
 import CompetitionDetailPage from '@/modules/public-site/pages/CompetitionDetailPage.vue';
-import CompetitionsView from '@/modules/competitions/pages/CompetitionsView.vue';
 import RulesPage from '@/modules/public-site/pages/RulesPage.vue';
 import CriteriaPage from '@/modules/public-site/pages/CriteriaPage.vue';
 import NewsListPage from '@/modules/public-site/pages/NewsListPage.vue';
@@ -61,7 +60,7 @@ const routes = [
     children: [
       { path: '', name: 'home', component: HomePage },
       { path: 'about', name: 'about', component: AboutPage },
-      { path: 'competitions', name: 'competitions', component: CompetitionsView },
+      { path: 'competitions', name: 'competitions', component: CompetitionPage },
       {
         path: 'voting',
         children: [
@@ -91,7 +90,7 @@ const routes = [
         name: 'competition-submit',
         redirect: (to) => ({ path: '/student/projects', query: { registerCompetitionId: to.params.id } }),
       },
-      { path: 'competitions/:id/results', name: 'competition-results', component: CompetitionsView },
+      { path: 'competitions/:id/results', name: 'competition-results', component: CompetitionPage },
     ],
   },
   {

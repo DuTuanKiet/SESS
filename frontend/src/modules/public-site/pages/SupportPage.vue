@@ -7,7 +7,7 @@
       description="Tra cứu nhanh câu hỏi thường gặp và quy trình tham gia cuộc thi khởi nghiệp sinh viên CTUT."
     />
 
-    <main class="sess-container py-8 md:py-10">
+    <main class="sess-container pt-8 pb-14 md:pt-10 md:pb-16">
       <div class="grid grid-cols-1 lg:grid-cols-[270px_minmax(0,1fr)] gap-6 lg:gap-8 items-start">
         <!-- Cột trái: chọn nhóm câu hỏi -->
         <aside class="lg:sticky lg:top-24">

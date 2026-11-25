@@ -2,117 +2,144 @@
   <section class="bg-[#F5F7FA] min-h-screen">
     <PublicPageHeader
       kicker="LIÊN HỆ BAN TỔ CHỨC"
-      :breadcrumbs="[{ label: 'Trang chủ', to: '/' }, { label: 'Liên hệ' }]"
-      title="Góp ý, hỏi đáp và hỗ trợ kỹ thuật"
-      description="Ban Tổ Chức SESS-CTUT tiếp nhận phản hồi qua biểu mẫu dưới đây và qua email sess@ctuet.edu.vn. Thời gian phản hồi: 1–2 ngày làm việc."
+      :breadcrumbs="[
+        { label: 'Trang chủ', to: '/' },
+        { label: 'Giới thiệu', to: '/about' },
+        { label: 'Liên hệ' }
+      ]"
+      title="Liên hệ &amp; Tiếp nhận phản hồi"
+      description="Ban Tổ Chức SESS-CTUT tiếp nhận ý kiến, góp ý và yêu cầu hỗ trợ từ sinh viên, giảng viên và đối tác qua biểu mẫu trực tuyến bên dưới."
     />
 
-    <!-- Main Content: 5/7 two-column layout -->
-    <main class="sess-container py-8 md:py-10">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-6">
-        <!-- Left Column: Contact Info Card on signature navy -->
-        <aside class="lg:col-span-5">
-          <div class="bg-[var(--sess-navy-900)] rounded-2xl border border-white/10 overflow-hidden shadow-[0_20px_40px_-12px_rgba(11,31,75,0.45)]">
-            <div class="p-6 sm:p-8 divide-y divide-white/10">
-              <h2 class="text-lg font-bold text-white mb-6">Thông tin liên hệ chính thức</h2>
+    <main class="sess-container pt-8 pb-14 md:pt-10 md:pb-16">
+      <!-- Khối thống nhất: thông tin liên hệ + biểu mẫu phản hồi -->
+      <div class="bg-white rounded-xl border border-slate-200/90 shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
 
-              <dl class="space-y-5">
-                <div>
-                  <dt class="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-300/70 mb-1">Đơn vị phụ trách</dt>
-                  <dd class="text-white/90 leading-relaxed">Trung tâm Hỗ trợ Sinh viên & Khởi nghiệp — CTUT</dd>
-                </div>
-                <div>
-                  <dt class="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-300/70 mb-1">Địa chỉ</dt>
-                  <dd class="text-white/90 leading-relaxed">256 Nguyễn Văn Cừ, Phường An Hòa, Quận Ninh Kiều, Thành phố Cần Thơ</dd>
-                </div>
-                <div>
-                  <dt class="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-300/70 mb-1">Email hỗ trợ</dt>
-                  <dd>
-                    <a href="mailto:sess@ctuet.edu.vn" class="text-[var(--sess-gold-500)] hover:text-[var(--sess-gold-600)] underline underline-offset-2 transition-colors">sess@ctuet.edu.vn</a>
-                  </dd>
-                </div>
-                <div>
-                  <dt class="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-300/70 mb-1">Điện thoại</dt>
-                  <dd>
-                    <a href="tel:02923890598" class="text-[var(--sess-gold-500)] hover:text-[var(--sess-gold-600)] underline underline-offset-2 transition-colors">(0292) 3890 598</a>
-                  </dd>
-                </div>
-                <div>
-                  <dt class="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-300/70 mb-1">Giờ làm việc hành chính</dt>
-                  <dd class="text-white/90 leading-relaxed">Thứ 2 – Thứ 6, 07:30 – 11:30 và 13:30 – 17:00</dd>
-                </div>
-              </dl>
-            </div>
+        <!-- Cột trái: thông tin liên hệ chính thức -->
+        <div class="lg:col-span-5 bg-[#F8FAFC] border-b lg:border-b-0 lg:border-r border-slate-200/90 p-7 md:p-9 flex flex-col justify-between">
+          <div>
+            <span class="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">CƠ QUAN THƯỞNG TRỰC</span>
+            <h2 class="text-lg font-bold text-[var(--sess-navy-900)]">Thông tin liên hệ chính thức</h2>
+            <div class="border-b border-slate-200 pb-4 mb-5"></div>
 
-            <div class="px-6 sm:px-8 py-5 bg-white/5 border-t border-white/10">
-              <p class="text-[12px] text-slate-300/60 leading-relaxed">
-                Mọi thư từ, hồ sơ giấy vui lòng gửi về địa chỉ trên. Biểu mẫu bên cạnh được ưu tiên xử lý nhanh hơn.
-              </p>
-            </div>
-          </div>
-        </aside>
-
-        <!-- Right Column: Contact Form -->
-        <article class="lg:col-span-7">
-          <div class="sess-card p-6 md:p-8">
-            <div class="divide-y divide-[var(--sess-border)]">
-              <header>
-                <h2 class="text-lg font-bold text-[var(--sess-navy-900)] mb-2">Gửi phản hồi cho Ban Tổ Chức</h2>
-                <p class="text-sm text-[var(--sess-ink-muted)]">Các trường đánh dấu <span class="text-[var(--sess-ink-muted)]">*</span> là bắt buộc.</p>
-              </header>
-
-              <!-- Success State -->
-              <div v-if="status === 'sent'" class="rounded-lg border border-[var(--sess-gold-500)]/30 bg-[var(--sess-surface-muted)] px-4 py-4 text-sm text-[var(--sess-gold-600)]">
-                <p class="font-semibold">Đã gửi thành công.</p>
-                <p class="mt-1">Cảm ơn bạn đã liên hệ. Ban Tổ Chức SESS-CTUT sẽ phản hồi qua email của bạn trong 1–2 ngày làm việc.</p>
+            <dl class="divide-y divide-slate-200/80">
+              <div class="py-4">
+                <dt class="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 mb-1">Đơn vị phụ trách</dt>
+                <dd class="text-sm text-slate-700 leading-relaxed">Trung tâm Hỗ trợ Sinh viên &amp; Khởi nghiệp — Trường Đại học Kỹ thuật - Công nghệ Cần Thơ</dd>
               </div>
-
-              <form v-else @submit.prevent="handleSubmit" class="space-y-5">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  <div class="space-y-1.5">
-                    <label for="fullName" class="block text-sm font-semibold text-[var(--sess-navy-900)]">Họ và tên <span class="text-[var(--sess-ink-muted)]">*</span></label>
-                    <input id="fullName" v-model="form.fullName" type="text" class="input-field w-full" placeholder="Nguyễn Văn A" aria-required="true" />
-                    <p v-if="errors.fullName" class="text-[11px] text-rose-600" role="alert">{{ errors.fullName }}</p>
-                  </div>
-                  <div class="space-y-1.5">
-                    <label for="email" class="block text-sm font-semibold text-[var(--sess-navy-900)]">Email liên hệ <span class="text-[var(--sess-ink-muted)]">*</span></label>
-                    <input id="email" v-model="form.email" type="email" class="input-field w-full" placeholder="ten@ctuet.edu.vn" aria-required="true" />
-                    <p v-if="errors.email" class="text-[11px] text-rose-600" role="alert">{{ errors.email }}</p>
-                  </div>
-                </div>
-                <div class="space-y-1.5">
-                  <label for="subject" class="block text-sm font-semibold text-[var(--sess-navy-900)]">Chủ đề <span class="text-[var(--sess-ink-muted)]">*</span></label>
-                  <select id="subject" v-model="form.subject" class="input-field w-full" aria-required="true">
-                    <option value="">-- Chọn chủ đề --</option>
-                    <option value="technical">Hỗ trợ kỹ thuật / Đăng nhập / Lỗi hệ thống</option>
-                    <option value="competition">Thắc mắc về cuộc thi, thể lệ, tiêu chí</option>
-                    <option value="advisor">Kết nối cố vấn, hướng dẫn dự án</option>
-                    <option value="judging">Phân công chấm điểm, rubric, kết quả</option>
-                    <option value="general">Khác / Góp ý chung</option>
-                  </select>
-                  <p v-if="errors.subject" class="text-[11px] text-rose-600" role="alert">{{ errors.subject }}</p>
-                </div>
-                <div class="space-y-1.5">
-                  <label for="message" class="block text-sm font-semibold text-[var(--sess-navy-900)]">Nội dung trao đổi <span class="text-[var(--sess-ink-muted)]">*</span></label>
-                  <textarea id="message" v-model="form.message" rows="5" class="input-field w-full" placeholder="Mô tả chi tiết câu hỏi, lỗi hoặc ý kiến của bạn..." aria-required="true"></textarea>
-                  <p v-if="errors.message" class="text-[11px] text-rose-600" role="alert">{{ errors.message }}</p>
-                </div>
-                <button
-                  type="submit"
-                  :disabled="status === 'submitting'"
-                  class="sess-btn-primary"
-                >
-                  <span v-if="status === 'submitting'">Đang gửi...</span>
-                  <span v-else>Gửi phản hồi</span>
-                </button>
-                <p v-if="status === 'error'" class="text-[11px] text-rose-600" role="alert">{{ errorMessage }}</p>
-              </form>
-            </div>
+              <div class="py-4">
+                <dt class="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 mb-1">Địa chỉ trụ sở</dt>
+                <dd class="text-sm text-slate-700 leading-relaxed">256 Nguyễn Văn Cừ, P. An Hòa, Q. Ninh Kiều, TP. Cần Thơ</dd>
+              </div>
+              <div class="py-4">
+                <dt class="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 mb-1">Thư điện tử</dt>
+                <dd>
+                  <a href="mailto:sess@ctuet.edu.vn" class="text-sm text-[var(--sess-navy-900)] font-semibold hover:underline leading-relaxed">sess@ctuet.edu.vn</a>
+                </dd>
+              </div>
+              <div class="py-4">
+                <dt class="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 mb-1">Điện thoại văn phòng</dt>
+                <dd>
+                  <a href="tel:02923890598" class="text-sm text-[var(--sess-navy-900)] font-semibold hover:underline leading-relaxed">(0292) 3890 598</a>
+                </dd>
+              </div>
+              <div class="py-4">
+                <dt class="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 mb-1">Thời gian tiếp nhận</dt>
+                <dd class="text-sm text-slate-700 leading-relaxed">Thứ 2 – Thứ 6 (07:30 – 11:30 | 13:30 – 17:00)</dd>
+              </div>
+            </dl>
           </div>
-        </article>
+
+          <div class="pt-5 mt-6 border-t border-slate-200">
+            <p class="text-xs leading-relaxed text-slate-500">
+              Mọi thư từ và hồ sơ giấy vui lòng gửi về địa chỉ trụ sở trên. Biểu mẫu trực tuyến được ưu tiên xử lý nhanh hơn.
+            </p>
+          </div>
+        </div>
+
+        <!-- Cột phải: biểu mẫu phản hồi trực tuyến -->
+        <div class="lg:col-span-7 bg-white p-7 md:p-9">
+          <div class="pb-5 mb-6 border-b border-slate-100">
+            <h2 class="text-lg font-bold text-[var(--sess-navy-900)]">Gửi phản hồi trực tuyến</h2>
+            <p class="text-sm text-slate-500">Các trường có dấu (<span class="font-semibold">*</span>) là thông tin bắt buộc.</p>
+          </div>
+
+          <div v-if="status === 'sent'" class="rounded-lg border border-slate-200/50 bg-[#F8FAFC] px-4 py-4 text-sm text-slate-700">
+            <p class="font-semibold text-[var(--sess-navy-900)]">Đã gửi thành công.</p>
+            <p class="mt-1">Cảm ơn bạn đã liên hệ. Ban Tổ Chức SESS-CTUT sẽ phản hồi qua thư điện tử của bạn trong 1–2 ngày làm việc.</p>
+          </div>
+
+          <form v-else @submit.prevent="handleSubmit" class="space-y-5">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div class="space-y-1.5">
+                <label for="fullName" class="text-[13px] font-semibold text-slate-700 mb-1.5">Họ và tên <span class="text-slate-400">*</span></label>
+                <input
+                  id="fullName"
+                  v-model="form.fullName"
+                  type="text"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[var(--sess-navy-900)] focus:ring-2 focus:ring-slate-900/10 outline-none"
+                  placeholder="Nguyễn Văn A"
+                  aria-required="true"
+                />
+                <p v-if="errors.fullName" class="text-[11px] text-rose-600" role="alert">{{ errors.fullName }}</p>
+              </div>
+              <div class="space-y-1.5">
+                <label for="email" class="text-[13px] font-semibold text-slate-700 mb-1.5">Email liên hệ <span class="text-slate-400">*</span></label>
+                <input
+                  id="email"
+                  v-model="form.email"
+                  type="email"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[var(--sess-navy-900)] focus:ring-2 focus:ring-slate-900/10 outline-none"
+                  placeholder="ten@ctuet.edu.vn"
+                  aria-required="true"
+                />
+                <p v-if="errors.email" class="text-[11px] text-rose-600" role="alert">{{ errors.email }}</p>
+              </div>
+            </div>
+            <div class="space-y-1.5">
+              <label for="subject" class="text-[13px] font-semibold text-slate-700 mb-1.5">Chủ đề <span class="text-slate-400">*</span></label>
+              <select
+                id="subject"
+                v-model="form.subject"
+                class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[var(--sess-navy-900)] focus:ring-2 focus:ring-slate-900/10 outline-none"
+                aria-required="true"
+              >
+                <option value="">-- Chọn chủ đề --</option>
+                <option value="technical">Hỗ trợ kỹ thuật / Đăng nhập / Lỗi hệ thống</option>
+                <option value="competition">Thắc mắc về cuộc thi, thể lệ, tiêu chí</option>
+                <option value="advisor">Kết nối cố vấn, hướng dẫn dự án</option>
+                <option value="judging">Phân công chấm điểm, rubric, kết quả</option>
+                <option value="general">Khác / Góp ý chung</option>
+              </select>
+              <p v-if="errors.subject" class="text-[11px] text-rose-600" role="alert">{{ errors.subject }}</p>
+            </div>
+            <div class="space-y-1.5">
+              <label for="message" class="text-[13px] font-semibold text-slate-700 mb-1.5">Nội dung trao đổi <span class="text-slate-400">*</span></label>
+              <textarea
+                id="message"
+                v-model="form.message"
+                rows="4"
+                class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[var(--sess-navy-900)] focus:ring-2 focus:ring-slate-900/10 outline-none"
+                placeholder="Mô tả chi tiết câu hỏi, lỗi hoặc ý kiến của bạn..."
+                aria-required="true"
+              ></textarea>
+              <p v-if="errors.message" class="text-[11px] text-rose-600" role="alert">{{ errors.message }}</p>
+            </div>
+            <button
+              type="submit"
+              :disabled="status === 'submitting'"
+              class="sess-btn-primary"
+            >
+              <span v-if="status === 'submitting'">Đang gửi...</span>
+              <span v-else>Gửi phản hồi</span>
+            </button>
+            <p v-if="status === 'error'" class="text-[11px] text-rose-600" role="alert">{{ errorMessage }}</p>
+            <p class="text-xs text-slate-500">Thời gian phản hồi dự kiến: 1–2 ngày làm việc.</p>
+          </form>
+        </div>
       </div>
 
-      <!-- Google Maps Embed -->
+      <!-- Bản đồ vị trí -->
       <section class="mt-10 lg:mt-14" aria-labelledby="map-title">
         <div class="sess-card overflow-hidden">
           <div class="px-6 py-4 border-b border-[var(--sess-border)] bg-slate-50 flex items-center justify-between gap-4">
@@ -126,7 +153,7 @@
               rel="noopener noreferrer"
               class="text-sm text-[var(--sess-navy-900)] font-medium hover:underline underline-offset-4"
             >
-              Mở trên Google Maps →
+              Mở trên Google Maps
             </a>
           </div>
           <iframe

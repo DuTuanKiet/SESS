@@ -120,7 +120,7 @@ const tabClass = (active, value) => [
 </script>
 
 <template>
-  <section class="bg-[#F5F7FA] py-8 md:py-10 min-h-[55vh]">
+  <section class="bg-[#F5F7FA] min-h-[55vh]">
     <PublicPageHeader
       kicker="CỔNG BÌNH CHỌN TRỰC TUYẾN"
       :breadcrumbs="[{ label: 'Trang chủ', to: '/' }, { label: 'Bình chọn' }]"
@@ -128,7 +128,7 @@ const tabClass = (active, value) => [
       description="Chọn cuộc thi đang mở bên dưới để khám phá các đề tài, sản phẩm khởi nghiệp sáng tạo và bình chọn cho đội thi bạn yêu thích."
     />
 
-    <main class="sess-container">
+    <main class="sess-container pt-8 pb-14 md:pt-10 md:pb-16">
       <!-- Thanh tìm kiếm & lọc trạng thái cuộc bình chọn -->
       <div class="mb-8 lg:mb-10 sess-card p-6">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
