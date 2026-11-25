@@ -180,7 +180,6 @@
                   </div>
                   <div class="mt-3.5 mb-4 text-center w-full">
                     <p class="font-bold text-white text-sm md:text-[15px] text-center">Vị trí Hạng 02</p>
-                    <p class="text-xs text-white/50 text-center">—</p>
                   </div>
                   <div class="w-[84%] h-14 rounded-t-2xl border border-white/15 backdrop-blur-sm relative" style="background: linear-gradient(to bottom, rgba(255,255,255,0.08), rgba(255,255,255,0.02));">
                     <div class="absolute inset-0 flex items-center justify-center text-white/15 font-bold text-2xl md:text-3xl select-none">02</div>
@@ -200,7 +199,6 @@
                   </div>
                   <div class="mt-3.5 mb-4 text-center w-full">
                     <p class="font-bold text-white text-base md:text-lg text-center">Vị trí Hạng 01</p>
-                    <p class="text-xs text-white/50 text-center">—</p>
                   </div>
                   <div class="w-[90%] h-20 rounded-t-2xl border border-white/15 backdrop-blur-sm relative" style="background: linear-gradient(to bottom, rgba(255,255,255,0.1), rgba(255,255,255,0.03));">
                     <div class="absolute top-0 left-0 right-0 h-1.5" style="background: linear-gradient(90deg, transparent, rgba(217,174,86,0.5), transparent);" aria-hidden="true" />
@@ -216,7 +214,6 @@
                   </div>
                   <div class="mt-3.5 mb-4 text-center w-full">
                     <p class="font-bold text-white text-sm md:text-[15px] text-center">Vị trí Hạng 03</p>
-                    <p class="text-xs text-white/50 text-center">—</p>
                   </div>
                   <div class="w-[84%] h-10 rounded-t-2xl border border-white/15 backdrop-blur-sm relative" style="background: linear-gradient(to bottom, rgba(255,255,255,0.08), rgba(255,255,255,0.02));">
                     <div class="absolute inset-0 flex items-center justify-center text-white/15 font-bold text-xl md:text-2xl select-none">03</div>
@@ -225,7 +222,7 @@
               </div>
 
               <p v-if="!currentTop3.length" class="text-center text-xs text-white/50 mt-4">Top 03 dự án dẫn đầu sẽ hiển thị trực tiếp tại đây ngay khi Ban Tổ chức mở đợt bình chọn hoặc công bố kết quả.</p>
-              <div v-if="!currentTop3.length" class="flex justify-center gap-3 mt-4">
+              <div v-if="!currentTop3.length" class="flex justify-center gap-3 mt-4 pb-10 md:pb-12">
                 <router-link to="/voting" class="px-5 py-2.5 bg-white text-[#0F2342] font-semibold rounded-xl hover:bg-white/90 transition-all duration-200 shadow-[0_4px_16px_-4px_rgba(255,255,255,0.3)]">
                   Tham gia bình chọn
                 </router-link>
@@ -514,8 +511,8 @@ const currentCompetitionName = computed(() => {
 });
 
 const modeKicker = computed(() => {
-  if (leaderboardMode.value === 'live') return 'BẢNG XẾP HẠNG ĐANG BÌNH CHỌN';
-  return 'KẾT QUẢ & VINH DANH';
+  if (leaderboardMode.value === 'live' && liveVotingCampaign.value) return 'BẢNG XẾP HẠNG ĐANG BÌNH CHỌN';
+  return 'BẢNG XẾP HẠNG & VINH DANH';
 });
 
 const modeKickerClass = computed(() => {

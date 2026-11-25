@@ -14,8 +14,7 @@
         (phiên bản {{ liveRubric.version }}, tổng trọng số {{ liveRubric.totalWeight }}%).
       </div>
       <div v-else class="mb-10 rounded-lg border border-[var(--sess-border)] bg-[var(--sess-surface-muted)] px-4 py-3 text-sm text-[var(--sess-ink-muted)]">
-        <span class="font-semibold">Chưa kích hoạt rubric:</span> backend chưa có bộ tiêu chí ACTIVE →
-        hiển thị khung tham khảo chuẩn 100% của cuộc thi Khởi nghiệp CTUT.
+        <span class="font-semibold">Khung tiêu chí tham khảo chuẩn:</span> Bộ tiêu chí chính thức của mùa giải mới sẽ được tự động hiển thị tại đây ngay khi Ban Tổ chức ban hành.
       </div>
 
       <!-- Bảng thang điểm chuyên nghiệp -->
