@@ -1,35 +1,35 @@
 ﻿<template>
-  <section class="relative w-full overflow-hidden">
+  <section class="relative w-full overflow-hidden bg-[var(--sess-bg-page)] py-10 md:py-12">
     <PublicPageHeader
       kicker="DANH SÁCH CUỘC THI"
       title="Cuộc thi khởi nghiệp sinh viên"
       description="Thông tin tổng quan về cuộc thi, thể lệ tham gia và các mốc quan trọng."
     />
 
-    <main class="sess-container py-12 lg:py-16">
+    <main class="sess-container">
       <CompetitionFilterBar
         v-model:active-status="activeStatus"
         v-model:active-level="activeLevel"
         v-model:search-query="searchQuery"
       />
 
-      <div class="mt-12 lg:mt-16">
-        <CompetitionStatsOverview :stats="stats" />
+      <div class="mt-10 lg:mt-12">
+        <CompetitionStatsOverview :stats="statsArray" />
       </div>
 
-      <div v-if="loading" class="mt-12 lg:mt-16 rounded-xl border border-[var(--sess-border)] bg-[var(--sess-surface)] p-10 text-center">
+      <div v-if="loading" class="mt-10 lg:mt-12 sess-card py-14 text-center">
         <p class="text-sm text-[var(--sess-ink-muted)]">Đang tải thông tin cuộc thi...</p>
       </div>
 
-      <div v-else-if="loadError" class="mt-12 lg:mt-16 rounded-xl border border-[var(--sess-border)] bg-[var(--sess-surface)] p-10 text-center">
+      <div v-else-if="loadError" class="mt-10 lg:mt-12 sess-card py-14 text-center">
         <p class="text-sm text-[var(--sess-ink-muted)]">Hiện chưa thể tải thông tin cuộc thi. Vui lòng thử lại sau.</p>
       </div>
 
-      <div v-else-if="competitions.length === 0" class="mt-12 lg:mt-16 rounded-xl border border-[var(--sess-border)] bg-[var(--sess-surface)] p-10 text-center">
+      <div v-else-if="competitions.length === 0" class="mt-10 lg:mt-12 sess-card py-14 text-center">
         <p class="text-sm text-[var(--sess-ink-muted)]">Chưa có cuộc thi công khai nào. Thông tin sẽ được cập nhật khi ban tổ chức công bố.</p>
       </div>
 
-      <div v-else class="mt-12 lg:mt-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+      <div v-else class="mt-10 lg:mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <CompetitionCard
           v-for="item in competitions"
           :key="item.id"

@@ -38,19 +38,19 @@ const emit = defineEmits(['update:activeStatus', 'update:activeLevel', 'update:s
 const tabClass = (active, value) => [
   'px-3 py-2 text-sm font-medium transition-colors border-b-2 border-b-transparent pb-[2px]',
   active === value
-    ? 'text-[var(--sess-navy-900)] border-b-[var(--sess-navy-900)]'
+    ? 'text-[var(--sess-navy-900)] border-b-[var(--sess-navy-900)] font-semibold'
     : 'text-[var(--sess-ink-muted)] hover:text-[var(--sess-navy-900)] hover:border-b-[var(--sess-border)]/50',
 ];
 </script>
 
 <template>
-  <div class="rounded-xl border border-[var(--sess-border)] bg-[var(--sess-surface)] p-6 sm:p-8 shadow-sm">
+  <div class="sess-card p-6 sm:p-8">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
       <!-- Tabs trạng thái: gạch chân tinh tế -->
       <div class="lg:col-span-5 space-y-6">
         <div>
           <label class="block text-[11px] font-bold text-[var(--sess-ink-muted)] uppercase tracking-wider mb-3">Trạng thái</label>
-          <div class="flex flex-wrap gap-4 border-b-2 border-b-[var(--sess-border)] pb-2">
+          <div class="flex flex-wrap gap-4 border-b border-slate-200 pb-2">
             <button
               v-for="opt in statusOptions"
               :key="opt.value"
@@ -73,7 +73,7 @@ const tabClass = (active, value) => [
       <div class="lg:col-span-5 space-y-6">
         <div>
           <label class="block text-[11px] font-bold text-[var(--sess-ink-muted)] uppercase tracking-wider mb-3">Cấp thi đua</label>
-          <div class="flex flex-wrap gap-4 border-b-2 border-b-[var(--sess-border)] pb-2">
+          <div class="flex flex-wrap gap-4 border-b border-slate-200 pb-2">
             <button
               v-for="opt in levelOptions"
               :key="opt.value"

@@ -4,7 +4,6 @@
  * Dùng Teleport ra body để tránh bị ảnh hưởng stacking context từ Navbar cố định.
  */
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { X } from 'lucide-vue-next';
 import { resolveMediaUrl } from '@/utils/media';
 
 const props = defineProps({
@@ -100,7 +99,7 @@ onBeforeUnmount(() => {
       <div class="fixed inset-0 modal-backdrop" @click="handleCloseModal"></div>
 
       <div
-        class="relative w-full max-w-4xl h-[92vh] max-h-[92vh] rounded-3xl bg-[var(--sess-surface)] border border-[var(--sess-border)] shadow-2xl overflow-hidden my-auto animate-fade-in z-10 flex flex-col"
+        class="relative w-full max-w-4xl h-[92vh] max-h-[92vh] rounded-3xl bg-[var(--sess-surface)] border border-[var(--sess-border)] shadow-2xl overflow-hidden my-auto animate-fade-in z-10 flex flex-col sess-card"
       >
         <div
           class="px-5 py-3 sm:px-6 sm:py-3.5 border-b border-[var(--sess-border)] bg-[var(--sess-surface)] flex items-center justify-between gap-4 shrink-0"
@@ -117,7 +116,7 @@ onBeforeUnmount(() => {
             aria-label="Đóng chi tiết đề tài"
             @click="handleCloseModal"
           >
-            <X class="w-5 h-5" />
+            ×
           </button>
         </div>
 
@@ -201,7 +200,7 @@ onBeforeUnmount(() => {
             <button
               v-else-if="!isAuthenticated"
               type="button"
-              class="rounded-xl bg-[var(--sess-navy-900)] hover:bg-[var(--sess-navy-800)] px-6 py-2.5 text-xs sm:text-sm font-bold text-white shadow-xs transition cursor-pointer"
+              class="sess-btn-primary text-xs sm:text-sm"
               @click="emit('vote', project.id)"
             >
               Bình chọn
@@ -210,7 +209,7 @@ onBeforeUnmount(() => {
             <button
               v-else-if="!isStudent"
               type="button"
-              class="rounded-xl border border-[var(--sess-navy-900)]/20 bg-[var(--sess-navy-900)]/5 px-4 py-2.5 text-xs sm:text-sm font-semibold text-[var(--sess-navy-900)] hover:bg-[var(--sess-navy-900)]/10 transition cursor-pointer"
+              class="sess-btn-secondary text-xs sm:text-sm"
               title="Chỉ sinh viên CTUT mới có quyền bình chọn"
               @click="emit('vote', project.id)"
             >
@@ -220,7 +219,7 @@ onBeforeUnmount(() => {
             <button
               v-else-if="isVoted"
               type="button"
-              class="rounded-xl border border-[var(--sess-navy-900)]/20 bg-[var(--sess-navy-900)]/5 hover:bg-[var(--sess-navy-900)]/10 px-5 py-2.5 text-xs sm:text-sm font-bold text-[var(--sess-navy-900)] transition cursor-pointer flex items-center gap-1.5"
+              class="sess-btn-secondary text-xs sm:text-sm flex items-center gap-1.5"
               title="Nhấn để rút lại phiếu bình chọn"
               @click="emit('vote', project.id)"
             >
@@ -230,7 +229,7 @@ onBeforeUnmount(() => {
             <button
               v-else
               type="button"
-              class="rounded-xl bg-[var(--sess-navy-900)] hover:bg-[var(--sess-navy-800)] px-6 py-2.5 text-xs sm:text-sm font-bold text-white shadow-xs transition cursor-pointer"
+              class="sess-btn-primary text-xs sm:text-sm"
               @click="emit('vote', project.id)"
             >
               Bình chọn
@@ -256,7 +255,7 @@ onBeforeUnmount(() => {
         aria-label="Đóng poster toàn màn hình"
         @click.stop="handleCloseLightbox"
       >
-        <X class="w-6 h-6" />
+        ×
       </button>
       <img
         :src="resolveMediaUrl(project.poster)"

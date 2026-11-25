@@ -5,7 +5,6 @@
  */
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { ArrowLeft, Search, X } from 'lucide-vue-next';
 import { useAuthStore } from '@/stores/authStore';
 import { useToastStore } from '@/stores/toast';
 import { useRecaptcha } from '@/composables/useRecaptcha';
@@ -17,6 +16,7 @@ import {
 import VotingCategoryBar from '@/modules/voting/components/VotingCategoryBar.vue';
 import VotingProjectCard from '@/modules/voting/components/VotingProjectCard.vue';
 import VotingProjectModal from '@/modules/voting/components/VotingProjectModal.vue';
+import PublicPageHeader from '@/components/common/PublicPageHeader.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -253,81 +253,64 @@ async function handleVoteAction(projectId) {
 </script>
 
 <template>
-  <div class="min-h-[calc(100vh-4rem)] bg-[var(--sess-surface-muted)] text-[var(--sess-ink)] flex flex-col">
-    <!-- Trạng thái tải chi tiết cuộc bình chọn -->
-    <section
-      v-if="campaignLoading && !campaign"
-      class="flex-1 flex items-center justify-center px-4 py-16"
-    >
-      <div class="max-w-md w-full rounded-3xl border border-[var(--sess-border)] bg-[var(--sess-surface)] p-8 text-center shadow-xs">
-        <div class="text-xs sm:text-sm text-[var(--sess-ink-muted)]">Đang tải chi tiết cuộc bình chọn...</div>
-      </div>
-    </section>
+  <section class="relative w-full overflow-hidden bg-[var(--sess-bg-page)] py-10 md:py-12">
+    <template v-if="campaignLoading && !campaign">
+      <PublicPageHeader
+        kicker="BÌNH CHỌN"
+        title="Đang tải..."
+        description="Vui lòng chờ trong khi chúng tôi tải chi tiết cuộc bình chọn."
+      />
+      <main class="sess-container">
+        <div class="sess-card py-14 text-center">
+          <p class="text-xs sm:text-sm text-[var(--sess-ink-muted)]">Đang tải chi tiết cuộc bình chọn...</p>
+        </div>
+      </main>
+    </template>
 
-    <!-- Trạng thái không tìm thấy cuộc bình chọn -->
-    <section v-if="!campaign && !campaignLoading" class="flex-1 flex items-center justify-center px-4 py-16">
-      <div class="max-w-md w-full rounded-3xl border border-[var(--sess-border)] bg-[var(--sess-surface)] p-8 text-center shadow-xs">
-        <h1 class="text-lg font-extrabold text-[var(--sess-navy-900)]">Không tìm thấy cuộc bình chọn</h1>
-        <p class="mt-2 text-xs sm:text-sm text-[var(--sess-ink-muted)] leading-relaxed">
-          Cuộc bình chọn bạn đang tìm không tồn tại hoặc đã bị gỡ khỏi hệ thống.
-        </p>
-        <router-link
-          to="/voting"
-          class="mt-5 inline-flex items-center gap-2 rounded-xl bg-[var(--sess-navy-900)] px-5 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-[var(--sess-navy-800)] transition shadow-xs"
-        >
-          <ArrowLeft class="w-4 h-4" />
-          <span>Quay lại danh sách cuộc bình chọn</span>
-        </router-link>
-      </div>
-    </section>
+    <template v-else-if="!campaign && !campaignLoading">
+      <PublicPageHeader
+        kicker="BÌNH CHỌN"
+        title="Không tìm thấy cuộc bình chọn"
+        description="Cuộc bình chọn bạn đang tìm không tồn tại hoặc đã bị gỡ khỏi hệ thống."
+      />
+      <main class="sess-container">
+        <div class="sess-card py-14 text-center max-w-md mx-auto">
+          <h1 class="text-lg font-extrabold text-[var(--sess-navy-900)]">Không tìm thấy cuộc bình chọn</h1>
+          <p class="mt-2 text-xs sm:text-sm text-[var(--sess-ink-muted)] leading-relaxed">
+            Cuộc bình chọn bạn đang tìm không tồn tại hoặc đã bị gỡ khỏi hệ thống.
+          </p>
+          <router-link
+            to="/voting"
+            class="mt-5 sess-btn-primary"
+          >
+            ← Quay lại danh sách cuộc bình chọn
+          </router-link>
+        </div>
+      </main>
+    </template>
 
     <template v-else>
-      <!-- Banner cuộc bình chọn (đồng bộ chiều cao với trang danh sách để chuyển trang mượt, không giật) -->
-      <section
-        class="relative overflow-hidden border-b border-[var(--sess-navy-900)]/20 bg-gradient-to-br from-[var(--sess-navy-950)] via-[var(--sess-navy-900)] to-[var(--sess-navy-800)] min-h-[172px] sm:min-h-[184px] flex items-center py-7 sm:py-8 text-white"
-      >
-        <div class="relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 hero-enter">
-          <div class="mb-2.5 flex items-center min-h-[20px]">
-            <router-link
-              to="/voting"
-              class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300/80 hover:text-white transition"
-            >
-              <ArrowLeft class="w-3.5 h-3.5" />
-              <span>Danh sách cuộc bình chọn</span>
-            </router-link>
-          </div>
+      <PublicPageHeader
+        kicker="BÌNH CHỌN"
+        :title="campaign.name"
+        :description="campaign.description"
+      />
 
-          <div class="w-full">
-            <h1 class="text-xl sm:text-2xl lg:text-[28px] font-extrabold text-white tracking-tight leading-snug text-balance">
-              {{ campaign.name }}
-            </h1>
-
-            <p class="mt-2 text-xs sm:text-sm text-slate-200/70 leading-relaxed max-w-4xl">
-              {{ campaign.description }}
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <!-- Khu vực tìm kiếm đề tài -->
-      <section class="border-b border-[var(--sess-border)] bg-[var(--sess-surface)] pt-6 pb-4">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <main class="sess-container">
+        <!-- Khu vực tìm kiếm đề tài -->
+        <div class="mb-8 lg:mb-10 sess-card p-6">
           <div class="text-xs sm:text-sm font-semibold text-[var(--sess-ink-muted)] mb-2 pl-1">
             Tìm theo mã, tên hoặc tác giả...
           </div>
 
           <div class="relative w-full">
-            <div
-              class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-[var(--sess-ink-muted)]"
-            >
-              <Search class="w-4 h-4" />
-            </div>
             <input
               v-model="searchQuery"
               type="text"
               placeholder="Tìm theo mã, tên hoặc tác giả..."
-              class="w-full rounded-2xl border border-[var(--sess-border)] bg-[var(--sess-surface-muted)] pl-11 pr-10 py-3 text-sm text-[var(--sess-ink)] placeholder:text-[var(--sess-ink-muted)] focus:border-[var(--sess-gold-500)] focus:bg-[var(--sess-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--sess-gold-500)]/20 transition shadow-2xs"
+              class="w-full pl-10 pr-10 py-3 text-sm bg-[var(--sess-surface-muted)] border border-[var(--sess-border)] rounded-lg focus:border-[var(--sess-gold-500)] focus:bg-[var(--sess-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--sess-gold-500)]/20 transition shadow-2xs"
             />
+            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[var(--sess-ink-muted)]">Tìm kiếm</span>
             <button
               v-if="searchQuery.trim().length > 0"
               type="button"
@@ -336,22 +319,20 @@ async function handleVoteAction(projectId) {
               class="absolute inset-y-0 right-0 pr-4 flex items-center text-[var(--sess-ink-muted)] hover:text-[var(--sess-ink)] cursor-pointer"
               @click="searchQuery = ''"
             >
-              <X class="w-4 h-4" />
+              ×
             </button>
           </div>
         </div>
-      </section>
 
-      <!-- Thanh danh mục lọc sticky -->
-      <VotingCategoryBar
-        :categories="campaign.categories"
-        :selected-category="selectedCategory"
-        @select="handleSelectCategory"
-      />
+        <!-- Thanh danh mục lọc sticky -->
+        <VotingCategoryBar
+          :categories="campaign.categories"
+          :selected-category="selectedCategory"
+          @select="handleSelectCategory"
+        />
 
-      <!-- Lưới đề tài bình chọn 4 cột -->
-      <main class="flex-1 py-8">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <!-- Lưới đề tài bình chọn 4 cột -->
+        <div class="mt-8 lg:mt-10">
           <div
             v-if="filteredProjects.length > 0"
             class="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 items-stretch"
@@ -369,7 +350,7 @@ async function handleVoteAction(projectId) {
           <!-- Trạng thái trống khi không có đề tài khớp bộ lọc -->
           <div
             v-else
-            class="rounded-3xl border border-dashed border-[var(--sess-border)] p-12 text-center bg-[var(--sess-surface)] my-8"
+            class="sess-card py-14 text-center"
           >
             <div class="text-base font-bold text-[var(--sess-navy-900)] mb-2">Không tìm thấy đề tài phù hợp</div>
             <p class="mt-1 text-xs sm:text-sm text-[var(--sess-ink-muted)]">
@@ -377,43 +358,30 @@ async function handleVoteAction(projectId) {
             </p>
             <button
               type="button"
-              class="mt-4 rounded-xl bg-[var(--sess-navy-900)] px-4 py-2 text-xs font-bold text-white hover:bg-[var(--sess-navy-800)] transition cursor-pointer shadow-xs"
+              class="mt-4 sess-btn-primary"
               @click="handleResetFilters"
             >
               Xem tất cả đề tài
             </button>
           </div>
         </div>
-      </main>
 
-      <!-- Modal chi tiết đề tài & Lightbox -->
-      <VotingProjectModal
-        :project="selectedProject"
-        :vote-count="selectedProject ? getComputedVoteCount(selectedProject) : 0"
-        :is-voted="selectedProject ? isProjectVotedByMe(selectedProject.id) : false"
-        :is-authenticated="isAuthenticated"
-        :is-student="isStudent"
-        :is-campaign-open="isCampaignOpen"
-        @close="handleCloseProjectModal"
-        @vote="handleVoteAction"
-      />
+        <!-- Modal chi tiết đề tài & Lightbox -->
+        <VotingProjectModal
+          :project="selectedProject"
+          :vote-count="selectedProject ? getComputedVoteCount(selectedProject) : 0"
+          :is-voted="selectedProject ? isProjectVotedByMe(selectedProject.id) : false"
+          :is-authenticated="isAuthenticated"
+          :is-student="isStudent"
+          :is-campaign-open="isCampaignOpen"
+          @close="handleCloseProjectModal"
+          @vote="handleVoteAction"
+        />
+      </main>
     </template>
-  </div>
+  </section>
 </template>
 
 <style scoped>
-@keyframes heroEnter {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.hero-enter {
-  animation: heroEnter 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
+/* No additional styles needed */
 </style>

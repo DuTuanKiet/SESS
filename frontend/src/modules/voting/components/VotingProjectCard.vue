@@ -28,19 +28,19 @@ const isHidden = props.voteCount === null;
   <article
     role="button"
     tabindex="0"
-    class="group rounded-2xl bg-[var(--sess-surface)] border border-[var(--sess-border)] hover:border-[var(--sess-navy-900)]/30 hover:shadow-lg transition-all duration-200 overflow-hidden flex flex-col justify-between cursor-pointer shadow-2xs hover:-translate-y-1 focus:outline-none focus:ring-2 focus:ring-[var(--sess-gold-500)]/40"
+    class="sess-card flex flex-col justify-between overflow-hidden cursor-pointer hover:shadow-md transition-shadow"
     title="Nhấn để xem poster và chi tiết đề tài"
     @click="emit('open', project.id)"
     @keydown.enter.prevent="emit('open', project.id)"
     @keydown.space.prevent="emit('open', project.id)"
   >
     <div>
-      <div class="relative aspect-[4/3] w-full overflow-hidden bg-[var(--sess-surface-muted)] border-b border-[var(--sess-border)]">
+      <div class="relative aspect-[4/3] w-full overflow-hidden bg-[var(--sess-surface-muted)] border-b border-[var(--sess-border)] -mx-4 -mt-4 mb-4 px-4">
         <img
           v-if="resolveMediaUrl(project.poster)"
           :src="resolveMediaUrl(project.poster)"
           :alt="project.title"
-          class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-103"
+          class="w-full h-full object-cover transition-transform duration-300 hover:scale-103"
           loading="lazy"
         />
         <div
@@ -57,13 +57,13 @@ const isHidden = props.voteCount === null;
         </div>
       </div>
 
-      <div class="p-4">
+      <div class="px-4 pb-4">
         <div class="text-[11px] font-bold text-[var(--sess-ink-muted)] tracking-wider uppercase">
           {{ project.code }}
         </div>
 
         <h3
-          class="mt-1.5 text-xs sm:text-[13px] font-bold text-[var(--sess-navy-900)] leading-snug line-clamp-3 group-hover:text-[var(--sess-gold-500)] transition-colors uppercase"
+          class="mt-1.5 text-xs sm:text-[13px] font-bold text-[var(--sess-navy-900)] leading-snug line-clamp-3 hover:text-[var(--sess-gold-500)] transition-colors"
           :title="project.title"
         >
           {{ project.title }}
@@ -75,7 +75,7 @@ const isHidden = props.voteCount === null;
       </div>
     </div>
 
-    <div class="px-4 pb-4 pt-1 flex items-center justify-between">
+    <div class="px-4 pb-4 pt-2 border-t border-[var(--sess-border)] flex items-center justify-between">
       <span
         class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs shadow-2xs"
         :class="
@@ -88,7 +88,7 @@ const isHidden = props.voteCount === null;
         <span v-else>{{ voteCount }}</span>
       </span>
 
-      <span class="text-[11px] font-medium text-[var(--sess-ink-muted)] group-hover:text-[var(--sess-gold-500)] transition-colors">
+      <span class="text-[11px] font-medium text-[var(--sess-ink-muted)] hover:text-[var(--sess-gold-500)] transition-colors">
         Xem chi tiết
       </span>
     </div>

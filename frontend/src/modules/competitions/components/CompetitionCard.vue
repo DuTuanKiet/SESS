@@ -61,14 +61,14 @@ const bannerSrc = () => resolveMediaUrl(props.competition.bannerUrl) || '';
 </script>
 
 <template>
-  <article class="flex flex-col rounded-xl border border-[var(--sess-border)] bg-[var(--sess-surface)] shadow-sm hover:shadow-md transition-colors group">
+  <article class="sess-card flex flex-col shadow-sm hover:shadow-md transition-shadow group">
     <!-- Ảnh bìa: aspect-video, phẳng sạch -->
-    <div class="aspect-video relative overflow-hidden bg-[var(--sess-navy-900)]">
+    <div class="aspect-video relative overflow-hidden bg-[var(--sess-navy-900)] rounded-t-xl">
       <img v-if="bannerSrc()" :src="bannerSrc()" :alt="competition.title" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
       <div v-else class="w-full h-full flex items-center justify-center text-sm text-[var(--sess-ink-muted)]">Ảnh bìa chưa có</div>
     </div>
 
-    <div class="p-5 sm:p-6">
+    <div class="p-5 sm:p-6 flex-1 flex flex-col">
       <div class="mb-3">
         <span :class="statusClass(competition.status)">
           <span class="w-1.5 h-1.5 rounded-full" :class="statusConfig[String(competition.status || '').toLowerCase()]?.dot || statusConfig.ended.dot"></span>
@@ -84,7 +84,7 @@ const bannerSrc = () => resolveMediaUrl(props.competition.bannerUrl) || '';
       <p v-if="competition.description" class="text-sm text-[var(--sess-ink-muted)] leading-relaxed line-clamp-2 mb-4">{{ competition.description }}</p>
 
       <!-- Ngày mốc và số đội thật, căn hàng ngăn nắp -->
-      <dl class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <dl class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
         <div class="rounded-lg border border-[var(--sess-border)] bg-[var(--sess-surface-muted)] p-3">
           <dt class="text-[10px] uppercase tracking-wider text-[var(--sess-ink-muted)] mb-1">Hồ sơ sơ khảo</dt>
           <dd class="text-sm font-semibold text-[var(--sess-navy-900)]">{{ formatDate(competition.milestones?.proposal) }}</dd>
@@ -105,11 +105,11 @@ const bannerSrc = () => resolveMediaUrl(props.competition.bannerUrl) || '';
     </div>
 
     <!-- Hành động: màu xanh navy chuẩn mực -->
-    <div class="mt-auto border-t border-[var(--sess-border)] bg-[var(--sess-surface-muted)]/50 p-5 sm:p-6">
+    <div class="mt-auto border-t border-[var(--sess-border)] bg-[var(--sess-surface-muted)]/50 p-5 sm:p-6 rounded-b-xl">
       <div class="grid grid-cols-2 gap-3">
         <router-link
           :to="{ name: 'competition-detail', params: { id: competition.id } }"
-          class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-[var(--sess-navy-900)] bg-[var(--sess-surface)] text-[var(--sess-navy-900)] text-xs sm:text-sm font-medium transition-colors hover:bg-[var(--sess-navy-900)] hover:text-white active:scale-95"
+          class="sess-btn-secondary text-sm"
         >
           Xem chi tiết thể lệ
         </router-link>
@@ -117,7 +117,7 @@ const bannerSrc = () => resolveMediaUrl(props.competition.bannerUrl) || '';
           v-if="isOpen(competition.status)"
           @click="handleSubmit"
           :disabled="!authStore.isAuthenticated"
-          class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-transparent bg-[var(--sess-navy-900)] text-white text-xs sm:text-sm font-medium shadow-sm shadow-[var(--sess-navy-900)]/25 hover:bg-[var(--sess-navy-800)] transition-colors disabled:opacity-60 disabled:cursor-not-allowed active:scale-95"
+          class="sess-btn-primary text-sm"
         >
           Nộp hồ sơ ngay
         </button>

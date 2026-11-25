@@ -83,7 +83,7 @@ onMounted(() => fetchDetail(route.params.id));
 </script>
 
 <template>
-  <section class="relative w-full overflow-hidden">
+  <section class="relative w-full overflow-hidden bg-[var(--sess-bg-page)] py-10 md:py-12">
     <PublicPageHeader
       v-if="competition"
       kicker="CHI TIẾT CUỘC THI"
@@ -91,23 +91,23 @@ onMounted(() => fetchDetail(route.params.id));
       :description="competition.shortDescription || (competition.description ? competition.description.slice(0, 220) : 'Thông tin chi tiết về cuộc thi, thể lệ và các mốc thực thi.')"
     />
 
-    <main v-if="competition" class="sess-container py-12 lg:py-16">
+    <main v-if="competition" class="sess-container">
       <router-link to="/competitions" class="mb-8 inline-flex items-center gap-1 text-sm font-medium text-[var(--sess-gold-500)] hover:underline">Quay lại danh sách</router-link>
 
-      <div v-if="loading" class="rounded-xl border border-[var(--sess-border)] bg-[var(--sess-surface)] p-12 text-center">
+      <div v-if="loading" class="sess-card py-14 text-center">
         <p class="text-sm text-[var(--sess-ink-muted)]">Đang tải thông tin cuộc thi...</p>
       </div>
 
-      <div v-else-if="loadError" class="rounded-xl border border-[var(--sess-border)] bg-[var(--sess-surface)] p-12 text-center">
+      <div v-else-if="loadError" class="sess-card py-14 text-center">
         <p class="text-sm text-[var(--sess-ink-muted)]">Không tìm thấy cuộc thi hoặc thông tin đang được cập nhật.</p>
         <router-link to="/competitions" class="mt-4 inline-block text-sm font-medium text-[var(--sess-gold-500)] hover:underline">Xem danh sách cuộc thi</router-link>
       </div>
 
       <div v-else class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
         <!-- Nội dung chính -->
-        <div class="lg:col-span-8 space-y-10">
+        <div class="lg:col-span-8 space-y-8">
           <!-- Ảnh bìa -->
-          <div class="relative rounded-xl border border-[var(--sess-border)] overflow-hidden shadow-sm">
+          <div class="sess-card overflow-hidden">
             <div class="aspect-video bg-[var(--sess-navy-900)]">
               <img v-if="bannerSrc && !bannerFailed" :src="bannerSrc" :alt="competition.title" class="w-full h-full object-cover" @error="onBannerError" />
               <div v-else class="w-full h-full flex items-center justify-center text-sm text-[var(--sess-ink-muted)]">Ảnh bìa chưa có</div>
@@ -115,7 +115,7 @@ onMounted(() => fetchDetail(route.params.id));
           </div>
 
           <!-- Thông tin & hành động -->
-          <div class="rounded-xl border border-[var(--sess-border)] bg-[var(--sess-surface)] p-6 sm:p-8 shadow-sm">
+          <div class="sess-card p-6 sm:p-8">
             <div class="mb-4 flex items-center gap-2">
               <span :class="statusPill(competition.status)" class="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider border">
                 <span class="w-1.5 h-1.5 rounded-full" :class="statusDot(competition.status)"></span>
@@ -150,17 +150,17 @@ onMounted(() => fetchDetail(route.params.id));
               <button v-if="isOpen" type="button" @click="goRegister" class="sess-btn-primary">
                 Đăng ký tham gia
               </button>
-              <router-link v-if="hasVoting" to="/voting" class="sess-btn-outline">
+              <router-link v-if="hasVoting" to="/voting" class="sess-btn-secondary">
                 Xem bình chọn
               </router-link>
-              <router-link v-if="isCompleted" :to="{ path: '/results', query: { competitionId: competition.value.id } }" class="sess-btn-outline">
+              <router-link v-if="isCompleted" :to="{ path: '/results', query: { competitionId: competition.value.id } }" class="sess-btn-secondary">
                 Xem kết quả & Vinh danh
               </router-link>
             </div>
           </div>
 
           <!-- Mô tả & Thể lệ -->
-          <div v-if="competition.description || competition.rules" class="rounded-xl border border-[var(--sess-border)] bg-[var(--sess-surface)] p-6 sm:p-8 shadow-sm">
+          <div v-if="competition.description || competition.rules" class="sess-card p-6 sm:p-8">
             <div class="mb-6">
               <h3 class="text-lg font-bold text-[var(--sess-navy-900)] mb-2">Mô tả & Thể lệ</h3>
               <p class="text-sm text-[var(--sess-ink-muted)]">Nội dung chính của cuộc thi, quy trình thi đấu và quy định tham gia.</p>
@@ -172,7 +172,7 @@ onMounted(() => fetchDetail(route.params.id));
           </div>
 
           <!-- Cơ cấu giải thưởng -->
-          <div v-if="competition.prizes?.length" class="rounded-xl border border-[var(--sess-border)] bg-[var(--sess-surface)] p-6 sm:p-8 shadow-sm">
+          <div v-if="competition.prizes?.length" class="sess-card p-6 sm:p-8">
             <div class="mb-6">
               <h3 class="text-lg font-bold text-[var(--sess-navy-900)] mb-2">Cơ cấu giải thưởng</h3>
               <p class="text-sm text-[var(--sess-ink-muted)]">Các giải thưởng dành cho các nhóm dự án đạt giải cuộc thi.</p>
@@ -191,7 +191,7 @@ onMounted(() => fetchDetail(route.params.id));
 
         <!-- Cột thông tin mốc thời gian bên phải -->
         <aside class="lg:col-span-4">
-          <div class="rounded-xl border border-[var(--sess-border)] bg-[var(--sess-surface)] p-6 sm:p-8 shadow-sm sticky lg:top-24">
+          <div class="sess-card p-6 sm:p-8 sticky lg:top-24">
             <h3 class="text-lg font-bold text-[var(--sess-navy-900)] mb-6">Mốc thời gian</h3>
             <dl class="space-y-5">
               <div>
