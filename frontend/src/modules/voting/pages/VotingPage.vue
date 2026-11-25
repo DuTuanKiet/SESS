@@ -257,6 +257,7 @@ async function handleVoteAction(projectId) {
     <template v-if="campaignLoading && !campaign">
       <PublicPageHeader
         kicker="BÌNH CHỌN"
+        :breadcrumbs="[{ label: 'Trang chủ', to: '/' }, { label: 'Bình chọn', to: '/voting' }, { label: 'Đang tải...' }]"
         title="Đang tải..."
         description="Vui lòng chờ trong khi chúng tôi tải chi tiết cuộc bình chọn."
       />
@@ -270,6 +271,7 @@ async function handleVoteAction(projectId) {
     <template v-else-if="!campaign && !campaignLoading">
       <PublicPageHeader
         kicker="BÌNH CHỌN"
+        :breadcrumbs="[{ label: 'Trang chủ', to: '/' }, { label: 'Bình chọn', to: '/voting' }, { label: 'Không tìm thấy cuộc bình chọn' }]"
         title="Không tìm thấy cuộc bình chọn"
         description="Cuộc bình chọn bạn đang tìm không tồn tại hoặc đã bị gỡ khỏi hệ thống."
       />
@@ -292,6 +294,7 @@ async function handleVoteAction(projectId) {
     <template v-else>
       <PublicPageHeader
         kicker="BÌNH CHỌN"
+        :breadcrumbs="[{ label: 'Trang chủ', to: '/' }, { label: 'Bình chọn', to: '/voting' }, { label: campaign.name }]"
         :title="campaign.name"
         :description="campaign.description"
       />

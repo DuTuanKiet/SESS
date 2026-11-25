@@ -2,7 +2,7 @@
   <div class="min-h-screen flex flex-col bg-white">
     <StudentNavbar v-if="shouldUseStudentNavbar" />
     <Navbar v-else />
-    <!-- pt-[64px] (sm: pt-16) reserves exact space for fixed Navbar (--nav-h:64px) to prevent overlap -->
+    <!-- Cơ chế duy nhất toàn bộ Public Layout: Navbar cố định fixed top-0 (--nav-h: 64px), main dùng pt-16 (64px) đệm ngay phía dưới → Navbar liền mạch đầu trang, không khe trắng giữa Navbar và PublicPageHeader, tiêu đề không bị cắt -->
     <main class="flex-1 pt-16">
       <router-view />
     </main>

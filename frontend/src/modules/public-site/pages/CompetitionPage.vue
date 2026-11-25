@@ -2,6 +2,7 @@
   <section class="relative w-full overflow-hidden bg-[var(--sess-bg-page)] py-10 md:py-12">
     <PublicPageHeader
       kicker="DANH SÁCH CUỘC THI"
+      :breadcrumbs="[{ label: 'Trang chủ', to: '/' }, { label: 'Cuộc thi' }]"
       title="Cuộc thi khởi nghiệp sinh viên"
       description="Thông tin tổng quan về cuộc thi, thể lệ tham gia và các mốc quan trọng."
     />

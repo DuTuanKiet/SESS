@@ -128,6 +128,7 @@ const tabClass = (active, value) => [
   <section class="relative w-full overflow-hidden bg-[var(--sess-bg-page)] py-10 md:py-12">
     <PublicPageHeader
       kicker="CỔNG BÌNH CHỌN TRỰC TUYẾN"
+      :breadcrumbs="[{ label: 'Trang chủ', to: '/' }, { label: 'Bình chọn' }]"
       title="Trao lá phiếu – Tiếp sức Ý tưởng SESS - CTUT"
       description="Chọn cuộc thi đang mở bên dưới để khám phá các đề tài, sản phẩm khởi nghiệp sáng tạo và bình chọn cho đội thi bạn yêu thích."
     />

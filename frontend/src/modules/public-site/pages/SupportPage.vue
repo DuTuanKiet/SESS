@@ -2,6 +2,7 @@
   <section class="bg-[var(--sess-bg-page)] min-h-screen">
     <PublicPageHeader
       kicker="HỖ TRỢ"
+      :breadcrumbs="[{ label: 'Trang chủ', to: '/' }, { label: 'Hỗ trợ' }]"
       title="Trung tâm hỗ trợ SESS"
       description="Tra cứu nhanh câu hỏi thường gặp và quy trình tham gia cuộc thi khởi nghiệp sinh viên CTUT."
     />

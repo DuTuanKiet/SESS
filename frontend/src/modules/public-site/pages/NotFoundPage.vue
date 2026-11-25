@@ -2,6 +2,7 @@
   <section class="relative w-full overflow-hidden bg-[var(--sess-bg-page)] min-h-screen flex items-center justify-center py-10 md:py-12">
     <PublicPageHeader
       kicker="404"
+      :breadcrumbs="[{ label: 'Trang chủ', to: '/' }, { label: 'Không tìm thấy trang' }]"
       title="Không tìm thấy trang"
       description="Trang bạn đang tìm không tồn tại hoặc đã được di chuyển."
     />

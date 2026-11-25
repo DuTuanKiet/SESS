@@ -1,7 +1,8 @@
 <template>
   <section class="relative w-full overflow-hidden bg-[var(--sess-bg-page)] py-10 md:py-12">
     <PublicPageHeader
-      kicker="KẾT QUẢ & VINH DANH"
+      kicker="KẾT QUẢ &amp; VINH DANH"
+      :breadcrumbs="[{ label: 'Trang chủ', to: '/' }, { label: 'Kết quả &amp; Vinh danh' }]"
       title="Công bố danh sách dự án đạt giải"
       description="Tất cả kết quả dưới đây được công bố chính thức từ hệ thống SESS-CTUT: điểm hội đồng đánh giá và số lượt bình chọn cộng đồng thật từ cơ sở dữ liệu cuộc thi."
     />

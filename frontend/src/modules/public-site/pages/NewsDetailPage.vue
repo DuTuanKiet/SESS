@@ -3,6 +3,7 @@
     <PublicPageHeader
       v-if="!loading && !loadError && article"
       :kicker="article.category || 'Thông báo'"
+      :breadcrumbs="[{ label: 'Trang chủ', to: '/' }, { label: 'Tin tức', to: '/news' }, { label: article.title }]"
       :title="article.title"
       :description="article.summary"
     />

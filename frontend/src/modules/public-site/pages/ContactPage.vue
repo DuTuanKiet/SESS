@@ -2,6 +2,7 @@
   <section class="bg-[var(--sess-bg-page)] min-h-screen">
     <PublicPageHeader
       kicker="LIÊN HỆ BAN TỔ CHỨC"
+      :breadcrumbs="[{ label: 'Trang chủ', to: '/' }, { label: 'Liên hệ' }]"
       title="Góp ý, hỏi đáp và hỗ trợ kỹ thuật"
       description="Ban Tổ Chức SESS-CTUT tiếp nhận phản hồi qua biểu mẫu dưới đây và qua email sess@ctuet.edu.vn. Thời gian phản hồi: 1–2 ngày làm việc."
     />

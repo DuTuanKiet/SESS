@@ -2,6 +2,7 @@
   <section class="bg-[var(--sess-bg-page)] min-h-screen">
     <PublicPageHeader
       kicker="TIÊU CHÍ ĐÁNH GIÁ"
+      :breadcrumbs="[{ label: 'Trang chủ', to: '/' }, { label: 'Cuộc thi', to: '/competitions' }, { label: 'Tiêu chí đánh giá' }]"
       title="Tiêu chí đánh giá cuộc thi"
       description="Khung chấm điểm chuẩn của Cuộc thi Khởi nghiệp Sinh viên CTUT: bảng tiêu chí, trọng số phần trăm và công thức tính điểm tổng kết."
     />

@@ -2,6 +2,7 @@
   <section class="bg-[var(--sess-bg-page)] min-h-screen">
     <PublicPageHeader
       kicker="THỂ LỆ CUỘC THI"
+      :breadcrumbs="[{ label: 'Trang chủ', to: '/' }, { label: 'Cuộc thi', to: '/competitions' }, { label: 'Thể lệ cuộc thi' }]"
       title="Thể lệ cuộc thi Khởi nghiệp Sinh viên"
       description="Quy trình và quy định tham gia cuộc thi, triển khai trên Hệ thống Hỗ trợ Sinh viên Khởi nghiệp (SESS) của Trường Đại học Kỹ thuật - Công nghệ Cần Thơ (CTUT)."
     >

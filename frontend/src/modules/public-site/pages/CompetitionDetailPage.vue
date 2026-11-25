@@ -87,6 +87,7 @@ onMounted(() => fetchDetail(route.params.id));
     <PublicPageHeader
       v-if="competition"
       kicker="CHI TIẾT CUỘC THI"
+      :breadcrumbs="[{ label: 'Trang chủ', to: '/' }, { label: 'Cuộc thi', to: '/competitions' }, { label: competition.title }]"
       :title="competition.title"
       :description="competition.shortDescription || (competition.description ? competition.description.slice(0, 220) : 'Thông tin chi tiết về cuộc thi, thể lệ và các mốc thực thi.')"
     />

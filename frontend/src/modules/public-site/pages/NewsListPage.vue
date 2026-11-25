@@ -2,6 +2,7 @@
   <section class="relative w-full overflow-hidden bg-[var(--sess-bg-page)] py-10 md:py-12">
     <PublicPageHeader
       kicker="TIN TỨC"
+      :breadcrumbs="[{ label: 'Trang chủ', to: '/' }, { label: 'Tin tức' }]"
       title="Tin tức và thông báo"
       description="Cập nhật mới nhất về cuộc thi, hoạt động sinh viên và thông báo từ Ban Tổ Chức."
     />
