@@ -42,7 +42,7 @@ function handleSelectCategory(category) {
     <div class="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 flex items-center gap-2">
       <button
         type="button"
-        class="h-8 w-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-800 hover:bg-slate-100 transition shrink-0 cursor-pointer"
+        class="h-8 w-8 rounded-full flex items-center justify-center text-slate-400 hover:text-[#1E56D9] hover:bg-[#EFF6FF] transition shrink-0 cursor-pointer"
         title="Cuộn sang trái"
         aria-label="Cuộn danh mục sang trái"
         @click="handleScrollCategories(-240)"
@@ -76,7 +76,7 @@ function handleSelectCategory(category) {
 
       <button
         type="button"
-        class="h-8 w-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-800 hover:bg-slate-100 transition shrink-0 cursor-pointer"
+        class="h-8 w-8 rounded-full flex items-center justify-center text-slate-400 hover:text-[#1E56D9] hover:bg-[#EFF6FF] transition shrink-0 cursor-pointer"
         title="Cuộn sang phải"
         aria-label="Cuộn danh mục sang phải"
         @click="handleScrollCategories(240)"

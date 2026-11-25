@@ -28,7 +28,7 @@ const statusOptions = [
 const statusBadgeMap = {
   [CAMPAIGN_STATUS.ACTIVE]: {
     label: 'Đang mở bình chọn',
-    classes: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    classes: 'bg-[#EFF6FF] text-[#1E56D9] border-[#C7D7F5]',
   },
   [CAMPAIGN_STATUS.DRAFT]: {
     label: 'Bản nháp',
@@ -36,7 +36,7 @@ const statusBadgeMap = {
   },
   [CAMPAIGN_STATUS.PAUSED]: {
     label: 'Tạm dừng',
-    classes: 'bg-amber-50 text-amber-700 border-amber-200',
+    classes: 'bg-[#FFF7ED] text-[#EA8F00] border-[#FDD9A5]',
   },
   [CAMPAIGN_STATUS.CLOSED]: {
     label: 'Đã kết thúc',
@@ -121,15 +121,8 @@ function handleResetFilters() {
   <div class="min-h-[calc(100vh-4rem)] bg-[#F8FAFC] text-[#0F172A] flex flex-col">
     <!-- Hero Banner giới thiệu Cổng Bình chọn (đồng bộ chiều cao với trang chi tiết để tránh giật layout) -->
     <section
-      class="relative overflow-hidden border-b border-[#162B54] bg-gradient-to-br from-[#172E5C] via-[#1C3870] to-[#214384] min-h-[172px] sm:min-h-[184px] flex items-center py-7 sm:py-8 text-[#E8F0FE]"
+      class="relative overflow-hidden border-b border-[#162B54] bg-gradient-to-br from-[#0B1F4B] via-[#1034A6] to-[#1E56D9] min-h-[172px] sm:min-h-[184px] flex items-center py-7 sm:py-8 text-[#E8F0FE]"
     >
-      <div
-        class="absolute -right-20 -top-20 h-80 w-80 rounded-full bg-sky-400/10 blur-3xl pointer-events-none"
-      ></div>
-      <div
-        class="absolute left-1/4 -bottom-24 h-72 w-72 rounded-full bg-indigo-300/10 blur-3xl pointer-events-none"
-      ></div>
-
       <div class="relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 hero-enter">
         <div class="mb-2.5 flex items-center min-h-[20px]">
           <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#A5C4F3]">
@@ -304,33 +297,22 @@ function handleResetFilters() {
           v-else
           class="rounded-3xl border border-dashed border-slate-300 p-12 text-center bg-white my-4"
         >
-          <div
-            class="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-center mx-auto text-[#1E56D9] mb-3"
-          >
-            <Search class="w-6 h-6" />
+          <div class="text-base font-bold text-slate-800 mb-2">
+            {{ campaigns.length === 0 ? 'Hiện chưa có cuộc bình chọn nào' : 'Không tìm thấy cuộc bình chọn phù hợp' }}
           </div>
-          <template v-if="campaigns.length === 0">
-            <div class="text-base font-bold text-slate-800">Hiện chưa có cuộc bình chọn nào</div>
-            <p class="mt-1 text-xs sm:text-sm text-slate-500">
-              Các cuộc bình chọn sẽ xuất hiện tại đây khi Ban tổ chức công bố.
-            </p>
-          </template>
-          <template v-else>
-            <div class="text-base font-bold text-slate-800">
-              Không tìm thấy cuộc bình chọn phù hợp
-            </div>
-            <p class="mt-1 text-xs sm:text-sm text-slate-500">
-              Vui lòng thử từ khóa khác hoặc đặt lại bộ lọc trạng thái.
-            </p>
-            <button
-              v-if="hasActiveFilters"
-              type="button"
-              class="mt-4 rounded-xl bg-[#1E56D9] px-4 py-2 text-xs font-bold text-white hover:bg-blue-700 transition cursor-pointer shadow-xs"
-              @click="handleResetFilters"
-            >
-              Xem tất cả cuộc bình chọn
-            </button>
-          </template>
+          <p class="mt-1 text-xs sm:text-sm text-slate-500">
+            {{ campaigns.length === 0
+              ? 'Các cuộc bình chọn sẽ xuất hiện tại đây khi Ban tổ chức công bố.'
+              : 'Vui lòng thử từ khóa khác hoặc đặt lại bộ lọc trạng thái.' }}
+          </p>
+          <button
+            v-if="hasActiveFilters"
+            type="button"
+            class="mt-4 rounded-xl bg-[#1E56D9] px-4 py-2 text-xs font-bold text-white hover:bg-blue-700 transition cursor-pointer shadow-xs"
+            @click="handleResetFilters"
+          >
+            Xem tất cả cuộc bình chọn
+          </button>
         </div>
       </div>
     </main>

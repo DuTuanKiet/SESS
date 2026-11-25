@@ -267,11 +267,6 @@ async function handleVoteAction(projectId) {
     <!-- Trạng thái không tìm thấy cuộc bình chọn -->
     <section v-if="!campaign && !campaignLoading" class="flex-1 flex items-center justify-center px-4 py-16">
       <div class="max-w-md w-full rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-xs">
-        <div
-          class="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-center mx-auto text-[#1E56D9] mb-4"
-        >
-          <Search class="w-6 h-6" />
-        </div>
         <h1 class="text-lg font-extrabold text-slate-900">Không tìm thấy cuộc bình chọn</h1>
         <p class="mt-2 text-xs sm:text-sm text-slate-500 leading-relaxed">
           Cuộc bình chọn bạn đang tìm không tồn tại hoặc đã bị gỡ khỏi hệ thống.
@@ -289,15 +284,8 @@ async function handleVoteAction(projectId) {
     <template v-else>
       <!-- Banner cuộc bình chọn (đồng bộ chiều cao với trang danh sách để chuyển trang mượt, không giật) -->
       <section
-        class="relative overflow-hidden border-b border-[#162B54] bg-gradient-to-br from-[#172E5C] via-[#1C3870] to-[#214384] min-h-[172px] sm:min-h-[184px] flex items-center py-7 sm:py-8 text-[#E8F0FE]"
+        class="relative overflow-hidden border-b border-[#162B54] bg-gradient-to-br from-[#0B1F4B] via-[#1034A6] to-[#1E56D9] min-h-[172px] sm:min-h-[184px] flex items-center py-7 sm:py-8 text-[#E8F0FE]"
       >
-        <div
-          class="absolute -right-20 -top-20 h-80 w-80 rounded-full bg-sky-400/10 blur-3xl pointer-events-none"
-        ></div>
-        <div
-          class="absolute left-1/4 -bottom-24 h-72 w-72 rounded-full bg-indigo-300/10 blur-3xl pointer-events-none"
-        ></div>
-
         <div class="relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 hero-enter">
           <div class="mb-2.5 flex items-center min-h-[20px]">
             <router-link
@@ -383,12 +371,7 @@ async function handleVoteAction(projectId) {
             v-else
             class="rounded-3xl border border-dashed border-slate-300 p-12 text-center bg-white my-8"
           >
-            <div
-              class="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-center mx-auto text-[#1E56D9] mb-3"
-            >
-              <Search class="w-6 h-6" />
-            </div>
-            <div class="text-base font-bold text-slate-800">Không tìm thấy đề tài phù hợp</div>
+            <div class="text-base font-bold text-slate-800 mb-2">Không tìm thấy đề tài phù hợp</div>
             <p class="mt-1 text-xs sm:text-sm text-slate-500">
               Vui lòng thử tìm với từ khóa khác hoặc chuyển sang danh mục "{{ ALL_CATEGORY_LABEL }}".
             </p>

@@ -45,16 +45,13 @@ const isHidden = props.voteCount === null;
           v-else
           class="w-full h-full flex flex-col items-center justify-center gap-2 text-slate-400 bg-gradient-to-br from-slate-50 to-slate-100"
         >
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 18.75h16.5A1.5 1.5 0 0021.75 17.25V6.75A1.5 1.5 0 0020.25 5.25H3.75A1.5 1.5 0 002.25 6.75v10.5a1.5 1.5 0 001.5 1.5z" />
-          </svg>
           <span class="text-[10px] font-medium uppercase tracking-wider">Chưa có ảnh</span>
         </div>
         <div
           v-if="isVoted"
-          class="absolute top-2.5 right-2.5 rounded-full bg-[#1E56D9] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-xs flex items-center gap-1"
+          class="absolute top-2.5 right-2.5 rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[10px] font-bold text-[#1E56D9] shadow-xs flex items-center gap-1"
         >
-          <span>✓ ĐÃ BÌNH CHỌN</span>
+          <span>Đã bình chọn</span>
         </div>
       </div>
 
@@ -81,7 +78,7 @@ const isHidden = props.voteCount === null;
         class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs shadow-2xs"
         :class="
           isVoted
-            ? 'bg-blue-50 text-[#1E56D9] border border-blue-200 font-bold'
+            ? 'bg-[#EFF6FF] text-[#1E56D9] border border-[#C7D7F5] font-bold'
             : 'bg-slate-100 text-slate-700 font-semibold border border-slate-200/80'
         "
       >
@@ -90,7 +87,7 @@ const isHidden = props.voteCount === null;
       </span>
 
       <span class="text-[11px] font-medium text-slate-400 group-hover:text-[#1E56D9] transition-colors">
-        Xem chi tiết &rarr;
+        Xem chi tiết
       </span>
     </div>
   </article>

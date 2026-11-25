@@ -135,9 +135,6 @@ onBeforeUnmount(() => {
             v-else
             class="flex flex-col items-center justify-center gap-3 text-slate-400"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 18.75h16.5A1.5 1.5 0 0021.75 17.25V6.75A1.5 1.5 0 0020.25 5.25H3.75A1.5 1.5 0 002.25 6.75v10.5a1.5 1.5 0 001.5 1.5z" />
-            </svg>
             <span class="text-xs font-medium uppercase tracking-wider">Đề tài chưa có poster</span>
           </div>
         </div>
@@ -212,7 +209,7 @@ onBeforeUnmount(() => {
             <button
               v-else-if="!isStudent"
               type="button"
-              class="rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs sm:text-sm font-semibold text-amber-800 hover:bg-amber-100 transition cursor-pointer"
+              class="rounded-xl border border-[#C7D7F5] bg-[#F8FBFF] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#1E56D9] hover:bg-[#EFF6FF] transition cursor-pointer"
               title="Chỉ sinh viên CTUT mới có quyền bình chọn"
               @click="emit('vote', project.id)"
             >
@@ -222,11 +219,11 @@ onBeforeUnmount(() => {
             <button
               v-else-if="isVoted"
               type="button"
-              class="rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 px-5 py-2.5 text-xs sm:text-sm font-bold text-rose-700 transition cursor-pointer flex items-center gap-1.5"
+              class="rounded-xl border border-[#C7D7F5] bg-[#F8FBFF] hover:bg-[#EFF6FF] px-5 py-2.5 text-xs sm:text-sm font-bold text-[#1E56D9] transition cursor-pointer flex items-center gap-1.5"
               title="Nhấn để rút lại phiếu bình chọn"
               @click="emit('vote', project.id)"
             >
-              <span>✓ Đã bình chọn (Hủy)</span>
+              <span>Đã bình chọn (Hủy)</span>
             </button>
 
             <button
