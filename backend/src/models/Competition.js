@@ -73,6 +73,13 @@ const competitionSchema = new mongoose.Schema(
       default: 'DRAFT',
       index: true,
     },
+    /** Cấp thi đua */
+    level: {
+      type: String,
+      enum: ['FACULTY', 'UNIVERSITY', 'NATIONAL'],
+      default: 'UNIVERSITY',
+      index: true,
+    },
     /** Thời gian mở đăng ký */
     registrationOpenAt: { type: Date, default: null, index: true },
     /** Thời gian đóng đăng ký */

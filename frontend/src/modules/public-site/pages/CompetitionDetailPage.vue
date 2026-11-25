@@ -50,7 +50,7 @@ const isOpen = computed(() => ['open', 'ongoing'].includes(String(competition.va
 const hasVoting = computed(() => !!competition.value?.votingOpenAt);
 const isCompleted = computed(() => ['completed', 'ended'].includes(String(competition.value?.status || '').toLowerCase()));
 
-const extract = (data) => data?.data ?? data ?? null;
+const extract = (data) => data?.data?.competition ?? data?.data ?? data ?? null;
 
 const fetchDetail = async (id) => {
   loading.value = true;
@@ -85,23 +85,22 @@ onMounted(() => fetchDetail(route.params.id));
 <template>
   <section class="bg-[#F5F7FA] py-8 md:py-10 min-h-[55vh]">
     <PublicPageHeader
-      v-if="competition"
       kicker="CHI TIẾT CUỘC THI"
-      :breadcrumbs="[{ label: 'Trang chủ', to: '/' }, { label: 'Cuộc thi', to: '/competitions' }, { label: competition.title }]"
-      :title="competition.title"
-      :description="competition.shortDescription || (competition.description ? competition.description.slice(0, 220) : 'Thông tin chi tiết về cuộc thi, thể lệ và các mốc thực thi.')"
+      :breadcrumbs="[{ label: 'Trang chủ', to: '/' }, { label: 'Cuộc thi', to: '/competitions' }, { label: competition?.title || 'Cuộc thi' }]"
+      :title="competition?.title || 'Đang tải thông tin cuộc thi...'"
+      :description="competition?.shortDescription || (competition?.description ? competition.description.slice(0, 220) : 'Thông tin chi tiết về cuộc thi, thể lệ và các mốc thực thi.')"
     />
 
-    <main v-if="competition" class="sess-container">
-      <router-link to="/competitions" class="mb-8 inline-flex items-center gap-1 text-sm font-medium text-[var(--sess-gold-500)] hover:underline">Quay lại danh sách</router-link>
+    <main class="sess-container">
+      <router-link to="/competitions" class="mb-8 inline-flex items-center gap-1 text-sm font-medium text-[var(--sess-gold-500)] hover:underline">Quay lại danh sách cuộc thi</router-link>
 
       <div v-if="loading" class="sess-card py-14 text-center">
         <p class="text-sm text-[var(--sess-ink-muted)]">Đang tải thông tin cuộc thi...</p>
       </div>
 
-      <div v-else-if="loadError" class="sess-card py-14 text-center">
+      <div v-else-if="loadError || !competition" class="sess-card py-14 text-center">
         <p class="text-sm text-[var(--sess-ink-muted)]">Không tìm thấy cuộc thi hoặc thông tin đang được cập nhật.</p>
-        <router-link to="/competitions" class="mt-4 inline-block text-sm font-medium text-[var(--sess-gold-500)] hover:underline">Xem danh sách cuộc thi</router-link>
+        <router-link to="/competitions" class="mt-4 inline-block text-sm font-medium text-[var(--sess-gold-500)] hover:underline">Quay lại danh sách cuộc thi</router-link>
       </div>
 
       <div v-else class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
@@ -154,7 +153,7 @@ onMounted(() => fetchDetail(route.params.id));
               <router-link v-if="hasVoting" to="/voting" class="sess-btn-secondary">
                 Xem bình chọn
               </router-link>
-              <router-link v-if="isCompleted" :to="{ path: '/results', query: { competitionId: competition.value.id } }" class="sess-btn-secondary">
+              <router-link v-if="isCompleted" :to="{ path: '/results', query: { competitionId: competition.id } }" class="sess-btn-secondary">
                 Xem kết quả & Vinh danh
               </router-link>
             </div>

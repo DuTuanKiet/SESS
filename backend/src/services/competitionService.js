@@ -51,8 +51,12 @@ const competitionService = {
     const hasCompetition = (await Competition.estimatedDocumentCount()) > 0;
     if (hasCompetition) {
       const filter = { isPublic: true, status: { $ne: 'DRAFT' } };
-      if (query.status) filter.status = query.status;
-      if (query.stageType) filter.stageType = query.stageType;
+      if (query.status) filter.status = String(query.status).toUpperCase();
+      if (query.level) filter.level = String(query.level).toUpperCase();
+      if (query.search || query.q) {
+        const rx = new RegExp(escapeRegex(String(query.search || query.q)), 'i');
+        filter.$or = [{ name: rx }, { code: rx }, { slug: rx }];
+      }
       const comps = await Competition.find(filter).sort({ createdAt: -1 }).lean();
       const items = [];
       for (const c of comps) {
@@ -63,7 +67,7 @@ const competitionService = {
           title: c.name,
           description: c.description || '',
           status: String(c.status || '').toLowerCase(),
-          level: toLevel(c),
+          level: c.level ? String(c.level).toLowerCase() : toLevel(c),
           bannerUrl: c.bannerUrl || '',
           prizes: c.prizes || [],
           categories: c.categories || [],
@@ -166,7 +170,7 @@ const competitionService = {
         description: c.description || '',
         rules: c.rules || '',
         status: String(c.status || '').toLowerCase(),
-        level: toLevel(c),
+        level: c.level ? String(c.level).toLowerCase() : toLevel(c),
         bannerUrl: c.bannerUrl || '',
         prizes: c.prizes || [],
         categories: c.categories || [],

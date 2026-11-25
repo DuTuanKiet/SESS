@@ -27,60 +27,52 @@
       <!-- Khối 2: Thanh lọc & Tìm kiếm sắc nét -->
       <div class="mb-10 lg:mb-12">
         <div class="bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6">
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-end">
-            <div class="lg:col-span-4">
-              <label class="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--sess-ink-muted)] mb-2">Trạng thái</label>
-<div class="flex flex-wrap gap-2">
-  <button :class="tabPill(activeStatus, '')" @click="activeStatus = ''" class="whitespace-nowrap">Tất cả</button>
-  <button
-    v-for="opt in statusOptions"
-    :key="opt.value"
-    :class="tabPill(activeStatus, opt.value)"
-    @click="activeStatus = opt.value"
-    class="whitespace-nowrap"
-  >
-    {{ opt.label }}
-  </button>
-</div>
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+            <div class="flex items-center gap-1.5 flex-nowrap overflow-x-auto">
+              <label class="ml-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--sess-ink-muted)] hidden md:block">Trạng thái</label>
+              <button :class="tabPill(activeStatus, '')" @click="activeStatus = ''" class="whitespace-nowrap shrink-0">Tất cả</button>
+              <button
+                v-for="opt in statusOptions"
+                :key="opt.value"
+                :class="tabPill(activeStatus, opt.value)"
+                @click="activeStatus = opt.value"
+                class="whitespace-nowrap shrink-0"
+              >
+                {{ opt.label }}
+              </button>
             </div>
-
-            <div class="lg:col-span-4">
-              <label class="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--sess-ink-muted)] mb-2">Cấp thi đua</label>
-              <div class="flex flex-wrap gap-2">
-                <button
-                  v-for="opt in levelOptions"
-                  :key="opt.value"
-                  :class="tabPill(activeLevel, opt.value)"
-                  @click="activeLevel = opt.value"
-                >
-                  {{ opt.label }}
-                </button>
-              </div>
-            </div>
-
-            <div class="lg:col-span-4">
-              <label class="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--sess-ink-muted)] mb-2">Tìm kiếm nhanh</label>
-              <div class="relative w-full">
-                <input
-                  v-model="searchQuery"
-                  type="text"
-                  placeholder="Tìm theo tên hoặc mã cuộc thi..."
-                  class="w-full pl-4 pr-3 py-2.5 text-sm border border-[var(--sess-border)] rounded-lg bg-[var(--sess-surface-muted)] focus:ring-2 focus:ring-[var(--sess-gold-500)]/30 focus:border-[var(--sess-gold-500)] outline-none transition-colors"
-                />
-              </div>
+            <div class="relative w-full md:w-80 shrink-0">
+              <label class="mb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--sess-ink-muted)] hidden md:block">Tìm kiếm nhanh</label>
+              <input
+                v-model="searchQuery"
+                type="text"
+                placeholder="Tìm theo tên hoặc mã cuộc thi..."
+                class="w-full pl-4 pr-3 py-2.5 text-sm border border-[var(--sess-border)] rounded-lg bg-[var(--sess-surface-muted)] focus:ring-2 focus:ring-[var(--sess-gold-500)]/30 focus:border-[var(--sess-gold-500)] outline-none transition-colors"
+              />
             </div>
           </div>
 
-          <div
-            v-if="activeStatus || activeLevel !== 'all' || searchQuery"
-            class="mt-4 flex flex-wrap justify-between items-center gap-2"
-          >
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-semibold text-[var(--sess-navy-900)] bg-[var(--sess-navy-900)]/5 border border-[var(--sess-navy-900)]/20">
-              <span v-if="activeStatus" class="font-semibold">{{ activeStatusLabel }}</span>
-              <span v-else-if="activeLevel !== 'all'" class="font-semibold">{{ activeLevelLabel }}</span>
-              <span v-else class="text-[var(--sess-ink-muted)] font-semibold">"{{ searchQuery }}"</span>
-            </span>
-            <button @click="resetFilters" class="sess-btn-secondary text-[11px] sm:text-sm px-3">Đặt lại</button>
+          <div class="pt-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-1.5 flex-nowrap overflow-x-auto">
+              <label class="ml-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--sess-ink-muted)] hidden md:block">Cấp thi đua</label>
+              <button
+                v-for="opt in levelOptions"
+                :key="opt.value"
+                :class="tabPill(activeLevel, opt.value)"
+                @click="activeLevel = opt.value"
+                class="whitespace-nowrap shrink-0"
+              >
+                {{ opt.label }}
+              </button>
+            </div>
+            <div class="flex items-center gap-2">
+              <span v-if="activeStatus || activeLevel !== 'all' || searchQuery" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-semibold text-[var(--sess-navy-900)] bg-[var(--sess-navy-900)]/5 border border-[var(--sess-navy-900)]/20">
+                <span v-if="activeStatus" class="font-semibold">{{ activeStatusLabel }}</span>
+                <span v-else-if="activeLevel !== 'all'" class="font-semibold">{{ activeLevelLabel }}</span>
+                <span v-else class="text-[var(--sess-ink-muted)] font-semibold">"{{ searchQuery }}"</span>
+              </span>
+              <button @click="resetFilters" class="sess-btn-secondary text-[11px] sm:text-sm px-3">Đặt lại</button>
+            </div>
           </div>
         </div>
       </div>
@@ -139,7 +131,7 @@
                 </dl>
               </div>
               <router-link
-                :to="{ name: 'competition-detail', params: { id: featuredCompetition.id } }"
+                :to="`/competitions/${featuredCompetition.id}`"
                 class="sess-btn-primary w-full sm:w-auto"
               >
                 Xem chi tiết &amp; Tham gia
@@ -264,30 +256,29 @@ const loadError = ref(false);
 const featuredBannerError = ref(false);
 
 const statusOptions = [
-  { value: 'ongoing', label: 'Đang diễn ra' },
+  { value: 'open', label: 'Đang diễn ra' },
   { value: 'upcoming', label: 'Sắp diễn ra' },
-  { value: 'ended', label: 'Đã kết thúc' },
+  { value: 'completed', label: 'Đã kết thúc' },
 ];
 
 const levelOptions = [
   { value: 'all', label: 'Tất cả' },
   { value: 'faculty', label: 'Cấp Khoa' },
   { value: 'university', label: 'Cấp Trường' },
-  { value: 'ministry', label: 'Cấp Bộ' },
+  { value: 'national', label: 'Cấp Bộ' },
 ];
 
 const statusConfig = {
-  open: { label: 'Đang mở', dot: 'bg-[var(--sess-gold-500)]', pill: 'bg-[var(--sess-navy-900)]/5 text-[var(--sess-navy-900)] border-[var(--sess-navy-900)]/20' },
-  ongoing: { label: 'Đang diễn ra', dot: 'bg-[var(--sess-gold-500)]', pill: 'bg-[var(--sess-navy-900)]/5 text-[var(--sess-navy-900)] border-[var(--sess-navy-900)]/20' },
+  open: { label: 'Đang diễn ra', dot: 'bg-[var(--sess-gold-500)]', pill: 'bg-[var(--sess-navy-900)]/5 text-[var(--sess-navy-900)] border-[var(--sess-navy-900)]/20' },
   upcoming: { label: 'Sắp diễn ra', dot: 'bg-[var(--sess-gold-500)]', pill: 'bg-[var(--sess-navy-900)]/5 text-[var(--sess-navy-900)] border-[var(--sess-navy-900)]/20' },
-  ended: { label: 'Đã kết thúc', dot: 'bg-[var(--sess-ink-muted)]', pill: 'bg-[var(--sess-surface-muted)] text-[var(--sess-ink-muted)] border-[var(--sess-border)]' },
+  completed: { label: 'Đã kết thúc', dot: 'bg-[var(--sess-ink-muted)]', pill: 'bg-[var(--sess-surface-muted)] text-[var(--sess-ink-muted)] border-[var(--sess-border)]' },
 };
 
 const statusLabel = (status) => statusConfig[String(status || '').toLowerCase()]?.label || 'Đang cập nhật';
-const statusPill = (status) => statusConfig[String(status || '').toLowerCase()]?.pill || statusConfig.ended.pill;
-const statusDot = (status) => statusConfig[String(status || '').toLowerCase()]?.dot || statusConfig.ended.dot;
+const statusPill = (status) => statusConfig[String(status || '').toLowerCase()]?.pill || statusConfig.completed.pill;
+const statusDot = (status) => statusConfig[String(status || '').toLowerCase()]?.dot || statusConfig.completed.dot;
 
-const levelLabel = (level) => ({ faculty: 'Cấp Khoa', university: 'Cấp Trường', ministry: 'Cấp Bộ' }[level] || 'Cấp Trường');
+const levelLabel = (level) => ({ faculty: 'Cấp Khoa', university: 'Cấp Trường', national: 'Cấp Bộ' }[level] || 'Cấp Trường');
 
 const formatDate = (value) => {
   if (!value) return '—';
@@ -295,7 +286,7 @@ const formatDate = (value) => {
   return Number.isNaN(date.getTime()) ? '—' : date.toLocaleDateString('vi-VN');
 };
 
-const isOpenStatus = (status) => ['open', 'ongoing'].includes(String(status || '').toLowerCase());
+const isOpenStatus = (status) => String(status || '').toLowerCase() === 'open';
 
 const tabPill = (active, value) => [
   'px-3 py-2 text-sm font-medium transition-colors border-b-2 border-b-transparent pb-[2px]',
