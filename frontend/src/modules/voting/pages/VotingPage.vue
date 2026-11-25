@@ -283,7 +283,7 @@ async function handleVoteAction(projectId) {
             to="/voting"
             class="mt-5 sess-btn-primary"
           >
-            ← Quay lại danh sách cuộc bình chọn
+            Quay lại danh sách cuộc bình chọn
           </router-link>
         </div>
       </main>

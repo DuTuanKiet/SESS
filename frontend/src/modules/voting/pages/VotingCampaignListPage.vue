@@ -176,7 +176,7 @@ const tabClass = (active, value) => [
             <span v-if="selectedStatus !== 'ALL'" class="font-semibold">{{ selectedStatus }}</span>
             <button
               @click="handleResetFilters"
-              class="ml-2 text-[var(--sess-ink-muted)] hover:text-rose-600 p-1"
+              class="ml-2 text-[var(--sess-ink-muted)] hover:text-[var(--sess-navy-900)] p-1"
             >
               ×
             </button>
