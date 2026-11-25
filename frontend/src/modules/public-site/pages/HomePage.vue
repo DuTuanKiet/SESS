@@ -73,6 +73,8 @@
     </div>
   </section>
 
+  <HomeShowcaseCarousel />
+
   <!-- 2-Column Section: Về SESS-CTUT | Tin tức & Thông báo (tỷ lệ vàng 8:4) -->
   <section class="py-12 lg:py-16 bg-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -155,6 +157,7 @@
 import { ref, onMounted } from 'vue';
 import { newsService } from '@/services/newsService';
 import { resolveMediaUrl } from '@/utils/media';
+import HomeShowcaseCarousel from '@/modules/public/components/HomeShowcaseCarousel.vue';
 
 const newsList = ref([]);
 const newsLoading = ref(true);
