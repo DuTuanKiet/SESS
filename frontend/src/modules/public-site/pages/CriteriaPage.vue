@@ -1,5 +1,5 @@
 ﻿<template>
-  <section class="bg-[#F5F7FA] min-h-screen">
+  <section class="bg-[var(--sess-bg-page)] min-h-screen">
     <PublicPageHeader
       kicker="TIÊU CHÍ ĐÁNH GIÁ"
       :breadcrumbs="[{ label: 'Trang chủ', to: '/' }, { label: 'Cuộc thi', to: '/competitions' }, { label: 'Tiêu chí đánh giá' }]"
@@ -9,11 +9,11 @@
 
     <main class="sess-container pt-8 pb-14 md:pt-10 md:pb-16">
       <!-- Trạng thái dữ liệu rubric -->
-      <div v-if="liveRubric" class="mb-10 rounded-lg border border-[var(--sess-border)] bg-[var(--sess-surface-muted)] px-4 py-3 text-sm text-[var(--sess-ink-muted)]">
+      <div v-if="liveRubric" class="mb-10 sess-well px-4 py-3 text-sm text-[var(--sess-ink-muted)]">
         <span class="font-semibold">Dữ liệu trực tiếp:</span> đang sử dụng rubric <strong>{{ liveRubric.name }}</strong>
         (phiên bản {{ liveRubric.version }}, tổng trọng số {{ liveRubric.totalWeight }}%).
       </div>
-      <div v-else class="mb-10 rounded-lg border border-[var(--sess-border)] bg-[var(--sess-surface-muted)] px-4 py-3 text-sm text-[var(--sess-ink-muted)]">
+      <div v-else class="mb-10 sess-well px-4 py-3 text-sm text-[var(--sess-ink-muted)]">
         <span class="font-semibold">Khung tiêu chí tham khảo chuẩn:</span> Bộ tiêu chí chính thức của mùa giải mới sẽ được tự động hiển thị tại đây ngay khi Ban Tổ chức ban hành.
       </div>
 

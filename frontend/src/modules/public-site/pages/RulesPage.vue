@@ -1,5 +1,5 @@
 ﻿<template>
-  <section class="bg-[#F5F7FA] min-h-screen">
+  <section class="bg-[var(--sess-bg-page)] min-h-screen">
     <PublicPageHeader
       kicker="THỂ LỆ CUỘC THI"
       :breadcrumbs="[{ label: 'Trang chủ', to: '/' }, { label: 'Cuộc thi', to: '/competitions' }, { label: 'Thể lệ cuộc thi' }]"

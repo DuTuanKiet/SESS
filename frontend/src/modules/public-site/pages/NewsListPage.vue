@@ -1,5 +1,5 @@
 ﻿<template>
-  <section class="bg-[#F5F7FA] min-h-[55vh]">
+  <section class="bg-[var(--sess-bg-page)] min-h-[55vh]">
     <PublicPageHeader
       kicker="TIN TỨC"
       :breadcrumbs="[{ label: 'Trang chủ', to: '/' }, { label: 'Tin tức' }]"
@@ -23,10 +23,14 @@
 
       <div v-else>
         <!-- Tin nổi bật -->
-        <article v-if="newsList[0]" class="mb-10 lg:mb-12 sess-card overflow-hidden">
+        <article v-if="newsList[0]" class="mb-10 lg:mb-12 sess-card sess-card-hover overflow-hidden">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-0">
             <router-link :to="{ name: 'news-detail', params: { id: newsList[0].slug || newsList[0]._id || newsList[0].id } }" class="block overflow-hidden">
               <img v-if="resolveMediaUrl(newsList[0].thumbnailUrl)" :src="resolveMediaUrl(newsList[0].thumbnailUrl)" :alt="newsList[0].title" class="w-full h-full aspect-[4/3] object-cover" />
+              <div v-else class="w-full aspect-[4/3] flex flex-col items-center justify-center px-6 text-center sess-cover-placeholder">
+                <span class="text-3xl font-extrabold text-[#13294B]/80 leading-tight">SESS · CTUT</span>
+                <span class="mt-1 text-sm font-semibold text-[#13294B]/60">Chưa có ảnh bìa</span>
+              </div>
             </router-link>
             <div class="p-6 sm:p-8 flex flex-col justify-center">
               <p class="text-[11px] font-semibold uppercase tracking-[0.15em] text-[var(--sess-gold-500)] mb-2">{{ newsList[0].category || 'Thông báo' }} · {{ formatDate(newsList[0].publishedAt || newsList[0].createdAt) }}</p>
@@ -40,9 +44,13 @@
 
         <!-- Danh sách tin khác -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          <article v-for="item in newsList.slice(1)" :key="item._id || item.id" class="sess-card overflow-hidden flex flex-col">
+          <article v-for="item in newsList.slice(1)" :key="item._id || item.id" class="sess-card sess-card-hover overflow-hidden flex flex-col">
             <router-link :to="{ name: 'news-detail', params: { id: item.slug || item._id || item.id } }" class="block overflow-hidden">
               <img v-if="resolveMediaUrl(item.thumbnailUrl)" :src="resolveMediaUrl(item.thumbnailUrl)" :alt="item.title" class="w-full aspect-[16/9] object-cover" />
+              <div v-else class="w-full aspect-[16/9] flex flex-col items-center justify-center px-6 text-center sess-cover-placeholder">
+                <span class="text-3xl font-extrabold text-[#13294B]/80 leading-tight">SESS · CTUT</span>
+                <span class="mt-1 text-sm font-semibold text-[#13294B]/60">Chưa có ảnh bìa</span>
+              </div>
             </router-link>
             <div class="p-5 flex-1 flex flex-col">
               <p class="text-[11px] font-semibold uppercase tracking-[0.15em] text-[var(--sess-gold-500)] mb-1">{{ item.category || 'Thông báo' }} · {{ formatDate(item.publishedAt || item.createdAt) }}</p>

@@ -28,7 +28,7 @@ const isHidden = props.voteCount === null;
   <article
     role="button"
     tabindex="0"
-    class="sess-card flex flex-col justify-between overflow-hidden cursor-pointer hover:shadow-md transition-shadow"
+    class="sess-card sess-card-hover flex flex-col justify-between overflow-hidden cursor-pointer hover:shadow-md transition-shadow"
     title="Nhấn để xem poster và chi tiết đề tài"
     @click="emit('open', project.id)"
     @keydown.enter.prevent="emit('open', project.id)"
@@ -45,7 +45,7 @@ const isHidden = props.voteCount === null;
         />
         <div
           v-else
-          class="w-full h-full flex flex-col items-center justify-center gap-2 text-[var(--sess-ink-muted)] bg-gradient-to-br from-[var(--sess-surface-muted)] to-[var(--sess-border)]"
+          class="w-full h-full flex flex-col items-center justify-center gap-2 text-center sess-cover-placeholder px-4"
         >
           <span class="text-[10px] font-medium uppercase tracking-wider">Chưa có ảnh</span>
         </div>

@@ -1,5 +1,5 @@
 ﻿<template>
-  <section class="bg-[#F5F7FA] min-h-screen">
+  <section class="bg-[var(--sess-bg-page)] min-h-screen">
     <PublicPageHeader
       kicker="LIÊN HỆ BAN TỔ CHỨC"
       :breadcrumbs="[
@@ -13,10 +13,10 @@
 
     <main class="sess-container pt-8 pb-14 md:pt-10 md:pb-16">
       <!-- Khối thống nhất: thông tin liên hệ + biểu mẫu phản hồi -->
-      <div class="bg-white rounded-xl border border-slate-200/90 shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
+      <div class="sess-card overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
 
         <!-- Cột trái: thông tin liên hệ chính thức -->
-        <div class="lg:col-span-5 bg-[#F8FAFC] border-b lg:border-b-0 lg:border-r border-slate-200/90 p-7 md:p-9 flex flex-col justify-between">
+        <div class="lg:col-span-5 sess-well lg:border-b-0 lg:border-r p-7 md:p-9 flex flex-col justify-between">
           <div>
             <span class="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">CƠ QUAN THƯỞNG TRỰC</span>
             <h2 class="text-lg font-bold text-[var(--sess-navy-900)]">Thông tin liên hệ chính thức</h2>

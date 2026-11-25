@@ -120,7 +120,7 @@ const tabClass = (active, value) => [
 </script>
 
 <template>
-  <section class="bg-[#F5F7FA] min-h-[55vh]">
+  <section class="bg-[var(--sess-bg-page)] min-h-[55vh]">
     <PublicPageHeader
       kicker="CỔNG BÌNH CHỌN TRỰC TUYẾN"
       :breadcrumbs="[{ label: 'Trang chủ', to: '/' }, { label: 'Bình chọn' }]"
@@ -200,7 +200,7 @@ const tabClass = (active, value) => [
         <article
           v-for="campaign in filteredCampaigns"
           :key="campaign.id"
-          class="sess-card flex flex-col justify-between p-5 sm:p-6"
+          class="sess-card sess-card-hover flex flex-col justify-between p-5 sm:p-6"
         >
           <div>
             <div class="flex items-center justify-between gap-2">

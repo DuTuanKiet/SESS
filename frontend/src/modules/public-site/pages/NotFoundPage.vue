@@ -1,5 +1,5 @@
 ﻿<template>
-  <section class="bg-[#F5F7FA] min-h-screen">
+  <section class="bg-[var(--sess-bg-page)] min-h-screen">
     <PublicPageHeader
       kicker="404"
       :breadcrumbs="[{ label: 'Trang chủ', to: '/' }, { label: 'Không tìm thấy trang' }]"

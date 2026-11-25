@@ -1,5 +1,5 @@
 ﻿<template>
-  <section class="bg-[#F5F7FA] min-h-[55vh]">
+  <section class="bg-[var(--sess-bg-page)] min-h-[55vh]">
     <PublicPageHeader
       v-if="!loading && !loadError && article"
       :kicker="article.category || 'Thông báo'"
@@ -19,13 +19,17 @@
         <p class="text-sm text-[var(--sess-ink-muted)]">Không tìm thấy bài viết.</p>
       </div>
 
-      <article v-else class="max-w-3xl mx-auto">
+      <article v-else class="sess-card max-w-3xl mx-auto">
         <img
           v-if="resolveMediaUrl(article.thumbnailUrl)"
           :src="resolveMediaUrl(article.thumbnailUrl)"
           :alt="article.title"
           class="w-full aspect-[16/9] object-cover rounded-xl mb-6"
         />
+        <div v-else class="w-full aspect-[16/9] flex flex-col items-center justify-center px-6 text-center sess-cover-placeholder rounded-xl mb-6">
+          <span class="text-3xl font-extrabold text-[#13294B]/80 leading-tight">SESS · CTUT</span>
+          <span class="mt-1 text-sm font-semibold text-[#13294B]/60">Chưa có ảnh bìa</span>
+        </div>
         <div class="text-[11px] font-semibold uppercase tracking-[0.15em] text-[var(--sess-gold-500)] mb-2">
           {{ article.category || 'Thông báo' }} · {{ formatDate(article.publishedAt || article.createdAt) }}
         </div>
