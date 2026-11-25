@@ -6,7 +6,7 @@
         class="flex transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
         :style="{ transform: `translateX(-${activeSlide * 100}%)` }"
       >
-        <!-- Slide 1: Top 3 Honors - Harvard Ceremonial Light Stage -->
+        <!-- Slide 1: Top 3 Honors - Ceremonial Light Stage -->
         <div class="w-full shrink-0">
           <div
             class="relative"
@@ -23,7 +23,7 @@
               aria-hidden="true"
             />
 
-            <!-- Fireworks Canvas (behind content) -->
+            <!-- Fireworks Canvas (behind content, z-0, no pointer events) -->
             <canvas
               ref="fireworksCanvas"
               class="pointer-events-none absolute inset-0 h-full w-full"
@@ -31,31 +31,31 @@
               style="z-index: 0;"
             />
 
-            <!-- Mode Toggle (centered pill) -->
-            <div v-if="hasBothModes" class="absolute top-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1 bg-white/90 border border-slate-200/90 rounded-full p-1 shadow-xs backdrop-blur-sm">
-              <button
-                type="button"
-                class="px-4 py-1.5 text-[11px] font-semibold rounded-full transition-colors"
-                :class="leaderboardMode === 'live' ? 'bg-[#0F2342] text-white shadow-[0_2px_8px_-2px_rgba(15,35,66,0.3)]' : 'text-slate-600 hover:bg-slate-100'"
-                @click="switchMode('live')"
-                aria-label="Xem bảng xếp hạng đang bình chọn"
-              >
-                Đang bình chọn
-              </button>
-              <button
-                type="button"
-                class="px-4 py-1.5 text-[11px] font-semibold rounded-full transition-colors"
-                :class="leaderboardMode === 'past' ? 'bg-[#0F2342] text-white shadow-[0_2px_8px_-2px_rgba(15,35,66,0.3)]' : 'text-slate-600 hover:bg-slate-100'"
-                @click="switchMode('past')"
-                aria-label="Xem kết quả mùa giải trước"
-              >
-                Mùa giải trước
-              </button>
-            </div>
-
             <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
-              <!-- Header -->
+              <!-- Header with Mode Toggle in flex flow (no absolute, no overlap) -->
               <div class="text-center mb-8">
+                <!-- Mode Toggle Pill - in normal flow above kicker -->
+                <div v-if="hasBothModes" class="inline-flex items-center gap-1 bg-white/90 border border-slate-200/90 rounded-full p-1 shadow-xs backdrop-blur-sm mb-4 mx-auto">
+                  <button
+                    type="button"
+                    class="px-4 py-1.5 text-[11px] font-semibold rounded-full transition-colors"
+                    :class="leaderboardMode === 'live' ? 'bg-[#0F2342] text-white shadow-[0_2px_8px_-2px_rgba(15,35,66,0.3)]' : 'text-slate-600 hover:bg-slate-100'"
+                    @click="switchMode('live')"
+                    aria-label="Xem bảng xếp hạng đang bình chọn"
+                  >
+                    Đang bình chọn
+                  </button>
+                  <button
+                    type="button"
+                    class="px-4 py-1.5 text-[11px] font-semibold rounded-full transition-colors"
+                    :class="leaderboardMode === 'past' ? 'bg-[#0F2342] text-white shadow-[0_2px_8px_-2px_rgba(15,35,66,0.3)]' : 'text-slate-600 hover:bg-slate-100'"
+                    @click="switchMode('past')"
+                    aria-label="Xem kết quả mùa giải trước"
+                  >
+                    Mùa giải trước
+                  </button>
+                </div>
+
                 <span
                   class="inline-flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#9A7228] mb-3"
                 >
@@ -66,128 +66,152 @@
                 <p class="mt-2 text-sm text-slate-600 max-w-2xl mx-auto">{{ modeDescription }}</p>
               </div>
 
-              <!-- Top 3 Podium -->
-              <div v-if="currentTop3.length" class="grid grid-cols-1 md:grid-cols-3 items-end gap-8 md:gap-10 max-w-4xl mx-auto pt-8 pb-4">
+              <!-- Top 3 Ceremonial Cards (replaces floating circles) -->
+              <div v-if="currentTop3.length" class="grid grid-cols-1 md:grid-cols-3 items-stretch md:items-end gap-5 lg:gap-6 max-w-5xl mx-auto pt-6 pb-2">
                 <!-- Rank 2 (Left) -->
                 <RouterLink
-                  :to="currentTop3[1] ? `/projects/${currentTop3[1].projectId || currentTop3[1]._id || currentTop3[1].id}` : '#'"
-                  class="group flex flex-col items-center text-center transition-transform duration-300 hover:-translate-y-1.5 order-2 md:order-1"
+                  :to="leaderboardMode === 'live' && liveVotingCampaign && currentTop3[1]
+                    ? `/voting/${liveVotingCampaign.slug || liveVotingCampaign.id}?projectId=${currentTop3[1].projectId || currentTop3[1]._id || currentTop3[1].id}`
+                    : leaderboardMode === 'past'
+                      ? '/results'
+                      : '#'"
+                  class="group relative z-20 cursor-pointer flex flex-col items-center text-center rounded-2xl bg-white/95 border border-slate-200/90 border-t-[3px] border-t-slate-300 shadow-[0_10px_26px_-14px_rgba(15,35,66,0.12)] px-5 py-6 hover:-translate-y-1.5 hover:border-slate-300 transition-all duration-300 order-2 md:order-1"
                   :aria-label="`Xem chi tiết ${currentTop3[1]?.projectName || 'dự án Hạng 02'}`"
                 >
-                  <div class="relative flex flex-col items-center">
-                    <div class="relative w-24 h-24 md:w-28 md:h-28 rounded-full bg-white shadow-[0_10px_24px_-10px_rgba(15,35,66,0.18)] ring-2 ring-slate-300 ring-offset-4 ring-offset-[#FAF8F3] overflow-hidden">
+                  <div class="w-full flex flex-col items-center">
+                    <!-- Refined medallion (smaller, elegant) -->
+                    <div class="relative w-16 h-16 md:w-20 md:h-20 rounded-full bg-white shadow-[0_6px_16px_-6px_rgba(15,35,66,0.12)] ring-2 ring-slate-200/90 ring-offset-2 ring-offset-white overflow-hidden">
                       <img
                         v-if="resolveMediaUrl(currentTop3[1]?.projectImage || currentTop3[1]?.posterUrl)"
                         :src="resolveMediaUrl(currentTop3[1]?.projectImage || currentTop3[1]?.posterUrl)"
                         class="w-full h-full rounded-full object-cover"
                         :alt="currentTop3[1]?.projectName"
                       />
-                      <div v-else class="w-full h-full rounded-full flex items-center justify-center font-bold text-[#0F2342] bg-[#F1F5F9] text-[20px] md:text-[24px] select-none">
+                      <div v-else class="w-full h-full rounded-full flex items-center justify-center font-bold text-[#0F2342] bg-[#F1F5F9] text-[14px] md:text-[16px] select-none">
                         {{ initials(currentTop3[1]?.projectName) }}
                       </div>
                     </div>
-                    <!-- Rank Label on medallion -->
-                    <span class="absolute bottom-[-6px] left-1/2 -translate-x-1/2 inline-flex items-center gap-1 px-2.5 py-0.5 bg-white border border-slate-200/90 rounded-full text-[10px] font-bold text-slate-700 shadow-sm whitespace-nowrap">
-                      Hạng 02
+                    <!-- Rank badge -->
+                    <span class="absolute -top-2 left-1/2 -translate-x-1/2 inline-flex items-center gap-1 px-2 py-0.5 bg-white border border-slate-200/90 rounded-full text-[10px] font-bold text-slate-700 shadow-sm whitespace-nowrap">
+                      HẠNG 02
                     </span>
                   </div>
                   <!-- Project Info -->
-                  <div class="mt-5 w-full">
-                    <p class="text-[15px] md:text-base font-bold text-[#0F2342] leading-snug line-clamp-2 max-w-[260px] mx-auto group-hover:text-[#1D4ED8] transition-colors">{{ currentTop3[1]?.projectName }}</p>
+                  <div class="mt-4 w-full text-center">
+                    <p class="text-[15px] font-bold text-[#0F2342] leading-snug line-clamp-2 group-hover:text-[#1D4ED8] transition-colors">{{ currentTop3[1]?.projectName }}</p>
                     <p class="mt-1 text-xs text-slate-500">{{ categoryLabel(currentTop3[1]?.category) }}</p>
-                    <span class="mt-2 inline-flex rounded-full bg-white/90 border border-slate-200/90 px-3 py-1 text-xs font-semibold text-[#0F2342] tabular-nums">{{ formatMetric(currentTop3[1], true) }}</span>
+                    <span class="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-slate-50/90 border border-slate-200/90 px-3 py-1 text-xs font-semibold text-[#0F2342] tabular-nums">
+                      {{ formatMetric(currentTop3[1], true) }}
+                    </span>
+                    <p class="mt-3 text-[11px] font-medium text-slate-400 group-hover:text-[#1D4ED8] transition-colors">Xem chi tiết →</p>
                   </div>
                 </RouterLink>
 
-                <!-- Rank 1 (Center - Largest) -->
+                <!-- Rank 1 (Center - Most Prominent) -->
                 <RouterLink
-                  :to="currentTop3[0] ? `/projects/${currentTop3[0].projectId || currentTop3[0]._id || currentTop3[0].id}` : '#'"
-                  class="group flex flex-col items-center text-center transition-transform duration-300 hover:-translate-y-1.5 order-1 md:order-2 md:-translate-y-4"
+                  :to="leaderboardMode === 'live' && liveVotingCampaign && currentTop3[0]
+                    ? `/voting/${liveVotingCampaign.slug || liveVotingCampaign.id}?projectId=${currentTop3[0].projectId || currentTop3[0]._id || currentTop3[0].id}`
+                    : leaderboardMode === 'past'
+                      ? '/results'
+                      : '#'"
+                  class="group relative z-20 cursor-pointer flex flex-col items-center text-center rounded-2xl bg-gradient-to-b from-[#FFFDF7] to-white border border-[#E5D3A8] border-t-[3px] border-t-[#C69B3C] shadow-[0_14px_34px_-14px_rgba(198,155,60,0.32)] px-6 py-7 md:-translate-y-3 hover:-translate-y-4 transition-all duration-300 order-1 md:order-2"
                   :aria-label="`Xem chi tiết ${currentTop3[0]?.projectName || 'dự án Hạng 01'}`"
                 >
-                  <div class="relative flex flex-col items-center">
-                    <!-- Glow ring behind Rank 1 -->
+                  <div class="w-full flex flex-col items-center relative">
+                    <!-- Subtle glow ring behind Rank 1 -->
                     <div
-                      class="absolute -inset-3 rounded-full opacity-30 pointer-events-none"
-                      style="background: radial-gradient(circle at center, rgba(198,155,60,0.35) 0%, transparent 70%); animation: podium-ring-pulse 4.5s ease-in-out infinite;"
+                      class="absolute -inset-2 rounded-full opacity-25 pointer-events-none"
+                      style="background: radial-gradient(circle at center, rgba(198,155,60,0.3) 0%, transparent 70%); animation: podium-ring-pulse 4.5s ease-in-out infinite;"
                       aria-hidden="true"
                     />
-                    <div class="relative w-32 h-32 md:w-36 md:h-36 rounded-full bg-white shadow-[0_14px_34px_-10px_rgba(198,155,60,0.45)] ring-[3px] ring-[#C69B3C] ring-offset-4 ring-offset-[#FAF8F3] overflow-hidden" style="animation: podium-float 4.5s ease-in-out infinite;">
+                    <!-- Refined medallion (prominent but not oversized) -->
+                    <div class="relative w-20 h-20 md:w-24 md:h-24 rounded-full bg-white shadow-[0_8px_22px_-8px_rgba(198,155,60,0.28)] ring-[2px] ring-[#C69B3C]/60 ring-offset-2 ring-offset-[#FFFDF7] overflow-hidden" style="animation: podium-float 4.5s ease-in-out infinite;">
                       <img
                         v-if="resolveMediaUrl(currentTop3[0]?.projectImage || currentTop3[0]?.posterUrl)"
                         :src="resolveMediaUrl(currentTop3[0]?.projectImage || currentTop3[0]?.posterUrl)"
                         class="w-full h-full rounded-full object-cover"
                         :alt="currentTop3[0]?.projectName"
                       />
-                      <div v-else class="w-full h-full rounded-full flex items-center justify-center font-bold text-[#0F2342] bg-gradient-to-br from-[#FFFDF7] to-[#F5E9CE] text-[24px] md:text-[28px] select-none">
+                      <div v-else class="w-full h-full rounded-full flex items-center justify-center font-bold text-[#0F2342] bg-gradient-to-br from-[#FFFDF7] to-[#F5E9CE] text-[16px] md:text-[20px] select-none">
                         {{ initials(currentTop3[0]?.projectName) }}
                       </div>
                     </div>
-                    <!-- Rank Label on medallion -->
-                    <span class="absolute bottom-[-6px] left-1/2 -translate-x-1/2 inline-flex items-center gap-1 px-3 py-0.5 bg-[#0F2342] text-[#F3DC9B] rounded-full text-[10px] font-bold shadow-[0_2px_8px_-2px_rgba(198,155,60,0.4)] whitespace-nowrap">
+                    <!-- Rank badge -->
+                    <span class="absolute -top-2 left-1/2 -translate-x-1/2 inline-flex items-center gap-1 px-2.5 py-0.5 bg-[#0F2342] text-[#F3DC9B] rounded-full text-[10px] font-bold shadow-[0_2px_8px_-2px_rgba(198,155,60,0.4)] whitespace-nowrap">
                       {{ rank1Label }}
                     </span>
                     <!-- Live indicator dot -->
                     <span
                       v-if="leaderboardMode === 'live'"
-                      class="absolute -top-2 right-2 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white animate-pulse"
+                      class="absolute -top-1 right-1 w-2 h-2 rounded-full bg-emerald-500 border-2 border-white animate-pulse"
                       title="Đang mở bình chọn"
                       aria-label="Đang mở bình chọn"
                     ></span>
                   </div>
                   <!-- Project Info -->
-                  <div class="mt-5 w-full">
-                    <p class="text-[15px] md:text-base font-bold text-[#0F2342] leading-snug line-clamp-2 max-w-[260px] mx-auto group-hover:text-[#1D4ED8] transition-colors">{{ currentTop3[0]?.projectName }}</p>
+                  <div class="mt-4 w-full text-center">
+                    <p class="text-[15px] font-bold text-[#0F2342] leading-snug line-clamp-2 group-hover:text-[#1D4ED8] transition-colors">{{ currentTop3[0]?.projectName }}</p>
                     <p class="mt-1 text-xs text-slate-500">{{ categoryLabel(currentTop3[0]?.category) }}</p>
-                    <span class="mt-2 inline-flex rounded-full bg-white/90 border border-slate-200/90 px-3 py-1 text-xs font-semibold text-[#0F2342] tabular-nums">{{ formatMetric(currentTop3[0], true) }}</span>
+                    <span class="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-[#FFFDF7] border border-[#E5D3A8] px-3 py-1 text-xs font-semibold text-[#C69B3C] tabular-nums">
+                      {{ formatMetric(currentTop3[0], true) }}
+                    </span>
+                    <p class="mt-3 text-[11px] font-medium text-[#C69B3C]/80 group-hover:text-[#C69B3C] transition-colors">Bình chọn ngay →</p>
                   </div>
                 </RouterLink>
 
                 <!-- Rank 3 (Right) -->
                 <RouterLink
-                  :to="currentTop3[2] ? `/projects/${currentTop3[2].projectId || currentTop3[2]._id || currentTop3[2].id}` : '#'"
-                  class="group flex flex-col items-center text-center transition-transform duration-300 hover:-translate-y-1.5 order-3"
+                  :to="leaderboardMode === 'live' && liveVotingCampaign && currentTop3[2]
+                    ? `/voting/${liveVotingCampaign.slug || liveVotingCampaign.id}?projectId=${currentTop3[2].projectId || currentTop3[2]._id || currentTop3[2].id}`
+                    : leaderboardMode === 'past'
+                      ? '/results'
+                      : '#'"
+                  class="group relative z-20 cursor-pointer flex flex-col items-center text-center rounded-2xl bg-white/95 border border-slate-200/90 border-t-[3px] border-t-[#C28554]/70 shadow-[0_10px_26px_-14px_rgba(15,35,66,0.12)] px-5 py-6 hover:-translate-y-1.5 hover:border-slate-300 transition-all duration-300 order-3"
                   :aria-label="`Xem chi tiết ${currentTop3[2]?.projectName || 'dự án Hạng 03'}`"
                 >
-                  <div class="relative flex flex-col items-center">
-                    <div class="relative w-24 h-24 md:w-28 md:h-28 rounded-full bg-white shadow-[0_10px_24px_-10px_rgba(180,83,9,0.18)] ring-2 ring-[#B87333]/70 ring-offset-4 ring-offset-[#FAF8F3] overflow-hidden">
+                  <div class="w-full flex flex-col items-center">
+                    <!-- Refined medallion (smaller, elegant) -->
+                    <div class="relative w-16 h-16 md:w-20 md:h-20 rounded-full bg-white shadow-[0_6px_16px_-6px_rgba(180,83,9,0.12)] ring-2 ring-[#B87333]/30 ring-offset-2 ring-offset-white overflow-hidden">
                       <img
                         v-if="resolveMediaUrl(currentTop3[2]?.projectImage || currentTop3[2]?.posterUrl)"
                         :src="resolveMediaUrl(currentTop3[2]?.projectImage || currentTop3[2]?.posterUrl)"
                         class="w-full h-full rounded-full object-cover"
                         :alt="currentTop3[2]?.projectName"
                       />
-                      <div v-else class="w-full h-full rounded-full flex items-center justify-center font-bold text-[#0F2342] bg-[#F1F5F9] text-[20px] md:text-[24px] select-none">
+                      <div v-else class="w-full h-full rounded-full flex items-center justify-center font-bold text-[#0F2342] bg-[#F1F5F9] text-[14px] md:text-[16px] select-none">
                         {{ initials(currentTop3[2]?.projectName) }}
                       </div>
                     </div>
-                    <!-- Rank Label on medallion -->
-                    <span class="absolute bottom-[-6px] left-1/2 -translate-x-1/2 inline-flex items-center gap-1 px-2.5 py-0.5 bg-white border border-[#B87333]/30 rounded-full text-[10px] font-bold text-[#B87333] shadow-sm whitespace-nowrap">
-                      Hạng 03
+                    <!-- Rank badge -->
+                    <span class="absolute -top-2 left-1/2 -translate-x-1/2 inline-flex items-center gap-1 px-2 py-0.5 bg-white border border-[#B87333]/30 rounded-full text-[10px] font-bold text-[#B87333] shadow-sm whitespace-nowrap">
+                      HẠNG 03
                     </span>
                   </div>
                   <!-- Project Info -->
-                  <div class="mt-5 w-full">
-                    <p class="text-[15px] md:text-base font-bold text-[#0F2342] leading-snug line-clamp-2 max-w-[260px] mx-auto group-hover:text-[#1D4ED8] transition-colors">{{ currentTop3[2]?.projectName }}</p>
+                  <div class="mt-4 w-full text-center">
+                    <p class="text-[15px] font-bold text-[#0F2342] leading-snug line-clamp-2 group-hover:text-[#1D4ED8] transition-colors">{{ currentTop3[2]?.projectName }}</p>
                     <p class="mt-1 text-xs text-slate-500">{{ categoryLabel(currentTop3[2]?.category) }}</p>
-                    <span class="mt-2 inline-flex rounded-full bg-white/90 border border-slate-200/90 px-3 py-1 text-xs font-semibold text-[#0F2342] tabular-nums">{{ formatMetric(currentTop3[2], true) }}</span>
+                    <span class="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-slate-50/90 border border-slate-200/90 px-3 py-1 text-xs font-semibold text-[#0F2342] tabular-nums">
+                      {{ formatMetric(currentTop3[2], true) }}
+                    </span>
+                    <p class="mt-3 text-[11px] font-medium text-slate-400 group-hover:text-[#1D4ED8] transition-colors">Xem chi tiết →</p>
                   </div>
                 </RouterLink>
               </div>
 
-              <!-- Empty State Podium -->
-              <div v-else class="grid grid-cols-1 md:grid-cols-3 items-end gap-8 md:gap-10 max-w-4xl mx-auto pt-8 pb-4">
-                <div class="flex flex-col items-center order-2 md:order-1">
-                  <div class="relative w-24 h-24 md:w-28 md:h-28 rounded-full border-2 border-slate-200/90 flex items-center justify-center text-slate-300 font-bold text-xl bg-[#F8FAFC]">02</div>
-                  <p class="mt-3.5 font-bold text-slate-400 text-sm md:text-[15px] text-center">Vị trí Hạng 02</p>
+              <!-- Empty State (refined) -->
+              <div v-else class="grid grid-cols-1 md:grid-cols-3 items-stretch md:items-end gap-5 lg:gap-6 max-w-5xl mx-auto pt-6 pb-2">
+                <div class="flex flex-col items-center text-center rounded-2xl bg-white/95 border border-slate-200/90 border-t-[3px] border-t-slate-300 p-6 order-2 md:order-1">
+                  <div class="w-16 h-16 md:w-20 md:h-20 rounded-full border-2 border-slate-200/90 flex items-center justify-center text-slate-300 font-bold text-[14px] md:text-[16px] bg-[#F8FAFC]">02</div>
+                  <p class="mt-3.5 font-bold text-slate-400 text-sm md:text-[15px]">Vị trí Hạng 02</p>
                 </div>
-                <div class="flex flex-col items-center order-1 md:order-2 md:-translate-y-4">
-                  <div class="relative w-32 h-32 md:w-36 md:h-36 rounded-full border-2 border-[#C69B3C]/30 flex items-center justify-center text-[#C69B3C]/70 font-bold text-2xl bg-gradient-to-br from-[#FFFDF7] to-[#F5E9CE]" style="animation: podium-float 4.5s ease-in-out infinite;">01</div>
-                  <p class="mt-3.5 font-bold text-slate-400 text-base md:text-lg text-center">Vị trí Hạng 01</p>
+                <div class="flex flex-col items-center text-center rounded-2xl bg-gradient-to-b from-[#FFFDF7] to-white border border-[#E5D3A8] border-t-[3px] border-t-[#C69B3C] p-7 md:-translate-y-3 order-1 md:order-2" style="animation: podium-float 4.5s ease-in-out infinite;">
+                  <div class="w-20 h-20 md:w-24 md:h-24 rounded-full border-2 border-[#C69B3C]/30 flex items-center justify-center text-[#C69B3C]/70 font-bold text-[16px] md:text-[20px] bg-gradient-to-br from-[#FFFDF7] to-[#F5E9CE]">01</div>
+                  <p class="mt-3.5 font-bold text-slate-400 text-base md:text-lg">Vị trí Hạng 01</p>
                 </div>
-                <div class="flex flex-col items-center order-3">
-                  <div class="relative w-24 h-24 md:w-28 md:h-28 rounded-full border-2 border-slate-200/90 flex items-center justify-center text-slate-300 font-bold text-xl bg-[#F8FAFC]">03</div>
-                  <p class="mt-3.5 font-bold text-slate-400 text-sm md:text-[15px] text-center">Vị trí Hạng 03</p>
+                <div class="flex flex-col items-center text-center rounded-2xl bg-white/95 border border-slate-200/90 border-t-[3px] border-t-[#C28554]/70 p-6 order-3">
+                  <div class="w-16 h-16 md:w-20 md:h-20 rounded-full border-2 border-slate-200/90 flex items-center justify-center text-slate-300 font-bold text-[14px] md:text-[16px] bg-[#F8FAFC]">03</div>
+                  <p class="mt-3.5 font-bold text-slate-400 text-sm md:text-[15px]">Vị trí Hạng 03</p>
                 </div>
               </div>
 
@@ -238,7 +262,7 @@
               border-bottom: 1px solid rgba(148,163,184,0.6);
             "
           >
-            <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
               <!-- Left Column: Info & CTA -->
               <div class="lg:col-span-6 lg:pl-2">
                 <span class="inline-flex items-center justify-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-700 bg-emerald-50 border border-emerald-200/80">
@@ -301,8 +325,8 @@
                 </div>
               </div>
 
-              <!-- Right Column: Banner OR Official Info Table -->
-              <div class="lg:col-span-6 lg:pr-2 flex items-center justify-center min-h-[280px]">
+              <!-- Right Column: Banner + Editorial Steps (no brown boxes) -->
+              <div class="lg:col-span-6 lg:pr-2 flex flex-col items-center justify-center min-h-[260px]">
                 <!-- Real Competition Banner -->
                 <div v-if="openComp && resolveMediaUrl(openComp.coverImage || openComp.bannerUrl || openComp.banner_image)" class="w-full group">
                   <div class="rounded-2xl overflow-hidden border border-slate-200/90 shadow-[0_18px_40px_-15px_rgba(15,23,42,0.18)] aspect-[16/10]">
@@ -312,44 +336,46 @@
                       class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
                     />
                   </div>
-                  <!-- 3 Stats below banner -->
-                  <div class="mt-4 grid grid-cols-3 gap-3 text-center">
-                    <div class="bg-white rounded-xl border border-slate-200/90 p-3 shadow-sm" v-if="openComp.registrationDeadline || openComp.registration_deadline">
-                      <p class="text-[10px] font-bold uppercase tracking-[0.1em] text-slate-400 mb-0.5">Hạn nộp hồ sơ</p>
-                      <p class="text-sm font-semibold text-[#0F2342]">{{ fmtDate(openComp.registrationDeadline || openComp.registration_deadline) }}</p>
-                    </div>
-                    <div class="bg-white rounded-xl border border-slate-200/90 p-3 shadow-sm" v-if="openComp.prizeStructure || openComp.prize_structure || openComp.totalPrize || openComp.total_prize">
-                      <p class="text-[10px] font-bold uppercase tracking-[0.1em] text-slate-400 mb-0.5">Cơ cấu giải thưởng</p>
-                      <p class="text-sm font-semibold text-[#0F2342]">{{ openComp.prizeStructure || openComp.prize_structure || openComp.totalPrize || openComp.total_prize || 'Xem thể lệ' }}</p>
-                    </div>
-                    <div class="bg-white rounded-xl border border-slate-200/90 p-3 shadow-sm" v-if="openComp.registeredTeams != null || openComp.registered_teams != null">
-                      <p class="text-[10px] font-bold uppercase tracking-[0.1em] text-slate-400 mb-0.5">Số đội đăng ký</p>
-                      <p class="text-sm font-semibold text-[#0F2342]" style="font-variant-numeric: tabular-nums;">{{ openComp.registeredTeams ?? openComp.registered_teams }}</p>
-                    </div>
-                  </div>
+                  <!-- Summary stats bar (editorial, linked to competition detail) -->
+                  <router-link
+                    v-if="openComp"
+                    :to="`/competitions/${openComp.id || openComp._id}`"
+                    class="mt-4 flex items-center justify-center gap-6 px-4 py-3 bg-white/90 border border-slate-200/90 rounded-xl shadow-sm hover:shadow-md hover:border-slate-300 transition-all duration-200"
+                  >
+                    <span v-if="openComp.registrationDeadline || openComp.registration_deadline" class="flex items-center gap-1.5 text-sm font-medium text-slate-700">
+                      <span class="w-1.5 h-1.5 rounded-full bg-[#0F2342]" aria-hidden="true" />
+                      <span>Hạn nộp: <strong class="text-[#0F2342]">{{ fmtDate(openComp.registrationDeadline || openComp.registration_deadline) }}</strong></span>
+                    </span>
+                    <span v-if="openComp.prizeStructure || openComp.prize_structure || openComp.totalPrize || openComp.total_prize" class="flex items-center gap-1.5 text-sm font-medium text-slate-700 border-l border-slate-200/80 pl-4">
+                      <span class="w-1.5 h-1.5 rounded-full bg-[#0F2342]" aria-hidden="true" />
+                      <span>Giải thưởng: <strong class="text-[#0F2342]">{{ openComp.prizeStructure || openComp.prize_structure || openComp.totalPrize || openComp.total_prize }}</strong></span>
+                    </span>
+                    <span v-if="openComp.registeredTeams != null || openComp.registered_teams != null" class="flex items-center gap-1.5 text-sm font-medium text-slate-700 border-l border-slate-200/80 pl-4">
+                      <span class="w-1.5 h-1.5 rounded-full bg-[#0F2342]" aria-hidden="true" />
+                      <span>{{ openComp.registeredTeams ?? openComp.registered_teams }} đội đã đăng ký</span>
+                    </span>
+                  </router-link>
                 </div>
 
                 <!-- Official Info Table (When No Banner or No Open Competition) -->
-                <div v-else class="w-full rounded-xl border border-slate-200/90 shadow-[0_12px_30px_-16px_rgba(15,23,42,0.12)] overflow-hidden bg-white">
+                <div v-else class="w-full flex flex-col">
                   <!-- Header -->
-                  <div class="px-5 py-3 bg-[#F8FAFC] border-b border-slate-200/80">
+                  <div class="px-5 py-3 bg-[#F8FAFC] border border-slate-200/80 rounded-t-xl">
                     <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-[#9A7228]">THÔNG TIN MÙA GIẢI · SESS-CTUT</p>
                   </div>
-                  <!-- Rows -->
-                  <div class="divide-y divide-slate-200/80">
-                    <!-- Row 1: Deadline / Step 1 -->
-                    <div class="px-5 py-4 flex items-center justify-between gap-4">
-                      <div class="flex items-center gap-3 min-w-0">
-                        <span class="flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-white font-bold text-[11px]" style="background: #9A7228;">01</span>
-                        <div>
-                          <p v-if="openComp && (openComp.registrationDeadline || openComp.registration_deadline)" class="font-semibold text-[14px] text-[#0F2342]">Hạn nộp hồ sơ</p>
-                          <p v-else class="font-semibold text-[14px] text-[#0F2342]">Tạo tài khoản & Lập nhóm dự thi</p>
-                          <p class="text-[12px] text-slate-500 mt-0.5">
-                            {{ openComp && (openComp.registrationDeadline || openComp.registration_deadline)
-                              ? `Chốt ngày ${fmtDate(openComp.registrationDeadline || openComp.registration_deadline)}`
-                              : 'Đăng ký tài khoản sinh viên CTUT, lập nhóm 2–5 thành viên và kết nối Giảng viên Cố vấn.' }}
-                          </p>
-                        </div>
+                  <!-- Editorial Steps (no brown boxes, just mono numbers) -->
+                  <div class="flex-1 divide-y divide-slate-200/80 bg-white rounded-b-xl overflow-hidden">
+                    <!-- Step 1 -->
+                    <div class="px-5 py-5 flex items-start gap-3 min-w-0">
+                      <span class="flex-shrink-0 w-7 shrink-0 pt-0.5 font-mono text-sm font-bold text-[#9A7228]" aria-hidden="true">01</span>
+                      <div class="flex-1 min-w-0">
+                        <p v-if="openComp && (openComp.registrationDeadline || openComp.registration_deadline)" class="font-semibold text-[14px] text-[#0F2342]">Hạn nộp hồ sơ</p>
+                        <p v-else class="font-semibold text-[14px] text-[#0F2342]">Tạo tài khoản & Lập nhóm dự thi</p>
+                        <p class="text-[12px] text-slate-500 mt-0.5">
+                          {{ openComp && (openComp.registrationDeadline || openComp.registration_deadline)
+                            ? `Chốt ngày ${fmtDate(openComp.registrationDeadline || openComp.registration_deadline)}`
+                            : 'Đăng ký tài khoản sinh viên CTUT, lập nhóm 2–5 thành viên và kết nối Giảng viên Cố vấn.' }}
+                        </p>
                       </div>
                       <div v-if="openComp && (openComp.registrationDeadline || openComp.registration_deadline)" class="flex-shrink-0 text-right">
                         <p class="text-[11px] text-slate-400">Ngày chốt</p>
@@ -357,19 +383,17 @@
                       </div>
                     </div>
 
-                    <!-- Row 2: Prize Structure / Step 2 -->
-                    <div class="px-5 py-4 flex items-center justify-between gap-4">
-                      <div class="flex items-center gap-3 min-w-0">
-                        <span class="flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-white font-bold text-[11px]" style="background: #9A7228;">02</span>
-                        <div>
-                          <p v-if="openComp && (openComp.prizeStructure || openComp.prize_structure || openComp.organizerLevel || openComp.organizer_level)" class="font-semibold text-[14px] text-[#0F2342]">Cấp tổ chức & Cơ cấu giải thưởng</p>
-                          <p v-else class="font-semibold text-[14px] text-[#0F2342]">Nộp đề xuất & Cập nhật minh chứng</p>
-                          <p class="text-[12px] text-slate-500 mt-0.5">
-                            {{ openComp && (openComp.prizeStructure || openComp.prize_structure || openComp.organizerLevel || openComp.organizer_level)
-                              ? (openComp.prizeStructure || openComp.prize_structure || `Cấp tổ chức: ${openComp.organizerLevel || openComp.organizer_level}`)
-                              : 'Đăng ký đề tài trực tuyến, hoàn thiện sản phẩm theo từng mốc tiến độ cùng Cố vấn.' }}
-                          </p>
-                        </div>
+                    <!-- Step 2 -->
+                    <div class="px-5 py-5 flex items-start gap-3 min-w-0">
+                      <span class="flex-shrink-0 w-7 shrink-0 pt-0.5 font-mono text-sm font-bold text-[#9A7228]" aria-hidden="true">02</span>
+                      <div class="flex-1 min-w-0">
+                        <p v-if="openComp && (openComp.prizeStructure || openComp.prize_structure || openComp.organizerLevel || openComp.organizer_level)" class="font-semibold text-[14px] text-[#0F2342]">Cấp tổ chức & Cơ cấu giải thưởng</p>
+                        <p v-else class="font-semibold text-[14px] text-[#0F2342]">Nộp đề xuất & Cập nhật minh chứng</p>
+                        <p class="text-[12px] text-slate-500 mt-0.5">
+                          {{ openComp && (openComp.prizeStructure || openComp.prize_structure || openComp.organizerLevel || openComp.organizer_level)
+                            ? (openComp.prizeStructure || openComp.prize_structure || `Cấp tổ chức: ${openComp.organizerLevel || openComp.organizer_level}`)
+                            : 'Đăng ký đề tài trực tuyến, hoàn thiện sản phẩm theo từng mốc tiến độ cùng Cố vấn.' }}
+                        </p>
                       </div>
                       <div v-if="openComp && (openComp.prizeStructure || openComp.prize_structure)" class="flex-shrink-0 text-right">
                         <p class="text-[11px] text-slate-400">Cơ cấu giải</p>
@@ -377,19 +401,17 @@
                       </div>
                     </div>
 
-                    <!-- Row 3: Registered Teams & Process / Step 3 -->
-                    <div class="px-5 py-4 flex items-center justify-between gap-4">
-                      <div class="flex items-center gap-3 min-w-0">
-                        <span class="flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-white font-bold text-[11px]" style="background: #9A7228;">03</span>
-                        <div>
-                          <p v-if="openComp && (openComp.registeredTeams != null || openComp.registered_teams != null)" class="font-semibold text-[14px] text-[#0F2342]">Số đội đã đăng ký & Quy trình 03 bước</p>
-                          <p v-else class="font-semibold text-[14px] text-[#0F2342]">Chấm điểm Rubric & Bình chọn</p>
-                          <p class="text-[12px] text-slate-500 mt-0.5">
-                            {{ openComp && (openComp.registeredTeams != null || openComp.registered_teams != null)
-                              ? `${openComp.registeredTeams ?? openComp.registered_teams} đội đã đăng ký · Đăng ký → Hoàn thiện → Đánh giá`
-                              : 'Hội đồng chuyên môn đánh giá công khai, kết hợp bình chọn cộng đồng và vinh danh mùa giải.' }}
-                          </p>
-                        </div>
+                    <!-- Step 3 -->
+                    <div class="px-5 py-5 flex items-start gap-3 min-w-0">
+                      <span class="flex-shrink-0 w-7 shrink-0 pt-0.5 font-mono text-sm font-bold text-[#9A7228]" aria-hidden="true">03</span>
+                      <div class="flex-1 min-w-0">
+                        <p v-if="openComp && (openComp.registeredTeams != null || openComp.registered_teams != null)" class="font-semibold text-[14px] text-[#0F2342]">Số đội đã đăng ký & Quy trình 03 bước</p>
+                        <p v-else class="font-semibold text-[14px] text-[#0F2342]">Chấm điểm Rubric & Bình chọn</p>
+                        <p class="text-[12px] text-slate-500 mt-0.5">
+                          {{ openComp && (openComp.registeredTeams != null || openComp.registered_teams != null)
+                            ? `${openComp.registeredTeams ?? openComp.registered_teams} đội đã đăng ký · Đăng ký → Hoàn thiện → Đánh giá`
+                            : 'Hội đồng chuyên môn đánh giá công khai, kết hợp bình chọn cộng đồng và vinh danh mùa giải.' }}
+                        </p>
                       </div>
                       <div v-if="openComp && (openComp.registeredTeams != null || openComp.registered_teams != null)" class="flex-shrink-0 text-right">
                         <p class="text-[11px] text-slate-400">Đã đăng ký</p>
@@ -397,6 +419,14 @@
                       </div>
                     </div>
                   </div>
+                  <!-- Link to competition detail if openComp exists -->
+                  <router-link
+                    v-if="openComp"
+                    :to="`/competitions/${openComp.id || openComp._id}`"
+                    class="mt-3 block text-center text-sm font-medium text-[#1D4ED8] hover:text-[#0F2342] transition-colors"
+                  >
+                    Xem chi tiết cuộc thi →
+                  </router-link>
                 </div>
               </div>
             </div>
