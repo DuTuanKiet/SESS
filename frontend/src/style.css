@@ -18,8 +18,30 @@ html, body {
   font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
   color: var(--sess-ink);
   background: var(--sess-bg-page);
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+}
+
+h1, h2, h3, h4 {
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+h1, h2 {
+  letter-spacing: -0.015em;
+}
+
+.sess-section-title {
+  font-weight: 700;
+}
+
+table, .tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 .sess-container {
