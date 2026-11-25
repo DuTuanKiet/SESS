@@ -28,6 +28,11 @@ const {
 const {
   listCompetitionsQuerySchema,
   competitionIdParamsSchema,
+  competitionRoundParamsSchema,
+  competitionAwardParamsSchema,
+  competitionRoundBodySchema,
+  competitionRoundUpdateBodySchema,
+  competitionAwardBodySchema,
   createCompetitionBodySchema,
   updateCompetitionBodySchema,
   updateCompetitionStatusBodySchema,
@@ -169,6 +174,18 @@ router.post('/competitions', validate({ body: createCompetitionBodySchema }), co
   router.put('/competitions/:id', validate({ params: competitionIdParamsSchema, body: updateCompetitionBodySchema }), competitionController.handleUpdateCompetition);
   router.patch('/competitions/:id/status', validate({ params: competitionIdParamsSchema, body: updateCompetitionStatusBodySchema }), competitionController.handleUpdateCompetitionStatus);
   router.post('/competitions/upload-banner', competitionController.bannerUpload.single('banner'), competitionController.handleUploadBanner);
+
+// ---------------------------------------------------------------------------
+// Vong thi & giai thuong cap cuoc thi (Admin)
+// ---------------------------------------------------------------------------
+router.get('/competitions/:id/rounds', validate({ params: competitionRoundParamsSchema }), competitionController.handleListCompetitionRounds);
+router.post('/competitions/:id/rounds', validate({ params: competitionRoundParamsSchema, body: competitionRoundBodySchema }), competitionController.handleCreateCompetitionRound);
+router.put('/competitions/:id/rounds/:roundId', validate({ params: competitionRoundParamsSchema, body: competitionRoundUpdateBodySchema }), competitionController.handleUpdateCompetitionRound);
+router.delete('/competitions/:id/rounds/:roundId', validate({ params: competitionRoundParamsSchema }), competitionController.handleDeleteCompetitionRound);
+router.get('/competitions/:id/awards', validate({ params: competitionRoundParamsSchema }), competitionController.handleListCompetitionAwards);
+router.post('/competitions/:id/awards', validate({ params: competitionRoundParamsSchema, body: competitionAwardBodySchema }), competitionController.handleCreateCompetitionAward);
+router.put('/competitions/:id/awards/:awardId', validate({ params: competitionAwardParamsSchema, body: competitionAwardBodySchema }), competitionController.handleUpdateCompetitionAward);
+router.delete('/competitions/:id/awards/:awardId', validate({ params: competitionAwardParamsSchema }), competitionController.handleDeleteCompetitionAward);
 
 // ---------------------------------------------------------------------------
 // Quản lý chiến dịch bình chọn (Admin)

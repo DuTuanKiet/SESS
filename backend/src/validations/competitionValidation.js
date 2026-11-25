@@ -14,7 +14,78 @@ const listCompetitionsQuerySchema = z
 
 /** Schema params :id */
 const competitionIdParamsSchema = z.object({
-  id: z.string().regex(/^[0-9a-fA-F]{24}$/, 'ID cuộc thi không hợp lệ'),
+  id: z.string().regex(/^[0-9a-fA-F]{24}$/, 'ID cuoc thi khong hop le'),
+});
+
+/** Schema params round/award: competitionId + roundId/awardId */
+const competitionRoundParamsSchema = z.object({
+  competitionId: z.string().regex(/^[0-9a-fA-F]{24}$/, 'ID cuoc thi khong hop le'),
+  roundId: z.string().regex(/^[0-9a-fA-F]{24}$/, 'ID vong thi khong hop le'),
+});
+
+const competitionAwardParamsSchema = z.object({
+  competitionId: z.string().regex(/^[0-9a-fA-F]{24}$/, 'ID cuoc thi khong hop le'),
+  awardId: z.string().regex(/^[0-9a-fA-F]{24}$/, 'ID giai thuong khong hop le'),
+});
+
+const roundDateFields = (data) => {
+  const toDate = (v) => (v ? new Date(v) : null);
+  const subOpen = toDate(data.submissionOpenAt);
+  const subClose = toDate(data.submissionCloseAt);
+  const scoreClose = toDate(data.scoringCloseAt);
+  const valid = (d) => d && !Number.isNaN(d.getTime());
+  if (valid(subOpen) && valid(subClose) && !(subOpen < subClose)) return false;
+  if (valid(subClose) && valid(scoreClose) && !(subClose < scoreClose)) return false;
+  return true;
+};
+
+/** Schema body POST vong thi cap cuoc thi */
+const competitionRoundBodySchema = z
+  .object({
+    roundNumber: z.coerce.number().int().min(1, 'So thu tu vong phai la so nguyen duong'),
+    roundName: z.string().trim().min(1, 'Ten vong thi bat buoc').max(200),
+    stageType: z.enum(['PRELIM', 'SEMI', 'FINAL', 'OTHER']).optional().default('OTHER'),
+    status: z.enum(['OPEN', 'UPCOMING', 'CLOSED']).optional().default('UPCOMING'),
+    submissionOpenAt: z.string().datetime().optional().nullable(),
+    submissionCloseAt: z.string().datetime().optional().nullable(),
+    scoringOpenAt: z.string().datetime().optional().nullable(),
+    scoringCloseAt: z.string().datetime().optional().nullable(),
+    rubricName: z.string().trim().max(200).optional().default(''),
+    requiredDocs: z.string().trim().optional().default(''),
+    description: z.string().trim().optional().default(''),
+  })
+  .refine(roundDateFields, {
+    message: 'Thoi gian khong hop le: submissionOpenAt < submissionCloseAt < scoringCloseAt',
+    path: ['submissionOpenAt'],
+  });
+
+/** Schema body PUT vong thi cap cuoc thi (cac truong tuych chon) */
+const competitionRoundUpdateBodySchema = z
+  .object({
+    roundNumber: z.coerce.number().int().min(1).optional(),
+    roundName: z.string().trim().min(1).max(200).optional(),
+    stageType: z.enum(['PRELIM', 'SEMI', 'FINAL', 'OTHER']).optional(),
+    status: z.enum(['OPEN', 'UPCOMING', 'CLOSED']).optional(),
+    submissionOpenAt: z.string().datetime().optional().nullable(),
+    submissionCloseAt: z.string().datetime().optional().nullable(),
+    scoringOpenAt: z.string().datetime().optional().nullable(),
+    scoringCloseAt: z.string().datetime().optional().nullable(),
+    rubricName: z.string().trim().max(200).optional(),
+    requiredDocs: z.string().trim().optional(),
+    description: z.string().trim().optional(),
+  })
+  .refine((v) => Object.keys(v).length > 0, { message: 'Khong co du lieu cap nhat' })
+  .refine(roundDateFields, {
+    message: 'Thoi gian khong hop le: submissionOpenAt < submissionCloseAt < scoringCloseAt',
+    path: ['submissionOpenAt'],
+  });
+
+/** Schema body POST/PUT giai thuong cap cuoc thi */
+const competitionAwardBodySchema = z.object({
+  rank: z.string().trim().min(1, 'Hang giai bat buoc').max(100),
+  quantity: z.coerce.number().int().min(1).optional().default(1),
+  cashAmount: z.string().trim().optional().default(''),
+  perk: z.string().trim().optional().default(''),
 });
 
 /** Schema body POST /admin/competitions */
@@ -93,6 +164,11 @@ const updateCompetitionStatusBodySchema = z
 module.exports = {
   listCompetitionsQuerySchema,
   competitionIdParamsSchema,
+  competitionRoundParamsSchema,
+  competitionAwardParamsSchema,
+  competitionRoundBodySchema,
+  competitionRoundUpdateBodySchema,
+  competitionAwardBodySchema,
   createCompetitionBodySchema,
   updateCompetitionBodySchema,
   updateCompetitionStatusBodySchema,

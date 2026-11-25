@@ -161,6 +161,102 @@ const competitionController = {
       next(e);
     }
   },
+
+  /**
+   * ADMIN - GET /api/v1/admin/competitions/:id/rounds
+   */
+  handleListCompetitionRounds: async (req, res, next) => {
+    try {
+      const data = await competitionService.listCompetitionRounds(req.params.id);
+      res.status(200).json({ success: true, message: 'Lay danh sach vong thi thanh cong.', data });
+    } catch (e) {
+      next(e);
+    }
+  },
+
+  /**
+   * ADMIN - POST /api/v1/admin/competitions/:id/rounds
+   */
+  handleCreateCompetitionRound: async (req, res, next) => {
+    try {
+      const data = await competitionService.createCompetitionRound(req.params.id, req.body, req.user);
+      res.status(201).json({ success: true, message: 'Tao vong thi thanh cong.', data });
+    } catch (e) {
+      next(e);
+    }
+  },
+
+  /**
+   * ADMIN - PUT /api/v1/admin/competitions/:id/rounds/:roundId
+   */
+  handleUpdateCompetitionRound: async (req, res, next) => {
+    try {
+      const data = await competitionService.updateCompetitionRound(req.params.id, req.params.roundId, req.body, req.user);
+      res.status(200).json({ success: true, message: 'Cap nhat vong thi thanh cong.', data });
+    } catch (e) {
+      next(e);
+    }
+  },
+
+  /**
+   * ADMIN - DELETE /api/v1/admin/competitions/:id/rounds/:roundId
+   */
+  handleDeleteCompetitionRound: async (req, res, next) => {
+    try {
+      const data = await competitionService.deleteCompetitionRound(req.params.id, req.params.roundId, req.user);
+      res.status(200).json({ success: true, message: 'Xoa vong thi thanh cong.', data });
+    } catch (e) {
+      next(e);
+    }
+  },
+
+  /**
+   * ADMIN - GET /api/v1/admin/competitions/:id/awards
+   */
+  handleListCompetitionAwards: async (req, res, next) => {
+    try {
+      const data = await competitionService.listCompetitionAwards(req.params.id);
+      res.status(200).json({ success: true, message: 'Lay danh sach giai thuong thanh cong.', data });
+    } catch (e) {
+      next(e);
+    }
+  },
+
+  /**
+   * ADMIN - POST /api/v1/admin/competitions/:id/awards
+   */
+  handleCreateCompetitionAward: async (req, res, next) => {
+    try {
+      const data = await competitionService.createCompetitionAward(req.params.id, req.body, req.user);
+      res.status(201).json({ success: true, message: 'Tao giai thuong thanh cong.', data });
+    } catch (e) {
+      next(e);
+    }
+  },
+
+  /**
+   * ADMIN - PUT /api/v1/admin/competitions/:id/awards/:awardId
+   */
+  handleUpdateCompetitionAward: async (req, res, next) => {
+    try {
+      const data = await competitionService.updateCompetitionAward(req.params.id, req.params.awardId, req.body, req.user);
+      res.status(200).json({ success: true, message: 'Cap nhat giai thuong thanh cong.', data });
+    } catch (e) {
+      next(e);
+    }
+  },
+
+  /**
+   * ADMIN - DELETE /api/v1/admin/competitions/:id/awards/:awardId
+   */
+  handleDeleteCompetitionAward: async (req, res, next) => {
+    try {
+      const data = await competitionService.deleteCompetitionAward(req.params.id, req.params.awardId, req.user);
+      res.status(200).json({ success: true, message: 'Xoa giai thuong thanh cong.', data });
+    } catch (e) {
+      next(e);
+    }
+  },
 };
 
 module.exports = competitionController;

@@ -237,7 +237,7 @@ const competitionService = {
     const competition = await Competition.findById(id).lean();
     if (!competition) throw ApiError.notFound('Khong tim thay cuoc thi', 'COMPETITION_NOT_FOUND');
     const rounds = await EvaluationRound.find({ competitionId: id }).sort({ roundNumber: 1 }).lean();
-    return { ...competition, evaluationRounds: rounds };
+    return { ...competition, rounds, awards: Array.isArray(competition.awards) ? competition.awards : [], evaluationRounds: rounds };
   },
 
   /**
@@ -327,6 +327,130 @@ const competitionService = {
 
     return competition;
   },
+
+  /** ADMIN - Lich sua danh sach vong thi cua mot cuoc thi */
+  async listCompetitionRounds(competitionId) {
+    if (!/^[0-9a-fA-F]{24}$/.test(competitionId)) throw ApiError.notFound('Khong tim thay cuoc thi', 'COMPETITION_NOT_FOUND');
+    return EvaluationRound.find({ competitionId }).sort({ roundNumber: 1, createdAt: 1 }).lean();
+  },
+
+  /** ADMIN - Tao moi vong thi cho cuoc thi */
+  async createCompetitionRound(competitionId, payload = {}, actor) {
+    if (!/^[0-9a-fA-F]{24}$/.test(competitionId)) throw ApiError.notFound('Khong tim thay cuoc thi', 'COMPETITION_NOT_FOUND');
+    const competition = await Competition.findById(competitionId);
+    if (!competition) throw ApiError.notFound('Khong tim thay cuoc thi', 'COMPETITION_NOT_FOUND');
+    const roundNumber = Number(payload.roundNumber);
+    const dup = await EvaluationRound.findOne({ roundNumber }).lean();
+    if (dup) throw ApiError.conflict('Thu tu vong da ton tai', 'ROUND_NUMBER_DUPLICATE');
+    const toDate = (v) => { if (!v) return null; const d = new Date(v); return Number.isNaN(d.getTime()) ? null : d; };
+    const submissionOpenAt = toDate(payload.submissionOpenAt);
+    const submissionCloseAt = toDate(payload.submissionCloseAt);
+    const scoringCloseAt = toDate(payload.scoringCloseAt);
+    if (submissionOpenAt && submissionCloseAt && !(submissionOpenAt < submissionCloseAt)) throw ApiError.badRequest('submissionOpenAt phai truoc submissionCloseAt', 'INVALID_ROUND_TIMES');
+    if (submissionCloseAt && scoringCloseAt && !(submissionCloseAt < scoringCloseAt)) throw ApiError.badRequest('submissionCloseAt phai truoc scoringCloseAt', 'INVALID_ROUND_TIMES');
+    const round = await EvaluationRound.create({
+      competitionId,
+      roundNumber,
+      roundName: String(payload.roundName || '').trim(),
+      stageType: payload.stageType || 'OTHER',
+      status: payload.status === 'CLOSED' ? 'CLOSED' : 'OPEN',
+      submissionOpenAt,
+      submissionCloseAt,
+      scoringOpenAt: toDate(payload.scoringOpenAt),
+      scoringCloseAt,
+      rubricName: String(payload.rubricName || '').trim(),
+      description: String(payload.description || '').trim(),
+      createdBy: actor?._id ?? actor ?? null,
+      updatedBy: actor?._id ?? actor ?? null,
+    });
+    await logAuditAction({ actor, action: 'CREATE_COMPETITION_ROUND', targetEntity: AUDIT_ENTITIES.EVALUATION_ROUNDS, targetId: round._id, newValues: { competitionId, roundNumber: round.roundNumber, roundName: round.roundName, status: round.status } });
+    return round.toObject ? round.toObject() : round;
+  },
+
+  /** ADMIN - Cap nhat vong thi */
+  async updateCompetitionRound(competitionId, roundId, payload = {}, actor) {
+    const round = await EvaluationRound.findById(roundId);
+    if (!round) throw ApiError.notFound('Khong tim thay vong thi', 'EVALUATION_ROUND_NOT_FOUND');
+    if (String(round.competitionId) !== String(competitionId)) throw ApiError.notFound('Vong thi khong thuoc cuoc thi nay', 'ROUND_NOT_BELONG_TO_COMPETITION');
+    if (payload.roundNumber !== undefined && Number(payload.roundNumber) !== round.roundNumber) {
+      const dup = await EvaluationRound.findOne({ roundNumber: Number(payload.roundNumber), _id: { $ne: round._id } }).lean();
+      if (dup) throw ApiError.conflict('Thu tu vong da ton tai', 'ROUND_NUMBER_DUPLICATE');
+    }
+    const old = round.toObject ? round.toObject() : { ...round };
+    const settable = ['roundName', 'stageType', 'description', 'rubricName'];
+    for (const f of settable) if (payload[f] !== undefined) round[f] = payload[f];
+    if (payload.roundNumber !== undefined) round.roundNumber = Number(payload.roundNumber);
+    round.status = payload.status === 'CLOSED' ? 'CLOSED' : 'OPEN';
+    const toDate = (v) => { if (!v) return null; const d = new Date(v); return Number.isNaN(d.getTime()) ? null : d; };
+    for (const f of ['submissionOpenAt', 'submissionCloseAt', 'scoringOpenAt', 'scoringCloseAt']) {
+      if (payload[f] !== undefined) round[f] = toDate(payload[f]);
+    }
+    round.updatedBy = actor?._id ?? actor ?? null;
+    await round.save();
+    await logAuditAction({ actor, action: 'UPDATE_COMPETITION_ROUND', targetEntity: AUDIT_ENTITIES.EVALUATION_ROUNDS, targetId: round._id, oldValues: { status: old.status, roundName: old.roundName }, newValues: { status: round.status, roundName: round.roundName } });
+    return round.toObject ? round.toObject() : round;
+  },
+
+  /** ADMIN - Xoa vong thi */
+  async deleteCompetitionRound(competitionId, roundId, actor) {
+    const round = await EvaluationRound.findById(roundId);
+    if (!round) throw ApiError.notFound('Khong tim thay vong thi', 'EVALUATION_ROUND_NOT_FOUND');
+    if (String(round.competitionId) !== String(competitionId)) throw ApiError.notFound('Vong thi khong thuoc cuoc thi nay', 'ROUND_NOT_BELONG_TO_COMPETITION');
+    await EvaluationRound.deleteOne({ _id: roundId });
+    await logAuditAction({ actor, action: 'DELETE_COMPETITION_ROUND', targetEntity: AUDIT_ENTITIES.EVALUATION_ROUNDS, targetId: roundId });
+    return { deleted: true };
+  },
+
+  /** ADMIN - Lich sua danh sach giai thuong cua cuoc thi */
+  async listCompetitionAwards(competitionId) {
+    if (!/^[0-9a-fA-F]{24}$/.test(competitionId)) throw ApiError.notFound('Khong tim thay cuoc thi', 'COMPETITION_NOT_FOUND');
+    const competition = await Competition.findById(competitionId).lean();
+    if (!competition) throw ApiError.notFound('Khong tim thay cuoc thi', 'COMPETITION_NOT_FOUND');
+    return Array.isArray(competition.awards) ? competition.awards : [];
+  },
+
+  /** ADMIN - Tao moi giai thuong */
+  async createCompetitionAward(competitionId, payload = {}, actor) {
+    const competition = await Competition.findById(competitionId);
+    if (!competition) throw ApiError.notFound('Khong tim thay cuoc thi', 'COMPETITION_NOT_FOUND');
+    const award = { rank: String(payload.rank || '').trim(), quantity: Number(payload.quantity) || 1, cashAmount: String(payload.cashAmount || '').trim(), perk: String(payload.perk || '').trim() };
+    competition.awards.push(award);
+    competition.updatedBy = actor?._id ?? actor ?? null;
+    await competition.save();
+    const saved = competition.awards[competition.awards.length - 1];
+    await logAuditAction({ actor, action: 'CREATE_COMPETITION_AWARD', targetEntity: AUDIT_ENTITIES.COMPETITIONS, targetId: competition._id, newValues: saved.toObject ? saved.toObject() : award });
+    return saved.toObject ? saved.toObject() : award;
+  },
+
+  /** ADMIN - Cap nhat giai thuong */
+  async updateCompetitionAward(competitionId, awardId, payload = {}, actor) {
+    const competition = await Competition.findById(competitionId);
+    if (!competition) throw ApiError.notFound('Khong tim thay cuoc thi', 'COMPETITION_NOT_FOUND');
+    const award = competition.awards.id(awardId);
+    if (!award) throw ApiError.notFound('Khong tim thay giai thuong', 'AWARD_NOT_FOUND');
+    const old = award.toObject ? award.toObject() : { ...award };
+    if (payload.rank !== undefined) award.rank = String(payload.rank).trim();
+    if (payload.quantity !== undefined) award.quantity = Number(payload.quantity) || 1;
+    if (payload.cashAmount !== undefined) award.cashAmount = String(payload.cashAmount || '').trim();
+    if (payload.perk !== undefined) award.perk = String(payload.perk || '').trim();
+    competition.updatedBy = actor?._id ?? actor ?? null;
+    await competition.save();
+    await logAuditAction({ actor, action: 'UPDATE_COMPETITION_AWARD', targetEntity: AUDIT_ENTITIES.COMPETITIONS, targetId: competition._id, oldValues: old, newValues: award.toObject ? award.toObject() : award });
+    return award.toObject ? award.toObject() : award;
+  },
+
+  /** ADMIN - Xoa giai thuong */
+  async deleteCompetitionAward(competitionId, awardId, actor) {
+    const competition = await Competition.findById(competitionId);
+    if (!competition) throw ApiError.notFound('Khong tim thay cuoc thi', 'COMPETITION_NOT_FOUND');
+    const award = competition.awards.id(awardId);
+    if (!award) throw ApiError.notFound('Khong tim thay giai thuong', 'AWARD_NOT_FOUND');
+    competition.awards.id(awardId).deleteOne();
+    competition.updatedBy = actor?._id ?? actor ?? null;
+    await competition.save();
+    await logAuditAction({ actor, action: 'DELETE_COMPETITION_AWARD', targetEntity: AUDIT_ENTITIES.COMPETITIONS, targetId: competition._id });
+    return { deleted: true };
+  },
 };
 
 const COMPETITION_STATUSES = ['DRAFT', 'UPCOMING', 'OPEN', 'JUDGING', 'COMPLETED', 'ARCHIVED'];
@@ -355,6 +479,14 @@ module.exports = {
   createCompetition: competitionService.create,
   updateCompetition: competitionService.update,
   updateCompetitionStatus: competitionService.updateStatus,
+  listCompetitionRounds: competitionService.listCompetitionRounds,
+  createCompetitionRound: competitionService.createCompetitionRound,
+  updateCompetitionRound: competitionService.updateCompetitionRound,
+  deleteCompetitionRound: competitionService.deleteCompetitionRound,
+  listCompetitionAwards: competitionService.listCompetitionAwards,
+  createCompetitionAward: competitionService.createCompetitionAward,
+  updateCompetitionAward: competitionService.updateCompetitionAward,
+  deleteCompetitionAward: competitionService.deleteCompetitionAward,
   validateCompetitionDates,
   COMPETITION_STATUSES,
 };

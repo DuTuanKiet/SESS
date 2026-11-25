@@ -13,4 +13,8 @@ export const competitionsService = {
     const res = await httpClient.get('/competitions/stats');
     return res.data;
   },
+  async search(q) {
+    const res = await httpClient.get('/public/search', { params: { q } });
+    return res.data;
+  },
 };

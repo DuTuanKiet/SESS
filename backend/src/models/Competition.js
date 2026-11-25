@@ -42,7 +42,19 @@ const competitionSchema = new mongoose.Schema(
     rules: { type: String, trim: true, default: '', maxlength: 10000 },
     /** Danh mục dự án tham gia (mảng chuỗi) */
     categories: { type: [String], default: [], trim: true, index: true },
-    /** Giải thưởng - mảng object */
+    /** Giải thưởng - mảng object (đồng dạng prizes, dùng cho tab Giải thưởng của admin) */
+    awards: {
+      type: [
+        {
+          rank: { type: String, trim: true, default: '' },
+          quantity: { type: Number, min: 1, default: 1 },
+          cashAmount: { type: Number, min: 0, default: 0 },
+          perk: { type: String, trim: true, default: '' },
+        },
+      ],
+      default: [],
+    },
+    /** Giải thưởng (giữ lại cho tương thích) */
     prizes: {
       type: [
         {

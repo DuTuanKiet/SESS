@@ -200,7 +200,6 @@ import { ChevronDown, LayoutDashboard, LogOut, Menu, Search, User, X, Trophy, Ne
 import { useAuthStore } from "@/stores/authStore";
 import NotificationDropdown from "@/components/common/NotificationDropdown.vue";
 import { competitionsService } from "@/modules/competitions/services/competitionsService";
-import { newsService } from "@/services/newsService";
 
 const router = useRouter();
 const route = useRoute();
@@ -256,30 +255,20 @@ async function toggleSearch() {
 }
 function closeSearch() { searchOpen.value = false; searchQuery.value = ""; searchResults.value = []; if (searchTimer) { clearTimeout(searchTimer); searchTimer = null; } }
 
-const extractList = (data) => {
-  if (Array.isArray(data)) return data;
-  if (Array.isArray(data?.data)) return data.data;
-  if (Array.isArray(data?.items)) return data.items;
-  return [];
-};
-
 async function runSearch() {
-  const q = searchQuery.value.trim().toLowerCase();
+  const q = searchQuery.value.trim();
   if (!q) { searchResults.value = []; searchLoading.value = false; return; }
   const seq = ++searchSeq;
   searchLoading.value = true;
   try {
-    const [compRes, newsRes] = await Promise.allSettled([
-      competitionsService.list({}),
-      newsService.getNews({ limit: 20, page: 1 }),
-    ]);
+    const res = await competitionsService.search(q);
     if (seq !== searchSeq) return;
-    const comps = compRes.status === "fulfilled" ? extractList(compRes.value) : [];
-    const news = newsRes.status === "fulfilled" ? extractList(newsRes.value) : [];
-    const match = (t) => String(t || "").toLowerCase().includes(q);
+    const data = res?.data?.data || res?.data || {};
+    const comps = Array.isArray(data.competitions) ? data.competitions : [];
+    const news = Array.isArray(data.news) ? data.news : [];
     searchResults.value = [
-      ...comps.filter((c) => match(c.title) || match(c.description)).slice(0, 4).map((c) => ({ kind: "competition", id: c.id, title: c.title })),
-      ...news.filter((n) => match(n.title) || match(n.summary)).slice(0, 4).map((n) => ({ kind: "news", id: n.slug || n._id || n.id, title: n.title })),
+      ...comps.slice(0, 5).map((c) => ({ kind: "competition", id: c.id || c._id, title: c.title || c.name })),
+      ...news.slice(0, 5).map((n) => ({ kind: "news", id: n.id || n._id || n.slug, title: n.title })),
     ];
   } catch {
     if (seq === searchSeq) searchResults.value = [];
@@ -303,7 +292,7 @@ function goResult(it) {
 watch(searchQuery, () => {
   if (searchTimer) clearTimeout(searchTimer);
   if (!searchQuery.value.trim()) { searchResults.value = []; searchLoading.value = false; return; }
-  searchTimer = setTimeout(runSearch, 280);
+  searchTimer = setTimeout(runSearch, 250);
 });
 
 watch(() => route.fullPath, () => { closeAll(); });
