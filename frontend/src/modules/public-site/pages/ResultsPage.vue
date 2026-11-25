@@ -1,8 +1,8 @@
 <template>
-  <section class="bg-[#F5F7FA] min-h-[55vh]">
+  <section class="bg-[var(--sess-bg-page)] min-h-[55vh]">
     <PublicPageHeader
-      kicker="KẾT QUẢ &amp; VINH DANH"
-      :breadcrumbs="[{ label: 'Trang chủ', to: '/' }, { label: 'Cuộc thi', to: '/competitions' }, { label: 'Kết quả &amp; Vinh danh' }]"
+      kicker="KẾT QUẢ & VINH DANH"
+      :breadcrumbs="[{ label: 'Trang chủ', to: '/' }, { label: 'Cuộc thi', to: '/competitions' }, { label: 'Kết quả & Vinh danh' }]"
       title="Công bố danh sách dự án đạt giải"
       description="Tất cả kết quả dưới đây được công bố chính thức từ hệ thống SESS-CTUT: điểm hội đồng đánh giá và số lượt bình chọn thật từ cơ sở dữ liệu cuộc thi."
     />
@@ -101,41 +101,48 @@
               <div class="mt-4 w-14 h-[3px] bg-[var(--sess-gold-500)]"></div>
             </header>
 
-            <!-- Giải nhất: thẻ rộng nền xanh navy đậm sắc sảo -->
-            <div v-if="featuredWinner" class="mb-8 lg:mb-10 rounded-2xl border border-[var(--sess-navy-900)]/40 bg-[var(--sess-navy-900)] p-6 sm:p-8 text-white shadow-[0_20px_40px_-12px_rgba(11,31,75,0.45)]">
-              <div class="flex items-start gap-4 sm:gap-6 mb-5">
-                <span class="shrink-0 block w-14 h-14 rounded-2xl bg-[var(--sess-gold-500)] flex items-center justify-center text-4xl font-extrabold text-white leading-none">01</span>
-                <div class="flex-1 min-w-0">
-                  <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-sky-300 mb-1">{{ awardLabel(featuredWinner) }}</p>
-                  <h3 class="text-2xl sm:text-3xl font-bold leading-tight mb-1">{{ featuredWinner.projectName }}</h3>
-                  <p class="text-sm text-slate-200/90 leading-relaxed">
-                    {{ featuredWinner.projectCode ? 'Mã dự án: ' + featuredWinner.projectCode : '' }} ·
-                    {{ featuredWinner.category || 'Lĩnh vực đang cập nhật' }}
-                  </p>
+            <!-- Giải nhất: thẻ với vạch phân cấp navy-vàng -->
+            <div v-if="featuredWinner" class="mb-8 lg:mb-10 sess-card overflow-hidden border-t-[3px] border-[var(--sess-navy-900)]">
+              <div class="bg-[var(--sess-navy-900)] p-6 sm:p-8 text-white">
+                <div class="flex items-start gap-4 sm:gap-6 mb-5">
+                  <span class="shrink-0 block w-14 h-14 rounded-2xl bg-[var(--sess-gold-500)] flex items-center justify-center text-4xl font-extrabold text-white leading-none">01</span>
+                  <div class="flex-1 min-w-0">
+                    <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-sky-300 mb-1">{{ awardLabel(featuredWinner) }}</p>
+                    <h3 class="text-2xl sm:text-3xl font-bold leading-tight mb-1">{{ featuredWinner.projectName }}</h3>
+                    <p class="text-sm text-slate-200/90 leading-relaxed">
+                      {{ featuredWinner.projectCode ? 'Mã dự án: ' + featuredWinner.projectCode : '' }} ·
+                      {{ featuredWinner.category || 'Lĩnh vực đang cập nhật' }}
+                    </p>
+                  </div>
                 </div>
+                <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  <div class="sess-well p-3">
+                    <dt class="text-[10px] uppercase tracking-wider text-slate-300/60 mb-1">Nhóm thực hiện</dt>
+                    <dd class="text-sm font-medium text-white">{{ featuredWinner.teamName || 'Đang cập nhật' }}</dd>
+                  </div>
+                  <div v-if="featuredWinner.finalScore > 0" class="sess-well p-3">
+                    <dt class="text-[10px] uppercase tracking-wider text-slate-300/60 mb-1">Điểm hội đồng</dt>
+                    <dd class="text-sm font-medium text-white">{{ featuredWinner.finalScore }}</dd>
+                  </div>
+                  <div class="sess-well p-3">
+                    <dt class="text-[10px] uppercase tracking-wider text-slate-300/60 mb-1">Lượt bình chọn thật</dt>
+                    <dd class="text-sm font-medium text-white">{{ featuredWinner.voteCount }} lượt</dd>
+                  </div>
+                </dl>
               </div>
-              <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                <div class="rounded-lg border border-white/10 bg-white/5 p-3">
-                  <dt class="text-[10px] uppercase tracking-wider text-slate-300/60 mb-1">Nhóm thực hiện</dt>
-                  <dd class="text-sm font-medium text-white">{{ featuredWinner.teamName || 'Đang cập nhật' }}</dd>
-                </div>
-                <div v-if="featuredWinner.finalScore > 0" class="rounded-lg border border-white/10 bg-white/5 p-3">
-                  <dt class="text-[10px] uppercase tracking-wider text-slate-300/60 mb-1">Điểm hội đồng</dt>
-                  <dd class="text-sm font-medium text-white">{{ featuredWinner.finalScore }}</dd>
-                </div>
-                <div class="rounded-lg border border-white/10 bg-white/5 p-3">
-                  <dt class="text-[10px] uppercase tracking-wider text-slate-300/60 mb-1">Lượt bình chọn thật</dt>
-                  <dd class="text-sm font-medium text-white">{{ featuredWinner.voteCount }} lượt</dd>
-                </div>
-              </dl>
             </div>
 
             <!-- Các giải còn lại: 02, 03 … -->
-            <div v-if="otherWinners.length" class="divide-y divide-[var(--sess-border)]">
+            <div v-if="otherWinners.length" class="sess-card overflow-hidden divide-y divide-[var(--sess-border)]">
               <div
                 v-for="(w, idx) in otherWinners"
                 :key="w.projectId"
-                class="grid grid-cols-1 sm:grid-cols-4 gap-4 sm:gap-6 items-center px-6 py-5 bg-[var(--sess-surface)] rounded-xl border border-[var(--sess-border)]"
+                class="grid grid-cols-1 sm:grid-cols-4 gap-4 sm:gap-6 items-center px-6 py-5"
+                :class="[
+                  'border-t-[3px]',
+                  idx === 0 ? 'border-t-[var(--sess-gold-500)]' : 'border-t-slate-400',
+                  idx % 2 === 1 ? 'bg-[var(--sess-surface-muted)]' : ''
+                ]"
               >
                 <span class="text-3xl font-extrabold text-[var(--sess-navy-900)] leading-none shrink-0">{{ pad(idx + 2) }}</span>
                 <div class="min-w-0">
@@ -146,6 +153,20 @@
                 <div class="text-right">
                   <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--sess-ink-muted)] mb-1">Lượt bình chọn</p>
                   <p class="font-bold text-[var(--sess-navy-900)]">{{ w.voteCount }} lượt</p>
+                </div>
+                <div class="sess-well sm:col-span-4 sm:grid sm:grid-cols-3 sm:gap-3 sm:px-4 sm:py-3.5 mt-2 sm:mt-0">
+                  <div>
+                    <dt class="text-[10px] uppercase tracking-wider text-[var(--sess-ink-muted)] mb-1">Điểm hội đồng</dt>
+                    <dd class="text-sm font-semibold text-[var(--sess-navy-900)]">{{ w.finalScore || '—' }}</dd>
+                  </div>
+                  <div>
+                    <dt class="text-[10px] uppercase tracking-wider text-[var(--sess-ink-muted)] mb-1">Lượt bình chọn</dt>
+                    <dd class="text-sm font-semibold text-[var(--sess-navy-900)]">{{ w.voteCount }} lượt</dd>
+                  </div>
+                  <div>
+                    <dt class="text-[10px] uppercase tracking-wider text-[var(--sess-ink-muted)] mb-1">Nhóm</dt>
+                    <dd class="text-sm font-semibold text-[var(--sess-navy-900)]">{{ w.teamName || '—' }}</dd>
+                  </div>
                 </div>
               </div>
             </div>

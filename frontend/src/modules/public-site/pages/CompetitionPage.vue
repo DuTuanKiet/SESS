@@ -1,14 +1,14 @@
 ﻿<template>
-  <section class="bg-[#F5F7FA] min-h-[55vh]">
+  <section class="bg-[var(--sess-bg-page)] min-h-[55vh]">
     <PublicPageHeader
       :breadcrumbs="[{ label: 'Trang chủ', to: '/' }, { label: 'Cuộc thi' }]"
       kicker="CUỘC THI KHỞI NGHIỆP SINH VIÊN"
-      title="Danh sách các mùa giải &amp; Cuộc thi"
+      title="Danh sách các mùa giải & Cuộc thi"
       description="Tổng hợp các cuộc thi khởi nghiệp cấp Khoa, cấp Trường và cấp Bộ được quản lý trên Hệ thống Hỗ trợ Sinh viên Khởi nghiệp (SESS-CTUT). Xem lịch trình, thể lệ và đăng ký tham gia các cuộc thi đang mở."
     >
       <template #actions>
         <router-link to="/rules" class="sess-btn-secondary">Xem thể lệ</router-link>
-        <router-link to="/results" class="sess-btn-primary">Kết quả &amp; Vinh danh</router-link>
+        <router-link to="/results" class="sess-btn-primary">Kết quả & Vinh danh</router-link>
       </template>
     </PublicPageHeader>
 
@@ -26,7 +26,7 @@
 
       <!-- Khối 2: Thanh lọc & Tìm kiếm sắc nét -->
       <div class="mb-10 lg:mb-12">
-        <div class="bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6">
+        <div class="sess-card p-5 sm:p-6">
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100">
             <div class="flex items-center gap-1.5 flex-nowrap overflow-x-auto">
               <label class="ml-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--sess-ink-muted)] hidden md:block">Trạng thái</label>
@@ -77,7 +77,7 @@
         </div>
       </div>
 
-      <!-- Khối 3: Lưới danh sách cuộc thi thật -->
+      <!-- Khối 3: Danh sách cuộc thi thống nhất -->
       <div v-if="loading" class="sess-card py-14 text-center">
         <p class="text-sm text-[var(--sess-ink-muted)]">Đang tải danh sách cuộc thi từ hệ thống...</p>
       </div>
@@ -86,99 +86,119 @@
         <p class="text-sm text-[var(--sess-ink-muted)]">Hiện chưa thể tải danh sách cuộc thi. Vui lòng tải lại trang hoặc liên hệ Ban Tổ chức.</p>
       </div>
 
-      <div v-else>
-        <!-- Cuộc thi đang mở: thẻ nổi bật ngang 2 cột -->
-        <div v-if="featuredCompetition" class="mb-10 lg:mb-12">
-          <article class="sess-card flex flex-col lg:flex-row overflow-hidden">
-            <div class="relative w-full lg:w-[37%] aspect-[4/3] lg:aspect-auto bg-[var(--sess-surface-muted)]">
-              <img
-                v-if="featuredBanner"
-                :src="featuredBanner"
-                :alt="featuredCompetition.title"
-                class="w-full h-full object-cover"
-                @error="featuredBannerError = true"
-              />
-              <div v-else class="w-full h-full flex items-center justify-center text-sm text-[var(--sess-ink-muted)]">Chưa có ảnh bìa</div>
-              <span :class="statusPill(featuredCompetition.status)" class="absolute left-4 top-4 z-10">
-                <span class="w-1.5 h-1.5 rounded-full" :class="statusDot(featuredCompetition.status)" aria-hidden="true"></span>
-                <span class="ml-1">{{ statusLabel(featuredCompetition.status) }}</span>
-              </span>
-            </div>
-            <div class="p-6 lg:p-8 flex-1 flex flex-col justify-between">
-              <div>
-                <div class="flex items-center gap-2 mb-2">
-                  <span class="text-[10px] font-semibold uppercase tracking-wider text-[var(--sess-ink-muted)]">{{ levelLabel(featuredCompetition.level) }}</span>
-                </div>
-                <h2 class="text-xl sm:text-2xl font-bold text-[var(--sess-navy-900)] leading-tight mb-2">{{ featuredCompetition.title }}</h2>
-                <p v-if="featuredCompetition.description" class="text-sm text-[var(--sess-ink-muted)] leading-relaxed line-clamp-2 mb-4">{{ featuredCompetition.description }}</p>
-                <dl class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
-                  <div>
-                    <dt class="text-[10px] uppercase tracking-wider text-[var(--sess-ink-muted)] mb-0.5">Hạn nộp hồ sơ</dt>
-                    <dd class="font-semibold text-[var(--sess-navy-900)]">{{ formatDate(featuredCompetition.endDate ?? featuredCompetition.milestones?.final) }}</dd>
-                  </div>
-                  <div>
-                    <dt class="text-[10px] uppercase tracking-wider text-[var(--sess-ink-muted)] mb-0.5">Cấp tổ chức</dt>
-                    <dd class="font-semibold text-[var(--sess-navy-900)]">{{ levelLabel(featuredCompetition.level) }}</dd>
-                  </div>
-                  <div>
-                    <dt class="text-[10px] uppercase tracking-wider text-[var(--sess-ink-muted)] mb-0.5">Đội đã đăng ký</dt>
-                    <dd class="font-semibold text-[var(--sess-navy-900)]">{{ featuredCompetition.teamCount ?? 0 }} đội</dd>
-                  </div>
-                  <div>
-                    <dt class="text-[10px] uppercase tracking-wider text-[var(--sess-ink-muted)] mb-0.5">Cơ cấu giải thưởng</dt>
-                    <dd class="font-semibold text-[var(--sess-navy-900)] line-clamp-1">{{ prizeText(featuredCompetition) }}</dd>
-                  </div>
-                </dl>
-              </div>
-              <router-link
-                :to="`/competitions/${featuredCompetition.id}`"
-                class="sess-btn-primary w-full sm:w-auto"
-              >
-                Xem chi tiết &amp; Tham gia
-              </router-link>
-            </div>
-          </article>
-
-          <div v-if="otherCompetitions.length" class="mt-8 lg:mt-10">
-            <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--sess-ink-muted)] mb-4">Các cuộc thi khác</p>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              <CompetitionCard
-                v-for="item in otherCompetitions"
-                :key="item.id"
-                :competition="item"
-              />
-            </div>
-          </div>
-        </div>
-
-        <!-- Danh sách chỉ (không có cuộc thi mở) -->
-        <div v-else-if="filteredCompetitions.length === 0" class="sess-card px-6 py-12 text-center">
-          <h2 class="text-lg sm:text-xl font-bold text-[var(--sess-navy-900)] mb-2">Chưa có cuộc thi công khai nào</h2>
-          <p class="text-sm text-[var(--sess-ink-muted)] max-w-[420px] mx-auto mb-6">
-            Hiện hệ thống SESS-CTUT chưa công bố cuộc thi/đợt thi nào mở nhận hồ sơ. Thông tin sẽ được cập nhật ngay khi Ban Tổ chức phát động mùa giải mới.
-          </p>
-          <div class="flex flex-col sm:flex-row justify-center gap-3">
-            <router-link to="/rules" class="sess-btn-primary">Xem thể lệ cuộc thi</router-link>
-            <router-link to="/contact" class="sess-btn-secondary">Liên hệ Ban Tổ chức</router-link>
-          </div>
-        </div>
-
-        <!-- Lưới thường khi không có cuộc thi đang OPEN -->
-        <div v-else class="mt-6 lg:mt-8">
-          <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--sess-ink-muted)] mb-4">Danh sách các mùa giải</p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            <CompetitionCard
-              v-for="item in filteredCompetitions"
-              :key="item.id"
-              :competition="item"
-            />
-          </div>
+      <div v-else-if="filteredCompetitions.length === 0" class="sess-card px-6 py-12 text-center">
+        <h2 class="text-lg sm:text-xl font-bold text-[var(--sess-navy-900)] mb-2">Chưa có cuộc thi công khai nào</h2>
+        <p class="text-sm text-[var(--sess-ink-muted)] max-w-[420px] mx-auto mb-6">
+          Hiện hệ thống SESS-CTUT chưa công bố cuộc thi/đợt thi nào mở nhận hồ sơ. Thông tin sẽ được cập nhật ngay khi Ban Tổ chức phát động mùa giải mới.
+        </p>
+        <div class="flex flex-col sm:flex-row justify-center gap-3">
+          <router-link to="/rules" class="sess-btn-primary">Xem thể lệ cuộc thi</router-link>
+          <router-link to="/contact" class="sess-btn-secondary">Liên hệ Ban Tổ chức</router-link>
         </div>
       </div>
 
+      <div v-else class="space-y-5">
+        <article
+          v-for="competition in filteredCompetitions"
+          :key="competition.id"
+          class="sess-card sess-card-hover overflow-hidden relative group"
+        >
+          <!-- Thanh trạng thái mép trái -->
+          <div class="absolute left-0 top-0 bottom-0 w-1" :class="statusBarColor(competition.status)"></div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12">
+            <!-- Cột trái: Ảnh bìa / Placeholder -->
+            <div class="relative min-h-[220px] lg:min-h-[250px] lg:col-span-4 xl:col-span-5 border-b lg:border-b-0 lg:border-r border-slate-200/80">
+              <div v-if="getBannerUrl(competition)" class="absolute inset-0">
+                <img
+                  :src="getBannerUrl(competition)"
+                  :alt="competition.title"
+                  class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                />
+              </div>
+              <div v-else :class="['absolute inset-0 flex flex-col items-center justify-center px-6 text-center', competition.status === 'completed' ? 'sess-cover-placeholder-completed' : 'sess-cover-placeholder']">
+                <span class="text-3xl font-extrabold text-[#13294B]/80 leading-tight">SESS · CTUT</span>
+                <span class="mt-1 text-sm font-semibold text-[#13294B]/60">{{ competition.code || 'Mùa giải' }} {{ competition.season || competition.roundNumber ? ('Mùa ' + (competition.season || competition.roundNumber)) : '' }}</span>
+                <span class="mt-2 text-[12px] text-[#13294B]/40">Trường ĐH Kỹ thuật - Công nghệ Cần Thơ</span>
+              </div>
+
+              <!-- Badge trạng thái góc trên trái -->
+              <span class="absolute top-4 left-4 z-10 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold bg-white/95 border shadow-sm" :class="statusPillClass(competition.status)">
+                <span class="w-1.5 h-1.5 rounded-full" :class="statusDotClass(competition.status)" aria-hidden="true"></span>
+                {{ statusLabel(competition.status) }}
+              </span>
+            </div>
+
+            <!-- Cột phải: Nội dung -->
+            <div class="lg:col-span-8 xl:col-span-7 p-6 md:p-7 flex flex-col justify-between">
+              <div>
+                <div class="mb-2">
+                  <span class="text-[10px] font-semibold uppercase tracking-wider text-[var(--sess-ink-muted)]">{{ levelLabel(competition.level) }}</span>
+                </div>
+                <h2 class="text-xl md:text-[22px] font-bold text-[var(--sess-navy-900)] leading-tight mb-2">{{ competition.title }}</h2>
+                <p v-if="competition.description" class="text-sm text-[var(--sess-ink-muted)] leading-relaxed line-clamp-2 mb-4">{{ competition.description }}</p>
+
+                <!-- Khay thông số .sess-well -->
+                <div class="sess-well mt-5 mb-6 grid grid-cols-2 sm:grid-cols-4 gap-3 px-4 py-3.5">
+                  <div>
+                    <dt class="text-[10px] uppercase tracking-wider text-[var(--sess-ink-muted)] mb-1">Hạn nộp hồ sơ</dt>
+                    <dd class="text-sm font-semibold text-[var(--sess-navy-900)]">{{ formatDeadline(competition) }}</dd>
+                  </div>
+                  <div>
+                    <dt class="text-[10px] uppercase tracking-wider text-[var(--sess-ink-muted)] mb-1">Ngày tổng kết</dt>
+                    <dd class="text-sm font-semibold text-[var(--sess-navy-900)]">{{ formatDate(competition.resultAnnouncedAt) }}</dd>
+                  </div>
+                  <div>
+                    <dt class="text-[10px] uppercase tracking-wider text-[var(--sess-ink-muted)] mb-1">Cấp tổ chức</dt>
+                    <dd class="text-sm font-semibold text-[var(--sess-navy-900)]">{{ levelLabel(competition.level) }}</dd>
+                  </div>
+                  <div>
+                    <dt class="text-[10px] uppercase tracking-wider text-[var(--sess-ink-muted)] mb-1">Đội đã đăng ký</dt>
+                    <dd class="text-sm font-semibold text-[var(--sess-navy-900)]">{{ competition.teamCount ?? 0 }} đội</dd>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Hàng nút hành động -->
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <router-link
+                  v-if="isOpenStatus(competition.status)"
+                  :to="`/competitions/${competition.id}`"
+                  class="sess-btn-primary"
+                >
+                  Xem chi tiết & Tham gia
+                </router-link>
+                <router-link
+                  v-else-if="isUpcomingStatus(competition.status)"
+                  :to="`/competitions/${competition.id}`"
+                  class="sess-btn-primary"
+                >
+                  Xem chi tiết kế hoạch
+                </router-link>
+                <router-link
+                  v-else
+                  :to="`/competitions/${competition.id}`"
+                  class="inline-flex items-center justify-center gap-0.5 rounded-md border border-[var(--sess-navy-900)] px-4 py-2 text-sm font-semibold text-[var(--sess-navy-900)] hover:bg-[var(--sess-navy-900)] hover:text-white transition-colors"
+                >
+                  Xem chi tiết mùa giải
+                </router-link>
+
+                <router-link
+                  v-if="isCompletedStatus(competition.status)"
+                  :to="`/results?competitionId=${competition.id}`"
+                  class="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--sess-gold-500)] hover:underline"
+                >
+                  Xem bảng vinh danh →
+                </router-link>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+
       <!-- Khối 4: Quy trình 4 giai đoạn tổ chức chuẩn SESS-CTUT -->
-      <section class="mb-10 lg:mb-12">
-        <div class="bg-white rounded-xl border border-slate-200/90 p-6 md:p-8">
+      <section class="mt-10 lg:mt-12 mb-10 lg:mb-12">
+        <div class="sess-card p-6 md:p-8">
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div
               v-for="(step, idx) in lifecycleSteps"
@@ -239,7 +259,6 @@ import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 
 import PublicPageHeader from '@/components/common/PublicPageHeader.vue';
-import CompetitionCard from '@/modules/competitions/components/CompetitionCard.vue';
 import { competitionsService } from '@/modules/competitions/services/competitionsService';
 import { resolveMediaUrl } from '@/utils/media';
 
@@ -253,12 +272,12 @@ const competitions = ref([]);
 const apiStats = ref(null);
 const loading = ref(true);
 const loadError = ref(false);
-const featuredBannerError = ref(false);
 
 const statusOptions = [
   { value: 'open', label: 'Đang diễn ra' },
   { value: 'upcoming', label: 'Sắp diễn ra' },
   { value: 'completed', label: 'Đã kết thúc' },
+  { value: 'judging', label: 'Đang đánh giá' },
 ];
 
 const levelOptions = [
@@ -266,19 +285,47 @@ const levelOptions = [
   { value: 'faculty', label: 'Cấp Khoa' },
   { value: 'university', label: 'Cấp Trường' },
   { value: 'national', label: 'Cấp Bộ' },
+  { value: 'ministry', label: 'Cấp Bộ' },
 ];
 
-const statusConfig = {
-  open: { label: 'Đang diễn ra', dot: 'bg-[var(--sess-gold-500)]', pill: 'bg-[var(--sess-navy-900)]/5 text-[var(--sess-navy-900)] border-[var(--sess-navy-900)]/20' },
-  upcoming: { label: 'Sắp diễn ra', dot: 'bg-[var(--sess-gold-500)]', pill: 'bg-[var(--sess-navy-900)]/5 text-[var(--sess-navy-900)] border-[var(--sess-navy-900)]/20' },
-  completed: { label: 'Đã kết thúc', dot: 'bg-[var(--sess-ink-muted)]', pill: 'bg-[var(--sess-surface-muted)] text-[var(--sess-ink-muted)] border-[var(--sess-border)]' },
+const statusLabel = (status) => {
+  const k = String(status || '').toLowerCase();
+  const map = {
+    open: 'Đang diễn ra',
+    upcoming: 'Sắp diễn ra',
+    completed: 'Đã kết thúc',
+    ended: 'Đã kết thúc',
+    judging: 'Đang đánh giá',
+    archived: 'Đã lưu trữ',
+  };
+  return map[k] || 'Đang cập nhật';
 };
 
-const statusLabel = (status) => statusConfig[String(status || '').toLowerCase()]?.label || 'Đang cập nhật';
-const statusPill = (status) => statusConfig[String(status || '').toLowerCase()]?.pill || statusConfig.completed.pill;
-const statusDot = (status) => statusConfig[String(status || '').toLowerCase()]?.dot || statusConfig.completed.dot;
+const statusPillClass = (status) => {
+  const k = String(status || '').toLowerCase();
+  if (k === 'open' || k === 'ongoing' || k === 'judging') return 'text-emerald-700 border-emerald-200';
+  if (k === 'upcoming') return 'text-sky-700 border-sky-200';
+  return 'text-slate-600 border-slate-200';
+};
 
-const levelLabel = (level) => ({ faculty: 'Cấp Khoa', university: 'Cấp Trường', national: 'Cấp Bộ' }[level] || 'Cấp Trường');
+const statusDotClass = (status) => {
+  const k = String(status || '').toLowerCase();
+  if (k === 'open' || k === 'ongoing' || k === 'judging') return 'bg-emerald-600';
+  if (k === 'upcoming') return 'bg-sky-600';
+  return 'bg-slate-400';
+};
+
+const statusBarColor = (status) => {
+  const k = String(status || '').toLowerCase();
+  if (k === 'open' || k === 'ongoing' || k === 'judging') return 'bg-emerald-600';
+  if (k === 'upcoming') return 'bg-sky-600';
+  return 'bg-slate-400';
+};
+
+const levelLabel = (level) => {
+  const map = { faculty: 'Cấp Khoa', university: 'Cấp Trường', ministry: 'Cấp Bộ', national: 'Cấp Bộ' };
+  return map[String(level || '').toLowerCase()] || 'Cấp Trường';
+};
 
 const formatDate = (value) => {
   if (!value) return '—';
@@ -286,7 +333,17 @@ const formatDate = (value) => {
   return Number.isNaN(date.getTime()) ? '—' : date.toLocaleDateString('vi-VN');
 };
 
-const isOpenStatus = (status) => String(status || '').toLowerCase() === 'open';
+const formatDeadline = (competition) => {
+  return formatDate(competition.registrationCloseAt ?? competition.submissionDeadline ?? competition.endDate);
+};
+
+const getBannerUrl = (competition) => {
+  return resolveMediaUrl(competition.bannerUrl) || '';
+};
+
+const isOpenStatus = (status) => ['open', 'ongoing', 'judging'].includes(String(status || '').toLowerCase());
+const isUpcomingStatus = (status) => String(status || '').toLowerCase() === 'upcoming';
+const isCompletedStatus = (status) => ['completed', 'ended', 'archived'].includes(String(status || '').toLowerCase());
 
 const tabPill = (active, value) => [
   'px-3 py-2 text-sm font-medium transition-colors border-b-2 border-b-transparent pb-[2px]',
@@ -294,8 +351,6 @@ const tabPill = (active, value) => [
     ? 'text-[var(--sess-navy-900)] border-b-[var(--sess-navy-900)] font-semibold'
     : 'text-[var(--sess-ink-muted)] hover:text-[var(--sess-navy-900)] hover:border-b-[var(--sess-border)]/50',
 ];
-
-const prizeText = (competition) => competition?.totalPrizeText || competition?.prizes || competition?.prize || 'Theo thể lệ';
 
 const activeStatusLabel = computed(() => {
   if (!activeStatus.value) return 'Tất cả';
@@ -319,15 +374,6 @@ const filteredCompetitions = computed(() =>
   })
 );
 
-const featuredCompetition = computed(() => filteredCompetitions.value.find((competition) => isOpenStatus(competition.status)));
-const featuredBanner = computed(() => resolveMediaUrl(featuredCompetition.value?.bannerUrl) || '');
-
-const otherCompetitions = computed(() => {
-  const featured = featuredCompetition.value;
-  if (!featured) return filteredCompetitions.value;
-  return filteredCompetitions.value.filter((competition) => competition !== featured);
-});
-
 const statBlocks = computed(() => {
   const stats = apiStats.value || {};
   const list = competitions.value;
@@ -345,19 +391,19 @@ const statBlocks = computed(() => {
 
 const lifecycleSteps = [
   {
-    title: 'Phát động &amp; Đăng ký hồ sơ',
+    title: 'Phát động & Đăng ký hồ sơ',
     description: 'Ban tổ chức công bố thể lệ và lịch trình mùa giải; sinh viên đăng ký tài khoản và nộp ý tưởng sơ khảo qua SESS trong thời gian mở đăng ký.',
   },
   {
-    title: 'Sơ khảo &amp; Phân công Cố vấn',
+    title: 'Sơ khảo & Phân công Cố vấn',
     description: 'Ban tổ chức lọc hồ sơ và công bố danh sách dự án được nhận tư vấn; phân công giảng viên Cố vấn đồng hành cho từng nhóm đã trúng sơ khảo.',
   },
   {
-    title: 'Hoàn thiện dự án &amp; Minh chứng',
+    title: 'Hoàn thiện dự án & Minh chứng',
     description: 'Nhóm hoàn thiện dự án dưới sự hướng dẫn của Cố vấn, nộp hồ sơ chung kết kèm slide, video và minh chứng demo qua SESS trước hạn nộp.',
   },
   {
-    title: 'Chung kết, Bình chọn &amp; Vinh danh',
+    title: 'Chung kết, Bình chọn & Vinh danh',
     description: 'Trình diễn trực tiếp trước Ban giám khảo và bình chọn công chúng; Ban tổ chức công bố kết quả và trao giải thưởng chính thức trên SESS.',
   },
 ];
@@ -368,7 +414,7 @@ const submissionRequirements = [
     description: 'Vấn đề muốn giải quyết, giải pháp đề xuất và tiềm năng thực thi của dự án.',
   },
   {
-    title: 'Danh sách thành viên &amp; Trưởng nhóm',
+    title: 'Danh sách thành viên & Trưởng nhóm',
     description: 'Từ 02–05 sinh viên CTUT, xác định 1 Trưởng nhóm làm người đại diện liên hệ.',
   },
   {
@@ -383,7 +429,7 @@ const submissionRequirements = [
 
 const quickReferences = [
   { label: 'Thể lệ cuộc thi', to: '/rules' },
-  { label: 'Tiêu chí &amp; Thang điểm chấm thi', to: '/criteria' },
+  { label: 'Tiêu chí & Thang điểm chấm thi', to: '/criteria' },
   { label: 'Bảng công bố kết quả', to: '/results' },
 ];
 

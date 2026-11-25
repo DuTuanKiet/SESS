@@ -6,9 +6,9 @@
   --sess-navy-800: #1E2D45;
   --sess-accent: #1D4ED8;
   --sess-gold-500: #C69B3C;
-  --sess-bg-page: #F8FAFC;
+  --sess-bg-page: #EDF2F7;
   --sess-surface: #FFFFFF;
-  --sess-surface-muted: #F6F8FB;
+  --sess-surface-muted: #F4F7FA;
   --sess-ink: #0F172A;
   --sess-ink-muted: #475569;
   --sess-border: #E2E8F0;
@@ -160,4 +160,44 @@ html, body {
   background: var(--sess-surface-muted);
   cursor: not-allowed;
   opacity: 0.7;
+}
+
+.sess-card {
+  border-radius: 1rem;
+  border: 1px solid rgba(203, 213, 225, 0.85);
+  background: var(--sess-surface);
+  box-shadow: 0 6px 20px -12px rgba(15, 23, 42, 0.12), 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+
+.sess-card-hover {
+  transition: transform 250ms ease, box-shadow 250ms ease, border-color 250ms ease;
+}
+.sess-card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 32px -14px rgba(15, 23, 42, 0.16), 0 1px 3px rgba(15, 23, 42, 0.05);
+  border-color: rgba(148, 163, 184, 0.75);
+}
+
+.sess-well {
+  background-color: #F4F7FA;
+  border: 1px solid rgba(226, 232, 240, 0.95);
+  border-radius: 0.75rem;
+}
+
+.sess-cover-placeholder {
+  background-color: #E6EFF9;
+  background-image:
+    linear-gradient(135deg, rgba(227,238,250,0.95) 0%, rgba(240,246,252,0.95) 55%, rgba(214,228,245,0.95) 100%),
+    linear-gradient(to right, rgba(15,35,66,0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15,35,66,0.045) 1px, transparent 1px);
+  background-size: 100% 100%, 28px 28px, 28px 28px;
+}
+
+.sess-cover-placeholder-completed {
+  background-color: #E9EEF4;
+  background-image:
+    linear-gradient(135deg, rgba(233,238,244,0.95) 0%, rgba(242,245,249,0.95) 55%, rgba(220,227,236,0.95) 100%),
+    linear-gradient(to right, rgba(15,35,66,0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15,35,66,0.045) 1px, transparent 1px);
+  background-size: 100% 100%, 28px 28px, 28px 28px;
 }
