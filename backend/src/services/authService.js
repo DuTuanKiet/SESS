@@ -227,13 +227,13 @@ const verifyOtp = async ({ email, otp, portalType, sessionMeta } = {}) => {
 };
 
 /** Đăng nhập bằng email/mật khẩu */
-const login = async ({ email, password, portalType, sessionMeta } = {}) => {
-  const identifier = String(email ?? '').trim().toLowerCase();
-  assertRequired(identifier, 'email');
+const login = async ({ email, identifier, emailOrStudentCode, password, portalType, sessionMeta } = {}) => {
+  const rawId = String(email ?? identifier ?? emailOrStudentCode ?? '').trim().toLowerCase();
+  assertRequired(rawId, 'email');
   assertRequired(password, 'password');
 
   // Định danh có thể là Email đầy đủ hoặc Mã số sinh viên (MSSV).
-  const parsed = parseLoginIdentifier(identifier);
+  const parsed = parseLoginIdentifier(rawId);
 
   // Sinh viên: BẮT BUỘC có trong danh sách sinh viên của trường mới được đăng nhập/kích hoạt
   let normalizedStudentEmail = null;

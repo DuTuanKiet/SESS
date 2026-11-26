@@ -3,11 +3,16 @@ const { z } = require('zod');
 const portalTypeSchema = z.enum(['user', 'admin']).optional();
 
 const loginBodySchema = z.object({
-  email: z.string().trim().min(1, 'Vui lòng nhập email hoặc mã số sinh viên.'),
+  email: z.string().trim().min(1, 'Vui lòng nhập email hoặc mã số sinh viên.').optional(),
+  identifier: z.string().trim().min(1).optional(),
+  emailOrStudentCode: z.string().trim().min(1).optional(),
   password: z.string().min(1, 'Vui lòng nhập mật khẩu.'),
   portalType: portalTypeSchema,
   recaptchaToken: z.string().optional(),
-}).strict();
+}).strict().refine(data => data.email || data.identifier || data.emailOrStudentCode, {
+  message: 'Vui lòng nhập email hoặc mã số sinh viên.',
+  path: ['email'],
+});
 
 const verifyOtpBodySchema = z.object({
   email: z.string().trim().email('Email không hợp lệ.'),

@@ -147,21 +147,24 @@ async function main() {
     ndaAccepted: false,
   });
 
-  // ============ LIÊN KẾT TÀI KHOẢN ADMIN GOOGLE (nếu có) ============
-  // Tìm tài khoản ADMIN đã đăng nhập Google trước đó (có googleId nhưng chưa có password)
+  // ============ LIÊN KẾT TÀI KHOẢN GOOGLE (tất cả vai trò) ============
+  // Tìm tài khoản đã đăng nhập Google trước đó (có googleId nhưng chưa có password)
   // và gán mật khẩu Ctut@2026 để chủ dự án có thể đăng nhập cả 2 cách.
-  const adminGoogleUsers = await User.find({ role: USER_ROLES.ADMIN, googleId: { $exists: true, $ne: null }, password: { $exists: false } });
-  for (const adminUser of adminGoogleUsers) {
-    adminUser.password = PASSWORD;
-    await adminUser.save();
-    console.log(`[USER] Đã gán mật khẩu thủ công cho Admin Google: ${adminUser.email}`);
+  const googleUsersNoPassword = await User.find({ googleId: { $exists: true, $ne: null }, password: { $exists: false } });
+  for (const googleUser of googleUsersNoPassword) {
+    googleUser.password = PASSWORD;
+    await googleUser.save();
+    console.log(`[USER] Đã gán mật khẩu thủ công cho tài khoản Google: ${googleUser.email} (${googleUser.role})`);
   }
-  // Cũng kiểm tra tài khoản ADMIN chưa có password (bất kể googleId)
-  const adminNoPassword = await User.find({ role: USER_ROLES.ADMIN, password: { $exists: false } });
-  for (const adminUser of adminNoPassword) {
-    adminUser.password = PASSWORD;
-    await adminUser.save();
-    console.log(`[USER] Đã gán mật khẩu thủ công cho Admin (thiếu password): ${adminUser.email}`);
+  // Cũng kiểm tra tài khoản KHÔNG có password (bất kể googleId) - đồng bộ cho 4 vai trò chính
+  const rolesToSync = [USER_ROLES.ADMIN, USER_ROLES.MENTOR, USER_ROLES.JUDGE, USER_ROLES.STUDENT];
+  for (const role of rolesToSync) {
+    const noPasswordUsers = await User.find({ role, password: { $exists: false } });
+    for (const user of noPasswordUsers) {
+      user.password = PASSWORD;
+      await user.save();
+      console.log(`[USER] Đã gán mật khẩu thủ công cho ${role} (thiếu password): ${user.email}`);
+    }
   }
 
   await ensureProfile(adminNew, { fullName: 'Quản trị viên SESS CTUT' });
