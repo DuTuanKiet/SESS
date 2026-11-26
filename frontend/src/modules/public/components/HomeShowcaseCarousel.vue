@@ -24,16 +24,15 @@
             <!-- Fireworks Canvas (behind content, z-0, no pointer events) -->
             <canvas
               ref="fireworksCanvas"
-              class="pointer-events-none absolute inset-0 h-full w-full"
+              class="pointer-events-none absolute inset-0 z-0 h-full w-full"
               aria-hidden="true"
-              style="z-index: 0;"
             />
 
             <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
               <!-- Header with Mode Toggle in flex flow (no absolute, no overlap) -->
-              <div class="text-center mb-8">
+              <div class="flex flex-col items-center gap-2.5 mb-8">
                 <!-- Mode Toggle Pill - in normal flow above kicker -->
-                <div v-if="hasBothModes" class="inline-flex items-center gap-1 bg-white/90 border border-slate-200/90 rounded-full p-1 shadow-xs backdrop-blur-sm mb-4 mx-auto">
+                <div v-if="hasBothModes" class="inline-flex items-center gap-1 bg-white/90 border border-slate-200/90 rounded-full p-1 shadow-xs backdrop-blur-sm">
                   <button
                     type="button"
                     class="px-4 py-1.5 text-[11px] font-semibold rounded-full transition-colors"
@@ -55,13 +54,13 @@
                 </div>
 
                 <span
-                  class="inline-flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#9A7228] mb-3"
+                  class="inline-flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#9A7228]"
                 >
                   <span v-if="leaderboardMode === 'live'" class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" aria-hidden="true" />
                   {{ modeKicker }}
                 </span>
                 <h3 class="text-2xl md:text-[30px] font-bold tracking-[-0.02em] text-[#0F2342] leading-tight">{{ currentCompetitionName }}</h3>
-                <p class="mt-2 text-sm text-slate-600 max-w-2xl mx-auto">{{ modeDescription }}</p>
+                <p class="text-sm text-slate-600 max-w-2xl">{{ modeDescription }}</p>
               </div>
 
               <!-- Top 3 Ceremonial Cards (replaces floating circles) -->
@@ -153,7 +152,10 @@
                     <span class="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-[#FFFDF7] border border-[#E5D3A8] px-3 py-1 text-xs font-semibold text-[#C69B3C] tabular-nums">
                       {{ formatMetric(currentTop3[0], true) }}
                     </span>
-                    <p class="mt-3 text-[11px] font-medium text-[#C69B3C]/80 group-hover:text-[#C69B3C] transition-colors">Bình chọn ngay →</p>
+                    <p class="mt-3 text-[11px] font-medium transition-colors"
+                       :class="leaderboardMode === 'live' ? 'text-[#C69B3C]/80 group-hover:text-[#C69B3C]' : 'text-slate-400 group-hover:text-[#1D4ED8]'">
+                      {{ leaderboardMode === 'live' ? 'Bình chọn ngay →' : 'Xem chi tiết →' }}
+                    </p>
                   </div>
                 </RouterLink>
 
@@ -528,7 +530,13 @@ const currentTop3 = computed(() => {
   }
   const winners = pastResultsData.value?.winners || [];
   const leaderboard = pastResultsData.value?.votingLeaderboard || [];
-  const sortedWinners = [...winners].sort((a, b) => (a.rank || '').localeCompare(b.rank || ''));
+  const sortedWinners = [...winners].sort((a, b) => {
+    const rankA = parseInt(a.rank) || 999;
+    const rankB = parseInt(b.rank) || 999;
+    if (rankA !== rankB) return rankA - rankB;
+    if ((b.finalScore || 0) !== (a.finalScore || 0)) return (b.finalScore || 0) - (a.finalScore || 0);
+    return (b.voteCount || 0) - (a.voteCount || 0);
+  });
   return (sortedWinners.length ? sortedWinners : leaderboard).slice(0, 3);
 });
 

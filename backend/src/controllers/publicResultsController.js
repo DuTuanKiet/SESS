@@ -45,7 +45,13 @@ const listResults = async (req, res, next) => {
       rank: p.award?.rank || '',
       finalScore: round2(p.finalScore || 0),
       voteCount: voteMap.get(String(p._id)) || 0,
-    })) : [];
+    })).sort((a, b) => {
+      const rankA = parseInt(a.rank) || 999;
+      const rankB = parseInt(b.rank) || 999;
+      if (rankA !== rankB) return rankA - rankB;
+      if (b.finalScore !== a.finalScore) return b.finalScore - a.finalScore;
+      return b.voteCount - a.voteCount;
+    }) : [];
 
     const votingLeaderboard = projects.map((p) => ({
       projectId: p._id,
