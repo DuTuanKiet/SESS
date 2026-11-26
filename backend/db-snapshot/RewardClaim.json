@@ -1,0 +1,21 @@
+[
+  {
+    "_id": "6b072b0790de0d93b6a6cfe1",
+    "__v": 0,
+    "accountHolder": "Nguyễn Văn An",
+    "accountNumber": "1234567890123",
+    "bankName": "Ngân hàng TMCP Nông nghiệp và Phát triển Nông thôn Việt Nam - Agribank Chi nhánh Cần Thơ",
+    "createdAt": "2026-11-26T18:36:48.797Z",
+    "idCardNumber": "",
+    "note": "Nhận tiền thưởng Giải Nhất của mục giải SESS 2025.",
+    "projectId": "6b072b0790de0d93b6a6cfdb",
+    "reviewNote": "",
+    "reviewedAt": null,
+    "reviewedBy": null,
+    "status": "PENDING",
+    "submittedAt": "2025-09-20T00:00:00.000Z",
+    "submittedBy": "6b072ae492b4d4536042c804",
+    "taxCode": "",
+    "updatedAt": "2026-11-26T18:36:48.797Z"
+  }
+]

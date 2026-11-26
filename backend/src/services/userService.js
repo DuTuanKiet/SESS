@@ -578,9 +578,9 @@ const notifyNewImportedAccount = (user, plainPassword, actor) => {
 };
 
 /** Admin import tài khoản hàng loạt từ rows Excel/CSV (kèm đồng bộ whitelist Zero-Trust) */
-const importUsersFromRows = async (rows, { actor, req } = {}) => {
+const importUsersFromRows = async (rows, { actor, req, dryRun = false } = {}) => {
   const list = Array.isArray(rows) ? rows : [];
-  const result = { totalRows: list.length, createdCount: 0, skippedCount: 0, errors: [] };
+  const result = { totalRows: list.length, createdCount: 0, skippedCount: 0, errors: [], dryRun };
 
   for (let index = 0; index < list.length; index += 1) {
     const raw = list[index] || {};
@@ -610,6 +610,11 @@ const importUsersFromRows = async (rows, { actor, req } = {}) => {
       }
       if (!password) password = generateTempPassword();
 
+      if (dryRun) {
+        result.createdCount += 1;
+        continue;
+      }
+
       const user = new User({
         email,
         password,
@@ -638,14 +643,16 @@ const importUsersFromRows = async (rows, { actor, req } = {}) => {
     }
   }
 
-  await logAuditAction({
-    actor,
-    action: AUDIT_ACTIONS.IMPORT_USERS,
-    targetEntity: AUDIT_TARGETS.USER,
-    targetId: null,
-    newValues: { totalRows: result.totalRows, created: result.createdCount, skipped: result.skippedCount },
-    req,
-  });
+  if (!dryRun) {
+    await logAuditAction({
+      actor,
+      action: AUDIT_ACTIONS.IMPORT_USERS,
+      targetEntity: AUDIT_TARGETS.USER,
+      targetId: null,
+      newValues: { totalRows: result.totalRows, created: result.createdCount, skipped: result.skippedCount },
+      req,
+    });
+  }
 
   return result;
 };

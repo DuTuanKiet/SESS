@@ -1,0 +1,228 @@
+[
+  {
+    "_id": "6af3fcc7ca1c11fafcc44cef",
+    "__v": 0,
+    "createdAt": "2026-11-26T18:36:48.650Z",
+    "createdBy": "6ae9e51c61a66e6233ce9f41",
+    "criteria": [
+      {
+        "name": "Tính mới & sáng tạo",
+        "description": "Mức độ đột phá và độc đáo",
+        "weight": 30,
+        "minScore": 0,
+        "maxScore": 10,
+        "order": 0,
+        "_id": "6b088adf596c290d262bc4b6"
+      },
+      {
+        "name": "Tính khả thi",
+        "description": "Nguồn lực, lộ trình kỹ thuật",
+        "weight": 25,
+        "minScore": 0,
+        "maxScore": 10,
+        "order": 0,
+        "_id": "6b088ae0596c290d262bc4b7"
+      },
+      {
+        "name": "Mô hình kinh doanh",
+        "description": "Doanh thu, thị trường mục tiêu",
+        "weight": 25,
+        "minScore": 0,
+        "maxScore": 10,
+        "order": 0,
+        "_id": "6b088ae0596c290d262bc4b8"
+      },
+      {
+        "name": "Năng lực đội ngũ",
+        "description": "Phân bổ vai trò thành viên",
+        "weight": 20,
+        "minScore": 0,
+        "maxScore": 10,
+        "order": 0,
+        "_id": "6b088ae0596c290d262bc4b9"
+      }
+    ],
+    "description": "Bộ tiêu chí đánh giá toàn diện cho đề tài khởi nghiệp sinh viên",
+    "name": "Rubric Đánh giá Khởi nghiệp Sinh viên CTUT",
+    "previousVersionId": null,
+    "rootRubricId": "6af3fcc7ca1c11fafcc44cef",
+    "status": "DRAFT",
+    "totalWeight": 100,
+    "updatedAt": "2026-11-26T19:39:11.990Z",
+    "version": 1
+  },
+  {
+    "_id": "6b055f7c337d561480420843",
+    "__v": 0,
+    "createdAt": "2026-11-26T18:36:48.650Z",
+    "createdBy": "6aafc09430f3ab2f75263ac1",
+    "criteria": [
+      {
+        "name": "Ý tưởng",
+        "description": "Tính mới mẻ và đột phá của ý tưởng khởi nghiệp.",
+        "weight": 25,
+        "minScore": 0,
+        "maxScore": 10,
+        "order": 1,
+        "_id": "6b055f7c7778a908b4d520bc"
+      },
+      {
+        "name": "Kỹ thuật",
+        "description": "Chất lượng và khả năng thực hiện của giải pháp kỹ thuật.",
+        "weight": 25,
+        "minScore": 0,
+        "maxScore": 10,
+        "order": 2,
+        "_id": "6b055f7c7778a908b4d520bd"
+      },
+      {
+        "name": "Thực tế",
+        "description": "Tính khả thi và ứng dụng thực tế của dự án.",
+        "weight": 25,
+        "minScore": 0,
+        "maxScore": 10,
+        "order": 3,
+        "_id": "6b055f7c7778a908b4d520be"
+      },
+      {
+        "name": "Trình bày",
+        "description": "Chất lượng trình bày, pitch deck và tài liệu đính kèm.",
+        "weight": 25,
+        "minScore": 0,
+        "maxScore": 10,
+        "order": 4,
+        "_id": "6b055f7c7778a908b4d520bf"
+      }
+    ],
+    "description": "Bộ tiêu chí đánh giá toàn diện cho các dự án khởi nghiệp sinh viên tham gia SESS 2026.",
+    "name": "Tiêu chí đánh giá khởi nghiệp sinh viên",
+    "previousVersionId": null,
+    "rootRubricId": null,
+    "status": "Active",
+    "totalWeight": 100,
+    "updatedAt": "2026-11-26T18:36:48.650Z",
+    "version": 1
+  },
+  {
+    "_id": "6b072b0790de0d93b6a6cfd3",
+    "__v": 0,
+    "createdAt": "2026-11-26T18:36:48.650Z",
+    "createdBy": "6b072ae492b4d4536042c803",
+    "criteria": [
+      {
+        "name": "Y tuong",
+        "description": "Tinh moi me va dot pha cua y tuong khoi nghiep.",
+        "weight": 25,
+        "minScore": 0,
+        "maxScore": 10,
+        "order": 1,
+        "_id": "6b072d7f135218d5364dcb02"
+      },
+      {
+        "name": "Ky thuat",
+        "description": "Chat luong va khang nang thuc hien cua giai phap ky thuat.",
+        "weight": 25,
+        "minScore": 0,
+        "maxScore": 10,
+        "order": 2,
+        "_id": "6b072d7f135218d5364dcb03"
+      },
+      {
+        "name": "Thuc te",
+        "description": "Tinh khang thi va ung dung thuc te cua du an.",
+        "weight": 20,
+        "minScore": 0,
+        "maxScore": 10,
+        "order": 3,
+        "_id": "6b072d7f135218d5364dcb04"
+      },
+      {
+        "name": "Trinh bay",
+        "description": "Chat luong trinh bay, pitch deck va tai lieu dinh kem.",
+        "weight": 15,
+        "minScore": 0,
+        "maxScore": 10,
+        "order": 4,
+        "_id": "6b072d7f135218d5364dcb05"
+      },
+      {
+        "name": "Tac dong xa hoi",
+        "description": "Tac dong va lop ket qua mang lai cho cong dong.",
+        "weight": 15,
+        "minScore": 0,
+        "maxScore": 10,
+        "order": 5,
+        "_id": "6b072d7f135218d5364dcb06"
+      }
+    ],
+    "description": "Bo tieu chi danh gia toan dien cho cac du an khoi nghiep sinh vien tham gia SESS CTUT.",
+    "name": "Tieu chi danh gia du an khoi nghiep CTUT",
+    "previousVersionId": null,
+    "rootRubricId": "6b072b0790de0d93b6a6cfd3",
+    "status": "Active",
+    "totalWeight": 100,
+    "updatedAt": "2026-11-26T18:36:48.650Z",
+    "version": 1
+  },
+  {
+    "_id": "6b07310690de0d93b6a6cfe6",
+    "__v": 0,
+    "createdAt": "2026-11-26T18:36:48.650Z",
+    "createdBy": "6b072ae492b4d4536042c803",
+    "criteria": [
+      {
+        "name": "Ý tưởng",
+        "description": "Tính mới mẻ và đột phá của ý tưởng khởi nghiệp.",
+        "weight": 25,
+        "minScore": 0,
+        "maxScore": 10,
+        "order": 1,
+        "_id": "6b086b828fd562c3dd8d7437"
+      },
+      {
+        "name": "Kỹ thuật",
+        "description": "Chất lượng và khả năng thực hiện của giải pháp kỹ thuật.",
+        "weight": 25,
+        "minScore": 0,
+        "maxScore": 10,
+        "order": 2,
+        "_id": "6b086b828fd562c3dd8d7438"
+      },
+      {
+        "name": "Thực tế",
+        "description": "Tính khả thi và ứng dụng thực tế của dự án.",
+        "weight": 20,
+        "minScore": 0,
+        "maxScore": 10,
+        "order": 3,
+        "_id": "6b086b828fd562c3dd8d7439"
+      },
+      {
+        "name": "Trình bày",
+        "description": "Chất lượng trình bày, pitch deck và tài liệu đính kèm.",
+        "weight": 15,
+        "minScore": 0,
+        "maxScore": 10,
+        "order": 4,
+        "_id": "6b086b828fd562c3dd8d743a"
+      },
+      {
+        "name": "Tác động xã hội",
+        "description": "Tác động và lớp kết quả mang lại cho cộng đồng.",
+        "weight": 15,
+        "minScore": 0,
+        "maxScore": 10,
+        "order": 5,
+        "_id": "6b086b828fd562c3dd8d743b"
+      }
+    ],
+    "description": "Bộ tiêu chí đánh giá toàn diện cho các dự án khởi nghiệp sinh viên tham gia SESS CTUT.",
+    "name": "Tiêu chí đánh giá dự án khởi nghiệp CTUT",
+    "previousVersionId": null,
+    "rootRubricId": "6b07310690de0d93b6a6cfe6",
+    "status": "Active",
+    "totalWeight": 100,
+    "updatedAt": "2026-11-26T18:36:48.650Z",
+    "version": 1
+  }
+]

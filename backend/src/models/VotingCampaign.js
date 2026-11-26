@@ -36,6 +36,12 @@ const votingCampaignSchema = new mongoose.Schema(
       default: [],
       index: true,
     },
+    // Danh sách dự án bị tạm khóa bình chọn (Admin thao tác)
+    lockedProjectIds: {
+      type: [mongoose.Schema.Types.ObjectId],
+      ref: 'Project',
+      default: [],
+    },
     voteType: {
       type: String,
       enum: VOTE_TYPES,

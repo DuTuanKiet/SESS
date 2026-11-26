@@ -1,0 +1,260 @@
+[
+  {
+    "_id": "6b072b075c7fd07da298baac",
+    "__v": 0,
+    "createdAt": "2026-11-26T18:36:48.721Z",
+    "evaluationRoundId": "6b072b0790de0d93b6a6cfde",
+    "evaluatorId": "6b072b075c7fd07da298ba7a",
+    "generalFeedback": "Du an xuat sac, de nhat giai SESS 2026.",
+    "metadata": {},
+    "projectId": "6b072b0790de0d93b6a6cfd7",
+    "reassignmentHistory": [],
+    "rubricVersionId": "6b072b0790de0d93b6a6cfd3",
+    "scores": [
+      {
+        "criterionId": "6b072d7f135218d5364dcb02",
+        "score": 8.5,
+        "comment": "Y tuong moi me, phu hop vung Dong Bang."
+      },
+      {
+        "criterionId": "6b072d7f135218d5364dcb03",
+        "score": 9,
+        "comment": "He thong IoT chat luong cao, demo tot."
+      },
+      {
+        "criterionId": "6b072d7f135218d5364dcb04",
+        "score": 8,
+        "comment": "Thuc te tot, co the mo rong."
+      },
+      {
+        "criterionId": "6b072d7f135218d5364dcb05",
+        "score": 8.5,
+        "comment": "Trinh bay ro rang, deck chuuan."
+      },
+      {
+        "criterionId": "6b072d7f135218d5364dcb06",
+        "score": 7.5,
+        "comment": "Tac dong xa hoi trung binh tro len cao."
+      }
+    ],
+    "status": "SUBMITTED",
+    "submittedAt": "2026-11-25T18:48:31.097Z",
+    "totalScore": 41.5,
+    "updatedAt": "2026-11-26T18:36:48.721Z"
+  },
+  {
+    "_id": "6b072b075c7fd07da298baad",
+    "__v": 0,
+    "createdAt": "2026-11-26T18:36:48.721Z",
+    "evaluationRoundId": "6b072b0790de0d93b6a6cfde",
+    "evaluatorId": "6b072b075c7fd07da298ba7a",
+    "generalFeedback": "Co nang, can hoan thien trinh bay.",
+    "metadata": {},
+    "projectId": "6b072b0790de0d93b6a6cfd8",
+    "reassignmentHistory": [],
+    "rubricVersionId": "6b072b0790de0d93b6a6cfd3",
+    "scores": [
+      {
+        "criterionId": "6b072d7f135218d5364dcb02",
+        "score": 8,
+        "comment": "Y tuong nguon goc co y nghia."
+      },
+      {
+        "criterionId": "6b072d7f135218d5364dcb03",
+        "score": 7.5,
+        "comment": "Blockchain demo chua day du."
+      },
+      {
+        "criterionId": "6b072d7f135218d5364dcb04",
+        "score": 8.5,
+        "comment": "Thuc te cao nguoi tieu dung quan tam."
+      },
+      {
+        "criterionId": "6b072d7f135218d5364dcb05",
+        "score": 6.5,
+        "comment": "Trinh bay can sua doi them."
+      },
+      {
+        "criterionId": "6b072d7f135218d5364dcb06",
+        "score": 7,
+        "comment": "Tac dong xa hoi trung binh."
+      }
+    ],
+    "status": "SUBMITTED",
+    "submittedAt": "2026-11-25T18:48:31.097Z",
+    "totalScore": 37.5,
+    "updatedAt": "2026-11-26T18:36:48.721Z"
+  },
+  {
+    "_id": "6b072b075c7fd07da298baae",
+    "__v": 0,
+    "createdAt": "2026-11-26T18:36:48.721Z",
+    "evaluationRoundId": "6b072b0790de0d93b6a6cfde",
+    "evaluatorId": "6b072b075c7fd07da298ba7a",
+    "generalFeedback": "Tot cho mo truong hoc, de nhat gop y them du lieu.",
+    "metadata": {},
+    "projectId": "6b072b0790de0d93b6a6cfd9",
+    "reassignmentHistory": [],
+    "rubricVersionId": "6b072b0790de0d93b6a6cfd3",
+    "scores": [
+      {
+        "criterionId": "6b072d7f135218d5364dcb02",
+        "score": 7.5,
+        "comment": "Y tuong AI phu hop truong hoc."
+      },
+      {
+        "criterionId": "6b072d7f135218d5364dcb03",
+        "score": 8,
+        "comment": "Mo hinh nhan dang chuan."
+      },
+      {
+        "criterionId": "6b072d7f135218d5364dcb04",
+        "score": 7,
+        "comment": "Thuc te cua bo hoc duong trung binh."
+      },
+      {
+        "criterionId": "6b072d7f135218d5364dcb05",
+        "score": 8,
+        "comment": "Trinh bay tot, ung dung di dong."
+      },
+      {
+        "criterionId": "6b072d7f135218d5364dcb06",
+        "score": 6,
+        "comment": "Tac dong xa hoi hop ly."
+      }
+    ],
+    "status": "SUBMITTED",
+    "submittedAt": "2026-11-25T18:48:31.097Z",
+    "totalScore": 36.5,
+    "updatedAt": "2026-11-26T18:36:48.721Z"
+  },
+  {
+    "_id": "6b0731065dfc15f71414eee9",
+    "__v": 0,
+    "createdAt": "2026-11-26T18:36:48.721Z",
+    "evaluationRoundId": "6b07310690de0d93b6a6cfe7",
+    "evaluatorId": "6b072b075c7fd07da298ba7a",
+    "generalFeedback": "Dự án xuất sắc, đứng nhất giải SESS 2026.",
+    "metadata": {},
+    "projectId": "6b072b0790de0d93b6a6cfd7",
+    "reassignmentHistory": [],
+    "rubricVersionId": "6b07310690de0d93b6a6cfe6",
+    "scores": [
+      {
+        "criterionId": "6b086b828fd562c3dd8d7437",
+        "score": 8.5,
+        "comment": "Ý tưởng mới mẻ, phù hợp vùng Đồng Bằng."
+      },
+      {
+        "criterionId": "6b086b828fd562c3dd8d7438",
+        "score": 9,
+        "comment": "Hệ thống IoT chất lượng cao, demo tốt."
+      },
+      {
+        "criterionId": "6b086b828fd562c3dd8d7439",
+        "score": 8,
+        "comment": "Thực tế tốt, có thể mở rộng."
+      },
+      {
+        "criterionId": "6b086b828fd562c3dd8d743a",
+        "score": 8.5,
+        "comment": "Trình bày rõ ràng, deck chuẩn."
+      },
+      {
+        "criterionId": "6b086b828fd562c3dd8d743b",
+        "score": 7.5,
+        "comment": "Tác động xã hội trung bình trở lên cao."
+      }
+    ],
+    "status": "SUBMITTED",
+    "submittedAt": "2026-11-26T17:25:21.631Z",
+    "totalScore": 41.5,
+    "updatedAt": "2026-11-26T18:36:48.721Z"
+  },
+  {
+    "_id": "6b0731065dfc15f71414eeea",
+    "__v": 0,
+    "createdAt": "2026-11-26T18:36:48.721Z",
+    "evaluationRoundId": "6b07310690de0d93b6a6cfe7",
+    "evaluatorId": "6b072b075c7fd07da298ba7a",
+    "generalFeedback": "Có tiềm năng, cần hoàn thiện trình bày.",
+    "metadata": {},
+    "projectId": "6b072b0790de0d93b6a6cfd8",
+    "reassignmentHistory": [],
+    "rubricVersionId": "6b07310690de0d93b6a6cfe6",
+    "scores": [
+      {
+        "criterionId": "6b086b828fd562c3dd8d7437",
+        "score": 8,
+        "comment": "Ý tưởng nguồn gốc có ý nghĩa."
+      },
+      {
+        "criterionId": "6b086b828fd562c3dd8d7438",
+        "score": 7.5,
+        "comment": "Blockchain demo chưa đầy đủ."
+      },
+      {
+        "criterionId": "6b086b828fd562c3dd8d7439",
+        "score": 8.5,
+        "comment": "Thực tế cao người tiêu dùng quan tâm."
+      },
+      {
+        "criterionId": "6b086b828fd562c3dd8d743a",
+        "score": 6.5,
+        "comment": "Trình bày cần sửa đổi thêm."
+      },
+      {
+        "criterionId": "6b086b828fd562c3dd8d743b",
+        "score": 7,
+        "comment": "Tác động xã hội trung bình."
+      }
+    ],
+    "status": "SUBMITTED",
+    "submittedAt": "2026-11-26T17:25:21.631Z",
+    "totalScore": 37.5,
+    "updatedAt": "2026-11-26T18:36:48.721Z"
+  },
+  {
+    "_id": "6b0731065dfc15f71414eeeb",
+    "__v": 0,
+    "createdAt": "2026-11-26T18:36:48.721Z",
+    "evaluationRoundId": "6b07310690de0d93b6a6cfe7",
+    "evaluatorId": "6b072b075c7fd07da298ba7a",
+    "generalFeedback": "Tốt cho mô trường học, đề nghị bổ sung thêm dữ liệu.",
+    "metadata": {},
+    "projectId": "6b072b0790de0d93b6a6cfd9",
+    "reassignmentHistory": [],
+    "rubricVersionId": "6b07310690de0d93b6a6cfe6",
+    "scores": [
+      {
+        "criterionId": "6b086b828fd562c3dd8d7437",
+        "score": 7.5,
+        "comment": "Ý tưởng AI phù hợp trường học."
+      },
+      {
+        "criterionId": "6b086b828fd562c3dd8d7438",
+        "score": 8,
+        "comment": "Mô hình nhận dạng chuẩn."
+      },
+      {
+        "criterionId": "6b086b828fd562c3dd8d7439",
+        "score": 7,
+        "comment": "Thực tế của bộ học đường trung bình."
+      },
+      {
+        "criterionId": "6b086b828fd562c3dd8d743a",
+        "score": 8,
+        "comment": "Trình bày tốt, ứng dụng di động."
+      },
+      {
+        "criterionId": "6b086b828fd562c3dd8d743b",
+        "score": 6,
+        "comment": "Tác động xã hội hợp lý."
+      }
+    ],
+    "status": "SUBMITTED",
+    "submittedAt": "2026-11-26T17:25:21.631Z",
+    "totalScore": 36.5,
+    "updatedAt": "2026-11-26T18:36:48.721Z"
+  }
+]

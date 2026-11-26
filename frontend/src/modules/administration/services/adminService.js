@@ -172,8 +172,23 @@ export const adminService = {
   updateContactMessage: (id, payload) => request({ method: 'PATCH', url: `/admin/contact-messages/${id}`, data: payload }),
   deleteContactMessage: (id) => request({ method: 'DELETE', url: `/admin/contact-messages/${id}` }),
 
+  // Milestones overview (Admin)
+  listMilestones: (params = {}) => request({ method: 'GET', url: '/admin/milestones', params }),
+
+  // Votes overview (Admin)
+  listVotes: (params = {}) => request({ method: 'GET', url: '/admin/votes', params }),
+  toggleProjectVoteLock: (campaignId, projectId, locked) =>
+    request({ method: 'PATCH', url: `/admin/voting-campaigns/${campaignId}/projects/${projectId}/lock`, data: { locked } }),
+
+  // Judging councils (Admin)
+  listJudgingCouncils: (params = {}) => request({ method: 'GET', url: '/admin/judging-councils', params }),
+  createJudgingCouncil: (payload) => request({ method: 'POST', url: '/admin/judging-councils', data: payload }),
+  updateJudgingCouncil: (id, payload) => request({ method: 'PUT', url: `/admin/judging-councils/${id}`, data: payload }),
+  deleteJudgingCouncil: (id) => request({ method: 'DELETE', url: `/admin/judging-councils/${id}` }),
+
   // System notification (Admin)
   createSystemNotification: (payload) => request({ method: 'POST', url: '/notifications', data: payload }),
+  broadcastNotification: (payload) => request({ method: 'POST', url: '/notifications/broadcast', data: payload }),
 
   // Judges / mentors / rounds lookups for dropdowns
   listJudges: (params = {}) => request({ method: 'GET', url: '/admin/users', params: { role: 'JUDGE', limit: 100, ...params } }),

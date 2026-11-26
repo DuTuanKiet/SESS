@@ -563,6 +563,7 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
       });
       pagination.users.page = 1;
       notify(`Đã cấp tài khoản cho ${fullName}${syncedNote}.`, 'success');
+      await loadDirectory({ silent: true });
       return true;
     } catch (error) {
       notify(error?.message || 'Cấp tài khoản mới thất bại.', 'error');

@@ -338,6 +338,7 @@ export const useAdminJudgingStore = defineStore('adminJudging', () => {
       overrides.value = mapOverrides(extractList(overridesResp.value));
       emergencies.value = mapEmergencies(extractList(emergenciesResp.value));
       appeals.value = mapAppeals(extractList(appealsResp.value));
+      await loadCouncils();
     } catch (err) {
       apiError.value = err;
       toastError(err);
@@ -351,13 +352,13 @@ export const useAdminJudgingStore = defineStore('adminJudging', () => {
     toastStore.add({ type: 'error', message: err?.message || 'Không tải được dữ liệu từ máy chủ.' });
   }
 
-  function saveCouncil(councilId, draft) {
+  async function saveCouncil(councilId, draft) {
     const name = String(draft?.name || '').trim();
     const decisionNumber = String(draft?.decisionNumber || '').trim().toUpperCase();
     const competitionId = String(draft?.competitionId || '');
     const roundNumber = Number(draft?.roundNumber);
-    const chairEmail = String(draft?.chairEmail || '');
-    const secretaryEmail = String(draft?.secretaryEmail || '');
+    const chairEmail = String(draft?.chairEmail || '').trim().toLowerCase();
+    const secretaryEmail = String(draft?.secretaryEmail || '').trim().toLowerCase();
 
     if (!name || !decisionNumber || !competitionId || !roundNumber || !chairEmail || !secretaryEmail) {
       return { ok: false, message: 'Vui lòng điền đầy đủ thông tin bắt buộc của hội đồng.' };
@@ -365,56 +366,66 @@ export const useAdminJudgingStore = defineStore('adminJudging', () => {
     if (chairEmail === secretaryEmail) {
       return { ok: false, message: 'Chủ tịch và Thư ký hội đồng phải là hai người khác nhau.' };
     }
-    const competition = competitions.value.find((item) => item.id === competitionId);
-    if (!competition) {
-      return { ok: false, message: 'Cuộc thi đã chọn không còn tồn tại.' };
-    }
-    if (!competition.rounds?.some((item) => Number(item.roundNumber) === roundNumber)) {
-      return { ok: false, message: 'Vòng thi đã chọn không còn tồn tại trong cuộc thi.' };
-    }
-    if (!getJudgeByEmail(chairEmail) || !getJudgeByEmail(secretaryEmail)) {
-      return { ok: false, message: 'Vui lòng chọn giám khảo có trong danh sách.' };
-    }
 
     const memberEmails = [...new Set([chairEmail, secretaryEmail, ...(draft.memberEmails || [])])]
       .filter((email) => Boolean(getJudgeByEmail(email)));
-    const existingCouncil = councils.value.find((item) => item.id === councilId);
-    if (councilId && !existingCouncil) {
-      return { ok: false, message: 'Hội đồng cần chỉnh sửa không còn tồn tại.' };
-    }
-    const savedCouncil = {
-      ...(existingCouncil || {}),
-      id: existingCouncil?.id || createId('council'),
-      competitionId,
-      roundNumber,
+
+    const payload = {
       name,
       decisionNumber,
+      competitionId,
+      roundNumber,
       chairEmail,
       secretaryEmail,
       memberEmails,
-      status: existingCouncil?.status || 'ACTIVE',
       note: String(draft.note || '').trim(),
-      createdAt: existingCouncil?.createdAt || formatTodayDate(),
     };
 
-    if (existingCouncil) {
-      Object.assign(existingCouncil, savedCouncil);
-      addAuditLog('UPDATE_COUNCIL', savedCouncil.id, `Cập nhật hội đồng «${name}».`);
-    } else {
-      councils.value.unshift(savedCouncil);
-      addAuditLog('CREATE_COUNCIL', savedCouncil.id, `Thành lập hội đồng «${name}».`);
+    try {
+      if (councilId) {
+        await adminService.updateJudgingCouncil(councilId, payload);
+      } else {
+        await adminService.createJudgingCouncil(payload);
+      }
+      await loadCouncils();
+      return { ok: true, council: { id: councilId || 'new' } };
+    } catch (error) {
+      return { ok: false, message: error?.message || 'Không lưu được hội đồng.' };
     }
-
-    return { ok: true, council: savedCouncil };
   }
 
-  function deleteCouncil(councilId) {
-    const index = councils.value.findIndex((item) => item.id === councilId);
-    if (index < 0) return false;
-    const [removedCouncil] = councils.value.splice(index, 1);
-    addAuditLog('DELETE_COUNCIL', removedCouncil.id, `Xóa hội đồng «${removedCouncil.name}».`);
-    setPage('councils', pages.value.councils);
-    return true;
+  async function deleteCouncil(councilId) {
+    try {
+      await adminService.deleteJudgingCouncil(councilId);
+      setPage('councils', pages.value.councils);
+      await loadCouncils();
+      return true;
+    } catch (error) {
+      toastError(error);
+      return false;
+    }
+  }
+
+  async function loadCouncils() {
+    try {
+      const res = await adminService.listJudgingCouncils({ limit: 200 });
+      const list = res?.data?.items || res?.data || res?.items || [];
+      councils.value = (Array.isArray(list) ? list : []).map((c) => ({
+        id: String(c._id || c.id),
+        competitionId: String(c.competitionId?._id || c.competitionId || ''),
+        roundNumber: Number(c.roundNumber || 1),
+        name: c.name || '',
+        decisionNumber: c.decisionNumber || '',
+        chairEmail: c.chairEmail || '',
+        secretaryEmail: c.secretaryEmail || '',
+        memberEmails: c.memberEmails || [],
+        status: c.status || 'ACTIVE',
+        note: c.note || '',
+        createdAt: c.createdAt ? formatTodayDate(new Date(c.createdAt)) : formatTodayDate(),
+      }));
+    } catch (err) {
+      toastError(err);
+    }
   }
 
   async function assignRound(payload) {
@@ -678,6 +689,7 @@ export const useAdminJudgingStore = defineStore('adminJudging', () => {
     setPageSize,
     saveCouncil,
     deleteCouncil,
+    loadCouncils,
     assignRound,
     createEmergency,
     completeEmergency,

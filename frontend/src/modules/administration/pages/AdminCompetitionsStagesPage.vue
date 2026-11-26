@@ -325,6 +325,7 @@ async function handleCompetitionFormSubmit(payload) {
     : await competitionsStore.createCompetition(payload);
   if (isSuccess) {
     closeCompetitionFormModal();
+    await competitionsStore.loadCompetitions({ silent: true });
   }
 }
 
@@ -333,6 +334,7 @@ async function handleStatusModalSubmit(payload) {
   const isSuccess = await competitionsStore.updateCompetitionStatus(selectedComp.value.id, payload);
   if (isSuccess) {
     isStatusModalOpen.value = false;
+    await competitionsStore.loadCompetitions({ silent: true });
   }
 }
 
@@ -355,12 +357,14 @@ async function handleRoundModalSubmit(payload) {
   );
   if (isSuccess) {
     closeRoundModal();
+    await competitionsStore.loadCompetitions({ silent: true });
   }
 }
 
 async function handleDeleteRound(roundIndex) {
   if (!selectedComp.value) return;
   await competitionsStore.deleteRound(selectedComp.value.id, roundIndex);
+  await competitionsStore.loadCompetitions({ silent: true });
 }
 
 function openAwardModal(awardIndex) {
@@ -382,12 +386,14 @@ async function handleAwardModalSubmit(payload) {
   );
   if (isSuccess) {
     closeAwardModal();
+    await competitionsStore.loadCompetitions({ silent: true });
   }
 }
 
 async function handleDeleteAward(awardIndex) {
   if (!selectedComp.value) return;
   await competitionsStore.deleteAward(selectedComp.value.id, awardIndex);
+  await competitionsStore.loadCompetitions({ silent: true });
 }
 
 function handleOpenGuideline(comp) {

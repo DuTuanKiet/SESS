@@ -1,0 +1,185 @@
+{
+  "exportedAt": "2026-11-26T19:39:41.252Z",
+  "collections": [
+    {
+      "name": "User",
+      "count": 9,
+      "file": "User.json"
+    },
+    {
+      "name": "UserProfile",
+      "count": 8,
+      "file": "UserProfile.json"
+    },
+    {
+      "name": "Mentor",
+      "count": 2,
+      "file": "Mentor.json"
+    },
+    {
+      "name": "StudentWhitelist",
+      "count": 3,
+      "file": "StudentWhitelist.json"
+    },
+    {
+      "name": "JudgeWhitelist",
+      "count": 2,
+      "file": "JudgeWhitelist.json"
+    },
+    {
+      "name": "CatalogItem",
+      "count": 15,
+      "file": "CatalogItem.json"
+    },
+    {
+      "name": "EvaluationRubric",
+      "count": 4,
+      "file": "EvaluationRubric.json"
+    },
+    {
+      "name": "Competition",
+      "count": 3,
+      "file": "Competition.json"
+    },
+    {
+      "name": "Project",
+      "count": 7,
+      "file": "Project.json"
+    },
+    {
+      "name": "ProjectMember",
+      "count": 8,
+      "file": "ProjectMember.json"
+    },
+    {
+      "name": "MentorAssignment",
+      "count": 3,
+      "file": "MentorAssignment.json"
+    },
+    {
+      "name": "ProjectMilestone",
+      "count": 8,
+      "file": "ProjectMilestone.json"
+    },
+    {
+      "name": "ProjectFeedback",
+      "count": 8,
+      "file": "ProjectFeedback.json"
+    },
+    {
+      "name": "EvaluationRound",
+      "count": 2,
+      "file": "EvaluationRound.json"
+    },
+    {
+      "name": "HumanEvaluation",
+      "count": 6,
+      "file": "HumanEvaluation.json"
+    },
+    {
+      "name": "VotingCampaign",
+      "count": 2,
+      "file": "VotingCampaign.json"
+    },
+    {
+      "name": "ProjectVote",
+      "count": 164,
+      "file": "ProjectVote.json"
+    },
+    {
+      "name": "News",
+      "count": 4,
+      "file": "News.json"
+    },
+    {
+      "name": "Appeal",
+      "count": 1,
+      "file": "Appeal.json"
+    },
+    {
+      "name": "RewardClaim",
+      "count": 1,
+      "file": "RewardClaim.json"
+    },
+    {
+      "name": "Notification",
+      "count": 6,
+      "file": "Notification.json"
+    },
+    {
+      "name": "SiteContent",
+      "count": 7,
+      "file": "SiteContent.json"
+    },
+    {
+      "name": "EmailLog",
+      "count": 406,
+      "file": "EmailLog.json"
+    },
+    {
+      "name": "AuditLog",
+      "count": 14,
+      "file": "AuditLog.json"
+    },
+    {
+      "name": "Otp",
+      "count": 0,
+      "file": "Otp.json"
+    },
+    {
+      "name": "ContactMessage",
+      "count": 0,
+      "file": "ContactMessage.json"
+    },
+    {
+      "name": "CloudFileUpload",
+      "count": 0,
+      "file": "CloudFileUpload.json"
+    },
+    {
+      "name": "EmergencyJudgeReassignment",
+      "count": 0,
+      "file": "EmergencyJudgeReassignment.json"
+    },
+    {
+      "name": "HonorHistory",
+      "count": 0,
+      "file": "HonorHistory.json"
+    },
+    {
+      "name": "EvaluationSubmission",
+      "count": 0,
+      "file": "EvaluationSubmission.json"
+    },
+    {
+      "name": "ScoreOverride",
+      "count": 0,
+      "file": "ScoreOverride.json"
+    },
+    {
+      "name": "ProjectRevision",
+      "count": 0,
+      "file": "ProjectRevision.json"
+    },
+    {
+      "name": "ProjectMemberChangeRequest",
+      "count": 0,
+      "file": "ProjectMemberChangeRequest.json"
+    },
+    {
+      "name": "ProjectCancellationRequest",
+      "count": 0,
+      "file": "ProjectCancellationRequest.json"
+    },
+    {
+      "name": "MilestoneComment",
+      "count": 6,
+      "file": "MilestoneComment.json"
+    },
+    {
+      "name": "AssignmentCancellationRequest",
+      "count": 0,
+      "file": "AssignmentCancellationRequest.json"
+    }
+  ]
+}

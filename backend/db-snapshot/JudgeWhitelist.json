@@ -1,0 +1,30 @@
+[
+  {
+    "_id": "6b072b075c7fd07da298ba7f",
+    "__v": 0,
+    "createdAt": "2026-11-26T18:36:48.636Z",
+    "email": "judge.huynhminhtri@ctuet.edu.vn",
+    "faculty": "Khoa Kiến trúc Thông tin",
+    "fullName": "PGS.TS. Huỳnh Minh Trí",
+    "importedAt": null,
+    "importedBy": null,
+    "isImported": true,
+    "phone": "0921000001",
+    "staffCode": "GV-HMT-01",
+    "updatedAt": "2026-11-26T18:36:48.636Z"
+  },
+  {
+    "_id": "6b072b075c7fd07da298ba80",
+    "__v": 0,
+    "createdAt": "2026-11-26T18:36:48.636Z",
+    "email": "judge.vothithao@ctuet.edu.vn",
+    "faculty": "Khoa Công nghệ Thông tin",
+    "fullName": "ThS. Võ Thị Thanh Thảo",
+    "importedAt": null,
+    "importedBy": null,
+    "isImported": true,
+    "phone": "0921000002",
+    "staffCode": "GV-VTT-02",
+    "updatedAt": "2026-11-26T18:36:48.636Z"
+  }
+]

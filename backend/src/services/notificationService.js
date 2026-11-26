@@ -128,6 +128,34 @@ const safelyNotify = async (eventName, callback) => {
   }
 };
 
+/**
+ * Phát thông báo hàng loạt cho 1 nhóm đối tượng theo vai trò.
+ * recipientRole: 'ALL' | 'STUDENT' | 'MENTOR' | 'JUDGE'
+ * Mỗi lần phát tạo eventId riêng nên các lần phát lại không bị khử trùng.
+ */
+const broadcastToRole = async ({ recipientRole = 'ALL', title, message, type = 'info', actionUrl = '' } = {}) => {
+  const roleMap = { STUDENT: USER_ROLES.STUDENT, MENTOR: USER_ROLES.MENTOR, JUDGE: USER_ROLES.JUDGE };
+  const normalizedRole = String(recipientRole || 'ALL').toUpperCase();
+  const filter = { status: USER_STATUS.ACTIVE };
+  if (roleMap[normalizedRole]) filter.role = roleMap[normalizedRole];
+
+  const users = await User.find(filter).select('_id').lean();
+  const recipients = users.map((u) => u._id);
+  if (!recipients.length) return { recipientCount: 0 };
+
+  const eventId = `broadcast:${Date.now()}:${Math.random().toString(36).slice(2, 10)}`;
+  await createForRecipients({
+    eventName: 'ADMIN_BROADCAST',
+    eventId,
+    recipients,
+    title,
+    message,
+    type,
+    actionUrl,
+  });
+  return { recipientCount: recipients.length };
+};
+
 /** Gửi thông báo tới sinh viên được mời sau khi lời mời đã được lưu. */
 const notifyInvitationCreated = async ({ project, invitation, invitee }) =>
   safelyNotify(EVENT_NAMES.INVITATION_CREATED, () =>
@@ -308,6 +336,7 @@ const markAllNotificationsRead = async ({ userId }) => {
 
 module.exports = {
   createForRecipients,
+  broadcastToRole,
   notifyInvitationCreated,
   notifyInvitationResponded,
   notifyProjectSubmitted,

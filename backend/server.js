@@ -2,6 +2,7 @@ require('dotenv').config();
 const app = require('./src/app');
 const env = require('./src/config/env');
 const { connectDatabase, disconnectDatabase } = require('./src/config/database');
+const { ensureDatabaseSeeded } = require('./src/utils/seedHelper');
 // Nhánh FR05-FR08 dùng src/config/db.js (đọc MONGODB_URI) - giữ lại để không mất logic cũ
 const connectLegacyDB = require('./src/config/db');
 const { startAllWorkers, stopAllWorkers } = require('./src/workers');
@@ -24,6 +25,9 @@ const startServer = async () => {
   } else {
     await connectDatabase();
   }
+
+  // Auto-seed database if empty (idempotent)
+  await ensureDatabaseSeeded();
 
   const server = app.listen(PORT, () => {
     console.log(`[Server] Backend đang chạy tại http://localhost:${PORT}/api/v1 (${env.nodeEnv})`);

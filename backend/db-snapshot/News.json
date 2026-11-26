@@ -1,0 +1,62 @@
+[
+  {
+    "_id": "6b072b0790de0d93b6a6cfe2",
+    "__v": 0,
+    "authorId": "6b072ae492b4d4536042c803",
+    "category": "Thông báo",
+    "content": "<p>Bản Tổ chức thông báo phát động Cuộc thi Khởi nghiệp Đổi mới Sáng tạo Sinh viên CTUT 2026. Đăng ký từ ngày 10/01/2026 đến 30/06/2026.</p>",
+    "createdAt": "2026-11-26T18:36:48.784Z",
+    "isPublished": true,
+    "publishedAt": "2026-01-10T00:00:00.000Z",
+    "slug": "thong-bao-phat-dong-sess-2026",
+    "summary": "Cuộc thi Khởi nghiệp Đổi mới Sáng tạo Sinh viên CTUT 2026 chính thức khai mạc, mở đăng ký từ 10/01 đến 30/06/2026.",
+    "thumbnailUrl": "",
+    "title": "Thông báo phát động Cuộc thi Khởi nghiệp Đổi mới Sáng tạo Sinh viên CTUT 2026",
+    "updatedAt": "2026-11-26T18:36:48.784Z"
+  },
+  {
+    "_id": "6b072b0790de0d93b6a6cfe3",
+    "__v": 0,
+    "authorId": "6b072ae492b4d4536042c803",
+    "category": "Sự kiện",
+    "content": "<p>Lịch tập huấn Pitching và Cố vấn SESS 2026 được thông báo chi tiết.</p>",
+    "createdAt": "2026-11-26T18:36:48.784Z",
+    "isPublished": true,
+    "publishedAt": "2026-11-05T00:00:00.000Z",
+    "slug": "lich-tap-huon-pitching-co-van-sess-2026",
+    "summary": "Buổi tập huấn Pitching và cố vấn cho các đội nhóm tham gia SESS 2026 buổi 15/11/2026.",
+    "thumbnailUrl": "",
+    "title": "Lịch tập huấn Pitching và Cố vấn SESS 2026",
+    "updatedAt": "2026-11-26T18:36:48.784Z"
+  },
+  {
+    "_id": "6b072b0790de0d93b6a6cfe4",
+    "__v": 0,
+    "authorId": "6b072ae492b4d4536042c803",
+    "category": "Hướng dẫn",
+    "content": "<p>Hướng dẫn bình chọn trực tuyến dự án SESS 2026.</p>",
+    "createdAt": "2026-11-26T18:36:48.784Z",
+    "isPublished": true,
+    "publishedAt": "2026-11-01T00:00:00.000Z",
+    "slug": "huong-dan-binh-chon-truc-tuyen-sess-2026",
+    "summary": "Hướng dẫn cách bình chọn dự án yêu thích ở trang chủ trong chế độ Đang bình chọn.",
+    "thumbnailUrl": "",
+    "title": "Hướng dẫn bình chọn trực tuyến dự án SESS 2026",
+    "updatedAt": "2026-11-26T18:36:48.784Z"
+  },
+  {
+    "_id": "6b072b0790de0d93b6a6cfe5",
+    "__v": 0,
+    "authorId": "6b072ae492b4d4536042c803",
+    "category": "Tin tức",
+    "content": "<p>Tổng kết vinh danh mục giải SESS 2025.</p>",
+    "createdAt": "2026-11-26T18:36:48.784Z",
+    "isPublished": true,
+    "publishedAt": "2025-09-15T00:00:00.000Z",
+    "slug": "tong-ket-vinh-danh-sess-2025",
+    "summary": "Công bố Top 3 Giải Nhất Nhì Ba của mục giải SESS 2025 và các dự án xuất sắc.",
+    "thumbnailUrl": "",
+    "title": "Tổng kết vinh danh Cuộc thi Khởi nghiệp Sinh viên CTUT 2025",
+    "updatedAt": "2026-11-26T18:36:48.784Z"
+  }
+]

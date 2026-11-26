@@ -129,9 +129,10 @@ const rows = computed(() =>
   })
 );
 
-function handleDelete(council) {
+async function handleDelete(council) {
   if (!window.confirm(`Xóa hội đồng «${council.name}»? Các phiếu chấm đã tạo sẽ được giữ lại.`)) return;
-  if (!store.deleteCouncil(council.id)) return;
+  const ok = await store.deleteCouncil(council.id);
+  if (!ok) return;
   toastStore.add({ type: 'success', message: `Đã xóa hội đồng «${council.name}».` });
 }
 </script>

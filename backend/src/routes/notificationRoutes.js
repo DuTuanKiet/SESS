@@ -33,4 +33,7 @@ router.patch(
 /** POST /api/v1/notifications (Admin/system) */
 router.post('/', authenticate, authorizeRoles(USER_ROLES.ADMIN), notificationController.createNotification);
 
+/** POST /api/v1/notifications/broadcast (Admin) - phát thông báo theo nhóm vai trò */
+router.post('/broadcast', authenticate, authorizeRoles(USER_ROLES.ADMIN), notificationController.broadcastNotification);
+
 module.exports = router;

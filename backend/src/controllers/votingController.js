@@ -199,6 +199,28 @@ const handleUpdateVotingCampaignStatus = async (req, res, next) => {
   }
 };
 
+/** PATCH /api/v1/admin/voting-campaigns/:id/projects/:projectId/lock */
+const handleToggleProjectVoteLock = async (req, res, next) => {
+  try {
+    assertObjectId(req.params.id, 'id');
+    assertObjectId(req.params.projectId, 'projectId');
+    const data = await votingService.toggleProjectVoteLock({
+      campaignId: req.params.id,
+      projectId: req.params.projectId,
+      locked: req.body?.locked,
+      actor: req.user,
+    });
+    return res.status(200).json({
+      success: true,
+      code: 'PROJECT_VOTE_LOCK_TOGGLED',
+      message: data.locked ? 'Đã tạm khóa bình chọn dự án.' : 'Đã mở lại bình chọn dự án.',
+      data,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   handleCastVote,
   handleGetVoteSummary,
@@ -210,4 +232,5 @@ module.exports = {
   handleCreateVotingCampaign,
   handleUpdateVotingCampaign,
   handleUpdateVotingCampaignStatus,
+  handleToggleProjectVoteLock,
 };

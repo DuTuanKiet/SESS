@@ -1,0 +1,338 @@
+[
+  {
+    "_id": "6b0670fb57439b22b315d7b3",
+    "action": "CHANGE_PROJECT_STATUS",
+    "actorEmail": "",
+    "actorId": null,
+    "actorRole": "",
+    "createdAt": "2026-11-25T05:24:11.348Z",
+    "ipAddress": "127.0.0.1",
+    "newValues": {
+      "status": "EVALUATED",
+      "reason": "AUTO_ALL_JUDGES_SUBMITTED_NO_OUTLIER",
+      "evaluationRoundId": "6b0670fb57439b22b315d7ac"
+    },
+    "oldValues": {
+      "status": "UNDER_MENTORSHIP"
+    },
+    "reason": "",
+    "requestId": "33e00378-ebb8-474b-99f6-35055adb6b14",
+    "severity": "INFO",
+    "targetEntity": "Projects",
+    "targetId": "6b0670f557439b22b315d796",
+    "timestamp": "2026-11-25T05:24:11.348Z",
+    "userId": null
+  },
+  {
+    "_id": "6b0670fb57439b22b315d7b8",
+    "action": "CAST_PUBLIC_VOTE",
+    "actorEmail": "",
+    "actorId": null,
+    "actorRole": "",
+    "createdAt": "2026-11-25T05:24:11.478Z",
+    "ipAddress": "127.0.0.1",
+    "newValues": {
+      "voteId": "6b0670fb57439b22b315d7b7",
+      "projectCode": "SESS-2026-001",
+      "option": "__qa_e2e__ Lua chon QA",
+      "recaptchaScore": 0,
+      "recaptchaAction": ""
+    },
+    "oldValues": null,
+    "reason": "",
+    "requestId": "d85e5f41-25ee-40c5-a688-423270a0af92",
+    "severity": "INFO",
+    "targetEntity": "ProjectVotes",
+    "targetId": "6b0670fb57439b22b315d7b7",
+    "timestamp": "2026-11-25T05:24:11.478Z",
+    "userId": null
+  },
+  {
+    "_id": "6b06b2705fde5c75aa6255d6",
+    "action": "CHANGE_PROJECT_STATUS",
+    "actorEmail": "",
+    "actorId": null,
+    "actorRole": "",
+    "createdAt": "2026-11-25T10:03:28.041Z",
+    "ipAddress": "127.0.0.1",
+    "newValues": {
+      "status": "EVALUATED",
+      "reason": "AUTO_ALL_JUDGES_SUBMITTED_NO_OUTLIER",
+      "evaluationRoundId": "6b06b26f5fde5c75aa6255cf"
+    },
+    "oldValues": {
+      "status": "UNDER_MENTORSHIP"
+    },
+    "reason": "",
+    "requestId": "98e0cffd-a765-4645-a3a8-6e74f435f1e5",
+    "severity": "INFO",
+    "targetEntity": "Projects",
+    "targetId": "6b06b26a5fde5c75aa6255b9",
+    "timestamp": "2026-11-25T10:03:28.041Z",
+    "userId": null
+  },
+  {
+    "_id": "6b06b2705fde5c75aa6255db",
+    "action": "CAST_PUBLIC_VOTE",
+    "actorEmail": "",
+    "actorId": null,
+    "actorRole": "",
+    "createdAt": "2026-11-25T10:03:28.112Z",
+    "ipAddress": "127.0.0.1",
+    "newValues": {
+      "voteId": "6b06b2705fde5c75aa6255da",
+      "projectCode": "SESS-2026-001",
+      "option": "__qa_e2e__ Lua chon QA",
+      "recaptchaScore": 0,
+      "recaptchaAction": ""
+    },
+    "oldValues": null,
+    "reason": "",
+    "requestId": "ce2fc687-c7d8-4b59-bad6-537f58389e79",
+    "severity": "INFO",
+    "targetEntity": "ProjectVotes",
+    "targetId": "6b06b2705fde5c75aa6255da",
+    "timestamp": "2026-11-25T10:03:28.111Z",
+    "userId": null
+  },
+  {
+    "_id": "6b06b38c72229e8da77957ac",
+    "action": "CHANGE_PROJECT_STATUS",
+    "actorEmail": "",
+    "actorId": null,
+    "actorRole": "",
+    "createdAt": "2026-11-25T10:08:12.997Z",
+    "ipAddress": "127.0.0.1",
+    "newValues": {
+      "status": "EVALUATED",
+      "reason": "AUTO_ALL_JUDGES_SUBMITTED_NO_OUTLIER",
+      "evaluationRoundId": "6b06b38c72229e8da77957a5"
+    },
+    "oldValues": {
+      "status": "UNDER_MENTORSHIP"
+    },
+    "reason": "",
+    "requestId": "c5ee0d6d-86ae-4c2d-854e-fce20099bbb9",
+    "severity": "INFO",
+    "targetEntity": "Projects",
+    "targetId": "6b06b38772229e8da779578f",
+    "timestamp": "2026-11-25T10:08:12.997Z",
+    "userId": null
+  },
+  {
+    "_id": "6b06b38d72229e8da77957b1",
+    "action": "CAST_PUBLIC_VOTE",
+    "actorEmail": "",
+    "actorId": null,
+    "actorRole": "",
+    "createdAt": "2026-11-25T10:08:13.102Z",
+    "ipAddress": "127.0.0.1",
+    "newValues": {
+      "voteId": "6b06b38d72229e8da77957b0",
+      "projectCode": "SESS-2026-001",
+      "option": "__qa_e2e__ Lua chon QA",
+      "recaptchaScore": 0,
+      "recaptchaAction": ""
+    },
+    "oldValues": null,
+    "reason": "",
+    "requestId": "3a82e9d0-55a1-4256-b363-592d8b249210",
+    "severity": "INFO",
+    "targetEntity": "ProjectVotes",
+    "targetId": "6b06b38d72229e8da77957b0",
+    "timestamp": "2026-11-25T10:08:13.101Z",
+    "userId": null
+  },
+  {
+    "_id": "6b06c568b7c937b127a0f81f",
+    "action": "CHANGE_PROJECT_STATUS",
+    "actorEmail": "",
+    "actorId": null,
+    "actorRole": "",
+    "createdAt": "2026-11-25T11:24:24.499Z",
+    "ipAddress": "127.0.0.1",
+    "newValues": {
+      "status": "EVALUATED",
+      "reason": "AUTO_ALL_JUDGES_SUBMITTED_NO_OUTLIER",
+      "evaluationRoundId": "6b06c568b7c937b127a0f818"
+    },
+    "oldValues": {
+      "status": "UNDER_MENTORSHIP"
+    },
+    "reason": "",
+    "requestId": "b4acb162-5ce9-4c21-900f-bea030e97de2",
+    "severity": "INFO",
+    "targetEntity": "Projects",
+    "targetId": "6b06c563b7c937b127a0f802",
+    "timestamp": "2026-11-25T11:24:24.499Z",
+    "userId": null
+  },
+  {
+    "_id": "6b06c568b7c937b127a0f824",
+    "action": "CAST_PUBLIC_VOTE",
+    "actorEmail": "",
+    "actorId": null,
+    "actorRole": "",
+    "createdAt": "2026-11-25T11:24:24.599Z",
+    "ipAddress": "127.0.0.1",
+    "newValues": {
+      "voteId": "6b06c568b7c937b127a0f823",
+      "projectCode": "SESS-2026-001",
+      "option": "__qa_e2e__ Lua chon QA",
+      "recaptchaScore": 0,
+      "recaptchaAction": ""
+    },
+    "oldValues": null,
+    "reason": "",
+    "requestId": "3d7f6eff-9e38-497b-805f-8c0faed210e9",
+    "severity": "INFO",
+    "targetEntity": "ProjectVotes",
+    "targetId": "6b06c568b7c937b127a0f823",
+    "timestamp": "2026-11-25T11:24:24.599Z",
+    "userId": null
+  },
+  {
+    "_id": "6b06c8aad1eac7fd1b711494",
+    "action": "CHANGE_PROJECT_STATUS",
+    "actorEmail": "",
+    "actorId": null,
+    "actorRole": "",
+    "createdAt": "2026-11-25T11:38:18.219Z",
+    "ipAddress": "127.0.0.1",
+    "newValues": {
+      "status": "EVALUATED",
+      "reason": "AUTO_ALL_JUDGES_SUBMITTED_NO_OUTLIER",
+      "evaluationRoundId": "6b06c8aad1eac7fd1b71148d"
+    },
+    "oldValues": {
+      "status": "UNDER_MENTORSHIP"
+    },
+    "reason": "",
+    "requestId": "2f111c4b-97bb-4ce7-9356-3b0448e9e588",
+    "severity": "INFO",
+    "targetEntity": "Projects",
+    "targetId": "6b06c8a4d1eac7fd1b711477",
+    "timestamp": "2026-11-25T11:38:18.219Z",
+    "userId": null
+  },
+  {
+    "_id": "6b06c8aad1eac7fd1b711499",
+    "action": "CAST_PUBLIC_VOTE",
+    "actorEmail": "",
+    "actorId": null,
+    "actorRole": "",
+    "createdAt": "2026-11-25T11:38:18.289Z",
+    "ipAddress": "127.0.0.1",
+    "newValues": {
+      "voteId": "6b06c8aad1eac7fd1b711498",
+      "projectCode": "SESS-2026-001",
+      "option": "__qa_e2e__ Lua chon QA",
+      "recaptchaScore": 0,
+      "recaptchaAction": ""
+    },
+    "oldValues": null,
+    "reason": "",
+    "requestId": "69414ec0-2c77-468c-be36-508ed2d7389b",
+    "severity": "INFO",
+    "targetEntity": "ProjectVotes",
+    "targetId": "6b06c8aad1eac7fd1b711498",
+    "timestamp": "2026-11-25T11:38:18.288Z",
+    "userId": null
+  },
+  {
+    "_id": "6b072e40e400b1523f76367f",
+    "action": "CHANGE_PROJECT_STATUS",
+    "actorEmail": "",
+    "actorId": null,
+    "actorRole": "",
+    "createdAt": "2026-11-25T18:51:44.178Z",
+    "ipAddress": "127.0.0.1",
+    "newValues": {
+      "status": "EVALUATED",
+      "reason": "AUTO_ALL_JUDGES_SUBMITTED_NO_OUTLIER",
+      "evaluationRoundId": "6b072e40e400b1523f763678"
+    },
+    "oldValues": {
+      "status": "UNDER_MENTORSHIP"
+    },
+    "reason": "",
+    "requestId": "5808590e-9baf-46bb-aa6d-cd48deca8472",
+    "severity": "INFO",
+    "targetEntity": "Projects",
+    "targetId": "6b072e3ae400b1523f763666",
+    "timestamp": "2026-11-25T18:51:44.178Z",
+    "userId": null
+  },
+  {
+    "_id": "6b072e40e400b1523f763684",
+    "action": "CAST_PUBLIC_VOTE",
+    "actorEmail": "",
+    "actorId": null,
+    "actorRole": "",
+    "createdAt": "2026-11-25T18:51:44.243Z",
+    "ipAddress": "127.0.0.1",
+    "newValues": {
+      "voteId": "6b072e40e400b1523f763683",
+      "projectCode": "SESS-2026-005",
+      "option": "__qa_e2e__ Lua chon QA",
+      "recaptchaScore": 0,
+      "recaptchaAction": ""
+    },
+    "oldValues": null,
+    "reason": "",
+    "requestId": "b4f13420-75bf-4626-a246-98fde8c66f26",
+    "severity": "INFO",
+    "targetEntity": "ProjectVotes",
+    "targetId": "6b072e40e400b1523f763683",
+    "timestamp": "2026-11-25T18:51:44.243Z",
+    "userId": null
+  },
+  {
+    "_id": "6b072eed48a0771fc41af4fd",
+    "action": "CHANGE_PROJECT_STATUS",
+    "actorEmail": "",
+    "actorId": null,
+    "actorRole": "",
+    "createdAt": "2026-11-25T18:54:37.166Z",
+    "ipAddress": "127.0.0.1",
+    "newValues": {
+      "status": "EVALUATED",
+      "reason": "AUTO_ALL_JUDGES_SUBMITTED_NO_OUTLIER",
+      "evaluationRoundId": "6b072eed48a0771fc41af4f6"
+    },
+    "oldValues": {
+      "status": "UNDER_MENTORSHIP"
+    },
+    "reason": "",
+    "requestId": "04b6494f-544e-4e7b-b1f1-bd5d211846c2",
+    "severity": "INFO",
+    "targetEntity": "Projects",
+    "targetId": "6b072ee648a0771fc41af4e0",
+    "timestamp": "2026-11-25T18:54:37.165Z",
+    "userId": null
+  },
+  {
+    "_id": "6b072eed48a0771fc41af502",
+    "action": "CAST_PUBLIC_VOTE",
+    "actorEmail": "",
+    "actorId": null,
+    "actorRole": "",
+    "createdAt": "2026-11-25T18:54:37.254Z",
+    "ipAddress": "127.0.0.1",
+    "newValues": {
+      "voteId": "6b072eed48a0771fc41af501",
+      "projectCode": "SESS-2026-005",
+      "option": "__qa_e2e__ Lua chon QA",
+      "recaptchaScore": 0,
+      "recaptchaAction": ""
+    },
+    "oldValues": null,
+    "reason": "",
+    "requestId": "1c716edb-3d22-44bb-9ea0-20062b40869d",
+    "severity": "INFO",
+    "targetEntity": "ProjectVotes",
+    "targetId": "6b072eed48a0771fc41af501",
+    "timestamp": "2026-11-25T18:54:37.253Z",
+    "userId": null
+  }
+]

@@ -164,7 +164,7 @@ async function activateRubric({ rubricId, adminId }) {
   if (!rubric.criteria?.length) throw createError('Bộ tiêu chí phải có ít nhất 1 tiêu chí đánh giá.', 422, 'EMPTY_CRITERIA');
 
   const total = calcTotalWeight(rubric.criteria);
-  if (total !== 100) {
+  if (Math.abs(total - 100) > 0.01) {
     throw createError(`Tổng trọng số phải bằng 100% để kích hoạt. Hiện tại là ${total}%.`, 422, 'INVALID_TOTAL_WEIGHT');
   }
 

@@ -39,6 +39,7 @@ const {
 } = require('../validations/competitionValidation');
 const votingController = require('../controllers/votingController');
 const adminContactController = require('../controllers/adminContactController');
+const judgingCouncilController = require('../controllers/judgingCouncilController');
 const {
   listVotingCampaignsQuerySchema,
   createVotingCampaignBodySchema,
@@ -78,10 +79,6 @@ const userImportLimiter = createPublicEndpointLimiter({
 
 // Toàn bộ API /admin yêu cầu đăng nhập + role admin
 router.use(authenticate, checkRole(USER_ROLES.ADMIN));
-
-// ---------------------------------------------------------------------------
-// Quản lý tài khoản
-// ---------------------------------------------------------------------------
 router.get('/users', validate({ query: listUsersQuerySchema }), adminDashboardController.handleListUsers);
 router.post('/users', validate({ body: createUserBodySchema }), userController.createUser);
 router.post(
@@ -91,6 +88,9 @@ router.post(
   upload.single('file'),
   userController.importUsersExcel,
 );
+// Import tài khoản: template + preview (JSON, không cần file/recaptcha) - đặt TRƯỚC /users/:id
+router.get('/users/import-template', userController.downloadUsersImportTemplate);
+router.post('/users/import/preview', userController.previewUsersImport);
 router.get('/users/:id', validate({ params: objectIdParamsSchema }), userController.getUserDetail);
 router.patch(
   '/users/:id/role',
@@ -195,13 +195,31 @@ router.get('/voting-campaigns', validate({ query: listVotingCampaignsQuerySchema
 router.post('/voting-campaigns', validate({ body: createVotingCampaignBodySchema }), votingController.handleCreateVotingCampaign);
 router.put('/voting-campaigns/:id', validate({ params: votingCampaignIdParamsSchema, body: updateVotingCampaignBodySchema }), votingController.handleUpdateVotingCampaign);
 router.patch('/voting-campaigns/:id/status', validate({ params: votingCampaignIdParamsSchema, body: updateVotingCampaignStatusBodySchema }), votingController.handleUpdateVotingCampaignStatus);
+router.patch('/voting-campaigns/:id/projects/:projectId/lock', votingController.handleToggleProjectVoteLock);
 
 
 
 
+// ---------------------------------------------------------------------------
 // Contact inbox (Admin)
 router.get('/contact-messages', adminContactController.listContactMessages);
 router.patch('/contact-messages/:id', validate({ params: objectIdParamsSchema }), adminContactController.updateContactMessage);
 router.delete('/contact-messages/:id', validate({ params: objectIdParamsSchema }), adminContactController.deleteContactMessage);
+
+// ---------------------------------------------------------------------------
+// Milestones overview (Admin)
+router.get('/milestones', validate({ query: listAuditLogsQuerySchema }), adminDashboardController.handleListMilestones);
+
+// ---------------------------------------------------------------------------
+// Hội đồng giám khảo (Admin)
+// ---------------------------------------------------------------------------
+router.get('/judging-councils', judgingCouncilController.listCouncils);
+router.post('/judging-councils', judgingCouncilController.createCouncil);
+router.put('/judging-councils/:id', validate({ params: objectIdParamsSchema }), judgingCouncilController.updateCouncil);
+router.delete('/judging-councils/:id', validate({ params: objectIdParamsSchema }), judgingCouncilController.deleteCouncil);
+
+// ---------------------------------------------------------------------------
+// Votes overview (Admin)
+router.get('/votes', validate({ query: listAuditLogsQuerySchema }), adminDashboardController.handleListVotes);
 
 module.exports = router;

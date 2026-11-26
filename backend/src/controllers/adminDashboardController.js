@@ -2,6 +2,8 @@ const adminDashboardService = require('../services/adminDashboardService');
 const projectService = require('../services/projectService');
 const AuditLog = require('../models/AuditLog');
 const EmailLog = require('../models/EmailLog');
+const ProjectMilestone = require('../models/ProjectMilestone');
+const ProjectVote = require('../models/ProjectVote');
 const { z } = require('zod');
 const { buildPagination } = require('../utils/pagination');
 
@@ -108,6 +110,51 @@ async function handleListEmailLogs(req, res, next) {
   } catch (e) { next(e); }
 }
 
+/** Danh sách tất cả Milestone (Admin) */
+async function handleListMilestones(req, res, next) {
+  try {
+    const { page = 1, limit = 100, projectId, status } = req.query;
+    const q = {};
+    if (projectId) q.projectId = projectId;
+    if (status) q.status = status;
+    const [items, total] = await Promise.all([
+      ProjectMilestone.find(q)
+        .populate('projectId', 'code title name status')
+        .populate('createdBy', 'fullName email')
+        .sort({ createdAt: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .lean(),
+      ProjectMilestone.countDocuments(q),
+    ]);
+    res.json({ success: true, data: { items, pagination: buildPagination({ page, limit, total }) } });
+  } catch (e) { next(e); }
+}
+
+/** Danh sách tất cả Vote (Admin) */
+async function handleListVotes(req, res, next) {
+  try {
+    const { page = 1, limit = 100, projectId, campaignId } = req.query;
+    const q = {};
+    if (projectId) q.projectId = projectId;
+    if (campaignId) {
+      const VotingCampaign = require('../models/VotingCampaign');
+      const campaign = await VotingCampaign.findById(campaignId).lean();
+      if (campaign?.projectIds) q.projectId = { $in: campaign.projectIds };
+    }
+    const [items, total] = await Promise.all([
+      ProjectVote.find(q)
+        .populate('projectId', 'code title name')
+        .sort({ createdAt: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .lean(),
+      ProjectVote.countDocuments(q),
+    ]);
+    res.json({ success: true, data: { items, pagination: buildPagination({ page, limit, total }) } });
+  } catch (e) { next(e); }
+}
+
 async function handleListUsers(req, res, next) {
   try {
     const data = await adminDashboardService.listUsers(req.query);
@@ -146,4 +193,6 @@ module.exports = {
   handleListProjects,
   handleListMemberChangeRequests,
   handleSetProjectAward,
+  handleListMilestones,
+  handleListVotes,
 };

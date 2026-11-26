@@ -125,15 +125,18 @@ const getMyProfileDetail = async (req, res) => {
 
 /** POST /admin/users/import - import tài khoản hàng loạt từ Excel/CSV (chỉ Admin) */
 const importUsersExcel = async (req, res) => {
-  if (!req.file) {
-    throw ApiError.badRequest('Thiếu file Excel/CSV', 'MISSING_EXCEL_FILE');
+  let rows;
+  if (req.file) {
+    const XLSX = require('xlsx');
+    const workbook = XLSX.read(req.file.buffer, { type: 'buffer' });
+    const sheetName = workbook.SheetNames[0];
+    const worksheet = workbook.Sheets[sheetName];
+    rows = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
+  } else if (Array.isArray(req.body?.rows) || Array.isArray(req.body?.users)) {
+    rows = req.body.rows || req.body.users;
+  } else {
+    throw ApiError.badRequest('Thiếu file Excel/CSV hoặc danh sách rows', 'MISSING_EXCEL_FILE');
   }
-
-  const XLSX = require('xlsx');
-  const workbook = XLSX.read(req.file.buffer, { type: 'buffer' });
-  const sheetName = workbook.SheetNames[0];
-  const worksheet = workbook.Sheets[sheetName];
-  const rows = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
 
   const result = await userService.importUsersFromRows(rows, { actor: req.user, req });
 
@@ -144,6 +147,33 @@ const importUsersExcel = async (req, res) => {
     }.`,
     data: result,
   });
+};
+
+/** POST /admin/users/import/preview - xem trước kết quả import (không ghi DB) */
+const previewUsersImport = async (req, res) => {
+  const rows = req.body?.rows || req.body?.users;
+  if (!Array.isArray(rows)) {
+    throw ApiError.badRequest('Thiếu danh sách rows cần xem trước.', 'MISSING_ROWS');
+  }
+  const result = await userService.importUsersFromRows(rows, { actor: req.user, req, dryRun: true });
+  res.status(200).json({
+    success: true,
+    message: `Xem trước: ${result.createdCount} hợp lệ, ${result.skippedCount} cần bỏ qua.`,
+    data: result,
+  });
+};
+
+/** GET /admin/users/import-template - tải file CSV mẫu nhập tài khoản */
+const downloadUsersImportTemplate = async (_req, res) => {
+  const header = ['email', 'password', 'role', 'fullName', 'studentId', 'faculty', 'className'];
+  const sample = [
+    ['sv1@student.ctuet.edu.vn', 'MatKhau@123', 'STUDENT', 'Nguyễn Văn A', '3120000001', 'Công nghệ thông tin', 'CNTT1'],
+    ['gv1@ctuet.edu.vn', 'MatKhau@123', 'MENTOR', 'Trần Thị B', '', 'Công nghệ thông tin', ''],
+  ];
+  const csv = '\uFEFF' + [header.join(','), ...sample.map((r) => r.map((c) => `"${c}"`).join(','))].join('\n');
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', 'attachment; filename="mau-nhap-tai-khoan.csv"');
+  res.status(200).send(csv);
 };
 
 module.exports = {
@@ -157,4 +187,6 @@ module.exports = {
   updateMyProfileDetail,
   acceptNda,
   importUsersExcel,
+  previewUsersImport,
+  downloadUsersImportTemplate,
 };

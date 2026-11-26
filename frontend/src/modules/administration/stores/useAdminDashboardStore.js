@@ -2,6 +2,9 @@ import { computed, ref } from 'vue';
 import { defineStore } from 'pinia';
 import { adminService } from '@/modules/administration/services/adminService';
 import { notificationService } from '@/services/notificationService';
+import { competitionsService } from '@/modules/competitions/services/competitionsService';
+import { projectService } from '@/services/projectService';
+import { evaluatorService } from '@/services/evaluatorService';
 import { useToastStore } from '@/stores/toast';
 import { useAdminJudgingStore } from '@/modules/administration/stores/useAdminJudgingStore';
 import {
@@ -20,6 +23,7 @@ function createEmptyDashboardState() {
     mentors: [],
     competitions: [],
     evaluations: [],
+    milestones: [],
     cancellations: [],
     changeRequests: [],
     emergencies: [],
@@ -28,6 +32,7 @@ function createEmptyDashboardState() {
     publicVotes: [],
     notifications: [],
     auditLogs: [],
+    contacts: [],
   };
 }
 
@@ -428,15 +433,33 @@ export const useAdminDashboardStore = defineStore('adminDashboard', () => {
 
   // Adapter sẵn sàng kết nối BE theo contract GET /admin/dashboard/summary và các endpoint liên quan
   async function fetchLiveDashboardData() {
-    const [summaryRes, projectsRes, cancelsRes, changesRes, appealsRes, notifsRes] =
-      await Promise.all([
-        adminService.getDashboardSummary(),
-        adminService.listAdminProjects({ limit: 100 }),
-        adminService.listCancellationRequests({ status: 'PENDING', limit: 20 }),
-        adminService.listAdminMemberChangeRequests({ status: 'PENDING', limit: 20 }),
-        adminService.listAppeals({ status: 'PENDING', limit: 20 }),
-        notificationService.getNotifications({ page: 1, limit: 20 }),
-      ]);
+    const [
+      summaryRes,
+      projectsRes,
+      cancelsRes,
+      changesRes,
+      appealsRes,
+      notifsRes,
+      mentorsRes,
+      competitionsRes,
+      evaluationsRes,
+      milestonesRes,
+      votesRes,
+      contactRes,
+    ] = await Promise.all([
+      adminService.getDashboardSummary(),
+      adminService.listAdminProjects({ limit: 200 }),
+      adminService.listCancellationRequests({ status: 'PENDING', limit: 20 }),
+      adminService.listAdminMemberChangeRequests({ status: 'PENDING', limit: 20 }),
+      adminService.listAppeals({ status: 'PENDING', limit: 20 }),
+      notificationService.getNotifications({ page: 1, limit: 20 }),
+      adminService.listMentors({ limit: 100 }),
+      competitionsService.list({ limit: 50 }),
+      adminService.listAllEvaluations({ limit: 200 }),
+      adminService.listMilestones({ limit: 200 }),
+      adminService.listVotes({ limit: 200 }),
+      adminService.listContactMessages({ status: 'NEW', limit: 20 }),
+    ]);
 
     backendSummary.value = summaryRes?.data || summaryRes || null;
     const baseState = createEmptyDashboardState();
@@ -498,6 +521,63 @@ export const useAdminDashboardStore = defineStore('adminDashboard', () => {
       targetNav: 'projects',
       targetSub: '',
       createdAt: n.createdAt ? formatShortTime(new Date(n.createdAt)) : '-',
+    }));
+
+    const apiMentors = extractItems(mentorsRes);
+    baseState.mentors = apiMentors.map((m) => ({
+      id: String(m._id || m.id),
+      fullName: m.fullName || m.userId?.fullName || '',
+      email: m.email || m.userId?.email || '',
+      active: m.active || [],
+      maxProjects: m.maxProjects || 2,
+    }));
+
+    const apiCompetitions = extractItems(competitionsRes);
+    baseState.competitions = apiCompetitions.map((c) => ({
+      id: String(c._id || c.id),
+      code: c.code || '',
+      name: c.name || '',
+      status: c.status || 'DRAFT',
+      rounds: c.rounds || [],
+    }));
+
+    const apiEvaluations = extractItems(evaluationsRes);
+    baseState.evaluations = apiEvaluations.map((e) => ({
+      id: String(e._id || e.id),
+      projectId: e.projectId?._id || e.projectId,
+      evaluatorId: e.evaluatorId?._id || e.evaluatorId,
+      evaluationRoundId: e.evaluationRoundId?._id || e.evaluationRoundId,
+      totalScore: e.totalScore,
+      score: e.totalScore,
+      status: e.status || 'DRAFT',
+      scores: e.scores || [],
+      submittedAt: e.submittedAt,
+    }));
+
+    const apiMilestones = extractItems(milestonesRes);
+    baseState.milestones = apiMilestones.map((m) => ({
+      id: String(m._id || m.id),
+      projectId: m.projectId?._id || m.projectId,
+      title: m.title || '',
+      status: m.status || 'Pending',
+      dueDate: m.dueDate,
+    }));
+
+    const apiVotes = extractItems(votesRes);
+    baseState.publicVotes = apiVotes.map((v) => ({
+      id: String(v._id || v.id),
+      projectId: v.projectId?._id || v.projectId,
+      projectCode: v.projectId?.code || '',
+      competitionTitle: v.competitionTitle || '',
+      votes24h: v.votes24h || 0,
+      anomalyStatus: v.anomalyStatus || 'NORMAL',
+      isLocked: Boolean(v.isLocked),
+    }));
+
+    const apiContacts = extractItems(contactRes);
+    baseState.contacts = apiContacts.map((c) => ({
+      id: String(c._id || c.id),
+      status: c.status || 'NEW',
     }));
 
     rawState.value = baseState;
@@ -594,23 +674,40 @@ export const useAdminDashboardStore = defineStore('adminDashboard', () => {
     isBroadcasting.value = true;
     try {
       const roleLabel = ROLES[recipientRole] || recipientRole;
-      rawState.value.notifications.unshift({
-        id: `ntf-${Date.now()}`,
+      const result = await adminService.broadcastNotification({
         recipientRole,
         title: cleanTitle,
-        content: `${roleLabel} - ${cleanMessage}`,
-        type: 'success',
-        isRead: true,
-        targetNav: 'awards',
-        targetSub: 'awards-news',
-        createdAt: formatShortTime(),
+        content: cleanMessage,
       });
+      const recipientCount = result?.data?.recipientCount ?? 0;
       isBroadcastModalOpen.value = false;
       toastStore.add({
         type: 'success',
-        message: `Đã phát thông báo «${cleanTitle}» tới nhóm ${roleLabel}.`,
+        message: `Đã phát thông báo «${cleanTitle}» tới ${recipientCount} người dùng nhóm ${roleLabel}.`,
       });
+      // Làm mới danh sách thông báo để phản ánh dữ liệu thật từ máy chủ
+      try {
+        const notifsRes = await notificationService.getNotifications({ page: 1, limit: 20 });
+        const items = notifsRes?.data?.notifications || notifsRes?.data?.items || [];
+        rawState.value.notifications = items.map((n) => ({
+          id: String(n._id || n.id),
+          recipientRole: n.recipientRole || recipientRole,
+          title: n.title || '',
+          content: n.content || '',
+          type: n.type || 'info',
+          isRead: Boolean(n.isRead),
+          createdAt: n.createdAt ? formatShortTime(new Date(n.createdAt)) : formatShortTime(),
+        }));
+      } catch (_) {
+        /* refresh best-effort */
+      }
       return true;
+    } catch (error) {
+      toastStore.add({
+        type: 'error',
+        message: error?.message || 'Không phát được thông báo. Vui lòng thử lại.',
+      });
+      return false;
     } finally {
       isBroadcasting.value = false;
     }

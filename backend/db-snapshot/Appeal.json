@@ -1,0 +1,17 @@
+[
+  {
+    "_id": "6b072b0790de0d93b6a6cfe0",
+    "__v": 0,
+    "adminResponse": "",
+    "createdAt": "2026-11-26T18:36:48.791Z",
+    "evaluationRoundId": "6b07310690de0d93b6a6cfe7",
+    "evidenceUrls": [],
+    "projectId": "6b072b0790de0d93b6a6cfdc",
+    "reason": "Điểm chấm vòng chung kết không phản ánh chất lượng mô hình đã triển khai ở trường. Đề nghị quyết định đánh giá lại.",
+    "reviewedAt": null,
+    "reviewedBy": null,
+    "status": "PENDING",
+    "submittedBy": "6b072ae492b4d4536042c805",
+    "updatedAt": "2026-11-26T18:36:48.791Z"
+  }
+]

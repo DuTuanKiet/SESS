@@ -323,8 +323,8 @@ async function submitDetailUpdate() {
   }
 }
 
-function quickResolve(msg) {
-  store.updateMessage(msg._id || msg.id, { status: 'RESOLVED', adminNote: msg.adminNote || 'Đã xử lý nhanh từ danh sách' });
+async function quickResolve(msg) {
+  await store.updateMessage(msg._id || msg.id, { status: 'RESOLVED', adminNote: msg.adminNote || 'Đã xử lý nhanh từ danh sách' });
 }
 
 function confirmDelete() {

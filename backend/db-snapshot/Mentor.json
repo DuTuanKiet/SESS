@@ -1,0 +1,49 @@
+[
+  {
+    "_id": "6b072b075c7fd07da298ba81",
+    "__v": 0,
+    "createdAt": "2026-11-26T18:36:48.619Z",
+    "email": "mentor.phamquocbao@ctuet.edu.vn",
+    "expertise": [
+      "IoT",
+      "Hệ nhúng",
+      "Nông nghiệp thông minh"
+    ],
+    "faculty": "Khoa Công nghệ Thông tin",
+    "fields": [
+      "CNTT",
+      "Nông nghiệp"
+    ],
+    "fullName": "TS. Phạm Quốc Bảo",
+    "maxProjects": 2,
+    "phone": "",
+    "position": "Trưởng khoa Công nghệ Thông tin",
+    "staffCode": "GV-PQB-01",
+    "status": "ACTIVE",
+    "updatedAt": "2026-11-26T18:36:48.619Z",
+    "userId": "6b072b075c7fd07da298ba78"
+  },
+  {
+    "_id": "6b072b075c7fd07da298ba82",
+    "__v": 0,
+    "createdAt": "2026-11-26T18:36:48.619Z",
+    "email": "mentor.nguyenthilan@ctuet.edu.vn",
+    "expertise": [
+      "Blockchain",
+      "Nguồn gốc hàng hóa"
+    ],
+    "faculty": "Khoa Kỹ thuật - Công nghệ",
+    "fields": [
+      "KTCT",
+      "Thương mại điện tử"
+    ],
+    "fullName": "ThS. Nguyễn Thị Lan",
+    "maxProjects": 2,
+    "phone": "",
+    "position": "Phó khoa Kỹ thuật Công nghệ",
+    "staffCode": "GV-NTL-02",
+    "status": "ACTIVE",
+    "updatedAt": "2026-11-26T18:36:48.619Z",
+    "userId": "6b072b075c7fd07da298ba79"
+  }
+]

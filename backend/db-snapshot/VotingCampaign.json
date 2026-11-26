@@ -1,0 +1,50 @@
+[
+  {
+    "_id": "6b072b0790de0d93b6a6cfdf",
+    "__v": 0,
+    "competitionId": "6b072b0790de0d93b6a6cfd5",
+    "createdAt": "2026-11-26T18:36:48.733Z",
+    "createdBy": "6b072ae492b4d4536042c803",
+    "description": "Chiến dịch bình công công khai các dự án khởi nghiệp sinh viên của Cuộc thi SESS 2026. Mỗi người được bình chọn một lần cho dự án yêu thích.",
+    "endAt": "2026-12-31T00:00:00.000Z",
+    "isPublic": true,
+    "maxVotesPerVoter": 1,
+    "projectIds": [
+      "6b072b0790de0d93b6a6cfd7",
+      "6b072b0790de0d93b6a6cfd8",
+      "6b072b0790de0d93b6a6cfd9"
+    ],
+    "showRealtimeResults": true,
+    "slug": "binh-chon-sess-2026",
+    "startAt": "2026-10-01T00:00:00.000Z",
+    "status": "ACTIVE",
+    "title": "Bình chọn Dự án Khởi nghiệp SESS 2026",
+    "updatedAt": "2026-11-26T18:36:48.733Z",
+    "updatedBy": "6b072ae492b4d4536042c803",
+    "voteType": "PROJECT"
+  },
+  {
+    "_id": "6b0736d090de0d93b6a6cfe8",
+    "__v": 0,
+    "competitionId": "6b072b0790de0d93b6a6cfd4",
+    "createdAt": "2026-11-26T18:36:48.733Z",
+    "createdBy": "6b072ae492b4d4536042c803",
+    "description": "Chiến dịch bình chọn công khai các dự án khởi nghiệp sinh viên của Cuộc thi SESS 2025.",
+    "endAt": "2025-08-31T00:00:00.000Z",
+    "isPublic": true,
+    "maxVotesPerVoter": 1,
+    "projectIds": [
+      "6b072b0790de0d93b6a6cfdb",
+      "6b072b0790de0d93b6a6cfdc",
+      "6b072b0790de0d93b6a6cfdd"
+    ],
+    "showRealtimeResults": true,
+    "slug": "binh-chon-sess-2025",
+    "startAt": "2025-07-01T00:00:00.000Z",
+    "status": "CLOSED",
+    "title": "Bình chọn Dự án Khởi nghiệp SESS 2025",
+    "updatedAt": "2026-11-26T18:36:48.733Z",
+    "updatedBy": "6b072ae492b4d4536042c803",
+    "voteType": "PROJECT"
+  }
+]

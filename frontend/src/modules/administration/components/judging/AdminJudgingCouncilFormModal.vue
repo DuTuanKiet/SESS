@@ -130,8 +130,8 @@ watch(() => [props.isOpen, props.councilId], ([isOpen]) => {
   if (isOpen) resetDraft();
 }, { immediate: true });
 
-function handleSave() {
-  const result = store.saveCouncil(props.councilId, draft);
+async function handleSave() {
+  const result = await store.saveCouncil(props.councilId, draft);
   if (!result.ok) {
     toastStore.add({ type: 'warning', message: result.message });
     return;

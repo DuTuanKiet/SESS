@@ -1,0 +1,142 @@
+[
+  {
+    "_id": "6b072b0790de0d93b6a6cfd4",
+    "__v": 0,
+    "awards": [],
+    "bannerUrl": "",
+    "categories": [
+      "IT_AI",
+      "AGRI",
+      "ECOM",
+      "EDU",
+      "ENV_TOUR"
+    ],
+    "code": "SESS-2025",
+    "createdAt": "2026-11-26T18:36:48.662Z",
+    "createdBy": "6b072ae492b4d4536042c803",
+    "description": "Cuộc thi Ý tưởng Khởi nghiệp Sinh viên CTUT 2025 đã chốt kết, vinh danh các dự án xuất sắc của mục giải.",
+    "isPublic": true,
+    "level": "NATIONAL",
+    "name": "Cuộc thi Ý tưởng Khởi nghiệp Sinh viên CTUT 2025",
+    "prizes": [
+      {
+        "rank": "Giải Nhất",
+        "name": "Giải Nhất",
+        "cashAmount": 30000000,
+        "description": "Tiền thưởng và giấy chứng nhận.",
+        "_id": "6b086b828fd562c3dd8d7441"
+      },
+      {
+        "rank": "Giải Nhì",
+        "name": "Giải Nhì",
+        "cashAmount": 20000000,
+        "description": "Tiền thưởng và giấy chứng nhận.",
+        "_id": "6b086b828fd562c3dd8d7442"
+      },
+      {
+        "rank": "Giải Ba",
+        "name": "Giải Ba",
+        "cashAmount": 10000000,
+        "description": "Tiền thưởng và giấy chứng nhận.",
+        "_id": "6b086b828fd562c3dd8d7443"
+      }
+    ],
+    "registrationCloseAt": "2025-06-30T00:00:00.000Z",
+    "registrationOpenAt": "2025-01-10T00:00:00.000Z",
+    "resultAnnouncedAt": "2025-09-15T00:00:00.000Z",
+    "rules": "Đội nhóm 2-5 sinh viên, nộp hồ sơ dự án theo quy trình, tham gia vòng sơ khảo và vòng chung kết.",
+    "season": "2025-2026",
+    "slug": "sess-2025",
+    "status": "COMPLETED",
+    "updatedAt": "2026-11-26T18:36:48.662Z",
+    "updatedBy": "6b072ae492b4d4536042c803",
+    "votingCloseAt": "2025-08-31T00:00:00.000Z",
+    "votingOpenAt": "2025-07-01T00:00:00.000Z"
+  },
+  {
+    "_id": "6b072b0790de0d93b6a6cfd5",
+    "__v": 0,
+    "awards": [],
+    "bannerUrl": "",
+    "categories": [
+      "IT_AI",
+      "AGRI",
+      "ECOM",
+      "EDU",
+      "ENV_TOUR"
+    ],
+    "code": "SESS-2026",
+    "createdAt": "2026-11-26T18:36:48.662Z",
+    "createdBy": "6b072ae492b4d4536042c803",
+    "description": "Cuộc thi Khởi nghiệp Đổi mới Sáng tạo Sinh viên CTUT 2026 là sân chơi cho các nhóm sinh viên độc lập, xây dựng mô hình và pitch dự án khởi nghiệp.",
+    "isPublic": true,
+    "level": "UNIVERSITY",
+    "name": "Cuộc thi Khởi nghiệp Đổi mới Sáng tạo Sinh viên CTUT 2026",
+    "prizes": [
+      {
+        "rank": "Giải Nhất",
+        "name": "Giải Nhất",
+        "cashAmount": 30000000,
+        "description": "Tiền thưởng và giấy chứng nhận.",
+        "_id": "6b086b828fd562c3dd8d7447"
+      },
+      {
+        "rank": "Giải Nhì",
+        "name": "Giải Nhì",
+        "cashAmount": 20000000,
+        "description": "Tiền thưởng và giấy chứng nhận.",
+        "_id": "6b086b828fd562c3dd8d7448"
+      },
+      {
+        "rank": "Giải Ba",
+        "name": "Giải Ba",
+        "cashAmount": 10000000,
+        "description": "Tiền thưởng và giấy chứng nhận.",
+        "_id": "6b086b828fd562c3dd8d7449"
+      }
+    ],
+    "registrationCloseAt": "2026-06-30T00:00:00.000Z",
+    "registrationOpenAt": "2026-01-10T00:00:00.000Z",
+    "resultAnnouncedAt": null,
+    "rules": "Đội nhóm 2-5 sinh viên, nộp hồ sơ dự án theo quy trình, tham gia vòng sơ khảo và vòng chung kết.",
+    "season": "2026-2027",
+    "slug": "sess-2026",
+    "status": "OPEN",
+    "updatedAt": "2026-11-26T18:36:48.662Z",
+    "updatedBy": "6b072ae492b4d4536042c803",
+    "votingCloseAt": "2026-12-31T00:00:00.000Z",
+    "votingOpenAt": "2026-10-01T00:00:00.000Z"
+  },
+  {
+    "_id": "6b072b0790de0d93b6a6cfd6",
+    "__v": 0,
+    "awards": [],
+    "bannerUrl": "",
+    "categories": [
+      "IT_AI",
+      "AGRI",
+      "ECOM",
+      "EDU",
+      "ENV_TOUR"
+    ],
+    "code": "SESS-KHOA-2026",
+    "createdAt": "2026-11-26T18:36:48.662Z",
+    "createdBy": "6b072ae492b4d4536042c803",
+    "description": "Cuộc thi Ý tưởng Công nghệ Xanh cấp Khoa CTUT 2026 cho các dự án cấp khoa.",
+    "isPublic": true,
+    "level": "FACULTY",
+    "name": "Cuộc thi Ý tưởng Công nghệ Xanh cấp Khoa CTUT 2026",
+    "prizes": [],
+    "registrationCloseAt": "2027-02-28T00:00:00.000Z",
+    "registrationOpenAt": "2027-01-05T00:00:00.000Z",
+    "resultAnnouncedAt": null,
+    "rules": "Đội nhóm sinh viên cùng khoa, nộp ý tưởng, đánh giá ở cấp khoa tiến lên cấp trường.",
+    "season": "2026-2027",
+    "slug": "sess-khoa-2026",
+    "status": "UPCOMING",
+    "updatedAt": "2026-11-26T18:36:48.662Z",
+    "updatedBy": "6b072ae492b4d4536042c803",
+    "votingCloseAt": null,
+    "votingOpenAt": null
+  }
+]

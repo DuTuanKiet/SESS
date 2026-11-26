@@ -6,18 +6,69 @@ const ProjectCancellationRequest = require('../models/ProjectCancellationRequest
 const Appeal = require('../models/Appeal');
 const HumanEvaluation = require('../models/HumanEvaluation');
 const MentorAssignment = require('../models/MentorAssignment');
-const { PROJECT_STATUS } = require('../utils/constants');
+const Competition = require('../models/Competition');
+const ProjectMilestone = require('../models/ProjectMilestone');
+const ProjectVote = require('../models/ProjectVote');
+const VotingCampaign = require('../models/VotingCampaign');
+const ContactMessage = require('../models/ContactMessage');
+const AuditLog = require('../models/AuditLog');
+const Mentor = require('../models/Mentor');
+const { PROJECT_STATUS, USER_ROLES, USER_STATUS } = require('../utils/constants');
 const { buildPagination, paged } = require('../utils/pagination');
 
 async function getSummary() {
-  const [userCount, projectCount, roundCount, pendingMemberChanges, pendingCancellations, pendingAppeals, submittedEvaluations] = await Promise.all([
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const endOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+
+  const [
+    userCount,
+    activeUserCount,
+    mentorUserCount,
+    judgeUserCount,
+    projectCount,
+    roundCount,
+    pendingMemberChanges,
+    pendingCancellations,
+    pendingAppeals,
+    submittedEvaluations,
+    activeCompetitions,
+    totalCompetitions,
+    totalVotes,
+    totalAwards,
+    todayAuditLogs,
+    pendingContactMessages,
+    completedMilestones,
+    totalMilestones,
+    scoreDistribution,
+    avgScoreResult,
+  ] = await Promise.all([
     User.countDocuments({}),
+    User.countDocuments({ status: USER_STATUS.ACTIVE }),
+    User.countDocuments({ role: USER_ROLES.MENTOR }),
+    User.countDocuments({ role: USER_ROLES.JUDGE }),
     Project.countDocuments({}),
     EvaluationRound.countDocuments({}),
     ProjectMemberChangeRequest.countDocuments({ status: 'PENDING' }).catch(() => 0),
     ProjectCancellationRequest.countDocuments({ status: 'PENDING' }).catch(() => 0),
     Appeal.countDocuments({ status: { $in: ['PENDING', 'SUBMITTED', 'IN_REVIEW'] } }).catch(() => 0),
-    HumanEvaluation.find({ status: 'SUBMITTED' }).select('projectId evaluationRoundId totalScore').lean().catch(() => []),
+    HumanEvaluation.find({ status: 'SUBMITTED' }).select('projectId evaluationRoundId totalScore scores').lean().catch(() => []),
+    Competition.countDocuments({ status: 'OPEN' }),
+    Competition.countDocuments({}),
+    ProjectVote.countDocuments({}),
+    Project.countDocuments({ 'award.rank': { $exists: true, $ne: '' } }),
+    AuditLog.countDocuments({ timestamp: { $gte: startOfToday, $lt: endOfToday } }),
+    ContactMessage.countDocuments({ status: 'NEW' }),
+    ProjectMilestone.countDocuments({ status: 'Completed' }),
+    ProjectMilestone.countDocuments({}),
+    HumanEvaluation.aggregate([
+      { $match: { status: 'SUBMITTED' } },
+      { $group: { _id: null, buckets: { $push: '$totalScore' } } },
+    ]).catch(() => []),
+    HumanEvaluation.aggregate([
+      { $match: { status: 'SUBMITTED' } },
+      { $group: { _id: null, avgScore: { $avg: '$totalScore' }, count: { $sum: 1 } } },
+    ]).catch(() => []),
   ]);
 
   const byStatus = {};
@@ -38,6 +89,20 @@ async function getSummary() {
     if (scores.some((s) => Math.abs(s - avg) >= 2.5)) deviationCases += 1;
   }
 
+  let scoreBuckets = { '< 7.0': 0, '7.0-7.9': 0, '>= 8.0': 0 };
+  if (scoreDistribution.length && scoreDistribution[0].buckets) {
+    for (const score of scoreDistribution[0].buckets) {
+      const s = Number(score);
+      if (s < 7) scoreBuckets['< 7.0']++;
+      else if (s < 8) scoreBuckets['7.0-7.9']++;
+      else scoreBuckets['>= 8.0']++;
+    }
+  }
+
+  const averageScore = avgScoreResult.length && avgScoreResult[0].avgScore
+    ? Math.round(avgScoreResult[0].avgScore * 100) / 100
+    : null;
+
   return {
     totals: { users: userCount, projects: projectCount, rounds: roundCount },
     projectsByStatus: byStatus,
@@ -47,6 +112,22 @@ async function getSummary() {
       appeals: pendingAppeals,
       deviationCases,
     },
+    activeUsers: activeUserCount,
+    mentorCount: mentorUserCount,
+    judgeCount: judgeUserCount,
+    openCompetitions: activeCompetitions,
+    totalCompetitions,
+    submittedEvaluations: submittedEvaluations.length,
+    totalAssignedEvaluations: submittedEvaluations.length,
+    completedMilestones,
+    totalMilestones,
+    averageScore,
+    scoreDistribution: scoreBuckets,
+    totalVotes,
+    totalAwards,
+    todayAuditLogs,
+    pendingApprovals: pendingContactMessages,
+    unreadContacts: pendingContactMessages,
   };
 }
 

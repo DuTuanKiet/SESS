@@ -227,6 +227,13 @@ const AUDIT_ACTIONS = Object.freeze({
     CREATE_CATALOG: 'CREATE_CATALOG',
     UPDATE_CATALOG: 'UPDATE_CATALOG',
     DELETE_CATALOG: 'DELETE_CATALOG',
+    // Quản trị hộp thư liên hệ (Admin)
+    UPDATE_CONTACT_MESSAGE: 'UPDATE_CONTACT_MESSAGE',
+    DELETE_CONTACT_MESSAGE: 'DELETE_CONTACT_MESSAGE',
+    // Quản trị hội đồng giám khảo (Admin)
+    CREATE_COUNCIL: 'CREATE_COUNCIL',
+    UPDATE_COUNCIL: 'UPDATE_COUNCIL',
+    DELETE_COUNCIL: 'DELETE_COUNCIL',
   });
 
 /** Thực thể bị tác động bởi AuditLog - cách gọi của FR05-FR08 */
@@ -255,6 +262,8 @@ const AUDIT_ENTITIES = Object.freeze({
   MENTOR_ASSIGNMENT_CANCELLATION_REQUESTS: 'MentorAssignmentCancellationRequests',
   COMPETITIONS: 'Competitions',
   CATALOGS: 'Catalogs',
+  CONTACT_MESSAGES: 'ContactMessages',
+  JUDGING_COUNCILS: 'JudgingCouncils',
 });
 
 /** Thực thể bị tác động bởi AuditLog - cách gọi của FR01-FR04 (alias tương thích backward) */

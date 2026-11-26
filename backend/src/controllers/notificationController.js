@@ -1,5 +1,10 @@
 const Notification = require('../models/Notification');
 const ApiError = require('../utils/apiError');
+const notificationService = require('../services/notificationService');
+const { logAuditAction } = require('../utils/audit');
+const { AUDIT_ACTIONS, AUDIT_ENTITIES } = require('../utils/constants');
+
+const BROADCAST_ROLES = ['ALL', 'STUDENT', 'MENTOR', 'JUDGE'];
 
 const notificationController = {
   /**
@@ -131,6 +136,48 @@ const notificationController = {
       success: true,
       message: 'Tạo thông báo thành công.',
       data: notification,
+    });
+  },
+
+  /**
+   * POST /api/v1/notifications/broadcast (Admin)
+   * Phát thông báo thật tới toàn bộ nhóm đối tượng theo vai trò.
+   * Body: { recipientRole: 'ALL'|'STUDENT'|'MENTOR'|'JUDGE', title, message, type?, link? }
+   */
+  broadcastNotification: async (req, res) => {
+    const { recipientRole = 'ALL', title, content, message, type = 'info', link } = req.body;
+    const cleanTitle = String(title || '').trim();
+    const cleanMessage = String(content || message || '').trim();
+    const normalizedRole = String(recipientRole || 'ALL').toUpperCase();
+
+    if (!BROADCAST_ROLES.includes(normalizedRole)) {
+      throw ApiError.badRequest('Nhóm đối tượng không hợp lệ.', 'INVALID_RECIPIENT_ROLE');
+    }
+    if (!cleanTitle || !cleanMessage) {
+      throw ApiError.badRequest('Thiếu tiêu đề hoặc nội dung thông báo.', 'MISSING_FIELD');
+    }
+
+    const result = await notificationService.broadcastToRole({
+      recipientRole: normalizedRole,
+      title: cleanTitle,
+      message: cleanMessage,
+      type,
+      actionUrl: link || '',
+    });
+
+    await logAuditAction({
+      actor: req.user,
+      action: AUDIT_ACTIONS.SEND_NOTIFICATION,
+      targetEntity: AUDIT_ENTITIES.NOTIFICATIONS,
+      targetId: null,
+      newValues: { recipientRole: normalizedRole, title: cleanTitle, recipientCount: result.recipientCount },
+      req,
+    });
+
+    return res.status(201).json({
+      success: true,
+      message: `Đã phát thông báo tới ${result.recipientCount} người dùng nhóm ${normalizedRole}.`,
+      data: result,
     });
   },
 };

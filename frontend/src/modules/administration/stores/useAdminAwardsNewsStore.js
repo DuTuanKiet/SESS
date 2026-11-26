@@ -292,8 +292,41 @@ export const useAdminAwardsNewsStore = defineStore('adminAwardsNews', () => {
 
   async function loadVotingCampaigns({ silent = true } = {}) {
     try {
-      const res = await adminService.listVotingCampaigns({ limit: 100 });
-      rawState.value.votingCampaigns = extractItems(res).map(normalizeVotingCampaignFromApi);
+      const [res, projectsRes, votesRes] = await Promise.all([
+        adminService.listVotingCampaigns({ limit: 100 }),
+        adminService.listAdminProjects({ limit: 200 }).catch(() => null),
+        adminService.listVotes({ limit: 500 }).catch(() => null),
+      ]);
+
+      // Bản đồ số phiếu thật theo projectId
+      const voteCountByProject = new Map();
+      extractItems(votesRes).forEach((v) => {
+        const pid = String(v.projectId?._id || v.projectId || '');
+        if (pid) voteCountByProject.set(pid, (voteCountByProject.get(pid) || 0) + 1);
+      });
+      const projectMeta = new Map();
+      extractItems(projectsRes).forEach((p) => {
+        projectMeta.set(String(p._id || p.id), { code: p.code || '', title: p.title || p.name || '' });
+      });
+
+      rawState.value.votingCampaigns = extractItems(res).map((raw) => {
+        const vc = normalizeVotingCampaignFromApi(raw);
+        const lockedSet = new Set((raw.lockedProjectIds || []).map((id) => String(id)));
+        vc.projects = (raw.projectIds || []).map((pid) => {
+          const key = String(pid?._id || pid);
+          const meta = projectMeta.get(key) || {};
+          return {
+            id: key,
+            projectCode: meta.code || '—',
+            projectTitle: meta.title || '',
+            totalVotes: voteCountByProject.get(key) || 0,
+            votes24h: 0,
+            anomalyStatus: 'NORMAL',
+            isLocked: lockedSet.has(key),
+          };
+        });
+        return vc;
+      });
       return true;
     } catch (error) {
       if (!silent) notify(error?.message || 'Không tải được chiến dịch bình chọn.', 'error');
@@ -520,21 +553,36 @@ export const useAdminAwardsNewsStore = defineStore('adminAwardsNews', () => {
     }
   }
 
-  function toggleVoteLock(voteId) {
+  async function toggleVoteLock(voteId) {
+    const campaignId = selectedCampaignId.value;
     let targetProject = null;
+    let owningCampaign = null;
     rawState.value.votingCampaigns.forEach((vc) => {
       const found = (vc.projects || []).find((p) => p.id === voteId);
-      if (found) targetProject = found;
+      if (found) {
+        targetProject = found;
+        owningCampaign = vc;
+      }
     });
-    if (!targetProject) return false;
+    if (!targetProject || !owningCampaign) {
+      notify('Không tìm thấy dự án trong cuộc bình chọn.', 'warning');
+      return false;
+    }
 
-    targetProject.isLocked = !targetProject.isLocked;
-    notify(
-      targetProject.isLocked
-        ? `Đã tạm khóa bình chọn cho ${targetProject.projectCode}.`
-        : `Đã mở lại bình chọn cho ${targetProject.projectCode}.`
-    );
-    return true;
+    const nextLocked = !targetProject.isLocked;
+    try {
+      await adminService.toggleProjectVoteLock(owningCampaign.id, voteId, nextLocked);
+      notify(
+        nextLocked
+          ? `Đã tạm khóa bình chọn cho ${targetProject.projectCode}.`
+          : `Đã mở lại bình chọn cho ${targetProject.projectCode}.`
+      );
+      await loadVotingCampaigns({ silent: true });
+      return true;
+    } catch (error) {
+      notify(error?.message || 'Không thể cập nhật trạng thái khóa bình chọn.', 'error');
+      return false;
+    }
   }
 
   async function saveNewsItem(newsId, payload = {}) {

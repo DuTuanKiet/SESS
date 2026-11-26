@@ -136,7 +136,6 @@ onMounted(async () => {
     await rubricsStore.loadRubrics();
   } catch (err) {
     // Lỗi đã được lưu vào rubricsStore.errorMessage và hiển thị ở template
-    console.error('Failed to load rubrics:', err);
   }
 });
 </script>

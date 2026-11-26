@@ -313,6 +313,16 @@ async function assignMentorToProject({ projectId, mentorId, adminId, note }) {
   if (mentor.status !== USER_STATUS.ACTIVE) {
     throw createError('Mentor không khả dụng.', 400, 'MENTOR_INACTIVE');
   }
+  // Ràng buộc COI (chiều ngược): chặn phân công 1 tài khoản vừa là Giám khảo (đã có phiếu chấm) vừa là Cố vấn của cùng dự án
+  const HumanEvaluation = require('../models/HumanEvaluation');
+  const judgeEvaluation = await HumanEvaluation.findOne({ projectId, evaluatorId: mentorId }).lean();
+  if (judgeEvaluation) {
+    throw createError(
+      'Xung đột lợi ích (COI): Tài khoản này đã là Giám khảo chấm điểm dự án, không thể đồng thời làm Cố vấn.',
+      409,
+      'MENTOR_JUDGE_CONFLICT'
+    );
+  }
   // Kiểm tra trần 2 dự án của mentor
   const activeProjectsCount = await MentorAssignment.countDocuments({
     mentorId,

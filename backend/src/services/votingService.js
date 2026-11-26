@@ -212,6 +212,21 @@ const validateCampaignDates = (payload) => {
   }
 };
 
+// Chặn mở 2 chiến dịch bình chọn đang hoạt động (ACTIVE) cho cùng 1 cuộc thi
+const assertNoCompetingActiveCampaign = async ({ competitionId, excludeId } = {}) => {
+  if (!competitionId) return;
+  const filter = { competitionId, status: 'ACTIVE' };
+  if (excludeId) filter._id = { $ne: excludeId };
+  const existing = await VotingCampaign.findOne(filter).lean();
+  if (existing) {
+    throw ApiError.conflict(
+      'Cuộc thi này đã có một chiến dịch bình chọn đang hoạt động. Hãy đóng chiến dịch cũ trước khi mở chiến dịch mới.',
+      'ACTIVE_CAMPAIGN_EXISTS',
+      { competitionId, existingCampaignId: existing._id },
+    );
+  }
+};
+
 const listAdminVotingCampaigns = async (query = {}) => {
   const page = Number(query.page) || 1;
   const limit = Number(query.limit) || 20;
@@ -245,6 +260,10 @@ const createVotingCampaign = async (payload = {}, actor) => {
   if (payload.competitionId) {
     const comp = await Competition.findById(payload.competitionId);
     if (!comp) throw ApiError.notFound('Không tìm thấy cuộc thi', 'COMPETITION_NOT_FOUND');
+  }
+
+  if (payload.status === 'ACTIVE') {
+    await assertNoCompetingActiveCampaign({ competitionId: payload.competitionId });
   }
 
   const campaign = await VotingCampaign.create({
@@ -301,6 +320,10 @@ const updateVotingCampaignStatus = async (id, { status, reason } = {}, actor) =>
 
   if (campaign.status === 'CLOSED') {
     throw ApiError.conflict('Không thể chuyển trạng thái chiến dịch đã đóng', 'VOTING_CAMPAIGN_CLOSED');
+  }
+
+  if (status === 'ACTIVE' && campaign.status !== 'ACTIVE') {
+    await assertNoCompetingActiveCampaign({ competitionId: campaign.competitionId, excludeId: campaign._id });
   }
 
   const previousStatus = campaign.status;
@@ -551,6 +574,37 @@ const getPublicLeaderboard = async ({ campaignId, competitionId, limit = 20 } = 
   });
 };
 
+// Toggle khóa/mở bình chọn cho 1 dự án trong chiến dịch (Admin)
+const toggleProjectVoteLock = async ({ campaignId, projectId, locked, actor } = {}) => {
+  assertObjectId(campaignId, 'campaignId');
+  assertObjectId(projectId, 'projectId');
+  const campaign = await VotingCampaign.findById(campaignId);
+  if (!campaign) throw ApiError.notFound('Không tìm thấy chiến dịch bình chọn', 'VOTING_CAMPAIGN_NOT_FOUND');
+
+  const pid = String(projectId);
+  const has = (campaign.lockedProjectIds || []).some((id) => String(id) === pid);
+  const shouldLock = locked === undefined ? !has : Boolean(locked);
+
+  if (shouldLock && !has) {
+    campaign.lockedProjectIds = [...(campaign.lockedProjectIds || []), projectId];
+  } else if (!shouldLock && has) {
+    campaign.lockedProjectIds = (campaign.lockedProjectIds || []).filter((id) => String(id) !== pid);
+  }
+  campaign.updatedBy = actor?._id ?? actor ?? null;
+  await campaign.save();
+
+  await logAuditAction({
+    actor,
+    action: shouldLock ? 'LOCK_PROJECT_VOTE' : 'UNLOCK_PROJECT_VOTE',
+    targetEntity: AUDIT_ENTITIES.PROJECT_VOTES,
+    targetId: projectId,
+    oldValues: { locked: has },
+    newValues: { locked: shouldLock, campaignId },
+  });
+
+  return { campaignId, projectId, locked: shouldLock };
+};
+
 module.exports = {
   castVote,
   getVoteSummary,
@@ -562,6 +616,7 @@ module.exports = {
   createVotingCampaign,
   updateVotingCampaign,
   updateVotingCampaignStatus,
+  toggleProjectVoteLock,
   listPublicCampaigns,
   getPublicCampaignDetail,
   getVotedStatus,

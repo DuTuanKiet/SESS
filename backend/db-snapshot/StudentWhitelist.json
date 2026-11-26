@@ -1,0 +1,47 @@
+[
+  {
+    "_id": "6b072b075c7fd07da298ba7c",
+    "__v": 0,
+    "activatedAt": null,
+    "advisorEmail": "cvht.cntt@ctuet.edu.vn",
+    "className": "CNTT K22A",
+    "createdAt": "2026-11-26T18:36:48.630Z",
+    "email": "sv.nguyenvanan@student.ctuet.edu.vn",
+    "faculty": "Khoa Công nghệ Thông tin",
+    "fullName": "Nguyễn Văn An",
+    "isImported": true,
+    "phone": "",
+    "studentId": "2200101",
+    "updatedAt": "2026-11-26T18:36:48.630Z"
+  },
+  {
+    "_id": "6b072b075c7fd07da298ba7d",
+    "__v": 0,
+    "activatedAt": null,
+    "advisorEmail": "cvht.ktct@ctuet.edu.vn",
+    "className": "KTCT K22B",
+    "createdAt": "2026-11-26T18:36:48.630Z",
+    "email": "sv.tranthibich@student.ctuet.edu.vn",
+    "faculty": "Khoa Kỹ thuật - Công nghệ",
+    "fullName": "Trần Thị Bích Ngọc",
+    "isImported": true,
+    "phone": "",
+    "studentId": "2200205",
+    "updatedAt": "2026-11-26T18:36:48.630Z"
+  },
+  {
+    "_id": "6b072b075c7fd07da298ba7e",
+    "__v": 0,
+    "activatedAt": null,
+    "advisorEmail": "cvht.qlct@ctuet.edu.vn",
+    "className": "QLCT K22C",
+    "createdAt": "2026-11-26T18:36:48.630Z",
+    "email": "sv.leminhhoang@student.ctuet.edu.vn",
+    "faculty": "Khoa Quản lý Công nghiệp",
+    "fullName": "Lê Minh Hoàng",
+    "isImported": true,
+    "phone": "",
+    "studentId": "2200318",
+    "updatedAt": "2026-11-26T18:36:48.630Z"
+  }
+]

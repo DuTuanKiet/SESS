@@ -468,8 +468,8 @@ function validateCompetitionDates(payload = {}) {
   for (const [openKey, closeKey] of pairs) {
     const open = payload[openKey];
     const close = payload[closeKey];
-    if (open && close && new Date(open).getTime() > new Date(close).getTime()) {
-      throw ApiError.badRequest(`"${openKey}" phải trước hoặc bằng "${closeKey}"`, 'INVALID_DATE_RANGE');
+    if (open && close && new Date(open).getTime() >= new Date(close).getTime()) {
+      throw ApiError.badRequest(`"${openKey}" phải trước "${closeKey}"`, 'INVALID_DATE_RANGE');
     }
   }
 }

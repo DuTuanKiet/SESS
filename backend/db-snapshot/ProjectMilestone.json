@@ -1,0 +1,170 @@
+[
+  {
+    "_id": "6b072b075c7fd07da298baa4",
+    "__v": 0,
+    "createdAt": "2026-11-26T18:36:48.695Z",
+    "createdBy": "6b072ae492b4d4536042c804",
+    "description": "Lap cam bien do nuong, do man, ket noi trung dam dieu khien IoT.",
+    "dueDate": "2026-10-05T00:00:00.000Z",
+    "evidence": {
+      "submittedBy": "6b072ae492b4d4536042c804",
+      "url": "https://drive.ctut.edu.vn/ev/sess2026-p1-m1.pdf",
+      "fileName": "bao-cao-moc-1.pdf",
+      "note": "Minh chung lap dat cam bien xong",
+      "submittedAt": "2026-10-06T00:00:00.000Z",
+      "isLate": false
+    },
+    "projectId": "6b072b0790de0d93b6a6cfd7",
+    "startDate": "2026-09-01T00:00:00.000Z",
+    "status": "Completed",
+    "title": "Lap dat he thong cam bien do man va ket noi IoT trung tam",
+    "updatedAt": "2026-11-26T18:36:48.695Z"
+  },
+  {
+    "_id": "6b072b075c7fd07da298baa5",
+    "__v": 0,
+    "createdAt": "2026-11-26T18:36:48.695Z",
+    "createdBy": "6b072ae492b4d4536042c804",
+    "description": "Ung dung di dong dieu khien he thong tuoi theo do am nuong thuc te.",
+    "dueDate": "2026-10-25T00:00:00.000Z",
+    "evidence": {
+      "submittedBy": "6b072ae492b4d4536042c804",
+      "url": "https://drive.ctut.edu.vn/ev/sess2026-p1-m2.apk",
+      "fileName": "app-tuoi.apk",
+      "note": "Minh chung app dieu khien tuoi",
+      "submittedAt": "2026-10-26T00:00:00.000Z",
+      "isLate": false
+    },
+    "projectId": "6b072b0790de0d93b6a6cfd7",
+    "startDate": "2026-10-07T00:00:00.000Z",
+    "status": "Completed",
+    "title": "Phat tai ung dung dieu khien tuoi thong minh",
+    "updatedAt": "2026-11-26T18:36:48.695Z"
+  },
+  {
+    "_id": "6b072b075c7fd07da298baa8",
+    "__v": 0,
+    "createdAt": "2026-11-26T18:36:48.695Z",
+    "createdBy": "6b072ae492b4d4536042c805",
+    "description": "Sinh ma QR voi trang thong tin, luu nguon goc len chuoi Blockchain.",
+    "dueDate": "2026-10-20T00:00:00.000Z",
+    "evidence": {
+      "submittedBy": "6b072ae492b4d4536042c805",
+      "url": "https://drive.ctut.edu.vn/ev/sess2026-p2-m1.pdf",
+      "fileName": "blockchain-demo.pdf",
+      "note": "Minh chung demo blockchain",
+      "submittedAt": "2026-10-21T00:00:00.000Z",
+      "isLate": false
+    },
+    "projectId": "6b072b0790de0d93b6a6cfd8",
+    "startDate": "2026-09-10T00:00:00.000Z",
+    "status": "Completed",
+    "title": "Xay dung ma QR va ghi nguon goc Blockchain",
+    "updatedAt": "2026-11-26T18:36:48.695Z"
+  },
+  {
+    "_id": "6b072b075c7fd07da298baaa",
+    "__v": 0,
+    "createdAt": "2026-11-26T18:36:48.695Z",
+    "createdBy": "6b072ae492b4d4536042c804",
+    "description": "Tap huan mo hinh nhan dang hinh anh phan loai rac thai nhua.",
+    "dueDate": "2026-10-18T00:00:00.000Z",
+    "evidence": {
+      "submittedBy": "6b072ae492b4d4536042c804",
+      "url": "https://drive.ctut.edu.vn/ev/sess2026-p3-m1.ipynb",
+      "fileName": "ai-training.ipynb",
+      "note": "Minh chung mo hinh AI da tap huan",
+      "submittedAt": "2026-10-19T00:00:00.000Z",
+      "isLate": false
+    },
+    "projectId": "6b072b0790de0d93b6a6cfd9",
+    "startDate": "2026-09-15T00:00:00.000Z",
+    "status": "Completed",
+    "title": "Tap huan mo hinh AI phan loai rac thai",
+    "updatedAt": "2026-11-26T18:36:48.695Z"
+  },
+  {
+    "_id": "6b0731065dfc15f71414eee1",
+    "__v": 0,
+    "createdAt": "2026-11-26T18:36:48.695Z",
+    "createdBy": "6b072ae492b4d4536042c804",
+    "description": "Lắp cảm biến độ ẩm, độ mặn, kết nối trung tâm điều khiển IoT.",
+    "dueDate": "2026-10-05T00:00:00.000Z",
+    "evidence": {
+      "submittedBy": "6b072ae492b4d4536042c804",
+      "url": "https://drive.ctut.edu.vn/ev/sess2026-p1-m1.pdf",
+      "fileName": "bao-cao-moc-1.pdf",
+      "note": "Minh chứng lắp đặt cảm biến xong",
+      "submittedAt": "2026-10-06T00:00:00.000Z",
+      "isLate": false
+    },
+    "projectId": "6b072b0790de0d93b6a6cfd7",
+    "startDate": "2026-09-01T00:00:00.000Z",
+    "status": "Completed",
+    "title": "Lắp đặt hệ thống cảm biến độ ẩm và kết nối IoT trung tâm",
+    "updatedAt": "2026-11-26T18:36:48.695Z"
+  },
+  {
+    "_id": "6b0731065dfc15f71414eee2",
+    "__v": 0,
+    "createdAt": "2026-11-26T18:36:48.695Z",
+    "createdBy": "6b072ae492b4d4536042c804",
+    "description": "Ứng dụng di động điều khiển hệ thống tưới theo độ ẩm nước thực tế.",
+    "dueDate": "2026-10-25T00:00:00.000Z",
+    "evidence": {
+      "submittedBy": "6b072ae492b4d4536042c804",
+      "url": "https://drive.ctut.edu.vn/ev/sess2026-p1-m2.apk",
+      "fileName": "app-tuoi.apk",
+      "note": "Minh chứng app điều khiển tưới",
+      "submittedAt": "2026-10-26T00:00:00.000Z",
+      "isLate": false
+    },
+    "projectId": "6b072b0790de0d93b6a6cfd7",
+    "startDate": "2026-10-07T00:00:00.000Z",
+    "status": "Completed",
+    "title": "Phát hành ứng dụng điều khiển tưới thông minh",
+    "updatedAt": "2026-11-26T18:36:48.695Z"
+  },
+  {
+    "_id": "6b0731065dfc15f71414eee5",
+    "__v": 0,
+    "createdAt": "2026-11-26T18:36:48.695Z",
+    "createdBy": "6b072ae492b4d4536042c805",
+    "description": "Sinh mã QR với trang thông tin, lưu nguồn gốc lên chuỗi Blockchain.",
+    "dueDate": "2026-10-20T00:00:00.000Z",
+    "evidence": {
+      "submittedBy": "6b072ae492b4d4536042c805",
+      "url": "https://drive.ctut.edu.vn/ev/sess2026-p2-m1.pdf",
+      "fileName": "blockchain-demo.pdf",
+      "note": "Minh chứng demo blockchain",
+      "submittedAt": "2026-10-21T00:00:00.000Z",
+      "isLate": false
+    },
+    "projectId": "6b072b0790de0d93b6a6cfd8",
+    "startDate": "2026-09-10T00:00:00.000Z",
+    "status": "Completed",
+    "title": "Xây dựng mã QR và ghi nguồn gốc Blockchain",
+    "updatedAt": "2026-11-26T18:36:48.695Z"
+  },
+  {
+    "_id": "6b0731065dfc15f71414eee7",
+    "__v": 0,
+    "createdAt": "2026-11-26T18:36:48.695Z",
+    "createdBy": "6b072ae492b4d4536042c804",
+    "description": "Tập huấn mô hình nhận dạng hình ảnh phân loại rác thai nhựa.",
+    "dueDate": "2026-10-18T00:00:00.000Z",
+    "evidence": {
+      "submittedBy": "6b072ae492b4d4536042c804",
+      "url": "https://drive.ctut.edu.vn/ev/sess2026-p3-m1.ipynb",
+      "fileName": "ai-training.ipynb",
+      "note": "Minh chứng mô hình AI đã tập huấn",
+      "submittedAt": "2026-10-19T00:00:00.000Z",
+      "isLate": false
+    },
+    "projectId": "6b072b0790de0d93b6a6cfd9",
+    "startDate": "2026-09-15T00:00:00.000Z",
+    "status": "Completed",
+    "title": "Tập huấn mô hình AI phân loại rác thai",
+    "updatedAt": "2026-11-26T18:36:48.695Z"
+  }
+]
