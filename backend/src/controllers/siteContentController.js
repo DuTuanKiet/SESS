@@ -47,7 +47,7 @@ async function getAllAdminSiteContent(req, res, next) {
     const contents = await SiteContent.find().lean();
     const result = {};
 
-    for (const key of ['rules', 'about', 'support', 'criteria_notes', 'contact_info']) {
+    for (const key of ['home', 'footer', 'rules', 'about', 'support', 'criteria_notes', 'contact_info']) {
       const found = contents.find((c) => c.key === key);
       result[key] = mergeWithDefaults(key, found);
     }

@@ -1,6 +1,8 @@
 const mongoose = require('mongoose');
 
 const SITE_CONTENT_KEYS = [
+  'home',
+  'footer',
   'rules',
   'about',
   'support',

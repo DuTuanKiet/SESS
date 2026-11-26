@@ -173,6 +173,8 @@ const DEFAULT_SITE_CONTENT = {
       workingHours: 'Thứ 2 – Thứ 6 (07:30 – 11:30 | 13:30 – 17:00)',
     },
   },
+  home: { key: 'home', title: 'SESS', subtitle: '', sections: {} },
+  footer: { key: 'footer', title: 'Footer', subtitle: '', sections: {} },
 };
 
 module.exports = { DEFAULT_SITE_CONTENT };

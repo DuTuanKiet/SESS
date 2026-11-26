@@ -38,6 +38,7 @@ const {
   updateCompetitionStatusBodySchema,
 } = require('../validations/competitionValidation');
 const votingController = require('../controllers/votingController');
+const adminContactController = require('../controllers/adminContactController');
 const {
   listVotingCampaignsQuerySchema,
   createVotingCampaignBodySchema,
@@ -194,5 +195,13 @@ router.get('/voting-campaigns', validate({ query: listVotingCampaignsQuerySchema
 router.post('/voting-campaigns', validate({ body: createVotingCampaignBodySchema }), votingController.handleCreateVotingCampaign);
 router.put('/voting-campaigns/:id', validate({ params: votingCampaignIdParamsSchema, body: updateVotingCampaignBodySchema }), votingController.handleUpdateVotingCampaign);
 router.patch('/voting-campaigns/:id/status', validate({ params: votingCampaignIdParamsSchema, body: updateVotingCampaignStatusBodySchema }), votingController.handleUpdateVotingCampaignStatus);
+
+
+
+
+// Contact inbox (Admin)
+router.get('/contact-messages', adminContactController.listContactMessages);
+router.patch('/contact-messages/:id', validate({ params: objectIdParamsSchema }), adminContactController.updateContactMessage);
+router.delete('/contact-messages/:id', validate({ params: objectIdParamsSchema }), adminContactController.deleteContactMessage);
 
 module.exports = router;

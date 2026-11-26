@@ -629,11 +629,11 @@ async function main() {
   console.log('[NEWS] Upsert 4 bài tin PUBLISHED');
 
   // ============ 13. NỘI DUNG TRANG CÔNG KHAI (SiteContent) ============
-  const siteContentKeys = ['rules', 'about', 'support', 'criteria_notes', 'contact_info'];
+  const siteContentKeys = ['home', 'footer', 'rules', 'about', 'support', 'criteria_notes', 'contact_info'];
   for (const key of siteContentKeys) {
     const defaults = DEFAULT_SITE_CONTENT[key];
     if (defaults) {
-      await upsert(SiteContent, { key }, { ...defaults, createdBy: adminNew._id, updatedBy: adminNew._id });
+      await SiteContent.findOneAndUpdate({ key }, { $setOnInsert: { ...defaults, createdBy: adminNew._id, updatedBy: adminNew._id } }, { upsert: true, new: true, setDefaultsOnInsert: true });
     }
   }
   console.log('[SITE_CONTENT] Upsert 5 mục nội dung trang công khai');
