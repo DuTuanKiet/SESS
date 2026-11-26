@@ -1,5 +1,6 @@
 <template>
-  <div class="min-h-screen bg-[#F8FAFC] text-[#0F172A] antialiased">
+  <!-- Khung ngoài: chống tràn ngang tuyệt đối, nền làm việc xám xanh sáng #EDF2F7 -->
+  <div class="flex min-h-screen w-full overflow-x-hidden bg-[#EDF2F7]">
     <AdminSidebar
       :groups="sidebarGroups"
       :active-key="activeNavKey"
@@ -8,23 +9,25 @@
       @close-mobile="isMobileSidebarOpen = false"
     />
 
-    <div class="min-h-screen lg:pl-60">
+    <!-- Vùng nội dung bên phải: co giãn an toàn, không bao giờ tràn lề phải -->
+    <div class="flex-1 min-w-0 flex flex-col">
       <AdminHeader
         :crumb-label="currentCrumb"
         :user-name="displayName"
         :user-email="displayEmail"
-        :system-health="dashboardStore.systemHealth"
         @open-broadcast="dashboardStore.openBroadcastModal()"
         @logout="handleLogout"
         @toggle-mobile-sidebar="isMobileSidebarOpen = !isMobileSidebarOpen"
       />
 
-      <main class="mx-auto max-w-[1400px] px-6 py-7 lg:px-8">
-        <router-view v-slot="{ Component, route: currentRoute }">
-          <AdminSmoothTabTransition>
-            <component :is="Component" :key="currentRoute.path" />
-          </AdminSmoothTabTransition>
-        </router-view>
+      <main class="flex-1 min-w-0 overflow-y-auto">
+        <div class="w-full max-w-[1440px] mx-auto px-5 lg:px-7 py-6 min-w-0">
+          <router-view v-slot="{ Component, route: currentRoute }">
+            <AdminSmoothTabTransition>
+              <component :is="Component" :key="currentRoute.path" />
+            </AdminSmoothTabTransition>
+          </router-view>
+        </div>
       </main>
     </div>
 
@@ -69,23 +72,16 @@ const displayEmail = computed(() => authStore.user?.email || '');
 
 const activeNavKey = computed(() => {
   const path = route.path;
-  const section = String(route.query?.section || '');
 
   if (path === '/admin' || path === '/admin/') return 'overview';
   if (path.startsWith('/admin/users')) return 'users';
   if (path.startsWith('/admin/catalogs')) return 'catalogs';
   if (path.startsWith('/admin/awards-news')) return 'awards';
   if (path.startsWith('/admin/site-content')) return 'site-content';
+  if (path.startsWith('/admin/news')) return 'news';
   if (path.startsWith('/admin/contacts')) return 'contacts';
-  if (path.startsWith('/admin/competitions')) {
-    if (section === 'catalogs') return 'catalogs';
-    if (section === 'awards') return 'awards';
-    return 'competitions';
-  }
-  if (path.startsWith('/admin/projects')) {
-    if (section === 'mentors') return 'mentors';
-    return 'projects';
-  }
+  if (path.startsWith('/admin/competitions')) return 'competitions';
+  if (path.startsWith('/admin/projects')) return 'projects';
   if (path.startsWith('/admin/mentor-assignments')) return 'mentors';
   if (path.startsWith('/admin/rubrics')) return 'rubrics';
   if (path.startsWith('/admin/judge-assignments')) return 'judging';
@@ -93,16 +89,7 @@ const activeNavKey = computed(() => {
   return 'overview';
 });
 
-const currentCrumb = computed(() => {
-  if (
-    activeNavKey.value === 'competitions' &&
-    competitionsStore.viewMode === 'detail' &&
-    competitionsStore.selectedCompetition
-  ) {
-    return `${ADMIN_NAV_CRUMBS.competitions} / ${competitionsStore.selectedCompetition.code}`;
-  }
-  return ADMIN_NAV_CRUMBS[activeNavKey.value] || 'Tổng quan';
-});
+const currentCrumb = computed(() => ADMIN_NAV_CRUMBS[activeNavKey.value] || 'Tổng quan');
 
 function handleSelectNav(item) {
   if (!item?.to) return;
@@ -124,7 +111,7 @@ function handleLogout() {
   router.replace('/');
 }
 
-// Giữ cố định không gian thanh cuộn khi đang ở cổng Quản trị để chuyển tab cao/thấp không bị giật ngang
+// Giữ cố định không gian thanh cuộn khi ở cổng Quản trị để chuyển tab không bị giật ngang
 let previousScrollbarGutter = '';
 onMounted(() => {
   previousScrollbarGutter = document.documentElement.style.scrollbarGutter;

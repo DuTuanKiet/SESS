@@ -291,55 +291,61 @@ export const PROJECT_STAGE_GROUPS = [
   },
 ];
 
-// Cấu hình 4 nhóm điều hướng của Sidebar Admin theo yêu cầu 4 nhóm khoa học
+// Cấu hình 5 nhóm điều hướng Sidebar Admin chuẩn hành chính Đại học CTUT
+// Tên gọn gàng, tiếng Việt, KHÔNG dấu ngoặc đơn thừa, KHÔNG bị cắt chữ (...)
 export const ADMIN_SIDEBAR_GROUPS = [
   {
-    title: 'Tổng quan',
-    items: [{ key: 'overview', label: 'Dashboard KPI', to: '/admin' }],
+    title: 'TỔNG QUAN',
+    items: [{ key: 'overview', label: 'Bảng điều khiển', to: '/admin' }],
   },
   {
-    title: 'Quản lý Cuộc thi & Chuyên môn',
+    title: 'CUỘC THI & CHUYÊN MÔN',
     items: [
-      { key: 'competitions', label: 'Cuộc thi (Vòng thi & Giải thưởng)', to: '/admin/competitions' },
-      { key: 'projects', label: 'Dự án (Duyệt/Trạng thái)', to: '/admin/projects' },
-      { key: 'mentors', label: 'Phân công Mentor & Giám khảo', to: '/admin/mentor-assignments' },
-      { key: 'rubrics', label: 'Bộ tiêu chí (Rubric 100%)', to: '/admin/rubrics' },
-      { key: 'catalogs', label: 'Lĩnh vực / Danh mục', to: '/admin/catalogs' },
+      { key: 'competitions', label: 'Cuộc thi & Mùa giải', to: '/admin/competitions' },
+      { key: 'projects', label: 'Hồ sơ dự án', to: '/admin/projects' },
+      { key: 'mentors', label: 'Phân công chuyên môn', to: '/admin/mentor-assignments' },
+      { key: 'rubrics', label: 'Tiêu chí đánh giá', to: '/admin/rubrics' },
+      { key: 'catalogs', label: 'Lĩnh vực dự thi', to: '/admin/catalogs' },
     ],
   },
   {
-    title: 'Bình chọn & Sau cuộc thi',
+    title: 'BÌNH CHỌN & KẾT QUẢ',
     items: [
-      { key: 'awards', label: 'Chiến dịch Bình chọn', to: '/admin/awards-news' },
-      { key: 'judging', label: 'Phúc khảo & Nhận thưởng', to: '/admin/judge-assignments' },
+      { key: 'awards', label: 'Bình chọn cộng đồng', to: '/admin/awards-news' },
+      { key: 'judging', label: 'Phúc khảo & Giải thưởng', to: '/admin/judge-assignments' },
     ],
   },
   {
-    title: 'Cổng thông tin & Hệ thống',
+    title: 'CỔNG THÔNG TIN',
     items: [
-      { key: 'site-content', label: 'Nội dung Cổng thông tin (CMS)', to: '/admin/site-content' },
-      { key: 'contacts', label: 'Hộp thư Liên hệ', to: '/admin/contacts' },
-      { key: 'news', label: 'Tin tức & Thông báo', to: '/admin/awards-news' },
-      { key: 'users', label: 'Người dùng & Whitelist', to: '/admin/users' },
-      { key: 'audit', label: 'Nhật ký kiểm toán (Audit Log)', to: '/admin/audit-logs' },
+      { key: 'site-content', label: 'Nội dung trang chủ', to: '/admin/site-content' },
+      { key: 'news', label: 'Tin tức & Thông báo', to: '/admin/news' },
+      { key: 'contacts', label: 'Hộp thư liên hệ', to: '/admin/contacts' },
+    ],
+  },
+  {
+    title: 'HỆ THỐNG',
+    items: [
+      { key: 'users', label: 'Quản lý tài khoản', to: '/admin/users' },
+      { key: 'audit', label: 'Nhật ký hệ thống', to: '/admin/audit-logs' },
     ],
   },
 ];
 
 export const ADMIN_NAV_CRUMBS = {
   overview: 'Tổng quan',
-  competitions: 'Cuộc thi (Vòng thi & Giải thưởng)',
-  users: 'Người dùng & Whitelist',
-  projects: 'Dự án (Duyệt/Trạng thái)',
-  mentors: 'Phân công Mentor & Giám khảo',
-  catalogs: 'Lĩnh vực / Danh mục',
-  rubrics: 'Bộ tiêu chí (Rubric 100%)',
-  judging: 'Phúc khảo & Nhận thưởng',
-  awards: 'Chiến dịch Bình chọn',
-  'site-content': 'Nội dung Cổng thông tin (CMS)',
-  contacts: 'Hộp thư Liên hệ',
+  competitions: 'Cuộc thi & Mùa giải',
+  users: 'Quản lý tài khoản',
+  projects: 'Hồ sơ dự án',
+  mentors: 'Phân công chuyên môn',
+  catalogs: 'Lĩnh vực dự thi',
+  rubrics: 'Tiêu chí đánh giá',
+  judging: 'Phúc khảo & Giải thưởng',
+  awards: 'Bình chọn cộng đồng',
+  'site-content': 'Nội dung trang chủ',
   news: 'Tin tức & Thông báo',
-  audit: 'Nhật ký kiểm toán',
+  contacts: 'Hộp thư liên hệ',
+  audit: 'Nhật ký hệ thống',
 };
 
 export function buildSvgBannerDataUri(

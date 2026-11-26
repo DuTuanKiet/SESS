@@ -1,7 +1,8 @@
 <template>
   <button
     type="button"
-    class="group flex cursor-pointer flex-col justify-between rounded-xl border border-slate-200/90 bg-white p-4 text-left transition duration-150 hover:border-[#1E56D9]/50 focus:outline-none focus:ring-2 focus:ring-[#1E56D9]/20"
+    class="group flex cursor-pointer flex-col justify-between rounded-xl admin-card p-4 text-left transition duration-150 hover:border-slate-300/60 focus:outline-none focus:ring-2 focus:ring-[#1E56D9]/20"
+    :class="borderTClass"
     @click="emit('select')"
   >
     <div class="flex w-full items-center justify-between gap-2">
@@ -47,6 +48,10 @@ const props = defineProps({
     type: String,
     default: 'navy',
   },
+  borderTone: {
+    type: String,
+    default: 'navy',
+  },
   hoverActionText: {
     type: String,
     default: '',
@@ -60,5 +65,12 @@ const toneClass = computed(() => {
   if (props.tone === 'blue') return 'text-[#1E56D9]';
   if (props.tone === 'emerald') return 'text-emerald-700';
   return 'text-[#0B1F4B]';
+});
+
+const borderTClass = computed(() => {
+  if (props.borderTone === 'amber') return 'border-t-[#D97706]';
+  if (props.borderTone === 'blue') return 'border-t-[#1E56D9]';
+  if (props.borderTone === 'green') return 'border-t-[#059669]';
+  return 'border-t-[#0F2342]';
 });
 </script>

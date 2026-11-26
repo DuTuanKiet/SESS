@@ -5,7 +5,7 @@
   >
     <div class="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-3.5">
       <h2 class="whitespace-nowrap text-[14px] font-semibold tracking-tight text-slate-900">
-        Yêu cầu cần duyệt
+        {{ title }}
       </h2>
     </div>
 
@@ -122,6 +122,10 @@ const props = defineProps({
   items: {
     type: Array,
     required: true,
+  },
+  title: {
+    type: String,
+    default: 'Yêu cầu cần duyệt',
   },
   activeFilter: {
     type: String,

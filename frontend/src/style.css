@@ -223,3 +223,27 @@ table, .tabular-nums {
     linear-gradient(to bottom, rgba(15,35,66,0.045) 1px, transparent 1px);
   background-size: 100% 100%, 28px 28px, 28px 28px;
 }
+
+/* ================= ADMIN AREA UTILITIES ================= */
+/* Toàn bộ khu vực quản trị kế thừa font Be Vietnam Pro, nền làm việc xám xanh sáng */
+.admin-page {
+  @apply min-w-0 w-full space-y-6;
+}
+
+/* Thẻ admin: nền trắng, viền rgba(203,213,225,0.9), đổ bóng 2 lớp trên nền #EDF2F7 */
+.admin-card {
+  border-radius: 1rem;
+  border: 1px solid rgba(203, 213, 225, 0.9);
+  background: #FFFFFF;
+  box-shadow: 0 6px 20px -12px rgba(15, 23, 42, 0.12), 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+
+/* Đầu bảng admin chuẩn */
+.admin-table-head {
+  background: #F1F5F9;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
