@@ -213,6 +213,8 @@ const routes = [
       { path: 'users', name: 'admin-users', component: () => import('@/modules/administration/pages/AdminUsersPage.vue') },
       { path: 'audit-logs', name: 'admin-audit-logs', component: () => import('@/modules/administration/pages/AdminAuditLogsPage.vue') },
       { path: 'reports', name: 'admin-reports', component: () => import('@/modules/administration/pages/AdminAuditLogsPage.vue') },
+      { path: 'site-content', name: 'admin-site-content', component: () => import('@/modules/administration/pages/AdminSiteContentPage.vue') },
+      { path: 'contacts', name: 'admin-contacts', component: () => import('@/modules/administration/pages/AdminContactsPage.vue') },
     ],
   },
 ];
@@ -293,6 +295,8 @@ router.beforeEach((to, from) => {
     'admin-users': 'Tài khoản & Danh sách duyệt | SESS - CTUT',
     'admin-audit-logs': 'Nhật ký kiểm toán | SESS - CTUT',
     'admin-reports': 'Nhật ký kiểm toán | SESS - CTUT',
+    'admin-site-content': 'Nội dung Cổng thông tin (CMS) | SESS - CTUT',
+    'admin-contacts': 'Hộp thư Liên hệ | SESS - CTUT',
     'not-found': 'Không tìm thấy trang | SESS - CTUT',
   };
   const portalTitle = to.path.startsWith('/admin') ? 'Quản trị | SESS - CTUT'

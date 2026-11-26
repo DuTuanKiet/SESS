@@ -291,63 +291,54 @@ export const PROJECT_STAGE_GROUPS = [
   },
 ];
 
-// Cấu hình 5 nhóm điều hướng của Sidebar Admin ánh xạ sang router hiện có
+// Cấu hình 4 nhóm điều hướng của Sidebar Admin theo yêu cầu 4 nhóm khoa học
 export const ADMIN_SIDEBAR_GROUPS = [
   {
-    title: 'Vận hành',
+    title: 'Tổng quan',
+    items: [{ key: 'overview', label: 'Dashboard KPI', to: '/admin' }],
+  },
+  {
+    title: 'Quản lý Cuộc thi & Chuyên môn',
     items: [
-      { key: 'overview', label: 'Tổng quan', to: '/admin' },
-      { key: 'competitions', label: 'Quản lý cuộc thi', to: '/admin/competitions' },
+      { key: 'competitions', label: 'Cuộc thi (Vòng thi & Giải thưởng)', to: '/admin/competitions' },
+      { key: 'projects', label: 'Dự án (Duyệt/Trạng thái)', to: '/admin/projects' },
+      { key: 'mentors', label: 'Phân công Mentor & Giám khảo', to: '/admin/mentor-assignments' },
+      { key: 'rubrics', label: 'Bộ tiêu chí (Rubric 100%)', to: '/admin/rubrics' },
+      { key: 'catalogs', label: 'Lĩnh vực / Danh mục', to: '/admin/catalogs' },
     ],
   },
   {
-    title: 'Tài khoản',
-    items: [{ key: 'users', label: 'Tài khoản & DS duyệt', to: '/admin/users' }],
-  },
-  {
-    title: 'Dự án',
+    title: 'Bình chọn & Sau cuộc thi',
     items: [
-      { key: 'projects', label: 'Dự án & Thành viên', to: '/admin/projects' },
-      {
-        key: 'mentors',
-        label: 'Điều phối cố vấn',
-        to: '/admin/mentor-assignments',
-      },
-      {
-        key: 'catalogs',
-        label: 'Danh mục dữ liệu',
-        to: '/admin/catalogs',
-      },
+      { key: 'awards', label: 'Chiến dịch Bình chọn', to: '/admin/awards-news' },
+      { key: 'judging', label: 'Phúc khảo & Nhận thưởng', to: '/admin/judge-assignments' },
     ],
   },
   {
-    title: 'Đánh giá',
+    title: 'Cổng thông tin & Hệ thống',
     items: [
-      { key: 'rubrics', label: 'Bộ tiêu chí', to: '/admin/rubrics' },
-      { key: 'judging', label: 'Chấm điểm & Phúc khảo', to: '/admin/judge-assignments' },
-      {
-        key: 'awards',
-        label: 'Trao giải & Tin tức',
-        to: '/admin/awards-news',
-      },
+      { key: 'site-content', label: 'Nội dung Cổng thông tin (CMS)', to: '/admin/site-content' },
+      { key: 'contacts', label: 'Hộp thư Liên hệ', to: '/admin/contacts' },
+      { key: 'news', label: 'Tin tức & Thông báo', to: '/admin/awards-news' },
+      { key: 'users', label: 'Người dùng & Whitelist', to: '/admin/users' },
+      { key: 'audit', label: 'Nhật ký kiểm toán (Audit Log)', to: '/admin/audit-logs' },
     ],
-  },
-  {
-    title: 'Hệ thống',
-    items: [{ key: 'audit', label: 'Nhật ký kiểm toán', to: '/admin/audit-logs' }],
   },
 ];
 
 export const ADMIN_NAV_CRUMBS = {
   overview: 'Tổng quan',
-  competitions: 'Quản lý cuộc thi',
-  users: 'Tài khoản & Danh sách duyệt',
-  projects: 'Dự án & Thành viên',
-  mentors: 'Điều phối cố vấn',
-  catalogs: 'Danh mục dữ liệu',
-  rubrics: 'Bộ tiêu chí',
-  judging: 'Chấm điểm & Phúc khảo',
-  awards: 'Trao giải & Tin tức',
+  competitions: 'Cuộc thi (Vòng thi & Giải thưởng)',
+  users: 'Người dùng & Whitelist',
+  projects: 'Dự án (Duyệt/Trạng thái)',
+  mentors: 'Phân công Mentor & Giám khảo',
+  catalogs: 'Lĩnh vực / Danh mục',
+  rubrics: 'Bộ tiêu chí (Rubric 100%)',
+  judging: 'Phúc khảo & Nhận thưởng',
+  awards: 'Chiến dịch Bình chọn',
+  'site-content': 'Nội dung Cổng thông tin (CMS)',
+  contacts: 'Hộp thư Liên hệ',
+  news: 'Tin tức & Thông báo',
   audit: 'Nhật ký kiểm toán',
 };
 

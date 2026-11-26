@@ -162,6 +162,16 @@ export const adminService = {
   updateVotingCampaign: (id, payload) => request({ method: 'PUT', url: `/admin/voting-campaigns/${id}`, data: payload }),
   updateVotingCampaignStatus: (id, payload) => request({ method: 'PATCH', url: `/admin/voting-campaigns/${id}/status`, data: payload }),
 
+  // Site Content (CMS)
+  getAllSiteContent: () => request({ method: 'GET', url: '/admin/site-content' }),
+  updateSiteContent: (key, payload) => request({ method: 'PUT', url: `/admin/site-content/${key}`, data: payload }),
+  resetSiteContent: (key) => request({ method: 'POST', url: `/admin/site-content/${key}/reset` }),
+
+  // Contact Inbox (Admin)
+  listContactMessages: (params = {}) => request({ method: 'GET', url: '/admin/contact-messages', params }),
+  updateContactMessage: (id, payload) => request({ method: 'PATCH', url: `/admin/contact-messages/${id}`, data: payload }),
+  deleteContactMessage: (id) => request({ method: 'DELETE', url: `/admin/contact-messages/${id}` }),
+
   // System notification (Admin)
   createSystemNotification: (payload) => request({ method: 'POST', url: '/notifications', data: payload }),
 
