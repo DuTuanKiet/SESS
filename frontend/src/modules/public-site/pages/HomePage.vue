@@ -4,11 +4,11 @@
     <!-- Text Content: left side, constrained in max-w-7xl -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 h-full flex items-center">
       <div class="max-w-[650px] shrink-0 pr-12 pt-10">
-        <h1 class="text-3xl sm:text-4xl lg:text-[38px] xl:text-[44px] font-bold leading-[1.16] tracking-[-0.025em]">
-          <span class="block text-[#0F2342]">Hệ thống Hỗ trợ</span>
-          <span class="block text-[#1D4ED8] lg:whitespace-nowrap">Sinh viên Khởi nghiệp – SESS</span>
+        <h1 class="text-3xl sm:text-4xl lg:text-[38px] xl:text-[44px] font-bold leading-[1.16] tracking-[-0.025em] bg-gradient-to-br from-[#0A1E3D] via-[#1746A2] to-[#0EA5E9] bg-clip-text text-transparent pb-1.5">
+          <span class="block">Hệ thống Hỗ trợ</span>
+          <span class="block lg:whitespace-nowrap">Sinh viên Khởi nghiệp – SESS</span>
         </h1>
-        <div class="mt-3 w-16 h-[3px] bg-[var(--sess-navy-900)]"></div>
+        <div class="mt-3 w-14 h-[3px] rounded-full bg-gradient-to-r from-[#0F2342] via-[#1D4ED8] to-[#0EA5E9]"></div>
         <p class="mt-4 text-sm sm:text-base text-[var(--sess-ink-muted)] leading-relaxed max-w-[480px]">
           Nền tảng số hỗ trợ sinh viên CTUT đăng ký dự án, kết nối cố vấn và thi đấu Cuộc thi Khởi nghiệp Sinh viên theo quy trình minh bạch, công bằng.
         </p>

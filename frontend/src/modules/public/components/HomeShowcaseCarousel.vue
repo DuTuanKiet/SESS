@@ -260,16 +260,16 @@
               background: linear-gradient(180deg, #FFFFFF 0%, #F5F8FD 50%, #FFFFFF 100%);
             "
           >
-            <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+            <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-12 min-h-full flex flex-col justify-center lg:flex-row lg:items-start lg:justify-start lg:gap-12">
               <!-- Left Column: Info & CTA -->
-              <div class="lg:col-span-6 lg:pl-2">
+              <div class="w-full lg:w-1/2 lg:pl-2">
                 <span class="inline-flex items-center justify-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-700 bg-emerald-50 border border-emerald-200/80">
                   <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" />
                   {{ openComp ? (['OPEN', 'ACTIVE'].includes(String(openComp.status).toUpperCase()) ? 'ĐANG MỞ ĐĂNG KÝ' : 'SẮP DIỄN RA') : 'MÙA GIẢI MỚI' }}
                 </span>
-                <h3 class="text-2xl md:text-[28px] lg:text-[30px] font-bold leading-[1.24] tracking-[-0.018em] mt-3 text-[#0F2342]">
-                  {{ openComp?.name || 'Chuẩn bị ý tưởng cho Mùa giải Khởi nghiệp Sinh viên CTUT' }}
-                </h3>
+                <h2 class="text-2xl md:text-[28px] lg:text-[30px] font-bold leading-[1.24] tracking-[-0.018em] mt-3 text-[#0F2342]">
+                  {{ upcomingCompetition?.title || upcomingCompetition?.name || 'Chuẩn bị ý tưởng cho Mùa giải Khởi nghiệp Sinh viên CTUT' }}
+                </h2>
                 <p class="text-[15px] leading-relaxed mt-3 text-slate-600">
                   {{ openComp?.description || 'Đồng hành cùng Cố vấn chuyên môn, đánh giá Rubric minh bạch, cơ hội dự thi cấp Trường & cấp Bộ.' }}
                 </p>
@@ -324,7 +324,7 @@
               </div>
 
               <!-- Right Column: Banner + Editorial Steps (no brown boxes) -->
-              <div class="lg:col-span-6 lg:pr-2 flex flex-col items-center justify-center min-h-[260px]">
+              <div class="w-full lg:w-1/2 lg:pr-2 flex flex-col items-center justify-center min-h-[260px]">
                 <!-- Real Competition Banner -->
                 <div v-if="openComp && resolveMediaUrl(openComp.coverImage || openComp.bannerUrl || openComp.banner_image)" class="w-full group">
                   <div class="rounded-2xl overflow-hidden border border-slate-200/90 shadow-[0_18px_40px_-15px_rgba(15,23,42,0.18)] aspect-[16/10]">
@@ -417,17 +417,37 @@
                       </div>
                     </div>
                   </div>
-                  <!-- Link to competition detail if openComp exists -->
-                  <router-link
-                    v-if="openComp"
-                    :to="`/competitions/${openComp.id || openComp._id}`"
-                    class="mt-3 block text-center text-sm font-medium text-[#1D4ED8] hover:text-[#0F2342] transition-colors"
-                  >
-                    Xem chi tiết cuộc thi →
-                  </router-link>
-                </div>
+                  <!-- Footer bar: mã/trạng thái + link chi tiết gắn liền khung trắng -->
+                  <div v-if="openComp" class="bg-[#F8FAFC] border-t border-slate-200/80 px-5 py-3.5 flex items-center justify-between">
+                    <span class="text-[12px] font-semibold text-[#0F2342]">SESS-2026 · Đang tiếp nhận hồ sơ</span>
+                    <router-link
+                      :to="`/competitions/${openComp.id || openComp._id}`"
+                      class="text-sm font-medium text-[#1D4ED8] hover:text-[#0F2342] transition-colors"
+                    >
+                      Xem chi tiết cuộc thi →
+                    </router-link>
               </div>
             </div>
+            <div class="mt-8 rounded-xl bg-white border border-slate-200/90 shadow-[0_8px_24px_-16px_rgba(15,35,66,0.12)] grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 lg:divide-x divide-slate-200/80">
+              <div class="px-5 py-4">
+                <p class="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">HẠN NỘP HỒ SƠ</p>
+                <p class="mt-1 text-[15px] font-bold text-[#0F2342] tabular-nums">{{ upcomingCompetition?.registrationDeadline || upcomingCompetition?.registration_deadline ? fmtDate(upcomingCompetition?.registrationDeadline || upcomingCompetition?.registration_deadline) : 'Đang mở đăng ký' }}</p>
+              </div>
+              <div class="px-5 py-4">
+                <p class="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">TỔNG GIẢI THƯỞNG</p>
+                <p class="mt-1 text-[15px] font-bold text-[#0F2342] tabular-nums">{{ upcomingCompetition?.prizePool || upcomingCompetition?.totalPrize || upcomingCompetition?.prizeStructure || upcomingCompetition?.prize_structure || '—' }}</p>
+              </div>
+              <div class="px-5 py-4">
+                <p class="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">CẤP TỔ CHỨC</p>
+                <p class="mt-1 text-[15px] font-bold text-[#0F2342] tabular-nums">{{ organizerLevelLabel(upcomingCompetition?.organizerLevel || upcomingCompetition?.organizer_level) }} · 02–05 thành viên/đội</p>
+              </div>
+              <div class="px-5 py-4">
+                <p class="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">ĐỘI ĐÃ ĐĂNG KÝ</p>
+                <p class="mt-1 text-[15px] font-bold text-[#0F2342] tabular-nums">{{ upcomingCompetition?.registeredTeams != null || upcomingCompetition?.registered_teams != null ? (upcomingCompetition?.registeredTeams ?? upcomingCompetition?.registered_teams) + ' đội tham gia' : 'Đang cập nhật' }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
           </div>
         </div>
       </div>
@@ -547,6 +567,8 @@ const currentCompetitionName = computed(() => {
   return pastResultsData.value?.selected?.name || pastResultsData.value?.competition?.name || 'Cuộc thi SESS-CTUT';
 });
 
+const upcomingCompetition = computed(() => openComp.value);
+
 const modeKicker = computed(() => {
   if (leaderboardMode.value === 'live' && liveVotingCampaign.value) return 'BẢNG XẾP HẠNG ĐANG BÌNH CHỌN';
   return 'BẢNG XẾP HẠNG & VINH DANH';
@@ -570,6 +592,13 @@ const initials = (name) => (name || '').trim().split(/\s+/).slice(0, 2).map(w =>
 
 const categoryMap = { AGRI: 'Nông nghiệp công nghệ cao', ENV_TOUR: 'Môi trường & Du lịch', TECH: 'Công nghệ thông tin', EDU: 'Giáo dục' };
 const categoryLabel = (code) => categoryMap[String(code || '').toUpperCase()] || code || '—';
+
+const organizerLevelLabel = (level) => {
+  const s = String(level || '').toUpperCase();
+  if (s.includes('TRƯỜNG') || s.includes('UNIVERSITY') || s.includes('SCHOOL') || s.includes('TRUONG')) return 'Cấp Trường';
+  if (s.includes('KHOA') || s.includes('COLLEGE') || s.includes('FACULTY')) return 'Cấp Khoa';
+  return level || 'Cấp Trường';
+};
 
 const projectName = (item) => item?.project?.title || item?.project?.name || item?.projectName || item?.title || item?.name || 'Dự án';
 const normalizeProject = (item) => ({ ...item, projectName: projectName(item), category: categoryLabel(item?.category || item?.project?.category) });
