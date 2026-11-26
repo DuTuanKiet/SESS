@@ -43,11 +43,13 @@
             class="w-10 h-10 sm:w-11 sm:h-11 object-contain bg-white rounded-full p-0.5 shadow-sm" 
           />
           <h2 class="text-base sm:text-lg font-bold tracking-widest text-white uppercase">
-            Trường Đại học Kỹ thuật - Công nghệ Cần Thơ
+            {{ site?.sections?.institutionName ?? 'Trường Đại học Kỹ thuật - Công nghệ Cần Thơ' }}
           </h2>
         </div>
         <p class="mt-2.5 text-xs sm:text-sm text-slate-300 font-light tracking-wider">
-          Kiến tạo tri thức <span class="mx-1.5 text-sky-400">•</span> Kết nối cộng đồng <span class="mx-1.5 text-sky-400">•</span> <span class="font-normal text-white">Phát triển bền vững</span>
+          <span v-for="(item, i) in sloganDisplay" :key="i" :class="item.kind === 'dot' ? 'mx-1.5 text-sky-400' : (item.p.highlight ? 'text-white font-medium' : 'text-slate-300')" aria-hidden="item.kind === 'dot'">
+            {{ item.kind === 'dot' ? '•' : item.p.text }}
+          </span>
         </p>
       </div>
 
@@ -60,7 +62,7 @@
             <span class="font-bold tracking-widest text-xs uppercase text-white">SESS</span>
           </div>
           <p class="text-slate-300 leading-relaxed pr-2 text-xs font-normal">
-            Hệ thống quản lý, đồng hành và đánh giá dự án khởi nghiệp sinh viên Trường Đại học Kỹ thuật - Công nghệ Cần Thơ theo quy trình chuẩn hóa và minh bạch.
+            {{ site?.sections?.description ?? 'Hệ thống quản lý, đồng hành và đánh giá dự án khởi nghiệp sinh viên Trường Đại học Kỹ thuật - Công nghệ Cần Thơ theo quy trình chuẩn hóa và minh bạch.' }}
           </p>
         </div>
 
@@ -78,9 +80,9 @@
         <div class="lg:col-span-2 space-y-2">
           <h3 class="font-semibold uppercase tracking-widest text-white text-[11px]">Hỗ trợ</h3>
           <ul class="space-y-1.5 text-slate-300 text-xs">
-            <li><a href="#" class="hover:text-white transition-colors">Hướng dẫn đăng ký</a></li>
-            <li><a href="#" class="hover:text-white transition-colors">Điều khoản sử dụng</a></li>
-            <li><a href="#" class="hover:text-white transition-colors">Chính sách bảo mật</a></li>
+            <li><router-link to="/support" class="hover:text-white transition-colors">Hướng dẫn đăng ký</router-link></li>
+            <li><router-link to="/rules" class="hover:text-white transition-colors">Điều khoản sử dụng</router-link></li>
+            <li><router-link to="/support" class="hover:text-white transition-colors">Chính sách bảo mật</router-link></li>
           </ul>
         </div>
 
@@ -90,15 +92,15 @@
           <div class="space-y-1.5 text-slate-300 text-xs leading-relaxed">
             <div class="flex items-start gap-2">
               <span class="text-sky-300 font-medium shrink-0">Địa Chỉ:</span>
-              <span>256 Nguyễn Văn Cừ, P. An Hòa, Q. Ninh Kiều, TP. Cần Thơ</span>
+              <span>{{ site?.sections?.address ?? '256 Nguyễn Văn Cừ, P. An Hòa, Q. Ninh Kiều, TP. Cần Thơ' }}</span>
             </div>
             <div class="flex items-center gap-2">
               <span class="text-sky-300 font-medium shrink-0">Email:</span>
-              <span class="text-white">sess@ctuet.edu.vn</span>
+              <span class="text-white">{{ site?.sections?.email ?? 'sess@ctuet.edu.vn' }}</span>
             </div>
             <div class="flex items-center gap-2">
               <span class="text-sky-300 font-medium shrink-0">Hotline:</span>
-              <span class="text-white">(0292) 3890 598</span>
+              <span class="text-white">{{ site?.sections?.hotline ?? '(0292) 3890 598' }}</span>
             </div>
           </div>
         </div>
@@ -107,7 +109,7 @@
 
       <!-- Bottom Bar -->
       <div class="pt-6 mt-10 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-400 tracking-wider">
-        <p>© 2026 SESS-CTUT. All rights reserved.</p>
+        <p>{{ site?.sections?.copyright ?? '© 2026 SESS-CTUT. All rights reserved.' }}</p>
         <div class="mt-1 sm:mt-0 flex items-center gap-2 font-light">
           <img :src="logoCtut" alt="CTUT Logo mini" class="w-4 h-4 object-contain rounded-full bg-white p-0.5" />
           <span>Trường Đại học Kỹ thuật - Công nghệ Cần Thơ</span>
@@ -119,6 +121,20 @@
 </template>
 
 <script setup>
+import { computed } from 'vue';
+import { useSiteContent } from '@/modules/public/composables/useSiteContent';
 import campusImg from '@/assets/ctut-campus-lineart.png'
 import logoCtut from '@/assets/logo-CTUT.png'
+
+const { data: site } = useSiteContent('footer');
+
+const sloganDisplay = computed(() => {
+  const parts = site?.sections?.sloganParts ?? [];
+  const items = [];
+  parts.forEach((p, i) => {
+    items.push({ kind: 'text', p });
+    if (i < parts.length - 1) items.push({ kind: 'dot' });
+  });
+  return items;
+});
 </script>

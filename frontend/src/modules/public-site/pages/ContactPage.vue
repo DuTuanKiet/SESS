@@ -7,8 +7,8 @@
         { label: 'Giới thiệu', to: '/about' },
         { label: 'Liên hệ' }
       ]"
-      title="Liên hệ &amp; Tiếp nhận phản hồi"
-      description="Ban Tổ Chức SESS-CTUT tiếp nhận ý kiến, góp ý và yêu cầu hỗ trợ từ sinh viên, giảng viên và đối tác qua biểu mẫu trực tuyến bên dưới."
+      :title="content?.title || 'Liên hệ &amp; Tiếp nhận phản hồi'"
+      :description="content?.subtitle || 'Ban Tổ Chức SESS-CTUT tiếp nhận ý kiến, góp ý và yêu cầu hỗ trợ từ sinh viên, giảng viên và đối tác qua biểu mẫu trực tuyến bên dưới.'"
     />
 
     <main class="sess-container pt-8 pb-14 md:pt-10 md:pb-16">
@@ -25,27 +25,27 @@
             <dl class="divide-y divide-slate-200/80">
               <div class="py-4">
                 <dt class="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 mb-1">Đơn vị phụ trách</dt>
-                <dd class="text-sm text-slate-700 leading-relaxed">Trung tâm Hỗ trợ Sinh viên &amp; Khởi nghiệp — Trường Đại học Kỹ thuật - Công nghệ Cần Thơ</dd>
+                <dd class="text-sm text-slate-700 leading-relaxed">{{ content?.sections?.organization ?? 'Trung tâm Hỗ trợ Sinh viên &amp; Khởi nghiệp — Trường Đại học Kỹ thuật - Công nghệ Cần Thơ' }}</dd>
               </div>
               <div class="py-4">
                 <dt class="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 mb-1">Địa chỉ trụ sở</dt>
-                <dd class="text-sm text-slate-700 leading-relaxed">256 Nguyễn Văn Cừ, P. An Hòa, Q. Ninh Kiều, TP. Cần Thơ</dd>
+                <dd class="text-sm text-slate-700 leading-relaxed">{{ content?.sections?.address ?? '256 Nguyễn Văn Cừ, P. An Hòa, Q. Ninh Kiều, TP. Cần Thơ' }}</dd>
               </div>
               <div class="py-4">
                 <dt class="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 mb-1">Thư điện tử</dt>
                 <dd>
-                  <a href="mailto:sess@ctuet.edu.vn" class="text-sm text-[var(--sess-navy-900)] font-semibold hover:underline leading-relaxed">sess@ctuet.edu.vn</a>
+                  <a :href="'mailto:' + (content?.sections?.email || 'sess@ctuet.edu.vn')" class="text-sm text-[var(--sess-navy-900)] font-semibold hover:underline leading-relaxed">{{ content?.sections?.email ?? 'sess@ctuet.edu.vn' }}</a>
                 </dd>
               </div>
               <div class="py-4">
                 <dt class="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 mb-1">Điện thoại văn phòng</dt>
                 <dd>
-                  <a href="tel:02923890598" class="text-sm text-[var(--sess-navy-900)] font-semibold hover:underline leading-relaxed">(0292) 3890 598</a>
+                  <a :href="'tel:' + (content?.sections?.hotline || '(0292) 3890 598').replace(/\D/g, '')" class="text-sm text-[var(--sess-navy-900)] font-semibold hover:underline leading-relaxed">{{ content?.sections?.hotline ?? '(0292) 3890 598' }}</a>
                 </dd>
               </div>
               <div class="py-4">
                 <dt class="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 mb-1">Thời gian tiếp nhận</dt>
-                <dd class="text-sm text-slate-700 leading-relaxed">Thứ 2 – Thứ 6 (07:30 – 11:30 | 13:30 – 17:00)</dd>
+                <dd class="text-sm text-slate-700 leading-relaxed">{{ content?.sections?.workingHours ?? 'Thứ 2 – Thứ 6 (07:30 – 11:30 | 13:30 – 17:00)' }}</dd>
               </div>
             </dl>
           </div>
@@ -172,8 +172,11 @@
 
 <script setup>
 import { ref } from 'vue';
+import { useSiteContent } from '@/modules/public/composables/useSiteContent';
 import PublicPageHeader from '@/components/common/PublicPageHeader.vue';
 import httpClient from '@/services/http/httpClient';
+
+const { data: content } = useSiteContent('contact_info');
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

@@ -5,19 +5,19 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 h-full flex items-center">
       <div class="max-w-[650px] shrink-0 pr-12 pt-10">
         <h1 class="text-3xl sm:text-4xl lg:text-[38px] xl:text-[44px] font-bold leading-[1.16] tracking-[-0.025em] bg-gradient-to-br from-[#0A1E3D] via-[#1746A2] to-[#0EA5E9] bg-clip-text text-transparent pb-1.5">
-          <span class="block">Hệ thống Hỗ trợ</span>
-          <span class="block lg:whitespace-nowrap">Sinh viên Khởi nghiệp – SESS</span>
+          <span class="block">{{ site?.sections?.hero?.line1 ?? 'Hệ thống Hỗ trợ' }}</span>
+          <span class="block lg:whitespace-nowrap">{{ site?.sections?.hero?.line2 ?? 'Sinh viên Khởi nghiệp – SESS' }}</span>
         </h1>
         <div class="mt-3 w-14 h-[3px] rounded-full bg-gradient-to-r from-[#0F2342] via-[#1D4ED8] to-[#0EA5E9]"></div>
         <p class="mt-4 text-sm sm:text-base text-[var(--sess-ink-muted)] leading-relaxed max-w-[480px]">
-          Nền tảng số hỗ trợ sinh viên CTUT đăng ký dự án, kết nối cố vấn và thi đấu Cuộc thi Khởi nghiệp Sinh viên theo quy trình minh bạch, công bằng.
+          {{ site?.sections?.description ?? 'Nền tảng số hỗ trợ sinh viên CTUT đăng ký dự án, kết nối cố vấn và thi đấu Cuộc thi Khởi nghiệp Sinh viên theo quy trình minh bạch, công bằng.' }}
         </p>
         <div class="mt-5 flex items-center gap-3">
-          <router-link to="/competitions" class="sess-btn-primary shadow-sm">
-            Xem các cuộc thi
+          <router-link :to="site?.sections?.ctaPrimary?.to || '/competitions'" class="sess-btn-primary shadow-sm">
+            {{ site?.sections?.ctaPrimary?.label ?? 'Xem các cuộc thi' }}
           </router-link>
-          <router-link to="/about" class="sess-btn-secondary bg-white/95 hover:bg-white text-[var(--sess-navy-900)] border border-slate-300 hover:border-[var(--sess-navy-900)]">
-            Giới thiệu SESS
+          <router-link :to="site?.sections?.ctaSecondary?.to || '/about'" class="sess-btn-secondary bg-white/95 hover:bg-white text-[var(--sess-navy-900)] border border-slate-300 hover:border-[var(--sess-navy-900)]">
+            {{ site?.sections?.ctaSecondary?.label ?? 'Giới thiệu SESS' }}
           </router-link>
         </div>
       </div>
@@ -47,27 +47,16 @@
 
   <!-- Feature Cards: pushed up, overlapping Hero bottom for layered depth -->
   <section class="relative -mt-12 z-30 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="bg-white rounded-xl border border-slate-200/90 shadow-[0_10px_30px_-10px_rgba(15,23,42,0.1)] overflow-hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80">
-      <div class="px-6 py-5 lg:px-7 lg:py-6 hover:bg-slate-50/70 transition-colors">
-        <span class="block text-[11px] font-semibold tracking-[0.12em] text-slate-400 mb-2">01</span>
-        <h3 class="text-[15px] font-bold text-[var(--sess-navy-900)] mb-1">Phát triển ý tưởng</h3>
-        <p class="text-[13.5px] leading-relaxed text-slate-600">Biến ý tưởng sáng tạo thành dự án khởi nghiệp thực tế.</p>
-      </div>
-      <div class="px-6 py-5 lg:px-7 lg:py-6 hover:bg-slate-50/70 transition-colors">
-        <span class="block text-[11px] font-semibold tracking-[0.12em] text-slate-400 mb-2">02</span>
-        <h3 class="text-[15px] font-bold text-[var(--sess-navy-900)] mb-1">Kết nối chuyên gia</h3>
-        <p class="text-[13.5px] leading-relaxed text-slate-600">Gặp gỡ cố vấn, giảng viên và chuyên gia trong và ngoài trường.</p>
-      </div>
-      <div class="px-6 py-5 lg:px-7 lg:py-6 hover:bg-slate-50/70 transition-colors">
-        <span class="block text-[11px] font-semibold tracking-[0.12em] text-slate-400 mb-2">03</span>
-        <h3 class="text-[15px] font-bold text-[var(--sess-navy-900)] mb-1">Đánh giá minh bạch</h3>
-        <p class="text-[13.5px] leading-relaxed text-slate-600">Chấm điểm theo tiêu chí rõ ràng, khách quan và công bằng.</p>
-      </div>
-      <div class="px-6 py-5 lg:px-7 lg:py-6 hover:bg-slate-50/70 transition-colors">
-        <span class="block text-[11px] font-semibold tracking-[0.12em] text-slate-400 mb-2">04</span>
-        <h3 class="text-[15px] font-bold text-[var(--sess-navy-900)] mb-1">Hành trình bền vững</h3>
-        <p class="text-[13.5px] leading-relaxed text-slate-600">Đồng hành cùng sinh viên trên con đường khởi nghiệp bền vững.</p>
-      </div>
+      <div class="bg-white rounded-xl border border-slate-200/90 shadow-[0_10px_30px_-10px_rgba(15,23,42,0.1)] overflow-hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80">
+        <div
+          v-for="pillar in site?.sections?.pillars ?? []"
+          :key="pillar.num"
+          class="px-6 py-5 lg:px-7 lg:py-6 hover:bg-slate-50/70 transition-colors"
+        >
+          <span class="block text-[11px] font-semibold tracking-[0.12em] text-slate-400 mb-2">{{ pillar.num }}</span>
+          <h3 class="text-[15px] font-bold text-[var(--sess-navy-900)] mb-1">{{ pillar.title }}</h3>
+          <p class="text-[13.5px] leading-relaxed text-slate-600">{{ pillar.desc }}</p>
+        </div>
     </div>
   </section>
 
@@ -84,19 +73,19 @@
           <div class="flex flex-col lg:flex-row items-center justify-between gap-8">
             <!-- Khối văn bản bên trái -->
             <div class="w-full lg:w-[55%]">
-              <div class="text-xl uppercase tracking-[0.25em] text-[var(--sess-accent)] font-medium mb-2">— VỀ SESS</div>
+              <div class="text-xl uppercase tracking-[0.25em] text-[var(--sess-accent)] font-medium mb-2">{{ site?.sections?.about?.label ?? '— VỀ SESS' }}</div>
               <h2 class="text-2xl lg:text-[28px] font-bold leading-[1.25] tracking-[-0.018em]">
-                <span class="text-[var(--sess-navy-900)]">Nền tảng kết nối</span><br />
+                <span class="text-[var(--sess-navy-900)]">{{ site?.sections?.about?.title ?? 'Nền tảng kết nối' }}</span><br />
                 <span class="bg-gradient-to-r from-[var(--sess-navy-900)] via-[var(--sess-accent)] to-[var(--sess-accent)] bg-clip-text text-transparent whitespace-nowrap">
-                  và thúc đẩy khởi nghiệp sinh viên
+                  {{ site?.sections?.about?.highlight ?? 'và thúc đẩy khởi nghiệp sinh viên' }}
                 </span>
               </h2>
               <div class="w-14 h-[3px] bg-[var(--sess-navy-900)] mb-6"></div>
               <p class="text-[15px] text-[var(--sess-ink-muted)] leading-relaxed mb-6">
-                SESS-CTUT là hệ thống hỗ trợ sinh viên trong quá trình khởi nghiệp, từ việc phát triển ý tưởng, xây dựng dự án đến kết nối cố vấn, đánh giá và tham gia các cuộc thi. Chúng tôi tin rằng mỗi ý tưởng đều có giá trị và xứng đáng được lắng nghe, hỗ trợ và phát triển.
+                {{ site?.sections?.about?.desc ?? 'SESS-CTUT là hệ thống hỗ trợ sinh viên trong quá trình khởi nghiệp, từ việc phát triển ý tưởng, xây dựng dự án đến kết nối cố vấn, đánh giá và tham gia các cuộc thi. Chúng tôi tin rằng mỗi ý tưởng đều có giá trị và xứng đáng được lắng nghe, hỗ trợ và phát triển.' }}
               </p>
-              <router-link to="/about" class="sess-btn-secondary">
-                Tìm hiểu thêm
+              <router-link :to="site?.sections?.about?.btnTo || '/about'" class="sess-btn-secondary">
+                {{ site?.sections?.about?.btnLabel ?? 'Tìm hiểu thêm' }}
               </router-link>
             </div>
             <!-- Ảnh minh họa xóa phông bên phải -->
@@ -161,7 +150,10 @@
 import { ref, onMounted } from 'vue';
 import { newsService } from '@/services/newsService';
 import { resolveMediaUrl } from '@/utils/media';
+import { useSiteContent } from '@/modules/public/composables/useSiteContent';
 import HomeShowcaseCarousel from '@/modules/public/components/HomeShowcaseCarousel.vue';
+
+const { data: site } = useSiteContent('home');
 
 const newsList = ref([]);
 const newsLoading = ref(true);

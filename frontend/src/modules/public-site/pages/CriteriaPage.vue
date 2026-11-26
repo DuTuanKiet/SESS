@@ -3,8 +3,8 @@
     <PublicPageHeader
       kicker="TIÊU CHÍ ĐÁNH GIÁ"
       :breadcrumbs="[{ label: 'Trang chủ', to: '/' }, { label: 'Cuộc thi', to: '/competitions' }, { label: 'Tiêu chí đánh giá' }]"
-      title="Tiêu chí đánh giá cuộc thi"
-      description="Khung chấm điểm chuẩn của Cuộc thi Khởi nghiệp Sinh viên CTUT: bảng tiêu chí, trọng số phần trăm và công thức tính điểm tổng kết."
+      :title="content?.title || 'Tiêu chí đánh giá cuộc thi'"
+      :description="content?.subtitle || 'Khung chấm điểm chuẩn của Cuộc thi Khởi nghiệp Sinh viên CTUT: bảng tiêu chí, trọng số phần trăm và công thức tính điểm tổng kết.'"
     />
 
     <main class="sess-container pt-8 pb-14 md:pt-10 md:pb-16">
@@ -57,37 +57,39 @@
       <div class="sess-card p-6 md:p-8">
         <div class="grid md:grid-cols-2 gap-5">
           <div class="space-y-3">
-            <h3 class="text-base font-bold text-[var(--sess-navy-900)]">Nguyên tắc tính điểm & kiểm soát minh bạch</h3>
+            <h3 class="text-base font-bold text-[var(--sess-navy-900)]">
+              {{ content?.sections?.noteTitle ?? 'Nguyên tắc tính điểm & kiểm soát minh bạch' }}
+            </h3>
             <p class="text-sm text-[var(--sess-ink-muted)] leading-relaxed">
               Công thức và cơ chế rà soát áp dụng đồng nhất cho mọi dự án.
             </p>
             <dl class="space-y-3 text-sm text-[var(--sess-ink-muted)] leading-relaxed">
-              <div>
-                <dt class="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--sess-ink-muted)] mb-1">Chấm độc lập</dt>
-                <dd class="text-[var(--sess-ink-muted)]">Mỗi giám khảo chấm điểm trên cơ sở hồ sơ nộp của mình, không trao đổi điểm với giám khảo khác trước khi công bố kết quả.</dd>
-              </div>
-              <div>
-                <dt class="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--sess-ink-muted)] mb-1">Kiểm soát chênh lệch điểm</dt>
-                <dd class="text-[var(--sess-ink-muted)]">Nếu chênh lệch điểm giữa các giám khảo đối cùng một mục vượt ngưỡng cho phép, Ban Tổ Chức điều phối chấm lại mục đó hoặc triển khai phúc khảo theo quy định thể lệ.</dd>
-              </div>
-              <div>
-                <dt class="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--sess-ink-muted)] mb-1">Minh bạch</dt>
-                <dd class="text-[var(--sess-ink-muted)]">Trọng số và thang điểm được công khai trước khi cuộc thi mở đăng ký; công thức tính áp dụng đồng nhất cho mọi dự án.</dd>
+              <div
+                v-for="note in content?.sections?.notes || []"
+                :key="note"
+                class=""
+              >
+                <dt class="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--sess-ink-muted)] mb-1">
+                  {{ note.split(':')[0] }}
+                </dt>
+                <dd class="text-[var(--sess-ink-muted)]">
+                  {{ note.slice(note.indexOf(':') + 1) }}
+                </dd>
               </div>
             </dl>
           </div>
           <div class="space-y-3">
-            <h3 class="text-base font-bold text-[var(--sess-navy-900)]">Công thức tính điểm tổng kết</h3>
+            <h3 class="text-base font-bold text-[var(--sess-navy-900)]">
+              {{ content?.sections?.formulaTitle ?? 'Công thức tính điểm tổng kết' }}
+            </h3>
             <p class="mb-4 text-sm text-[var(--sess-ink-muted)] leading-relaxed">
               Điểm tổng kết của một dự án tính theo công thức:
             </p>
-            <p class="mb-6 text-lg font-bold text-[var(--sess-navy-900)] text-center">
-              Điểm tổng = Σ (Điểm tiêu chí × Trọng số / 100)
+            <p class="mb-6 text-lg font-bold text-[var(--sess-navy-900)] text-center" style="white-space: pre-line;">
+              {{ content?.sections?.formulaText?.split('\n\n')[0] ?? 'Điểm tổng = Σ (Điểm tiêu chí × Trọng số / 100)' }}
             </p>
-            <p class="text-sm text-[var(--sess-ink-muted)] leading-relaxed">
-              Trong đó: trọng số quy đổi từ phần trăm sang hệ số (ví dụ 25% = 0,25), điểm từng tiêu chí chấm trên thang
-              0–10 theo rubric. Tổng điểm tối đa là 10. Các chỉ số dưới 0 hoặc trên 10 sẽ được làm tròn về ranh giới
-              thang điểm trước khi quy đổi.
+            <p class="text-sm text-[var(--sess-ink-muted)] leading-relaxed" style="white-space: pre-line;">
+              {{ content?.sections?.formulaText?.split('\n\n')[1] ?? 'Trong đó: trọng số quy đổi từ phần trăm sang hệ số (ví dụ 25% = 0,25), điểm từng tiêu chí chấm trên thang 0–10 theo rubric. Tổng điểm tối đa là 10. Các chỉ số dưới 0 hoặc trên 10 sẽ được làm tròn về ranh giới thang điểm trước khi quy đổi.' }}
             </p>
           </div>
         </div>
@@ -98,8 +100,11 @@
 
 <script setup>
 import { ref, onMounted } from 'vue';
+import { useSiteContent } from '@/modules/public/composables/useSiteContent';
 import PublicPageHeader from '@/components/common/PublicPageHeader.vue';
 import { getActiveRubric } from '@/services/rubricService';
+
+const { data: content } = useSiteContent('criteria_notes');
 
 const pad = (n) => String(n).padStart(2, '0');
 
