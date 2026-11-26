@@ -36,14 +36,19 @@ const upsert = (Model, filter, doc) =>
   Model.findOneAndUpdate(filter, { $set: doc }, { upsert: true, new: true, setDefaultsOnInsert: true });
 
 const ensureUser = async (data) => {
-  let user = await User.findOne({ email: data.email });
+  let user = await User.findOne({ email: data.email.toLowerCase() });
   const isNew = !user;
-  if (!user) user = new User({ email: data.email, authProvider: AUTH_PROVIDERS.LOCAL });
+  if (!user) {
+    user = new User({ email: data.email.toLowerCase(), authProvider: AUTH_PROVIDERS.LOCAL });
+  }
   user.role = data.role;
   user.systemRole = data.role;
   user.status = USER_STATUS.ACTIVE;
   user.isEmailVerified = true;
-  user.password = PASSWORD;
+  // Chỉ set password nếu chưa có (tránh double-hash khi chạy lại script)
+  if (!user.password) {
+    user.password = PASSWORD;
+  }
   user.fullName = data.fullName;
   if (data.studentId) user.studentId = data.studentId; else user.studentId = undefined;
   user.className = data.className || '';
@@ -141,6 +146,23 @@ async function main() {
     email: 'judge.vothithao@ctuet.edu.vn', role: USER_ROLES.JUDGE, fullName: 'ThS. Võ Thị Thanh Thảo',
     ndaAccepted: false,
   });
+
+  // ============ LIÊN KẾT TÀI KHOẢN ADMIN GOOGLE (nếu có) ============
+  // Tìm tài khoản ADMIN đã đăng nhập Google trước đó (có googleId nhưng chưa có password)
+  // và gán mật khẩu Ctut@2026 để chủ dự án có thể đăng nhập cả 2 cách.
+  const adminGoogleUsers = await User.find({ role: USER_ROLES.ADMIN, googleId: { $exists: true, $ne: null }, password: { $exists: false } });
+  for (const adminUser of adminGoogleUsers) {
+    adminUser.password = PASSWORD;
+    await adminUser.save();
+    console.log(`[USER] Đã gán mật khẩu thủ công cho Admin Google: ${adminUser.email}`);
+  }
+  // Cũng kiểm tra tài khoản ADMIN chưa có password (bất kể googleId)
+  const adminNoPassword = await User.find({ role: USER_ROLES.ADMIN, password: { $exists: false } });
+  for (const adminUser of adminNoPassword) {
+    adminUser.password = PASSWORD;
+    await adminUser.save();
+    console.log(`[USER] Đã gán mật khẩu thủ công cho Admin (thiếu password): ${adminUser.email}`);
+  }
 
   await ensureProfile(adminNew, { fullName: 'Quản trị viên SESS CTUT' });
   await ensureProfile(sv1, { fullName: 'Nguyễn Văn An', studentId: '2200101', className: 'CNTT K22A', faculty: 'Khoa Công nghệ Thông tin', advisorEmail: 'cvht.cntt@ctuet.edu.vn', bio: 'Sinh viên nam khoa Công nghệ Thông tin, dự án IoT nông nghiệp.', phone: '0901000101' });

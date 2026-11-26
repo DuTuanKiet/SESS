@@ -228,7 +228,7 @@ const verifyOtp = async ({ email, otp, portalType, sessionMeta } = {}) => {
 
 /** Đăng nhập bằng email/mật khẩu */
 const login = async ({ email, password, portalType, sessionMeta } = {}) => {
-  const identifier = String(email ?? '').trim();
+  const identifier = String(email ?? '').trim().toLowerCase();
   assertRequired(identifier, 'email');
   assertRequired(password, 'password');
 
@@ -261,10 +261,11 @@ const login = async ({ email, password, portalType, sessionMeta } = {}) => {
   if (!user) throw ApiError.unauthorized('Email hoặc mật khẩu không chính xác', 'INVALID_CREDENTIALS');
 
   // Cho phép đăng nhập thủ công bằng mật khẩu kể cả khi tài khoản đã liên kết Google,
-  // miễn là có passwordHash hợp lệ. Chỉ chặn khi là tài khoản Google thuần chưa đặt mật khẩu.
-  if (user.authProvider === AUTH_PROVIDERS.GOOGLE && !user.passwordHash) {
+  // miễn là có password (đã hash). Chỉ chặn khi là tài khoản Google thuần chưa đặt mật khẩu.
+  const hasLocalPassword = !!user.password;
+  if (user.authProvider === AUTH_PROVIDERS.GOOGLE && !hasLocalPassword) {
     throw ApiError.badRequest(
-      'Tài khoản này kích hoạt qua Google nên chưa có mật khẩu riêng trên SESS. Vui lòng đăng nhập bằng Google hoặc bấm \'Quên mật khẩu\' để tạo mật khẩu mới.',
+      'Tài khoản này đang liên kết Google và chưa đặt mật khẩu thủ công. Vui lòng đăng nhập bằng Google hoặc đặt mật khẩu.',
       'GOOGLE_ACCOUNT_NO_PASSWORD',
     );
   }
@@ -339,7 +340,7 @@ const loginWithGoogle = async ({ idToken, portalType, sessionMeta } = {}) => {
   if (!profile.emailVerified) {
     throw ApiError.unauthorized('Email Google chưa được xác thực', 'GOOGLE_EMAIL_NOT_VERIFIED');
   }
-  const email = assertEmail(profile.email);
+  const email = assertEmail(profile.email).toLowerCase();
 
   // Tìm tài khoản đã được Admin cấp (theo googleId hoặc email).
   const existingUser = await User.findOne({ $or: [{ googleId: profile.googleId }, { email }] });
@@ -391,7 +392,7 @@ const loginWithGoogle = async ({ idToken, portalType, sessionMeta } = {}) => {
     isNewUser = true;
   } else {
     // ACCOUNT LINKING: liên kết Google vào tài khoản đã được Admin cấp sẵn.
-    // TUYỆT ĐỐI không đụng password/passwordHash/authProvider.
+    // Giữ nguyên role, password hiện có, chỉ điền googleId, avatar (nếu trống), bật isEmailVerified.
     if (!user.googleId) {
       user.googleId = profile.googleId;
       isLinked = true;
@@ -399,6 +400,7 @@ const loginWithGoogle = async ({ idToken, portalType, sessionMeta } = {}) => {
     if (!user.fullName && profile.fullName) user.fullName = profile.fullName;
     if (!user.avatarUrl && profile.avatarUrl) user.avatarUrl = profile.avatarUrl;
     user.isEmailVerified = true;
+    // Không đổi authProvider nếu đã là LOCAL (có mật khẩu thủ công) — giữ nguyên để cho phép đăng nhập cả 2 cách.
   }
 
   assertPortalAccess({ user, portalType });
