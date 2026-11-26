@@ -120,7 +120,7 @@
         @bulk-status="(status) => openStatusConfirm(usersStore.selectedIds.users, status)"
         @view-detail="(id) => openUserDetail(id)"
         @create-user="openCreateUser()"
-        @open-import="openImportModal('users')"
+        @open-import="openImportModal()"
         @export-template="usersStore.exportDirectory('users', 'template')"
         @export-filtered="usersStore.exportDirectory('users', 'filtered')"
         @update:page="(p) => usersStore.setPage('users', p)"
@@ -154,7 +154,7 @@
         @add-student="openStudentWhitelistModal(null)"
         @edit-student="(id) => openStudentWhitelistModal(id)"
         @delete-student="(id) => openWhitelistDelete('students', [id])"
-        @open-import="openImportModal('students')"
+        @open-import="openImportModal()"
         @export-template="usersStore.exportDirectory('students', 'template')"
         @export-filtered="usersStore.exportDirectory('students', 'filtered')"
         @update:page="(p) => usersStore.setPage('students', p)"
@@ -186,7 +186,7 @@
         @add-judge="openJudgeWhitelistModal(null)"
         @edit-judge="(id) => openJudgeWhitelistModal(id)"
         @delete-judge="(id) => openWhitelistDelete('judges', [id])"
-        @open-import="openImportModal('judges')"
+        @open-import="openImportModal()"
         @export-template="usersStore.exportDirectory('judges', 'template')"
         @export-filtered="usersStore.exportDirectory('judges', 'filtered')"
         @update:page="(p) => usersStore.setPage('judges', p)"
@@ -262,9 +262,8 @@
       @confirm="handleWhitelistDeleteConfirm"
     />
 
-    <AdminDirectoryImportModal
+    <BulkUserImportModal
       :is-open="importModal.isOpen"
-      :kind="importModal.kind"
       :existing-users="usersStore.users"
       :student-whitelist="usersStore.studentWhitelist"
       :judge-whitelist="usersStore.judges"
@@ -272,9 +271,8 @@
       :is-submitting="usersStore.isSubmitting"
       @close="closeImportModal"
       @submit="handleImportSubmit"
-      @export-template="(fmt) => usersStore.exportDirectory(importModal.kind, 'template', fmt)"
       @export-credentials="(fmt) => usersStore.exportDirectory('users', 'credentials', fmt)"
-      @export-errors="(ctx) => usersStore.exportDirectory(importModal.kind, 'errors', 'xlsx', ctx)"
+      @export-errors="(ctx) => usersStore.exportDirectory('users', 'errors', 'xlsx', ctx)"
     />
 
     <AdminBulkCredentialsModal
@@ -305,7 +303,7 @@ import AdminUserStatusConfirmModal from '@/modules/administration/components/use
 import AdminStudentWhitelistModal from '@/modules/administration/components/users/AdminStudentWhitelistModal.vue';
 import AdminJudgeWhitelistModal from '@/modules/administration/components/users/AdminJudgeWhitelistModal.vue';
 import AdminWhitelistDeleteModal from '@/modules/administration/components/users/AdminWhitelistDeleteModal.vue';
-import AdminDirectoryImportModal from '@/modules/administration/components/users/AdminDirectoryImportModal.vue';
+import BulkUserImportModal from '@/modules/administration/components/users/BulkUserImportModal.vue';
 import AdminBulkCredentialsModal from '@/modules/administration/components/users/AdminBulkCredentialsModal.vue';
 
 // Trang Quản lý tài khoản & Danh sách duyệt chuyển đổi từ StaticFE, điều phối 3 tab & 9 modal qua Pinia store
@@ -356,7 +354,6 @@ const deleteModal = reactive({
 
 const importModal = reactive({
   isOpen: false,
-  kind: 'users',
   completedResult: null,
 });
 
@@ -571,8 +568,7 @@ async function handleWhitelistDeleteConfirm() {
   }
 }
 
-function openImportModal(kind) {
-  importModal.kind = kind;
+function openImportModal() {
   importModal.completedResult = null;
   importModal.isOpen = true;
 }
