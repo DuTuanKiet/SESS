@@ -23,6 +23,8 @@ const News = require('../src/models/News');
 const Appeal = require('../src/models/Appeal');
 const RewardClaim = require('../src/models/RewardClaim');
 const Notification = require('../src/models/Notification');
+const SiteContent = require('../src/models/SiteContent');
+const { DEFAULT_SITE_CONTENT } = require('../src/constants/defaultSiteContent');
 
 const {
   USER_ROLES, USER_STATUS, AUTH_PROVIDERS, PROJECT_STATUS, PROJECT_LEVEL,
@@ -626,7 +628,17 @@ async function main() {
   }
   console.log('[NEWS] Upsert 4 bài tin PUBLISHED');
 
-  // ============ 13. THÔNG BÁO (dùng collection thuần để bỏ lỗi hook validate của Model) ============
+  // ============ 13. NỘI DUNG TRANG CÔNG KHAI (SiteContent) ============
+  const siteContentKeys = ['rules', 'about', 'support', 'criteria_notes', 'contact_info'];
+  for (const key of siteContentKeys) {
+    const defaults = DEFAULT_SITE_CONTENT[key];
+    if (defaults) {
+      await upsert(SiteContent, { key }, { ...defaults, createdBy: adminNew._id, updatedBy: adminNew._id });
+    }
+  }
+  console.log('[SITE_CONTENT] Upsert 5 mục nội dung trang công khai');
+
+  // ============ 14. THÔNG BÁO (dùng collection thuần để bỏ lỗi hook validate của Model) ============
   const notifsCol = mongoose.connection.collection('notifications');
   await notifsCol.deleteMany({ 'metadata.seed': 'init-official-ctut' });
   const notifDocs = [
@@ -663,6 +675,7 @@ async function main() {
     rewardclaims: await RewardClaim.countDocuments(),
     news: await News.countDocuments(),
     notifications: await Notification.countDocuments(),
+    sitecontents: await SiteContent.countDocuments(),
   };
   console.log('========== TỔNG SỐ BẢN GHI ĐÃ NẠP ==========');
   for (const [key, val] of Object.entries(counts)) console.log(`  ${key}: ${val}`);

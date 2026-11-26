@@ -29,13 +29,10 @@ const assertPortalAccess = ({ user, portalType } = {}) => {
   if (!portalType) return;
 
   const role = String(user?.role || user?.systemRole || '').toLowerCase();
-  const hasAccess = portalType === 'admin' ? role === USER_ROLES.ADMIN : role !== USER_ROLES.ADMIN;
-  if (hasAccess) return;
-
-  const message = portalType === 'admin'
-    ? 'Email hoặc mật khẩu không chính xác'
-    : 'Email hoặc mật khẩu không chính xác';
-  throw ApiError.forbidden(message, 'PORTAL_ACCESS_DENIED');
+  if (portalType === 'admin' && role !== USER_ROLES.ADMIN) {
+    throw ApiError.forbidden('Email hoặc mật khẩu không chính xác', 'PORTAL_ACCESS_DENIED');
+  }
+  // Admin users allowed on user portal too (will be redirected to admin dashboard after login)
 };
 
 /**

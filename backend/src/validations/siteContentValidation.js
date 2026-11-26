@@ -1,0 +1,93 @@
+const { z } = require('zod');
+const { SITE_CONTENT_KEYS } = require('../models/SiteContent');
+
+const stringField = (maxLen = 500) => z.string().trim().max(maxLen).optional().default('');
+
+// Rules section validation
+const ruleItemSchema = z.object({
+  id: z.string().trim().min(1).max(50),
+  code: z.string().trim().max(50).optional(),
+  title: z.string().trim().max(200),
+  summary: z.string().trim().max(500).optional(),
+  items: z.array(z.string().trim().max(2000)).max(20),
+});
+
+const rulesSectionsSchema = z.array(ruleItemSchema).max(10);
+
+// About section validation
+const valueItemSchema = z.object({
+  title: z.string().trim().max(200),
+  description: z.string().trim().max(1000),
+});
+
+const roleItemSchema = z.object({
+  role: z.string().trim().max(50),
+  title: z.string().trim().max(100),
+  description: z.string().trim().max(1000),
+});
+
+const aboutSectionsSchema = z.object({
+  intro: stringField(2000),
+  mission: stringField(2000),
+  vision: stringField(2000),
+  values: z.array(valueItemSchema).max(10).optional().default([]),
+  roles: z.array(roleItemSchema).max(10).optional().default([]),
+});
+
+// Support section validation
+const faqItemSchema = z.object({
+  id: z.string().trim().min(1).max(50),
+  question: z.string().trim().max(500),
+  answer: z.string().trim().max(3000),
+});
+
+const faqGroupSchema = z.object({
+  id: z.string().trim().min(1).max(50),
+  category: z.string().trim().max(200),
+  items: z.array(faqItemSchema).max(30),
+});
+
+const supportSectionsSchema = z.array(faqGroupSchema).max(10);
+
+// Criteria notes section validation
+const criteriaNotesSectionsSchema = z.object({
+  formulaTitle: stringField(200),
+  formulaText: stringField(5000),
+  noteTitle: stringField(200),
+  notes: z.array(z.string().trim().max(1000)).max(10).optional().default([]),
+});
+
+// Contact info section validation
+const contactInfoSectionsSchema = z.object({
+  organization: stringField(300),
+  address: stringField(500),
+  email: z.string().email('Email không hợp lệ').max(200).optional().default(''),
+  hotline: stringField(100),
+  workingHours: stringField(300),
+});
+
+const updateSiteContentBodySchema = z.object({
+  title: stringField(200),
+  subtitle: stringField(500),
+  sections: z.union([
+    rulesSectionsSchema,
+    aboutSectionsSchema,
+    supportSectionsSchema,
+    criteriaNotesSectionsSchema,
+    contactInfoSectionsSchema,
+  ]),
+});
+
+const siteContentKeyParamsSchema = z.object({
+  key: z.enum(SITE_CONTENT_KEYS),
+});
+
+const siteContentQuerySchema = z.object({
+  includeDefaults: z.coerce.boolean().optional().default(false),
+});
+
+module.exports = {
+  updateSiteContentBodySchema,
+  siteContentKeyParamsSchema,
+  siteContentQuerySchema,
+};
