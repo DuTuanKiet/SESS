@@ -59,7 +59,7 @@
                   <span v-if="leaderboardMode === 'live'" class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" aria-hidden="true" />
                   {{ modeKicker }}
                 </span>
-                <h3 class="text-2xl md:text-[30px] font-bold tracking-[-0.02em] text-[#0F2342] leading-tight">{{ currentCompetitionName }}</h3>
+                <h3 class="text-2xl md:text-[28px] lg:text-[30px] font-bold leading-[1.24] tracking-[-0.018em] text-[#0F2342]">{{ currentCompetitionName }}</h3>
                 <p class="text-sm text-slate-600 max-w-2xl">{{ modeDescription }}</p>
               </div>
 
@@ -267,7 +267,7 @@
                   <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" />
                   {{ openComp ? (['OPEN', 'ACTIVE'].includes(String(openComp.status).toUpperCase()) ? 'ĐANG MỞ ĐĂNG KÝ' : 'SẮP DIỄN RA') : 'MÙA GIẢI MỚI' }}
                 </span>
-                <h3 class="text-2xl md:text-[32px] font-bold tracking-[-0.02em] leading-tight mt-3 text-[#0F2342]">
+                <h3 class="text-2xl md:text-[28px] lg:text-[30px] font-bold leading-[1.24] tracking-[-0.018em] mt-3 text-[#0F2342]">
                   {{ openComp?.name || 'Chuẩn bị ý tưởng cho Mùa giải Khởi nghiệp Sinh viên CTUT' }}
                 </h3>
                 <p class="text-[15px] leading-relaxed mt-3 text-slate-600">

@@ -3,12 +3,10 @@
   <section class="relative w-full overflow-hidden bg-white" style="min-height: clamp(400px, 28vw, 500px);">
     <!-- Text Content: left side, constrained in max-w-7xl -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 h-full flex items-center">
-      <div class="max-w-xl shrink-0 pr-12 pt-10">
-        <h1 class="text-3xl sm:text-4xl lg:text-[40px] xl:text-[44px] font-extrabold leading-[1.18] tracking-tight">
-          <span class="bg-gradient-to-r from-[var(--sess-navy-900)] via-[var(--sess-accent)] to-[var(--sess-accent)] bg-clip-text text-transparent">
-            Hệ thống Hỗ trợ<br />
-            <span class="whitespace-nowrap">Sinh viên Khởi nghiệp – SESS</span>
-          </span>
+      <div class="max-w-[650px] shrink-0 pr-12 pt-10">
+        <h1 class="text-3xl sm:text-4xl lg:text-[38px] xl:text-[44px] font-bold leading-[1.16] tracking-[-0.025em]">
+          <span class="block text-[#0F2342]">Hệ thống Hỗ trợ</span>
+          <span class="block text-[#1D4ED8] lg:whitespace-nowrap">Sinh viên Khởi nghiệp – SESS</span>
         </h1>
         <div class="mt-3 w-16 h-[3px] bg-[var(--sess-navy-900)]"></div>
         <p class="mt-4 text-sm sm:text-base text-[var(--sess-ink-muted)] leading-relaxed max-w-[480px]">
@@ -78,8 +76,8 @@
   </section>
 
   <!-- 2-Column Section: Về SESS-CTUT | Tin tức & Thông báo (tỷ lệ vàng 8:4) -->
-  <section class="py-14 md:py-20 bg-white">
-    <div class="sess-container pb-16 md:pb-20">
+  <section class="pt-14 pb-24 md:pt-20 md:pb-28 bg-white">
+    <div class="sess-container">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
         <!-- Col 1: Về SESS-CTUT (chữ + ảnh song song) -->
         <div class="lg:col-span-7">
@@ -87,7 +85,7 @@
             <!-- Khối văn bản bên trái -->
             <div class="w-full lg:w-[55%]">
               <div class="text-xl uppercase tracking-[0.25em] text-[var(--sess-accent)] font-medium mb-2">— VỀ SESS</div>
-              <h2 class="text-[20px] sm:text-[24px] lg:text-[28px] font-bold leading-snug mb-4">
+              <h2 class="text-2xl lg:text-[28px] font-bold leading-[1.25] tracking-[-0.018em]">
                 <span class="text-[var(--sess-navy-900)]">Nền tảng kết nối</span><br />
                 <span class="bg-gradient-to-r from-[var(--sess-navy-900)] via-[var(--sess-accent)] to-[var(--sess-accent)] bg-clip-text text-transparent whitespace-nowrap">
                   và thúc đẩy khởi nghiệp sinh viên

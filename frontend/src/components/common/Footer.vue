@@ -32,7 +32,7 @@
     </div>
 
     <!-- 4. Khối nội dung chân trang chuẩn mực doanh nghiệp -->
-    <div class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 relative z-10 pt-6 pb-5">
+    <div class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 relative z-10 pt-12 pb-7">
       
       <!-- Institutional Header (Tên trường & Slogan kèm Logo) -->
       <div class="text-center pb-4 mb-5 border-b border-white/10">
@@ -46,14 +46,13 @@
             Trường Đại học Kỹ thuật - Công nghệ Cần Thơ
           </h2>
         </div>
-        <div class="w-24 h-[1px] bg-sky-400/50 mx-auto my-2"></div>
-        <p class="text-xs sm:text-sm text-slate-300 font-light tracking-wider">
+        <p class="mt-2.5 text-xs sm:text-sm text-slate-300 font-light tracking-wider">
           Kiến tạo tri thức <span class="mx-1.5 text-sky-400">•</span> Kết nối cộng đồng <span class="mx-1.5 text-sky-400">•</span> <span class="font-normal text-white">Phát triển bền vững</span>
         </p>
       </div>
 
       <!-- Information Grid (Tăng khoảng lùi cột 1 lên lg:pl-14 để nằm hoàn toàn ngoài vùng ảnh) -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6 lg:gap-8 pb-5 border-b border-white/10 text-xs">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6 lg:gap-8 pb-5 text-xs">
         
         <!-- Cột 1: Thương hiệu -->
         <div class="lg:col-span-4 lg:pl-14 space-y-2">
@@ -107,7 +106,7 @@
       </div>
 
       <!-- Bottom Bar -->
-      <div class="pt-3 mt-5 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-400 tracking-wider">
+      <div class="pt-6 mt-10 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-400 tracking-wider">
         <p>© 2026 SESS-CTUT. All rights reserved.</p>
         <div class="mt-1 sm:mt-0 flex items-center gap-2 font-light">
           <img :src="logoCtut" alt="CTUT Logo mini" class="w-4 h-4 object-contain rounded-full bg-white p-0.5" />
