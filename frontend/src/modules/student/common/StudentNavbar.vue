@@ -22,7 +22,7 @@
             />
           </span>
           <span class="min-w-0 leading-[1.05]">
-            <span class="block font-['Be Vietnam Pro',system-ui,sans-serif] text-[15px] font-semibold tracking-[0.2em] text-slate-50">
+            <span class="block font-['IBM Plex Sans'],system-ui,sans-serif text-[15px] font-semibold tracking-[0.2em] text-slate-50">
               SESS
             </span>
             <span class="mt-0.5 block whitespace-nowrap text-[9.5px] font-medium tracking-[0.07em] text-slate-300/75">

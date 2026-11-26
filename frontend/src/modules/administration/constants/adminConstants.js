@@ -296,15 +296,15 @@ export const PROJECT_STAGE_GROUPS = [
 export const ADMIN_SIDEBAR_GROUPS = [
   {
     title: 'TỔNG QUAN',
-    items: [{ key: 'overview', label: 'Bảng điều khiển', to: '/admin' }],
+    items: [{ key: 'overview', label: 'Tổng quan vận hành', to: '/admin' }],
   },
   {
-    title: 'CUỘC THI & CHUYÊN MÔN',
+    title: 'CHUYÊN MÔN & THI ĐUA',
     items: [
       { key: 'competitions', label: 'Cuộc thi & Mùa giải', to: '/admin/competitions' },
       { key: 'projects', label: 'Hồ sơ dự án', to: '/admin/projects' },
-      { key: 'mentors', label: 'Phân công chuyên môn', to: '/admin/mentor-assignments' },
-      { key: 'rubrics', label: 'Tiêu chí đánh giá', to: '/admin/rubrics' },
+      { key: 'mentors', label: 'Phân công hội đồng', to: '/admin/mentor-assignments' },
+      { key: 'rubrics', label: 'Bộ tiêu chí chấm điểm', to: '/admin/rubrics' },
       { key: 'catalogs', label: 'Lĩnh vực dự thi', to: '/admin/catalogs' },
     ],
   },
@@ -318,34 +318,34 @@ export const ADMIN_SIDEBAR_GROUPS = [
   {
     title: 'CỔNG THÔNG TIN',
     items: [
-      { key: 'site-content', label: 'Nội dung trang chủ', to: '/admin/site-content' },
+      { key: 'site-content', label: 'Biên tập nội dung cổng', to: '/admin/site-content' },
       { key: 'news', label: 'Tin tức & Thông báo', to: '/admin/news' },
       { key: 'contacts', label: 'Hộp thư liên hệ', to: '/admin/contacts' },
     ],
   },
   {
-    title: 'HỆ THỐNG',
+    title: 'QUẢN TRỊ HỆ THỐNG',
     items: [
       { key: 'users', label: 'Quản lý tài khoản', to: '/admin/users' },
-      { key: 'audit', label: 'Nhật ký hệ thống', to: '/admin/audit-logs' },
+      { key: 'audit', label: 'Nhật ký tác nghiệp', to: '/admin/audit-logs' },
     ],
   },
 ];
 
 export const ADMIN_NAV_CRUMBS = {
-  overview: 'Tổng quan',
+  overview: 'Tổng quan vận hành',
   competitions: 'Cuộc thi & Mùa giải',
   users: 'Quản lý tài khoản',
   projects: 'Hồ sơ dự án',
-  mentors: 'Phân công chuyên môn',
+  mentors: 'Phân công hội đồng',
   catalogs: 'Lĩnh vực dự thi',
-  rubrics: 'Tiêu chí đánh giá',
+  rubrics: 'Bộ tiêu chí chấm điểm',
   judging: 'Phúc khảo & Giải thưởng',
   awards: 'Bình chọn cộng đồng',
-  'site-content': 'Nội dung trang chủ',
+  'site-content': 'Biên tập nội dung cổng',
   news: 'Tin tức & Thông báo',
   contacts: 'Hộp thư liên hệ',
-  audit: 'Nhật ký hệ thống',
+  audit: 'Nhật ký tác nghiệp',
 };
 
 export function buildSvgBannerDataUri(
@@ -369,7 +369,7 @@ export function buildSvgBannerDataUri(
     <circle cx="690" cy="40" r="140" fill="${accentHex}" fill-opacity="0.22"/>
     <circle cx="740" cy="210" r="95" fill="#ffffff" fill-opacity="0.08"/>
     <circle cx="110" cy="220" r="110" fill="${accentHex}" fill-opacity="0.14"/>
-    <text x="760" y="232" text-anchor="end" fill="#ffffff" fill-opacity="0.18" font-family="Inter, Arial, sans-serif" font-size="34" font-weight="800" letter-spacing="3">${patternLabel}</text>
+        <text x="760" y="232" text-anchor="end" fill="#ffffff" fill-opacity="0.18" font-family="IBM Plex Sans, Arial, sans-serif" font-size="34" font-weight="800" letter-spacing="3">${patternLabel}</text>
   </svg>`;
   return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
 }

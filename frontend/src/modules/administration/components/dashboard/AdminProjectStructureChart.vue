@@ -66,7 +66,7 @@
                 text-anchor="end"
                 fill="#94A3B8"
                 font-size="10"
-                font-family="Inter, sans-serif"
+                font-family="IBM Plex Sans, sans-serif"
               >
                 {{ tick.value }}
               </text>
@@ -95,7 +95,7 @@
                 fill="#0F172A"
                 font-size="11"
                 font-weight="600"
-                font-family="Inter, sans-serif"
+                font-family="IBM Plex Sans, sans-serif"
               >
                 {{ bar.valueLabel }}
               </text>
@@ -106,7 +106,7 @@
                 fill="#475569"
                 font-size="11"
                 font-weight="500"
-                font-family="Inter, sans-serif"
+                font-family="IBM Plex Sans, sans-serif"
               >
                 {{ bar.shortLabel }}
               </text>

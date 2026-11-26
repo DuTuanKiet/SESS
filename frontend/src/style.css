@@ -12,10 +12,15 @@
   --sess-ink: #0F172A;
   --sess-ink-muted: #475569;
   --sess-border: #E2E8F0;
+
+  /* Khu vực Quản trị - GovTech Institutional Shell */
+  --admin-bg: #F0F3F7;
+  --admin-rail: #E7ECF2;
+  --admin-topbar: #0B1F3A;
 }
 
 html, body {
-  font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  font-family: 'IBM Plex Sans', 'Segoe UI', Roboto, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -25,6 +30,41 @@ html, body {
 
 button, input, select, textarea {
   font-family: inherit;
+}
+
+table, .tabular-nums, .gov-metric-strip, .gov-table, .gov-table-head {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ================= GOVTECH ADMIN TOKENS ================= */
+/* Sắc sảo, gọn, không phồng bo tròn kiểu AI - toàn bộ khu vực Quản trị */
+.gov-panel {
+  background: #FFFFFF;
+  border: 1px solid #D5DDE7;
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(11, 31, 58, 0.04);
+}
+
+.gov-metric-strip {
+  display: flex;
+  gap: 1rem;
+  background: #FFFFFF;
+  border: 1px solid #D5DDE7;
+  border-radius: 8px;
+}
+
+.gov-table-head {
+  background: #F4F6F9;
+  border-bottom: 1px solid #D5DDE7;
+  color: #475569;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.number, [data-tabular] {
+  font-variant-numeric: tabular-nums;
 }
 
 h1, h2, h3, h4 {
@@ -225,7 +265,7 @@ table, .tabular-nums {
 }
 
 /* ================= ADMIN AREA UTILITIES ================= */
-/* Toàn bộ khu vực quản trị kế thừa font Be Vietnam Pro, nền làm việc xám xanh sáng */
+/* Toàn bộ khu vực quản trị kế thừa font IBM Plex Sans, nền làm việc xám lạnh --admin-bg */
 .admin-page {
   @apply min-w-0 w-full space-y-6;
 }
