@@ -40,7 +40,7 @@
         <button
           type="button"
           :disabled="rubric.status !== 'Draft' || !isComplete"
-          class="rounded-xl bg-[#1E56D9] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#1d4ed8] disabled:cursor-not-allowed disabled:opacity-40"
+          class="gov-btn-primary disabled:cursor-not-allowed disabled:opacity-40"
           @click="rubricsStore.activateRubric(rubric.id)"
         >
           Kích hoạt áp dụng
@@ -49,7 +49,7 @@
     </div>
 
     <!-- Khối Thông tin & Kiểm soát Tổng trọng số -->
-    <div class="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm">
+    <div class="rounded-lg border border-slate-200/90 bg-white p-6 shadow-sm">
       <div class="flex flex-wrap items-center justify-between gap-6">
         <div>
           <div class="flex flex-wrap items-center gap-2.5">
@@ -108,7 +108,7 @@
 
     <!-- Thanh Thao Tác Excel & Quản lý Tiêu chí -->
     <div
-      class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm"
+      class="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-slate-200/90 bg-white p-4 shadow-sm"
     >
       <div class="flex flex-wrap items-center gap-2.5">
         <span class="mr-1 flex items-center gap-1.5 text-xs font-semibold text-slate-700">
@@ -125,7 +125,7 @@
         <button
           type="button"
           :disabled="!isEditable"
-          class="flex items-center gap-1.5 rounded-xl bg-[#1E56D9] px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#1d4ed8] disabled:cursor-not-allowed disabled:opacity-40"
+          class="flex items-center gap-1.5 gov-btn-primary disabled:cursor-not-allowed disabled:opacity-40"
           @click="emit('import-excel', rubric.id)"
         >
           <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -170,7 +170,7 @@
         </button>
         <button
           type="button"
-          class="flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700"
+          class="gov-btn-primary flex items-center gap-1.5 text-xs"
           @click="rubricsStore.exportRubricExcel(rubric.id, false)"
         >
           <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -186,7 +186,7 @@
         <button
           v-if="rubric.status !== 'Draft'"
           type="button"
-          class="flex items-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-800"
+          class="gov-btn-primary flex items-center gap-1.5 text-xs"
           @click="rubricsStore.exportRubricExcel(rubric.id, true)"
         >
           <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -214,7 +214,7 @@
     </div>
 
     <!-- Bảng Dữ Liệu Tiêu Chí Đầy Đủ -->
-    <div class="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm">
+    <div class="overflow-hidden rounded-lg border border-slate-200/90 bg-white shadow-sm">
       <div class="overflow-x-auto">
         <table class="w-full text-left text-sm">
           <thead>
@@ -304,7 +304,7 @@
               <td colspan="7" class="py-14 text-center">
                 <div class="mx-auto max-w-sm">
                   <div
-                    class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400"
+                    class="mx-auto flex h-12 w-12 items-center justify-center rounded-lg bg-slate-100 text-slate-400"
                   >
                     <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path
@@ -324,7 +324,7 @@
                   <div v-if="isEditable" class="mt-4 flex justify-center gap-2">
                     <button
                       type="button"
-                      class="rounded-xl bg-[#1E56D9] px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#1d4ed8]"
+                      class="gov-btn-primary"
                       @click="emit('import-excel', rubric.id)"
                     >
                       Nhập từ Excel / CSV

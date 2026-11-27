@@ -9,7 +9,7 @@
   >
     <div
       v-if="isOpen"
-      class="mb-5 rounded-2xl border border-[#C7D7F5] bg-[#F1F7FF]/75 p-4 text-xs text-slate-700"
+      class="mb-5 rounded-lg border border-[#C7D7F5] bg-[#F1F7FF]/75 p-4 text-xs text-slate-700"
     >
       <div class="flex flex-wrap items-center justify-between gap-2">
         <p class="font-semibold text-[#0B1F4B]">

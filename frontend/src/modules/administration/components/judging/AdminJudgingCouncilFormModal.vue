@@ -75,7 +75,7 @@
       <button type="button" class="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700" @click="emit('close')">
         Hủy
       </button>
-      <button type="submit" class="rounded-lg bg-[#1E56D9] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-blue-700">
+      <button type="submit" class="gov-btn-primary text-xs">
         {{ councilId ? 'Lưu thay đổi' : 'Thành lập hội đồng' }}
       </button>
     </template>

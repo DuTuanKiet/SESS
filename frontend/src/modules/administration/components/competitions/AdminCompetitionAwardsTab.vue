@@ -15,7 +15,7 @@
 
       <button
         type="button"
-        class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg bg-[#1E56D9] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#1d4ed8]"
+        class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap gov-btn-primary"
         @click="emit('add-award')"
       >
         + Thêm giải thưởng

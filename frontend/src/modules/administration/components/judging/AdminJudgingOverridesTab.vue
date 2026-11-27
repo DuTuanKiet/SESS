@@ -1,5 +1,5 @@
 <template>
-  <section class="overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-sm">
+  <section class="overflow-hidden rounded-lg border border-slate-200/70 bg-white shadow-sm">
     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
       <div>
         <h2 class="text-sm font-semibold text-slate-900">Lịch sử điều chỉnh điểm</h2>
@@ -7,7 +7,7 @@
       </div>
       <button
         type="button"
-        class="rounded-lg bg-[#1E56D9] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-blue-700"
+        class="gov-btn-primary text-xs"
         @click="emit('create-override')"
       >
         + Điều chỉnh điểm

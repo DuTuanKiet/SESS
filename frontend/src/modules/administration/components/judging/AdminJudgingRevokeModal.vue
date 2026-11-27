@@ -14,7 +14,7 @@
     </label>
     <template #footer>
       <button type="button" class="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700" @click="emit('close')">Hủy</button>
-      <button type="submit" class="rounded-lg bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-rose-700">Xác nhận thu hồi</button>
+      <button type="submit" class="gov-btn-danger text-xs">Xác nhận thu hồi</button>
     </template>
   </AdminModal>
 </template>

@@ -77,7 +77,7 @@
     <template #footer>
       <button type="button" class="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700" @click="emit('close')">Đóng</button>
       <button v-if="council" type="button" class="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-[#1E56D9] hover:text-[#1E56D9]" @click="emit('edit-council', council.id)">Chỉnh sửa hội đồng</button>
-      <button v-if="council" type="button" class="rounded-lg bg-[#1E56D9] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-blue-700" @click="emit('assign-round', council.id)">Phân công vòng thi</button>
+      <button v-if="council" type="button" class="gov-btn-primary text-xs" @click="emit('assign-round', council.id)">Phân công vòng thi</button>
     </template>
   </AdminModal>
 </template>

@@ -7,7 +7,7 @@
           class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-[#1E56D9] hover:text-[#1E56D9]"
           @click="emit('back')"
         >
-          ← Quay lại danh sách cuộc thi
+          Quay lại danh sách cuộc thi
         </button>
         <span class="font-mono text-xs text-slate-400">{{ competition.code }}</span>
       </div>
@@ -22,7 +22,7 @@
         </button>
         <button
           type="button"
-          class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg bg-[#1E56D9] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#1d4ed8]"
+          class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap gov-btn-primary"
           @click="emit('change-status')"
         >
           Đổi trạng thái
@@ -30,7 +30,7 @@
       </div>
     </div>
 
-    <section class="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm">
+    <section class="overflow-hidden rounded-lg border border-slate-200/90 bg-white shadow-sm">
       <div class="relative h-44 w-full overflow-hidden bg-slate-900 sm:h-52">
         <img
           :src="bannerSrc"

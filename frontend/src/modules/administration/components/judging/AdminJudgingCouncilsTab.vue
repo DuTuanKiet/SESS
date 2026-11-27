@@ -1,5 +1,5 @@
 <template>
-  <section class="overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-sm">
+  <section class="overflow-hidden rounded-lg border border-slate-200/70 bg-white shadow-sm">
     <div class="flex flex-wrap items-end justify-between gap-3 border-b border-slate-100 px-5 py-4">
       <div class="flex flex-wrap items-end gap-3">
         <div>
@@ -21,7 +21,7 @@
       </div>
       <button
         type="button"
-        class="inline-flex cursor-pointer items-center rounded-lg bg-[#1E56D9] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-blue-700"
+        class="inline-flex cursor-pointer items-center gov-btn-primary text-xs"
         @click="emit('create-council')"
       >
         + Thành lập hội đồng
@@ -68,7 +68,7 @@
               <div class="flex justify-end gap-1.5 whitespace-nowrap">
                 <button
                   type="button"
-                  class="rounded-lg bg-[#1E56D9] px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-blue-700"
+                  class="gov-btn-primary text-[11px]"
                   @click="emit('view-council', row.council.id)"
                 >
                   Chi tiết

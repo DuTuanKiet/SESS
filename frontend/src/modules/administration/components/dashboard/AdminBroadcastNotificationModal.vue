@@ -16,7 +16,7 @@
         aria-labelledby="broadcastModalTitle"
         @click.self="handleClose"
       >
-        <div class="w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl transition-all">
+        <div class="w-full max-w-lg overflow-hidden rounded-lg bg-white shadow-2xl transition-all">
           <div class="flex items-start justify-between border-b border-slate-100 px-6 py-4">
             <div>
               <h3 id="broadcastModalTitle" class="text-base font-bold text-slate-900">
@@ -91,7 +91,7 @@
               <button
                 type="submit"
                 :disabled="isSubmitting"
-                class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg bg-[#1E56D9] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#1d4ed8] disabled:cursor-not-allowed disabled:opacity-40"
+                class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap gov-btn-primary disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {{ isSubmitting ? 'Đang gửi...' : 'Xác nhận' }}
               </button>

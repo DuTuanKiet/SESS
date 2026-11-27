@@ -9,7 +9,7 @@
   >
     <!-- Trạng thái hoàn tất sau khi nhập danh sách tài khoản: giữ mở để tải file mật khẩu tạm -->
     <div v-if="completedResult" class="space-y-4">
-      <div class="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4">
+      <div class="rounded-lg border border-emerald-200 bg-emerald-50/70 p-4">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p class="text-sm font-bold text-emerald-900">Đã nhập danh sách tài khoản thành công!</p>
@@ -33,7 +33,7 @@
           <div class="flex flex-wrap gap-2">
             <button
               type="button"
-              class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg bg-[#1E56D9] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#1d4ed8]"
+              class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap gov-btn-primary"
               @click="emit('export-credentials', 'xlsx')"
             >
               Tải bảng tài khoản &amp; mật khẩu tạm
@@ -139,7 +139,7 @@
         </p>
         <div class="mt-3 flex flex-wrap items-center justify-center gap-2">
           <label
-            class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg bg-[#1E56D9] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#1d4ed8]"
+            class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap gov-btn-primary"
           >
             <span>Chọn tệp từ máy tính</span>
             <input
@@ -171,7 +171,7 @@
 
       <div
         v-else-if="wizard.analyzed"
-        class="space-y-3 rounded-2xl border border-slate-200 bg-[#F8FAFC] p-4"
+        class="space-y-3 rounded-lg border border-slate-200 bg-[#F8FAFC] p-4"
       >
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -522,7 +522,7 @@
         v-if="!completedResult"
         type="button"
         :disabled="isSubmitting || actionableCount === 0"
-        class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg bg-[#1E56D9] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#1d4ed8] disabled:cursor-not-allowed disabled:opacity-40"
+        class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap gov-btn-primary disabled:cursor-not-allowed disabled:opacity-40"
         @click="handleSubmitImport"
       >
         {{ submitButtonLabel }}

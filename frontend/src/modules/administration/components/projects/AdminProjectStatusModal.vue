@@ -79,11 +79,11 @@
       <button
         type="submit"
         :disabled="isSubmitting || !transitionInfo.targets.length"
-        class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg px-3.5 py-2 text-xs font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-40"
+        class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap text-xs disabled:cursor-not-allowed disabled:opacity-40"
         :class="
           transitionInfo.isTerminal
-            ? 'bg-rose-600 hover:bg-rose-700'
-            : 'bg-[#1E56D9] hover:bg-[#1d4ed8]'
+            ? 'gov-btn-danger'
+            : 'gov-btn-primary'
         "
       >
         {{ isSubmitting ? 'Đang lưu...' : 'Xác nhận' }}

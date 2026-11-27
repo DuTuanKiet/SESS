@@ -1,5 +1,5 @@
 <template>
-  <section class="flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)]">
+  <section class="flex h-full flex-col overflow-hidden rounded-lg border border-slate-200/70 bg-white shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)]">
     <div class="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-3.5">
       <h2 class="whitespace-nowrap text-[14px] font-semibold tracking-tight text-slate-900">
         Cơ cấu dự án

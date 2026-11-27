@@ -13,7 +13,7 @@
       <div class="flex flex-wrap items-center gap-2">
         <button
           type="button"
-          class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg bg-[#1E56D9] px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#1d4ed8]"
+          class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap gov-btn-primary"
           @click="emit('toggle-public', campaign.id)"
         >
           {{ togglePublicLabel }}
@@ -21,7 +21,7 @@
 
         <button
           type="button"
-          class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg bg-[#1E56D9] px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#1d4ed8]"
+          class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap gov-btn-primary"
           @click="emit('edit', campaign)"
         >
           Sửa cuộc bình chọn
@@ -31,7 +31,7 @@
 
     <!-- Thông tin cuộc bình chọn & 4 chỉ số tổng kết -->
     <section
-      class="overflow-hidden rounded-2xl border border-slate-200/70 bg-white p-6 shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)]"
+      class="overflow-hidden rounded-lg border border-slate-200/70 bg-white p-6 shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)]"
     >
       <div class="flex flex-wrap items-start justify-between gap-4">
         <div>
@@ -105,7 +105,7 @@
 
     <!-- Bảng số phiếu từng dự án tham gia -->
     <section
-      class="overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)]"
+      class="overflow-hidden rounded-lg border border-slate-200/70 bg-white shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)]"
     >
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-3.5">
         <h3
@@ -213,7 +213,7 @@
                     "
                     @click="emit('toggle-lock', row.id)"
                   >
-                    {{ row.isLocked ? 'Mở vote' : 'Tạm khóa' }}
+                    {{ row.isLocked ? 'Mở bình chọn' : 'Tạm khóa' }}
                   </button>
 
                   <button

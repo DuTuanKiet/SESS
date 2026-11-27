@@ -1,6 +1,6 @@
 <template>
   <section
-    class="overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)]"
+    class="overflow-hidden rounded-lg border border-slate-200/70 bg-white shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)]"
   >
     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-3.5">
       <div>
@@ -33,7 +33,7 @@
         </button>
         <button
           type="button"
-          class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-700"
+          class="gov-btn-primary inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap text-xs"
           @click="emit('export-excel')"
         >
           <svg class="h-3.5 w-3.5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -50,7 +50,7 @@
         </button>
         <button
           type="button"
-          class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg bg-[#1E56D9] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#1d4ed8]"
+          class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap gov-btn-primary"
           @click="emit('add-judge')"
         >
           + Thêm giám khảo
@@ -128,7 +128,7 @@
       <div class="flex flex-wrap items-center gap-2">
         <button
           type="button"
-          class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg bg-[#1E56D9] px-3 py-1 text-xs font-semibold text-white transition hover:bg-[#1d4ed8]"
+          class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap gov-btn-primary"
           @click="emit('bulk-provision')"
         >
           + Cấp tài khoản hàng loạt

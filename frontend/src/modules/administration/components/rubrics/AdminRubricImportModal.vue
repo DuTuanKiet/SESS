@@ -9,10 +9,10 @@
     <div class="space-y-4">
       <!-- Vùng thả tệp (Dropzone UI) -->
       <div
-        class="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/50 p-6 text-center transition hover:border-[#1E56D9]/50 hover:bg-[#F1F7FF]/30 cursor-pointer"
+        class="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-slate-200 bg-slate-50/50 p-6 text-center transition hover:border-[#1E56D9]/50 hover:bg-[#F1F7FF]/30 cursor-pointer"
       >
         <div
-          class="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 mb-3"
+          class="flex h-12 w-12 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 mb-3"
         >
           <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path
@@ -70,7 +70,7 @@
         type="button"
         disabled
         title="Giai đoạn xem trước giao diện: Chưa nạp file thực tế"
-        class="rounded-xl bg-[#1E56D9] px-4 py-2 text-xs font-semibold text-white shadow-sm opacity-50 cursor-not-allowed"
+        class="gov-btn-primary opacity-50 cursor-not-allowed"
       >
         Nhập dữ liệu
       </button>

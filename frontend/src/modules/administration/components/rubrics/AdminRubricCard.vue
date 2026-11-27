@@ -1,6 +1,6 @@
 <template>
   <div
-    class="group flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm transition-all duration-200 ease-out hover:-translate-y-1 hover:border-[#1E56D9]/50 hover:shadow-md cursor-pointer"
+    class="group flex flex-col justify-between rounded-lg border border-slate-200/90 bg-white p-6 shadow-sm transition-all duration-200 ease-out hover:-translate-y-1 hover:border-[#1E56D9]/50 hover:shadow-md cursor-pointer"
     @click="emit('view-detail', rubric.id)"
   >
     <div>

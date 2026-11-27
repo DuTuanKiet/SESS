@@ -203,7 +203,7 @@ function openProject(projectId) {
 
 function handleOpenAttachment(attachment) {
   if (!attachment) return;
-  toastStore.add({ type: 'info', message: `Mở file thuyết minh: ${attachment.name}` });
+  toastStore.add({ type: 'info', message: `Mở tệp thuyết minh: ${attachment.name}` });
 }
 
 function handleDownloadDeliverable(item) {

@@ -42,7 +42,7 @@
           @input="handleExternalUrlInput($event.target.value)"
         />
         <label class="flex cursor-pointer items-center justify-center rounded-lg border border-dashed border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-600 transition hover:border-[#1E56D9] hover:text-[#1E56D9]">
-          <span>Tải ảnh từ máy (&le; 2MB)</span>
+          <span>Tải ảnh từ máy (≤ 2MB)</span>
           <input
             ref="fileInputRef"
             type="file"

@@ -5,7 +5,7 @@
       <div class="min-w-0">
         <h1 class="text-2xl font-bold tracking-tight text-[#0B1F3A]">Nội dung Cổng thông tin (CMS)</h1>
         <p class="mt-1 text-sm text-slate-500">
-          Chỉnh sửa trực quan toàn bộ nội dung hiển thị trên trang Public: Hero, Thể lệ, Về chúng tôi, Hỗ trợ,
+          Chỉnh sửa trực quan toàn bộ nội dung hiển thị trên trang công khai: Hero, Thể lệ, Về chúng tôi, Hỗ trợ,
           Tiêu chí, Liên hệ, Chân trang.
         </p>
       </div>

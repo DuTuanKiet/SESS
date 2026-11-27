@@ -68,7 +68,7 @@
       <button
         type="submit"
         :disabled="isSubmitting"
-        class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg bg-[#1E56D9] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#1d4ed8] disabled:cursor-not-allowed disabled:opacity-40"
+        class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap gov-btn-primary disabled:cursor-not-allowed disabled:opacity-40"
       >
         {{ isSubmitting ? 'Đang lưu...' : isEdit ? 'Lưu hạng giải' : 'Thêm giải thưởng' }}
       </button>

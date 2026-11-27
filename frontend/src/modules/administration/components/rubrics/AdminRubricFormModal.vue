@@ -48,7 +48,7 @@
       <button
         type="submit"
         :disabled="rubricsStore.isSubmitting || !form.name.trim()"
-        class="rounded-xl bg-[#1E56D9] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#1d4ed8] disabled:cursor-not-allowed disabled:opacity-50"
+        class="gov-btn-primary disabled:cursor-not-allowed disabled:opacity-50"
       >
         {{ isEdit ? 'Cập nhật' : 'Tạo bộ tiêu chí' }}
       </button>

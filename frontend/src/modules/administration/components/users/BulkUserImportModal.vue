@@ -25,7 +25,7 @@
         <label
           v-for="target in importTargets"
           :key="target.key"
-          class="relative group cursor-pointer rounded-2xl border-2 transition hover:border-[#1E56D9] hover:bg-[#F1F7FF]/80"
+          class="relative group cursor-pointer rounded-lg border-2 transition hover:border-[#1E56D9] hover:bg-[#F1F7FF]/80"
           :class="[
             'p-4 flex flex-col items-center gap-2.5',
             selectedTarget === target.key
@@ -68,7 +68,7 @@
       </div>
 
       <!-- Download Template Section -->
-      <div class="rounded-2xl border border-slate-200 bg-white p-5">
+      <div class="rounded-lg border border-slate-200 bg-white p-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="min-w-0">
             <p class="text-sm font-semibold text-slate-900">Tải file mẫu cho: <span class="text-[#1E56D9]">{{ selectedTargetLabel }}</span></p>
@@ -86,7 +86,7 @@
             </button>
             <button
               type="button"
-              class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg bg-[#1E56D9] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#1d4ed8]"
+              class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap gov-btn-primary"
               @click="downloadTemplate('xlsx')"
             >
               <svg class="w-3.5 h-3.5 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -100,7 +100,7 @@
 
       <!-- Upload Area -->
       <div
-        class="rounded-2xl border-2 border-dashed transition hover:border-[#1E56D9] hover:bg-[#F1F7FF]/80"
+        class="rounded-lg border-2 border-dashed transition hover:border-[#1E56D9] hover:bg-[#F1F7FF]/80"
         :class="[
           'p-6 text-center',
           isDragOver ? 'border-[#1E56D9] bg-[#EEF4FF] ring-2 ring-[#1E56D9]/20' : 'border-[#C7D7F5] bg-[#F8FAFF]'
@@ -115,7 +115,7 @@
         <p class="mt-2.5 text-sm font-semibold text-[#0B1F4B]">Kéo thả file Excel (.xlsx, .xls) hoặc CSV vào đây</p>
         <p class="mt-1 text-xs text-slate-500">Hoặc bấm nút bên dưới để chọn tệp từ máy tính (tối đa 10 MB)</p>
         <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
-          <label class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg bg-[#1E56D9] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#1d4ed8]">
+          <label class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap gov-btn-primary">
             <span>Chọn tệp từ máy tính</span>
             <input
               type="file"
@@ -343,7 +343,7 @@
         <button
           type="button"
           :disabled="isSubmitting"
-          class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg bg-[#1E56D9] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#1d4ed8] disabled:cursor-not-allowed disabled:opacity-40"
+          class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap gov-btn-primary disabled:cursor-not-allowed disabled:opacity-40"
           @click="goToStep(2)"
         >
           <svg class="w-3.5 h-3.5 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -537,7 +537,7 @@
         <button
           type="button"
           :disabled="isSubmitting || actionableCount === 0"
-          class="ml-2 inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg bg-[#1E56D9] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#1d4ed8] disabled:cursor-not-allowed disabled:opacity-40"
+          class="ml-2 inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap gov-btn-primary disabled:cursor-not-allowed disabled:opacity-40"
           @click="goToStep(3)"
         >
           <svg class="w-3.5 h-3.5 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -617,7 +617,7 @@
         <button
           type="button"
           :disabled="isSubmitting"
-          class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg bg-[#1E56D9] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#1d4ed8] disabled:cursor-not-allowed disabled:opacity-40"
+          class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap gov-btn-primary disabled:cursor-not-allowed disabled:opacity-40"
           @click="confirmImport"
         >
           <span v-if="isSubmitting" class="flex items-center gap-1.5">
@@ -636,7 +636,7 @@
 
     <!-- Result Summary (after successful import) -->
     <div v-if="completedResult" class="space-y-4 animate-fade-in">
-      <div class="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4">
+      <div class="rounded-lg border border-emerald-200 bg-emerald-50/70 p-4">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p class="text-sm font-bold text-emerald-900">Đã nhập danh sách tài khoản thành công!</p>
@@ -659,7 +659,7 @@
           <div class="flex flex-wrap gap-2">
             <button
               type="button"
-              class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg bg-[#1E56D9] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#1d4ed8]"
+              class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap gov-btn-primary"
               @click="$emit('export-credentials', 'xlsx')"
             >
               <svg class="w-3.5 h-3.5 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -715,7 +715,7 @@
       <div class="flex justify-end pt-2">
         <button
           type="button"
-          class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg bg-[#1E56D9] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#1d4ed8]"
+          class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap gov-btn-primary"
           @click="handleClose"
         >
           <svg class="w-3.5 h-3.5 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -752,7 +752,7 @@
           v-if="currentStep === 1 && file"
           type="button"
           :disabled="isSubmitting"
-          class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg bg-[#1E56D9] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#1d4ed8] disabled:cursor-not-allowed disabled:opacity-40"
+          class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap gov-btn-primary disabled:cursor-not-allowed disabled:opacity-40"
           @click="goToStep(2)"
         >
           <svg class="w-3.5 h-3.5 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -764,7 +764,7 @@
           v-if="currentStep === 2"
           type="button"
           :disabled="isSubmitting || actionableCount === 0"
-          class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg bg-[#1E56D9] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#1d4ed8] disabled:cursor-not-allowed disabled:opacity-40"
+          class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap gov-btn-primary disabled:cursor-not-allowed disabled:opacity-40"
           @click="goToStep(3)"
         >
           <svg class="w-3.5 h-3.5 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

@@ -17,7 +17,7 @@
         @click.self="handleClose"
       >
         <div
-          class="w-full overflow-hidden rounded-2xl bg-white shadow-2xl transition-all"
+          class="w-full overflow-hidden rounded-lg bg-white shadow-2xl transition-all"
           :class="widthClass"
         >
           <div class="flex items-start justify-between border-b border-slate-100 px-6 py-4">

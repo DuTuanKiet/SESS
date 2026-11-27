@@ -1,5 +1,5 @@
 <template>
-  <section class="flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)]">
+  <section class="flex h-full flex-col overflow-hidden rounded-lg border border-slate-200/70 bg-white shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)]">
     <div class="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-3.5">
       <h2 class="whitespace-nowrap text-[14px] font-semibold tracking-tight text-slate-900">
         Tiến độ &amp; Phổ điểm
@@ -21,7 +21,7 @@
         <AdminDonutStat
           :percent="stats.mentorProgress.rate"
           color="#0D9488"
-          label="Slot cố vấn"
+          label="Buổi hướng dẫn cố vấn"
           :subtext="`${stats.mentorProgress.usedSlots}/${stats.mentorProgress.maxSlots} slot`"
           @select="emit('navigate', { targetNav: 'mentors' })"
         />
@@ -103,7 +103,7 @@
           class="cursor-pointer px-1 py-0.5 transition hover:text-[#1E56D9]"
           @click="emit('navigate', { targetNav: 'awards', targetSub: 'awards-claims' })"
         >
-          <p class="text-[11px] text-slate-500">Giải &amp; Vote</p>
+          <p class="text-[11px] text-slate-500">Giải &amp; Bình chọn</p>
           <p
             class="mt-0.5 font-mono text-sm font-bold tabular-nums"
             :class="stats.quickCounters.pendingAwardsAndVotes ? 'text-amber-700' : 'text-[#0B1F4B]'"
@@ -117,7 +117,7 @@
           class="cursor-pointer px-1 py-0.5 transition hover:text-[#1E56D9]"
           @click="emit('navigate', { targetNav: 'audit' })"
         >
-          <p class="text-[11px] text-slate-500">Audit hôm nay</p>
+          <p class="text-[11px] text-slate-500">Nhật ký thao tác hôm nay</p>
           <p class="mt-0.5 font-mono text-sm font-bold tabular-nums text-[#0B1F4B]">
             {{ stats.quickCounters.todayAuditCount }}
           </p>

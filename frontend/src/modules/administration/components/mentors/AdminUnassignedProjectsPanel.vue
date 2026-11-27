@@ -1,6 +1,6 @@
 <template>
   <section
-    class="min-w-0 overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)]"
+    class="min-w-0 overflow-hidden rounded-lg border border-slate-200/70 bg-white shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)]"
   >
     <div class="flex flex-nowrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-3.5">
       <h2
@@ -64,7 +64,7 @@
           class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg transition"
           :class="
             selectedProjectId === project.id
-              ? 'bg-[#1E56D9] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#1d4ed8]'
+              ? 'gov-btn-primary px-3.5 py-2 text-xs'
               : 'border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-[#1E56D9] hover:text-[#1E56D9]'
           "
           @click="emit('toggle-select', project.id)"

@@ -1,6 +1,6 @@
 <template>
   <section
-    class="min-w-0 overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)]"
+    class="min-w-0 overflow-hidden rounded-lg border border-slate-200/70 bg-white shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)]"
   >
     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-3.5">
       <h2
@@ -26,7 +26,7 @@
       <table class="w-full text-sm">
         <thead>
           <tr class="border-b border-slate-100 bg-[#F8FAFC] text-left text-[11px] uppercase tracking-wider text-slate-500">
-            <th class="whitespace-nowrap px-4 py-2.5">Mentor</th>
+            <th class="whitespace-nowrap px-4 py-2.5">Cố vấn</th>
             <th class="whitespace-nowrap px-4 py-2.5">Dự án</th>
             <th class="whitespace-nowrap px-4 py-2.5">Lý do xin hủy</th>
             <th class="whitespace-nowrap px-4 py-2.5">Trạng thái</th>
@@ -144,8 +144,8 @@
           type="submit"
           :disabled="isSubmittingReview"
           :class="[
-            'inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg px-3.5 py-2 text-xs font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-40',
-            reviewModal.action === 'APPROVED' ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-rose-600 hover:bg-rose-700',
+            'inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap text-xs disabled:cursor-not-allowed disabled:opacity-40',
+            reviewModal.action === 'APPROVED' ? 'gov-btn-primary' : 'gov-btn-danger',
           ]"
         >
           {{ isSubmittingReview ? 'Đang xử lý...' : (reviewModal.action === 'APPROVED' ? 'Duyệt' : 'Từ chối') }}

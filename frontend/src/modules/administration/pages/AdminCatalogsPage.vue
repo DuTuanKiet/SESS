@@ -36,7 +36,7 @@
       <div>
         <div class="metric-label">Khoa chuyên môn đang hoạt động</div>
         <div class="metric-value">{{ catalogsStore.activeFacultiesCount }}</div>
-        <div class="metric-subtext">Đồng bộ bộ lọc cuộc thi, dự án & whitelist</div>
+        <div class="metric-subtext">Đồng bộ bộ lọc cuộc thi, dự án & danh sách đủ điều kiện</div>
       </div>
     </div>
 

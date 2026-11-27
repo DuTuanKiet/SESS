@@ -2,7 +2,7 @@
   <article
     role="button"
     tabindex="0"
-    class="group flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white text-left shadow-[0_2px_10px_-4px_rgba(15,23,42,0.06)] transition duration-200 hover:-translate-y-0.5 hover:border-[#1E56D9]/60 hover:shadow-[0_10px_24px_-8px_rgba(30,86,217,0.18)] focus:outline-none focus:ring-2 focus:ring-[#1E56D9]/30"
+    class="group flex h-full cursor-pointer flex-col overflow-hidden rounded-lg border border-slate-200/80 bg-white text-left shadow-[0_2px_10px_-4px_rgba(15,23,42,0.06)] transition duration-200 hover:-translate-y-0.5 hover:border-[#1E56D9]/60 hover:shadow-[0_10px_24px_-8px_rgba(30,86,217,0.18)] focus:outline-none focus:ring-2 focus:ring-[#1E56D9]/30"
     @click="emit('select', competition.id)"
     @keydown.enter.prevent="emit('select', competition.id)"
     @keydown.space.prevent="emit('select', competition.id)"

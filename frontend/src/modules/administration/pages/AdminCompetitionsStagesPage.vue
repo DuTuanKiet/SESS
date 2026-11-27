@@ -442,7 +442,7 @@ function handleOpenProjectAttachment(attachment) {
   if (!attachment) return;
   toastStore.add({
     type: 'info',
-    message: `Mở file thuyết minh: ${attachment.name}`,
+    message: `Mở tệp thuyết minh: ${attachment.name}`,
   });
 }
 

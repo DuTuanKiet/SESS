@@ -44,7 +44,7 @@
     </div>
     <template #footer>
       <button type="button" class="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700" @click="emit('close')">Hủy</button>
-      <button type="submit" :disabled="!canSubmit" class="rounded-lg bg-[#1E56D9] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50">Xác nhận điều chỉnh</button>
+      <button type="submit" :disabled="!canSubmit" class="gov-btn-primary text-xs disabled:opacity-50">Xác nhận điều chỉnh</button>
     </template>
   </AdminModal>
 </template>

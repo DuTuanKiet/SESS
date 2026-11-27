@@ -75,7 +75,7 @@
       class="flex min-w-0 items-center gap-2 rounded-lg px-3 py-2 text-[12.5px] font-medium text-slate-300 transition hover:bg-white/10 hover:text-white"
     >
       <span class="text-[#D4AF37]/90">←</span>
-      Xem cổng thông tin Public
+      Xem cổng thông tin công khai
     </a>
   </div>
 </aside>

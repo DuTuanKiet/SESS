@@ -1,5 +1,5 @@
 <template>
-  <section class="overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-sm">
+  <section class="overflow-hidden rounded-lg border border-slate-200/70 bg-white shadow-sm">
     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
       <div>
         <h2 class="text-sm font-semibold text-slate-900">Lệnh điều chuyển giám khảo</h2>
@@ -7,7 +7,7 @@
       </div>
       <button
         type="button"
-        class="rounded-lg bg-[#1E56D9] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-blue-700"
+        class="gov-btn-primary text-xs"
         @click="emit('create-emergency')"
       >
         + Tạo lệnh
@@ -44,7 +44,7 @@
             </td>
             <td class="px-5 py-3.5">
               <div v-if="emergency.status === 'PENDING'" class="flex justify-end gap-1.5 whitespace-nowrap">
-                <button type="button" class="rounded-lg bg-[#1E56D9] px-2.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-blue-700" @click="handleComplete(emergency)">
+                <button type="button" class="gov-btn-primary text-[11px]" @click="handleComplete(emergency)">
                   Hoàn tất
                 </button>
                 <button type="button" class="rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-rose-600 transition hover:bg-rose-50" @click="emit('revoke', { kind: 'emergency', recordId: emergency.id })">

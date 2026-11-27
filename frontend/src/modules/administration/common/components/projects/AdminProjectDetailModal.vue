@@ -93,7 +93,7 @@
       <div class="rounded-xl border border-[#1E56D9]/20 bg-[#F8FAFF] p-4">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/70 pb-3">
           <div>
-            <p class="text-xs font-bold text-[#0B1F4B]">Tài liệu thuyết minh đề tài (Proposal)</p>
+            <p class="text-xs font-bold text-[#0B1F4B]">Tài liệu thuyết minh đề tài (Thuyết minh)</p>
             <p class="text-[11px] text-slate-500">
               5 nội dung cốt lõi sinh viên kê khai làm căn cứ thẩm định duyệt đề tài
             </p>
@@ -101,7 +101,7 @@
           <button
             v-if="project.attachmentUrl"
             type="button"
-            class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg bg-[#1E56D9] px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#1d4ed8]"
+            class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap gov-btn-primary"
             @click="emit('open-attachment', project.attachmentUrl)"
           >
             Mở {{ project.attachmentUrl.format }} ({{ project.attachmentUrl.sizeText }})
@@ -212,7 +212,7 @@
         <div class="flex flex-wrap gap-2">
           <button
             type="button"
-            class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg bg-[#1E56D9] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#1d4ed8]"
+            class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap gov-btn-primary"
             @click="emit('trigger-action', { action: 'projectStatus', project })"
           >
             Duyệt / Đổi trạng thái
@@ -325,7 +325,7 @@ const deliverableRows = computed(() => {
   return [
     { label: 'Báo cáo hoàn chỉnh (Word/PDF)', item: items.reportFile || null },
     { label: 'Poster dự án (A0/A1)', item: items.poster || null },
-    { label: 'Slide thuyết trình (Pitch Deck)', item: items.pitchDeck || null },
+    { label: 'Slide thuyết trình (Thuyết trình)', item: items.pitchDeck || null },
     { label: 'Video thuyết minh / Demo', item: items.demoVideo || null },
   ];
 });

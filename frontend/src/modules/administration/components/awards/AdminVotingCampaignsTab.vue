@@ -32,7 +32,7 @@
 
       <button
         type="button"
-        class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg bg-[#1E56D9] px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#1d4ed8]"
+        class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap gov-btn-primary"
         @click="emit('create-campaign')"
       >
         + Tạo cuộc bình chọn
@@ -53,12 +53,12 @@
 
       <div class="rounded-xl border border-slate-200/80 bg-white p-3.5 shadow-sm">
         <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-600">
-          Đang công khai (Public)
+          Đang công khai (Trang công khai)
         </p>
         <p class="mt-1 text-2xl font-extrabold tabular-nums text-emerald-600">
           {{ kpis.activeCampaigns }}
         </p>
-        <p class="mt-0.5 text-[11px] text-slate-400">Sinh viên &amp; công chúng có thể vote</p>
+          <p class="mt-0.5 text-[11px] text-slate-400">Sinh viên &amp; công chúng có thể bình chọn</p>
       </div>
 
       <div class="rounded-xl border border-slate-200/80 bg-white p-3.5 shadow-sm">
@@ -103,8 +103,8 @@
           @change="emit('update-filter', { key: 'status', value: $event.target.value })"
         >
           <option value="">Tất cả trạng thái</option>
-          <option value="PUBLIC">Đang công khai (Public)</option>
-          <option value="DRAFT">Bản nháp (Chưa public)</option>
+          <option value="PUBLIC">Đang công khai (Trang công khai)</option>
+          <option value="DRAFT">Bản nháp (Chưa công khai)</option>
           <option value="CLOSED">Đã đóng bình chọn</option>
           <option value="WATCH">Có cảnh báo IP</option>
         </select>
@@ -144,7 +144,7 @@
         :key="vc.id"
         role="button"
         tabindex="0"
-        class="group relative flex h-full cursor-pointer flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#1E56D9]/50 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#1E56D9]/25"
+        class="group relative flex h-full cursor-pointer flex-col justify-between rounded-lg border border-slate-200/90 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#1E56D9]/50 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#1E56D9]/25"
         @click="emit('open-detail', vc.id)"
         @keydown.enter.self="emit('open-detail', vc.id)"
       >
@@ -217,14 +217,14 @@
 
       <div
         v-if="!rows.length"
-        class="col-span-full rounded-2xl border border-dashed border-slate-200 bg-white py-12 text-center text-sm text-slate-400"
+        class="col-span-full rounded-lg border border-dashed border-slate-200 bg-white py-12 text-center text-sm text-slate-400"
       >
         Không tìm thấy cuộc bình chọn nào phù hợp
       </div>
     </div>
 
     <div
-      class="overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)]"
+      class="overflow-hidden rounded-lg border border-slate-200/70 bg-white shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)]"
     >
       <AdminPagination
         :page="page"

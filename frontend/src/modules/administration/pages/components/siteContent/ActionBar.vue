@@ -1,7 +1,7 @@
 <template>
   <div class="flex flex-wrap items-center justify-end gap-2">
     <button type="button" class="btn-ghost text-xs" @click="$emit('view-public')">
-      Xem trang Public ↗
+      Xem trang công khai ↗
     </button>
     <button type="button" class="btn-outline text-xs" @click="$emit('reset')" :disabled="isSubmitting">
       Khôi phục mặc định CTUT

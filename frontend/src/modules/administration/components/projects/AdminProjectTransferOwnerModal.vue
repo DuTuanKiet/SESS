@@ -64,7 +64,7 @@
         v-if="candidates.length"
         type="submit"
         :disabled="isSubmitting"
-        class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-40"
+        class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap gov-btn-danger text-xs disabled:cursor-not-allowed disabled:opacity-40"
       >
         {{ isSubmitting ? 'Đang lưu...' : 'Xác nhận' }}
       </button>

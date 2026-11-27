@@ -1,6 +1,6 @@
 <template>
   <div class="space-y-4">
-  <section class="overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-sm">
+  <section class="overflow-hidden rounded-lg border border-slate-200/70 bg-white shadow-sm">
     <div class="flex flex-wrap items-end justify-between gap-3 border-b border-slate-100 px-5 py-4">
       <div class="flex flex-wrap items-end gap-3">
         <div>
@@ -30,7 +30,7 @@
         </button>
         <button
           type="button"
-          class="rounded-lg bg-[#1E56D9] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-blue-700"
+          class="gov-btn-primary text-xs"
           @click="emit('assign-round')"
         >
           + Phân công vòng thi
@@ -183,7 +183,7 @@
       <button type="button" class="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700" @click="legacyCheckOpen = false">
         Hủy
       </button>
-      <button type="submit" class="rounded-lg bg-[#1E56D9] px-3.5 py-2 text-xs font-semibold text-white">Chạy mô phỏng</button>
+      <button type="submit" class="gov-btn-primary">Chạy mô phỏng</button>
     </template>
   </AdminModal>
   </div>

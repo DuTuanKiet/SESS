@@ -2,7 +2,7 @@
   <AdminModal
     :is-open="isOpen"
     :title="isEdit ? 'Chỉnh sửa cuộc bình chọn' : 'Tạo cuộc bình chọn mới'"
-    subtitle="Thiết lập cuộc thi, thời gian mở bình chọn, danh sách dự án tham gia và trạng thái Public"
+    subtitle="Thiết lập cuộc thi, thời gian mở bình chọn, danh sách dự án tham gia và trạng thái công khai"
     max-width="3xl"
     is-form
     :close-disabled="isSubmitting"
@@ -51,7 +51,7 @@
           v-model="form.status"
           class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
         >
-          <option value="PUBLISHED">Công khai ngay (Public)</option>
+          <option value="PUBLISHED">Công khai ngay (Trang công khai)</option>
           <option value="DRAFT">Lưu nháp (Chưa công khai)</option>
           <option v-if="isEdit" value="CLOSED">Đã đóng bình chọn</option>
         </select>
@@ -174,7 +174,7 @@
       <button
         type="submit"
         :disabled="isSubmitting"
-        class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg bg-[#1E56D9] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#1d4ed8] disabled:cursor-not-allowed disabled:opacity-40"
+        class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap gov-btn-primary disabled:cursor-not-allowed disabled:opacity-40"
       >
         {{ isSubmitting ? 'Đang lưu...' : isEdit ? 'Lưu thay đổi' : 'Tạo cuộc bình chọn' }}
       </button>

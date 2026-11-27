@@ -46,7 +46,7 @@
 
         <button
           type="button"
-          class="flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700"
+          class="gov-btn-primary flex items-center gap-1.5 text-xs"
           @click="rubricsStore.exportAllRubricsExcel"
         >
           <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -62,7 +62,7 @@
 
         <button
           type="button"
-          class="flex items-center gap-1.5 rounded-xl bg-[#1E56D9] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#1d4ed8]"
+          class="flex items-center gap-1.5 gov-btn-primary"
           @click="emit('create-rubric')"
         >
           <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -76,7 +76,7 @@
     <!-- Dải chỉ số KPI tổng quan (4 cột phong cách chuẩn HTML tĩnh) -->
     <div class="grid grid-cols-2 gap-4 sm:grid-cols-4 sm:gap-5">
       <div
-        class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition-all duration-200 hover:shadow-md"
+        class="rounded-lg border border-slate-200/80 bg-white p-5 shadow-sm transition-all duration-200 hover:shadow-md"
       >
         <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
           Tổng số bộ tiêu chí
@@ -90,7 +90,7 @@
       </div>
 
       <div
-        class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition-all duration-200 hover:shadow-md"
+        class="rounded-lg border border-slate-200/80 bg-white p-5 shadow-sm transition-all duration-200 hover:shadow-md"
       >
         <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
           Đang áp dụng
@@ -100,13 +100,13 @@
           <span
             class="rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200/70"
           >
-            Active
+            Đang áp dụng
           </span>
         </div>
       </div>
 
       <div
-        class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition-all duration-200 hover:shadow-md"
+        class="rounded-lg border border-slate-200/80 bg-white p-5 shadow-sm transition-all duration-200 hover:shadow-md"
       >
         <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
           Bản nháp
@@ -116,13 +116,13 @@
           <span
             class="rounded-md bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700 ring-1 ring-amber-200/70"
           >
-            Draft
+            Bản nháp
           </span>
         </div>
       </div>
 
       <div
-        class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition-all duration-200 hover:shadow-md"
+        class="rounded-lg border border-slate-200/80 bg-white p-5 shadow-sm transition-all duration-200 hover:shadow-md"
       >
         <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
           Ngừng sử dụng
@@ -140,7 +140,7 @@
 
     <!-- Thanh Tìm kiếm & Lọc trạng thái -->
     <div
-      class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm"
+      class="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-slate-200/80 bg-white p-4 shadow-sm"
     >
       <div class="flex flex-wrap items-center gap-3">
         <div class="relative w-72">
@@ -200,7 +200,7 @@
       <!-- Trạng thái không tìm thấy kết quả phù hợp -->
       <div
         v-if="rubricsStore.filteredRubrics.length === 0"
-        class="col-span-full rounded-2xl border border-slate-200 bg-white p-12 text-center shadow-sm"
+        class="col-span-full rounded-lg border border-slate-200 bg-white p-12 text-center shadow-sm"
       >
         <p class="text-sm font-semibold text-slate-700">Không tìm thấy bộ tiêu chí phù hợp</p>
         <p class="mt-1 text-xs text-slate-400">

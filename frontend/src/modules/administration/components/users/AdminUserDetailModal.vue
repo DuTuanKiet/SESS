@@ -182,7 +182,7 @@
             :class="
               user.status === 'ACTIVE'
                 ? 'border border-rose-200 bg-white font-medium text-rose-700 hover:bg-rose-50'
-                : 'bg-[#1E56D9] text-white hover:bg-[#1d4ed8]'
+                : 'gov-btn-primary text-xs'
             "
             @click="emit('toggle-status', user.id)"
           >

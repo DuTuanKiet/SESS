@@ -2,7 +2,7 @@
   <div class="space-y-6">
     <!-- Bảng danh mục Khoa & Đơn vị chuyên môn -->
     <section
-      class="overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)]"
+      class="overflow-hidden rounded-lg border border-slate-200/70 bg-white shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)]"
     >
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-3.5">
         <div class="flex flex-wrap items-center gap-2">
@@ -15,7 +15,7 @@
 
         <button
           type="button"
-          class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg bg-[#1E56D9] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#1d4ed8]"
+          class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap gov-btn-primary"
           @click="emit('add')"
         >
           + Thêm khoa
@@ -162,7 +162,7 @@
 
     <!-- Khối tham chiếu chuẩn phân cấp thi đấu từ LEVEL_ORDER -->
     <section
-      class="overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)]"
+      class="overflow-hidden rounded-lg border border-slate-200/70 bg-white shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)]"
     >
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-3.5">
         <div class="flex flex-wrap items-center gap-2">
