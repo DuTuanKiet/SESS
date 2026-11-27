@@ -506,7 +506,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, computed, watch, nextTick } from 'vue';
+import { ref, onMounted, onUnmounted, onBeforeUnmount, computed, watch, nextTick } from 'vue';
 import { useRouter } from 'vue-router';
 import httpClient from '@/services/http/httpClient';
 import { votingService } from '@/modules/voting/services/votingService';
@@ -752,6 +752,10 @@ onMounted(async () => {
 
 onUnmounted(() => {
   if (timer) clearInterval(timer);
+  fireworksController.value?.destroy();
+});
+
+onBeforeUnmount(() => {
   fireworksController.value?.destroy();
 });
 </script>

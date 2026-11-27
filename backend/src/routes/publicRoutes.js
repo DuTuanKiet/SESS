@@ -11,8 +11,8 @@ const publicSearchController = require('../controllers/publicSearchController');
 
 /** Rate limit nhẹ cho endpoint tìm kiếm công khai */
 const publicSearchLimiter = createPublicEndpointLimiter({
-  max: 30,
-  windowSeconds: 60,
+  max: 400,
+  windowSeconds: 15 * 60,
   scope: 'public-search',
   message: 'Bạn đã tìm kiếm quá nhiều lần. Vui lòng thử lại sau.',
   code: 'SEARCH_RATE_LIMIT_EXCEEDED',

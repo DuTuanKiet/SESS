@@ -17,10 +17,10 @@ const {
 
 const router = express.Router();
 
-// Rate limit nhẹ cho public endpoint
+// Rate limit nhẹ cho public endpoint: 400 request / 15 phút, đủ thoáng cho chuyển trang liên tục
 const publicContentLimiter = createPublicEndpointLimiter({
-  max: 60,
-  windowSeconds: 60,
+  max: 400,
+  windowSeconds: 15 * 60,
   scope: 'public-site-content',
   message: 'Bạn đã yêu cầu nội dung quá nhiều lần. Vui lòng thử lại sau.',
   code: 'CONTENT_RATE_LIMIT_EXCEEDED',

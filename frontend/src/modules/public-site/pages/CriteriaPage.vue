@@ -70,10 +70,10 @@
                 class=""
               >
                 <dt class="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--sess-ink-muted)] mb-1">
-                  {{ note.split(':')[0] }}
+                  {{ String(note || '').split(':')[0] }}
                 </dt>
                 <dd class="text-[var(--sess-ink-muted)]">
-                  {{ note.slice(note.indexOf(':') + 1) }}
+                  {{ String(note || '').slice(String(note || '').indexOf(':') + 1) }}
                 </dd>
               </div>
             </dl>

@@ -8,6 +8,20 @@ const getDefaultContent = (key) => {
   return DEFAULT_SITE_CONTENT[key] || { key, title: '', subtitle: '', sections: {} };
 };
 
+function deepMerge(target, source) {
+  if (!source || typeof source !== 'object') return source;
+  if (Array.isArray(source)) return [...source];
+  const out = Array.isArray(target) ? [...target] : { ...target };
+  for (const [k, v] of Object.entries(source)) {
+    if (v !== undefined && v !== null && typeof v === 'object' && !Array.isArray(v) && out[k] && typeof out[k] === 'object' && !Array.isArray(out[k])) {
+      out[k] = deepMerge(out[k], v);
+    } else {
+      out[k] = v;
+    }
+  }
+  return out;
+}
+
 const mergeWithDefaults = (key, dbContent) => {
   const defaults = getDefaultContent(key);
   if (!dbContent) return defaults;
@@ -16,7 +30,7 @@ const mergeWithDefaults = (key, dbContent) => {
   if (dbContent.title) merged.title = dbContent.title;
   if (dbContent.subtitle) merged.subtitle = dbContent.subtitle;
   if (dbContent.sections && Object.keys(dbContent.sections).length > 0) {
-    merged.sections = dbContent.sections;
+    merged.sections = deepMerge(defaults.sections || {}, dbContent.sections);
   }
   merged.updatedAt = dbContent.updatedAt;
   merged.updatedBy = dbContent.updatedBy;
