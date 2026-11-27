@@ -80,11 +80,11 @@ const pad = (n) => String(n).padStart(2, '0');
 const activeIdx = ref(null);
 
 const toc = computed(() =>
-  (content?.sections || []).map((s) => ({ id: s.id, label: s.title, href: `#${s.id}` }))
+  (content.value?.sections || []).map((s) => ({ id: s.id, label: s.title, href: `#${s.id}` }))
 );
 
 const articles = computed(() =>
-  (content?.sections || []).map((s) => ({
+  (content.value?.sections || []).map((s) => ({
     id: s.id,
     label: s.title,
     body: Array.isArray(s.items) ? s.items : [],

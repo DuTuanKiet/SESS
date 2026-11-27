@@ -81,7 +81,7 @@ const openId = ref(null);
 const selectedCategory = ref('all');
 
 const groups = computed(() =>
-  (Array.isArray(content?.sections) ? content.sections : []).map((g, i) => ({
+  (Array.isArray(content.value?.sections) ? content.value.sections : []).map((g, i) => ({
     id: g?.id || `g-${i}`,
     title: g?.category || g?.title || 'Nhóm câu hỏi',
     items: Array.isArray(g?.items) ? g.items.map((it, j) => ({

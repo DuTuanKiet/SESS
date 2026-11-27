@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia';
-import { ref, computed } from 'vue';
+import { ref } from 'vue';
 import { adminService } from '@/modules/administration/services/adminService';
 import { useToastStore } from '@/stores/toast';
 
@@ -22,7 +22,7 @@ export const useAdminSiteContentStore = defineStore('adminSiteContent', () => {
   const errorMessage = ref('');
   const lastUpdated = ref(null);
 
-  const getContent = (key) => computed(() => siteContent.value[key] || {});
+  const getContent = (key) => siteContent.value[key] || null;
 
   async function loadAll({ silent = true } = {}) {
     if (!silent) isLoading.value = true;

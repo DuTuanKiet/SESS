@@ -26,61 +26,43 @@
     <AdminSmoothTabTransition>
       <!-- Tab 1: Trang chủ (Hero & Về SESS) -->
       <div v-if="activeTab === 'home'" key="tab-home" class="space-y-5">
-        <SiteContentHeroSection :content="store.getContent('home')" :is-submitting="store.isSubmitting" @save="handleSave('home')" @reset="handleReset('home')" @view-public="openPublicPage('/')" />
-        <SiteContentAboutSESSSection :content="store.getContent('home')" :is-submitting="store.isSubmitting" @save="handleSave('home')" @reset="handleReset('home')" @view-public="openPublicPage('/')" />
+        <SiteContentHeroSection :content="store.getContent('home')" :is-submitting="store.isSubmitting" @save="(payload) => handleSave('home', payload)" @reset="() => handleReset('home')" @view-public="openPublicPage('/')" />
+        <SiteContentAboutSESSSection :content="store.getContent('home')" :is-submitting="store.isSubmitting" @save="(payload) => handleSave('home', payload)" @reset="() => handleReset('home')" @view-public="openPublicPage('/')" />
       </div>
 
       <!-- Tab 2: Thể lệ (/rules) -->
       <div v-else-if="activeTab === 'rules'" key="tab-rules" class="space-y-5">
-        <SiteContentRulesSection :content="store.getContent('rules')" :is-submitting="store.isSubmitting" @save="handleSave('rules')" @reset="handleReset('rules')" @view-public="openPublicPage('/rules')" />
+        <SiteContentRulesSection :content="store.getContent('rules')" :is-submitting="store.isSubmitting" @save="(payload) => handleSave('rules', payload)" @reset="() => handleReset('rules')" @view-public="openPublicPage('/rules')" />
       </div>
 
       <!-- Tab 3: Về chúng tôi (/about) -->
       <div v-else-if="activeTab === 'about'" key="tab-about" class="space-y-5">
-        <SiteContentAboutSection :content="store.getContent('about')" :is-submitting="store.isSubmitting" @save="handleSave('about')" @reset="handleReset('about')" @view-public="openPublicPage('/about')" />
+        <SiteContentAboutSection :content="store.getContent('about')" :is-submitting="store.isSubmitting" @save="(payload) => handleSave('about', payload)" @reset="() => handleReset('about')" @view-public="openPublicPage('/about')" />
       </div>
 
       <!-- Tab 4: Trung tâm hỗ trợ (/support) -->
       <div v-else-if="activeTab === 'support'" key="tab-support" class="space-y-5">
-        <SiteContentSupportSection :content="store.getContent('support')" :is-submitting="store.isSubmitting" @save="handleSave('support')" @reset="handleReset('support')" @view-public="openPublicPage('/support')" />
+        <SiteContentSupportSection :content="store.getContent('support')" :is-submitting="store.isSubmitting" @save="(payload) => handleSave('support', payload)" @reset="() => handleReset('support')" @view-public="openPublicPage('/support')" />
       </div>
 
       <!-- Tab 5: Ghi chú Tiêu chí (/criteria) -->
       <div v-else-if="activeTab === 'criteria_notes'" key="tab-criteria" class="space-y-5">
-        <SiteContentCriteriaNotesSection :content="store.getContent('criteria_notes')" :is-submitting="store.isSubmitting" @save="handleSave('criteria_notes')" @reset="handleReset('criteria_notes')" @view-public="openPublicPage('/criteria')" />
+        <SiteContentCriteriaNotesSection :content="store.getContent('criteria_notes')" :is-submitting="store.isSubmitting" @save="(payload) => handleSave('criteria_notes', payload)" @reset="() => handleReset('criteria_notes')" @view-public="openPublicPage('/criteria')" />
       </div>
 
       <!-- Tab 6: Thông tin Liên hệ (/contact) -->
       <div v-else-if="activeTab === 'contact_info'" key="tab-contact" class="space-y-5">
-        <SiteContentContactInfoSection :content="store.getContent('contact_info')" :is-submitting="store.isSubmitting" @save="handleSave('contact_info')" @reset="handleReset('contact_info')" @view-public="openPublicPage('/contact')" />
+        <SiteContentContactInfoSection :content="store.getContent('contact_info')" :is-submitting="store.isSubmitting" @save="(payload) => handleSave('contact_info', payload)" @reset="() => handleReset('contact_info')" @view-public="openPublicPage('/contact')" />
       </div>
 
       <!-- Tab 7: Chân trang (Footer) -->
       <div v-else-if="activeTab === 'footer'" key="tab-footer" class="space-y-5">
-        <SiteContentFooterSection :content="store.getContent('footer')" :is-submitting="store.isSubmitting" @save="handleSave('footer')" @reset="handleReset('footer')" @view-public="openPublicPage('/')" />
+        <SiteContentFooterSection :content="store.getContent('footer')" :is-submitting="store.isSubmitting" @save="(payload) => handleSave('footer', payload)" @reset="() => handleReset('footer')" @view-public="openPublicPage('/')" />
       </div>
     </AdminSmoothTabTransition>
 
-    <!-- Modal xác nhận khôi phục mặc định -->
-    <AdminModal
-      v-if="resetConfirm.isOpen"
-      :title="'Khôi phục nội dung mặc định'"
-      :is-open="resetConfirm.isOpen"
-      size="sm"
-      @close="resetConfirm.isOpen = false"
-      @confirm="executeReset"
-    >
-      <p class="text-sm text-slate-600">
-        Bạn có chắc chắn muốn khôi phục nội dung mặc định CTUT cho <strong>{{ resetConfirm.keyLabel }}</strong>?
-        Tất cả chỉnh sửa hiện tại sẽ bị ghi đè và không thể hoàn tác.
-      </p>
-      <template #footer>
-        <button type="button" class="gov-btn-secondary" @click="resetConfirm.isOpen = false">Hủy</button>
-        <button type="button" class="gov-btn-primary" :disabled="store.isSubmitting" @click="executeReset">
-          {{ store.isSubmitting ? 'Đang khôi phục...' : 'Xác nhận khôi phục' }}
-        </button>
-      </template>
-    </AdminModal>
+
+
   </div>
 </template>
 
@@ -90,7 +72,6 @@ import { useRoute, useRouter } from 'vue-router';
 import { useAdminSiteContentStore } from '@/modules/administration/stores/useAdminSiteContentStore';
 import AdminSubTabs from '@/modules/administration/common/components/ui/AdminSubTabs.vue';
 import AdminSmoothTabTransition from '@/modules/administration/common/components/ui/AdminSmoothTabTransition.vue';
-import AdminModal from '@/modules/administration/common/components/ui/AdminModal.vue';
 
 // Sub-components for each tab
 import SiteContentHeroSection from './components/siteContent/SiteContentHeroSection.vue';
@@ -118,8 +99,6 @@ const tabs = [
 
 const activeTab = ref('home');
 
-const resetConfirm = ref({ isOpen: false, key: '', keyLabel: '' });
-
 const tabLabels = {
   home: 'Trang chủ (Hero & Về SESS)',
   rules: 'Thể lệ',
@@ -130,19 +109,12 @@ const tabLabels = {
   footer: 'Chân trang (Footer)',
 };
 
-function handleSave(key) {
-  return (payload) => store.updateContent(key, payload);
+async function handleSave(key, payload) {
+  await store.updateContent(key, payload);
 }
 
-function handleReset(key) {
-  resetConfirm.value = { isOpen: true, key, keyLabel: tabLabels[key] };
-}
-
-async function executeReset() {
-  const { key } = resetConfirm.value;
-  if (!key) return;
+async function handleReset(key) {
   await store.resetContent(key);
-  resetConfirm.value = { isOpen: false, key: '', keyLabel: '' };
 }
 
 function openPublicPage(path) {

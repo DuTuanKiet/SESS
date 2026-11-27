@@ -129,7 +129,7 @@ import logoCtut from '@/assets/logo-CTUT.png'
 const { data: site } = useSiteContent('footer');
 
 const sloganDisplay = computed(() => {
-  const parts = site?.sections?.sloganParts ?? [];
+  const parts = site.value?.sections?.sloganParts ?? [];
   const items = [];
   parts.forEach((p, i) => {
     items.push({ kind: 'text', p });
