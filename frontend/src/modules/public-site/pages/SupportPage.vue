@@ -11,10 +11,10 @@
       <div class="grid grid-cols-1 lg:grid-cols-[270px_minmax(0,1fr)] gap-6 lg:gap-8 items-start">
         <!-- Cột trái: chọn nhóm câu hỏi -->
         <aside class="lg:sticky lg:top-24">
-          <section class="bg-white border-y border-slate-200/70 rounded-lg border border-slate-200/80 shadow-[0_2px_10px_rgba(11,37,69,0.05)] overflow-hidden">
-            <div class="sess-card p-4 md:p-5">
-              <p class="text-[11px] font-semibold uppercase tracking-[0.15em] text-[var(--sess-ink-muted)] mb-2">Danh mục</p>
-              <ul class="border-t border-[var(--sess-border)]">
+<section class="bg-white border-y border-slate-200/70 rounded-lg border border-slate-200/80 shadow-[0_2px_10px_rgba(11,37,69,0.05)] overflow-hidden">
+                <div class="sess-card p-4 md:p-5 space-y-3">
+                  <p class="text-[11px] font-semibold uppercase tracking-[0.15em] text-[var(--sess-ink-muted)] mb-2">Danh mục</p>
+                  <ul class="border-t border-[var(--sess-border)]">
                 <li
                   v-for="g in groups"
                   :key="g.id"
@@ -55,7 +55,7 @@
                         <span class="text-sm font-medium text-[#0B2545] leading-relaxed">{{ item.q }}</span>
                         <span class="text-sm leading-none text-[var(--sess-ink-muted)]">{{ isOpen(item.id) ? '−' : '+' }}</span>
                       </button>
-                      <div v-show="isOpen(item.id)" class="px-6 pb-4 text-sm text-[var(--sess-ink-muted)] leading-relaxed border-t border-slate-200/80">{{ item.a }}</div>
+                      <div v-show="isOpen(item.id)" class="px-6 pb-4 pt-2 border-t border-slate-200/80 bg-[#F8FAFC] text-sm leading-relaxed text-slate-700 whitespace-pre-line">{{ item.a }}</div>
                     </div>
                   </div>
                 </div>

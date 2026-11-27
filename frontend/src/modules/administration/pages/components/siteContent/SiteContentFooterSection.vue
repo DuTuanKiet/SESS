@@ -76,7 +76,7 @@ const props = defineProps({
 
 const emit = defineEmits(['save', 'reset', 'view-public']);
 
-const lastUpdated = computed(() => props.content.updatedAt || null);
+const lastUpdated = computed(() => props.content?.updatedAt || null);
 
 function buildForm(content) {
   const s = content?.sections || {};
