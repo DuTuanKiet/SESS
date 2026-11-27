@@ -95,6 +95,7 @@ router.post(
 // Import tài khoản: template + preview (JSON, không cần file/recaptcha) - đặt TRƯỚC /users/:id
 router.get('/users/import-template', userController.downloadUsersImportTemplate);
 router.post('/users/import/preview', userController.previewUsersImport);
+router.get('/users/export', adminDashboardController.handleExportUsersExcel);
 router.get('/users/:id', validate({ params: objectIdParamsSchema }), userController.getUserDetail);
 router.patch(
   '/users/:id/role',

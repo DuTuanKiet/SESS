@@ -1,8 +1,9 @@
 [
   {
-    "_id": "6b08066490de0d93b6a6cfed",
-    "createdAt": "2026-11-26T18:36:48.811Z",
+    "_id": "6b0953b7521061e50426f0a0",
     "key": "rules",
+    "title": "Thể lệ cuộc thi Khởi nghiệp Sinh viên",
+    "subtitle": "Quy trình và quy định tham gia cuộc thi, triển khai trên Hệ thống Hỗ trợ Sinh viên Khởi nghiệp (SESS) của Trường Đại học Kỹ thuật - Công nghệ Cần Thơ (CTUT).",
     "sections": [
       {
         "id": "d1",
@@ -76,15 +77,15 @@
         ]
       }
     ],
-    "subtitle": "Quy trình và quy định tham gia cuộc thi, triển khai trên Hệ thống Hỗ trợ Sinh viên Khởi nghiệp (SESS) của Trường Đại học Kỹ thuật - Công nghệ Cần Thơ (CTUT).",
-    "title": "Thể lệ cuộc thi Khởi nghiệp Sinh viên",
-    "updatedAt": "2026-11-27T05:16:24.442Z",
-    "updatedBy": "6b072ae492b4d4536042c803"
+    "updatedBy": "6b0953b5521061e50426ef42",
+    "createdAt": "2026-11-27T09:56:07.549Z",
+    "updatedAt": "2026-11-27T09:56:07.549Z"
   },
   {
-    "_id": "6b08066490de0d93b6a6cfee",
-    "createdAt": "2026-11-26T18:36:48.811Z",
+    "_id": "6b0953b7521061e50426f0a1",
     "key": "about",
+    "title": "Hệ thống SESS tại Trường Đại học Kỹ thuật - Công nghệ Cần Thơ",
+    "subtitle": "Nền tảng số đồng hành sinh viên CTUT từ ý tưởng đến dự án khởi nghiệp thực tế — quy trình minh bạch, đánh giá công bằng, dữ liệu trung tâm.",
     "sections": {
       "intro": "SESS được triển khai tại CTUT nhằm số hóa toàn bộ quy trình quản lý cuộc thi khởi nghiệp sinh viên, thay thế hồ sơ giấy và bảng tính rời rạc bằng một luồng làm việc duy nhất, tập trung dữ liệu trên nền tảng của nhà trường.",
       "mission": "Luồng làm việc trên SESS: đăng ký dự án → phân công cố vấn → theo dõi mốc tiến độ → chấm điểm theo rubric công khai → bình chọn cộng đồng → công bố kết quả. Mọi dữ liệu được lưu trữ trung tâm, truy vết được và phục vụ báo cáo chính thức của nhà trường.",
@@ -128,17 +129,25 @@
           "title": "Ban Tổ chức & Nhà trường",
           "description": "Xây dựng lịch trình, cấu hình thể lệ, duyệt hồ sơ, công bố kết quả, xuất báo cáo thống kê cho cấp quản lý CTUT."
         }
+      ],
+      "goalsTitle": "Mục tiêu & Cam kết minh bạch",
+      "goalsDesc": "Cam kết của CTUT đối với mọi nhóm dự án tham gia cuộc thi.",
+      "commitments": [
+        "Tiêu chí đánh giá công khai trước khi mở đăng ký, áp dụng đồng nhất cho mọi dự án.",
+        "Quy trình chấm điểm, phối nghĩa và phúc khảo được quy định rõ trong Thể lệ cuộc thi.",
+        "Kết quả và nhận xét của Ban Giám Khảo được lưu trữ, truy vết và công báo theo quy định nhà trường.",
+        "Dữ liệu cuộc thi tập trung trên SESS, phục vụ báo cáo chính thức và cải tiến liên tục — không có hồ sơ giấy rời rạc."
       ]
     },
-    "subtitle": "Nền tảng số đồng hành sinh viên CTUT từ ý tưởng đến dự án khởi nghiệp thực tế — quy trình minh bạch, đánh giá công bằng, dữ liệu trung tâm.",
-    "title": "Hệ thống SESS tại Trường Đại học Kỹ thuật - Công nghệ Cần Thơ",
-    "updatedAt": "2026-11-27T05:16:24.445Z",
-    "updatedBy": "6b072ae492b4d4536042c803"
+    "updatedBy": "6b0953b5521061e50426ef42",
+    "createdAt": "2026-11-27T09:56:07.551Z",
+    "updatedAt": "2026-11-27T09:56:07.551Z"
   },
   {
-    "_id": "6b08066490de0d93b6a6cfef",
-    "createdAt": "2026-11-26T18:36:48.811Z",
+    "_id": "6b0953b7521061e50426f0a2",
     "key": "support",
+    "title": "Trung tâm hỗ trợ SESS",
+    "subtitle": "Tra cứu nhanh câu hỏi thường gặp và quy trình tham gia cuộc thi khởi nghiệp sinh viên CTUT.",
     "sections": [
       {
         "id": "account",
@@ -225,15 +234,15 @@
         ]
       }
     ],
-    "subtitle": "Tra cứu nhanh câu hỏi thường gặp và quy trình tham gia cuộc thi khởi nghiệp sinh viên CTUT.",
-    "title": "Trung tâm hỗ trợ SESS",
-    "updatedAt": "2026-11-27T05:16:24.448Z",
-    "updatedBy": "6b072ae492b4d4536042c803"
+    "updatedBy": "6b0953b5521061e50426ef42",
+    "createdAt": "2026-11-27T09:56:07.552Z",
+    "updatedAt": "2026-11-27T09:56:07.552Z"
   },
   {
-    "_id": "6b08066490de0d93b6a6cff0",
-    "createdAt": "2026-11-26T18:36:48.811Z",
+    "_id": "6b0953b7521061e50426f0a3",
     "key": "criteria_notes",
+    "title": "Tiêu chí đánh giá cuộc thi",
+    "subtitle": "Khung chấm điểm chuẩn của Cuộc thi Khởi nghiệp Sinh viên CTUT: bảng tiêu chí, trọng số phần trăm và công thức tính điểm tổng kết.",
     "sections": {
       "formulaTitle": "Công thức tính điểm tổng kết",
       "formulaText": "Điểm tổng = Σ (Điểm tiêu chí × Trọng số / 100)\n\nTrong đó: trọng số quy đổi từ phần trăm sang hệ số (ví dụ 25% = 0,25), điểm từng tiêu chí chấm trên thang 0–10 theo rubric. Tổng điểm tối đa là 10. Các chỉ số dưới 0 hoặc trên 10 sẽ được làm tròn về ranh giới thang điểm trước khi quy đổi.",
@@ -244,15 +253,15 @@
         "Minh bạch: Trọng số và thang điểm được công khai trước khi cuộc thi mở đăng ký; công thức tính áp dụng đồng nhất cho mọi dự án."
       ]
     },
-    "subtitle": "Khung chấm điểm chuẩn của Cuộc thi Khởi nghiệp Sinh viên CTUT: bảng tiêu chí, trọng số phần trăm và công thức tính điểm tổng kết.",
-    "title": "Tiêu chí đánh giá cuộc thi",
-    "updatedAt": "2026-11-27T05:16:24.450Z",
-    "updatedBy": "6b072ae492b4d4536042c803"
+    "updatedBy": "6b0953b5521061e50426ef42",
+    "createdAt": "2026-11-27T09:56:07.553Z",
+    "updatedAt": "2026-11-27T09:56:07.553Z"
   },
   {
-    "_id": "6b08066490de0d93b6a6cff1",
-    "createdAt": "2026-11-26T18:36:48.811Z",
+    "_id": "6b0953b7521061e50426f0a4",
     "key": "contact_info",
+    "title": "Liên hệ & Tiếp nhận phản hồi",
+    "subtitle": "Ban Tổ Chức SESS-CTUT tiếp nhận ý kiến, góp ý và yêu cầu hỗ trợ từ sinh viên, giảng viên và đối tác.",
     "sections": {
       "organization": "Trung tâm Hỗ trợ Sinh viên & Khởi nghiệp — Trường Đại học Kỹ thuật - Công nghệ Cần Thơ",
       "address": "256 Nguyễn Văn Cừ, P. An Hòa, Q. Ninh Kiều, TP. Cần Thơ",
@@ -260,29 +269,26 @@
       "hotline": "(0292) 3890 598",
       "workingHours": "Thứ 2 – Thứ 6 (07:30 – 11:30 | 13:30 – 17:00)"
     },
-    "subtitle": "Ban Tổ Chức SESS-CTUT tiếp nhận ý kiến, góp ý và yêu cầu hỗ trợ từ sinh viên, giảng viên và đối tác.",
-    "title": "Liên hệ & Tiếp nhận phản hồi",
-    "updatedAt": "2026-11-27T05:16:24.453Z",
-    "updatedBy": "6b072ae492b4d4536042c803"
+    "updatedBy": "6b0953b5521061e50426ef42",
+    "createdAt": "2026-11-27T09:56:07.554Z",
+    "updatedAt": "2026-11-27T09:56:07.554Z"
   },
   {
-    "_id": "6b080ad990de0d93b6a6cff2",
-    "createdAt": "2026-11-26T18:36:48.811Z",
+    "_id": "6b0953b7521061e50426f0a5",
     "key": "home",
-    "sections": {},
-    "subtitle": "",
     "title": "SESS",
-    "updatedAt": "2026-11-27T05:16:24.437Z",
-    "updatedBy": "6b072ae492b4d4536042c803"
+    "subtitle": "",
+    "updatedBy": "6b0953b5521061e50426ef42",
+    "createdAt": "2026-11-27T09:56:07.555Z",
+    "updatedAt": "2026-11-27T09:56:07.555Z"
   },
   {
-    "_id": "6b080ad990de0d93b6a6cff3",
-    "createdAt": "2026-11-26T18:36:48.811Z",
+    "_id": "6b0953b7521061e50426f0a6",
     "key": "footer",
-    "sections": {},
-    "subtitle": "",
     "title": "Footer",
-    "updatedAt": "2026-11-27T05:16:24.440Z",
-    "updatedBy": "6b072ae492b4d4536042c803"
+    "subtitle": "",
+    "updatedBy": "6b0953b5521061e50426ef42",
+    "createdAt": "2026-11-27T09:56:07.556Z",
+    "updatedAt": "2026-11-27T09:56:07.556Z"
   }
 ]

@@ -1,56 +1,47 @@
 [
   {
-    "_id": "6b0670fb57439b22b315d7a6",
-    "__v": 0,
-    "authorId": "6b0670f557439b22b315d78e",
-    "content": "__qa_e2e__ Gop y kiem thu tu mentor.",
-    "createdAt": "2026-11-26T18:36:48.980Z",
-    "milestoneId": "6b0670fb57439b22b315d7a3",
-    "updatedAt": "2026-11-26T18:36:48.980Z"
+    "_id": "6b0953b7521061e50426efde",
+    "milestoneId": "6b0953b7521061e50426efdd",
+    "authorId": "6b0953b6521061e50426ef4b",
+    "content": "Dữ liệu khảo sát đầy đủ, có số liệu thực tế tốt.",
+    "createdAt": "2026-11-27T09:56:07.444Z",
+    "updatedAt": "2026-11-27T09:56:07.444Z",
+    "__v": 0
   },
   {
-    "_id": "6b06b26f5fde5c75aa6255c9",
-    "__v": 0,
-    "authorId": "6b06b2695fde5c75aa6255b1",
-    "content": "__qa_e2e__ Gop y kiem thu tu mentor.",
-    "createdAt": "2026-11-26T18:36:48.980Z",
-    "milestoneId": "6b06b26f5fde5c75aa6255c6",
-    "updatedAt": "2026-11-26T18:36:48.980Z"
+    "_id": "6b0953b7521061e50426efe0",
+    "milestoneId": "6b0953b7521061e50426efdf",
+    "authorId": "6b0953b6521061e50426ef4b",
+    "content": "Mô hình AI đạt chuẩn, đề nghị bổ sung dữ liệu mùa vụ.",
+    "createdAt": "2026-11-27T09:56:07.445Z",
+    "updatedAt": "2026-11-27T09:56:07.445Z",
+    "__v": 0
   },
   {
-    "_id": "6b06b38c72229e8da779579f",
-    "__v": 0,
-    "authorId": "6b06b38672229e8da7795787",
-    "content": "__qa_e2e__ Gop y kiem thu tu mentor.",
-    "createdAt": "2026-11-26T18:36:48.980Z",
-    "milestoneId": "6b06b38c72229e8da779579c",
-    "updatedAt": "2026-11-26T18:36:48.980Z"
+    "_id": "6b0953b7521061e50426efe4",
+    "milestoneId": "6b0953b7521061e50426efe3",
+    "authorId": "6b0953b6521061e50426ef4d",
+    "content": "Khảo sát tốt, triển khai tiếp phần MVP.",
+    "createdAt": "2026-11-27T09:56:07.451Z",
+    "updatedAt": "2026-11-27T09:56:07.451Z",
+    "__v": 0
   },
   {
-    "_id": "6b06c568b7c937b127a0f812",
-    "__v": 0,
-    "authorId": "6b06c562b7c937b127a0f7fa",
-    "content": "__qa_e2e__ Gop y kiem thu tu mentor.",
-    "createdAt": "2026-11-26T18:36:48.980Z",
-    "milestoneId": "6b06c568b7c937b127a0f80f",
-    "updatedAt": "2026-11-26T18:36:48.980Z"
+    "_id": "6b0953b7521061e50426efe7",
+    "milestoneId": "6b0953b7521061e50426efe6",
+    "authorId": "6b0953b6521061e50426ef4e",
+    "content": "Thiết kế khả thi, cần tính toán lại tải trọng.",
+    "createdAt": "2026-11-27T09:56:07.454Z",
+    "updatedAt": "2026-11-27T09:56:07.454Z",
+    "__v": 0
   },
   {
-    "_id": "6b06c8aad1eac7fd1b711487",
-    "__v": 0,
-    "authorId": "6b06c8a4d1eac7fd1b71146f",
-    "content": "__qa_e2e__ Gop y kiem thu tu mentor.",
-    "createdAt": "2026-11-26T18:36:48.980Z",
-    "milestoneId": "6b06c8aad1eac7fd1b711484",
-    "updatedAt": "2026-11-26T18:36:48.980Z"
-  },
-  {
-    "_id": "6b072eec48a0771fc41af4f0",
-    "__v": 0,
-    "authorId": "6b072ee548a0771fc41af4d8",
-    "content": "__qa_e2e__ Gop y kiem thu tu mentor.",
-    "createdAt": "2026-11-26T18:36:48.980Z",
-    "milestoneId": "6b072eec48a0771fc41af4ed",
-    "updatedAt": "2026-11-26T18:36:48.980Z"
+    "_id": "6b0953b7521061e50426efeb",
+    "milestoneId": "6b0953b7521061e50426efea",
+    "authorId": "6b0953b6521061e50426ef4b",
+    "content": "Nội dung VR phong phú, tốt.",
+    "createdAt": "2026-11-27T09:56:07.461Z",
+    "updatedAt": "2026-11-27T09:56:07.461Z",
+    "__v": 0
   }
 ]

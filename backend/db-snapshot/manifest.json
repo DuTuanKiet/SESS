@@ -1,39 +1,39 @@
 {
-  "exportedAt": "2026-11-27T08:51:27.569Z",
+  "exportedAt": "2026-11-27T09:57:09.394Z",
   "collections": [
     {
       "name": "User",
-      "count": 9,
+      "count": 20,
       "file": "User.json"
     },
     {
       "name": "UserProfile",
-      "count": 8,
+      "count": 20,
       "file": "UserProfile.json"
     },
     {
       "name": "Mentor",
-      "count": 2,
+      "count": 5,
       "file": "Mentor.json"
     },
     {
       "name": "StudentWhitelist",
-      "count": 3,
+      "count": 11,
       "file": "StudentWhitelist.json"
     },
     {
       "name": "JudgeWhitelist",
-      "count": 2,
+      "count": 5,
       "file": "JudgeWhitelist.json"
     },
     {
       "name": "CatalogItem",
-      "count": 15,
+      "count": 16,
       "file": "CatalogItem.json"
     },
     {
       "name": "EvaluationRubric",
-      "count": 7,
+      "count": 3,
       "file": "EvaluationRubric.json"
     },
     {
@@ -43,47 +43,47 @@
     },
     {
       "name": "Project",
-      "count": 7,
+      "count": 12,
       "file": "Project.json"
     },
     {
       "name": "ProjectMember",
-      "count": 8,
+      "count": 14,
       "file": "ProjectMember.json"
     },
     {
       "name": "MentorAssignment",
-      "count": 3,
+      "count": 6,
       "file": "MentorAssignment.json"
     },
     {
       "name": "ProjectMilestone",
-      "count": 8,
+      "count": 13,
       "file": "ProjectMilestone.json"
     },
     {
       "name": "ProjectFeedback",
-      "count": 8,
+      "count": 0,
       "file": "ProjectFeedback.json"
     },
     {
       "name": "EvaluationRound",
-      "count": 2,
+      "count": 3,
       "file": "EvaluationRound.json"
     },
     {
       "name": "HumanEvaluation",
-      "count": 6,
+      "count": 7,
       "file": "HumanEvaluation.json"
     },
     {
       "name": "VotingCampaign",
-      "count": 2,
+      "count": 1,
       "file": "VotingCampaign.json"
     },
     {
       "name": "ProjectVote",
-      "count": 164,
+      "count": 153,
       "file": "ProjectVote.json"
     },
     {
@@ -93,17 +93,17 @@
     },
     {
       "name": "Appeal",
-      "count": 1,
+      "count": 2,
       "file": "Appeal.json"
     },
     {
       "name": "RewardClaim",
-      "count": 1,
+      "count": 2,
       "file": "RewardClaim.json"
     },
     {
       "name": "Notification",
-      "count": 6,
+      "count": 5,
       "file": "Notification.json"
     },
     {
@@ -113,12 +113,12 @@
     },
     {
       "name": "EmailLog",
-      "count": 446,
+      "count": 454,
       "file": "EmailLog.json"
     },
     {
       "name": "AuditLog",
-      "count": 15,
+      "count": 27,
       "file": "AuditLog.json"
     },
     {
@@ -128,7 +128,7 @@
     },
     {
       "name": "ContactMessage",
-      "count": 0,
+      "count": 3,
       "file": "ContactMessage.json"
     },
     {
@@ -148,7 +148,7 @@
     },
     {
       "name": "EvaluationSubmission",
-      "count": 0,
+      "count": 2,
       "file": "EvaluationSubmission.json"
     },
     {
@@ -163,7 +163,7 @@
     },
     {
       "name": "ProjectMemberChangeRequest",
-      "count": 0,
+      "count": 2,
       "file": "ProjectMemberChangeRequest.json"
     },
     {
@@ -173,12 +173,12 @@
     },
     {
       "name": "MilestoneComment",
-      "count": 6,
+      "count": 5,
       "file": "MilestoneComment.json"
     },
     {
       "name": "AssignmentCancellationRequest",
-      "count": 0,
+      "count": 1,
       "file": "AssignmentCancellationRequest.json"
     }
   ]
