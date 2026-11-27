@@ -24,16 +24,16 @@
       <div class="space-y-3 pt-4 border-t border-slate-100">
         <div class="flex items-center justify-between">
           <h3 class="text-lg font-semibold text-slate-900">Các Điều khoản</h3>
-          <button type="button" class="btn-primary text-xs" @click="addArticle">+ Thêm Điều khoản</button>
+          <button type="button" class="gov-btn-primary" @click="addArticle">+ Thêm Điều khoản</button>
         </div>
 
         <div v-for="(article, idx) in form.articles" :key="article.id" class="space-y-3 p-4 rounded-md border border-slate-200 bg-white">
           <div class="flex items-center justify-between">
             <h4 class="text-sm font-medium text-slate-900">Điều khoản {{ idx + 1 }}</h4>
             <div class="flex items-center gap-2">
-              <button type="button" class="btn-ghost text-xs" @click="moveUp(idx)" :disabled="idx === 0">↑ Lên</button>
-              <button type="button" class="btn-ghost text-xs" @click="moveDown(idx)" :disabled="idx === form.articles.length - 1">↓ Xuống</button>
-              <button type="button" class="btn-ghost text-xs text-rose-600 hover:bg-rose-50" @click="removeArticle(article.id)" :disabled="form.articles.length <= 1">Xóa</button>
+              <button type="button" class="gov-btn-secondary" @click="moveUp(idx)" :disabled="idx === 0">↑ Lên</button>
+              <button type="button" class="gov-btn-secondary" @click="moveDown(idx)" :disabled="idx === form.articles.length - 1">↓ Xuống</button>
+              <button type="button" class="gov-btn-danger" @click="removeArticle(article.id)" :disabled="form.articles.length <= 1">Xóa</button>
             </div>
           </div>
 
@@ -60,12 +60,12 @@
           <div class="space-y-2">
             <div class="flex items-center justify-between">
               <label class="text-sm font-medium text-slate-700">Các ý chi tiết</label>
-              <button type="button" class="btn-ghost text-xs" @click="addItem(article)">+ Thêm ý</button>
+              <button type="button" class="gov-btn-secondary" @click="addItem(article)">+ Thêm ý</button>
             </div>
             <div v-for="(item, iIdx) in article.items" :key="item.id" class="flex items-center gap-2">
               <span class="text-slate-400 text-sm w-6 text-center">{{ iIdx + 1 }}.</span>
               <input v-model="item.text" type="text" class="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15" placeholder="Nội dung ý chi tiết..." />
-              <button type="button" class="btn-ghost text-xs text-rose-600 hover:bg-rose-50 p-1" @click="removeItem(article, iIdx)">
+              <button type="button" class="gov-btn-danger p-1" @click="removeItem(article, iIdx)">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
               </button>
             </div>

@@ -1,12 +1,12 @@
 <template>
   <div class="flex flex-wrap items-center justify-end gap-2">
-    <button type="button" class="btn-ghost text-xs" @click="$emit('view-public')">
+    <button type="button" class="gov-btn-secondary" @click="$emit('view-public')">
       Xem trang công khai ↗
     </button>
-    <button type="button" class="btn-outline text-xs" @click="$emit('reset')" :disabled="isSubmitting">
+    <button type="button" class="gov-btn-secondary" @click="$emit('reset')" :disabled="isSubmitting">
       Khôi phục mặc định CTUT
     </button>
-    <button type="button" class="btn-primary text-xs" @click="$emit('save')" :disabled="isSubmitting">
+    <button type="button" class="gov-btn-primary" @click="$emit('save')" :disabled="isSubmitting">
       {{ isSubmitting ? 'Đang lưu...' : 'Lưu thay đổi' }}
     </button>
     <span v-if="lastUpdated" class="text-xs text-slate-400 ml-2">

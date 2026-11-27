@@ -68,6 +68,7 @@ async function getAllAdminSiteContent(req, res, next) {
       result[key] = mergeWithDefaults(key, found);
     }
 
+    res.set('Cache-Control', 'no-store');
     res.json({ success: true, data: result });
   } catch (e) {
     next(e);

@@ -22,16 +22,16 @@
       <div class="space-y-3 pt-4 border-t border-slate-100">
         <div class="flex items-center justify-between">
           <h3 class="text-lg font-semibold text-slate-900">Nhóm câu hỏi thường gặp</h3>
-          <button type="button" class="btn-primary text-xs" @click="addCategory">+ Thêm nhóm câu hỏi</button>
+          <button type="button" class="gov-btn-primary" @click="addCategory">+ Thêm nhóm câu hỏi</button>
         </div>
 
         <div v-for="(cat, cIdx) in form.categories" :key="cat.id" class="space-y-3 p-4 rounded-md border border-slate-200 bg-white">
           <div class="flex items-center justify-between">
             <h4 class="text-sm font-medium text-slate-900">Nhóm {{ cIdx + 1 }}: {{ cat.category }}</h4>
             <div class="flex items-center gap-2">
-              <button type="button" class="btn-ghost text-xs" @click="moveCategoryUp(cIdx)" :disabled="cIdx === 0">↑ Lên</button>
-              <button type="button" class="btn-ghost text-xs" @click="moveCategoryDown(cIdx)" :disabled="cIdx === form.categories.length - 1">↓ Xuống</button>
-              <button type="button" class="btn-ghost text-xs text-rose-600 hover:bg-rose-50" @click="removeCategory(cat.id)" :disabled="form.categories.length <= 1">Xóa nhóm</button>
+              <button type="button" class="gov-btn-secondary" @click="moveCategoryUp(cIdx)" :disabled="cIdx === 0">↑ Lên</button>
+              <button type="button" class="gov-btn-secondary" @click="moveCategoryDown(cIdx)" :disabled="cIdx === form.categories.length - 1">↓ Xuống</button>
+              <button type="button" class="gov-btn-danger" @click="removeCategory(cat.id)" :disabled="form.categories.length <= 1">Xóa nhóm</button>
             </div>
           </div>
 
@@ -45,7 +45,7 @@
           <div class="space-y-2">
             <div class="flex items-center justify-between">
               <label class="text-sm font-medium text-slate-700">Câu hỏi - Trả lời</label>
-              <button type="button" class="btn-ghost text-xs" @click="addQA(cat)">+ Thêm Q&A</button>
+              <button type="button" class="gov-btn-secondary" @click="addQA(cat)">+ Thêm Q&A</button>
             </div>
             <div v-for="(qa, qIdx) in cat.items" :key="qa.id" class="space-y-2 p-3 rounded-lg border border-slate-100 bg-slate-50">
               <div class="grid grid-cols-1 gap-2 md:grid-cols-2">
@@ -54,7 +54,7 @@
                   <input v-model="qa.question" type="text" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15" placeholder="VD: Làm thế nào để đăng ký tài khoản sinh viên?" />
                 </div>
                 <div class="flex items-end">
-                  <button type="button" class="btn-ghost text-xs text-rose-600 hover:bg-rose-50 w-full" @click="removeQA(cat, qIdx)">Xóa Q&A</button>
+                  <button type="button" class="gov-btn-danger w-full" @click="removeQA(cat, qIdx)">Xóa Q&A</button>
                 </div>
               </div>
               <div>

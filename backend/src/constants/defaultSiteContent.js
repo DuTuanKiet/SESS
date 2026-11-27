@@ -267,21 +267,21 @@ const DEFAULT_SITE_CONTENT = {
   },
   home: {
     key: 'home',
-    title: 'Hệ thống Hỗ trợ Sinh viên Khởi nghiệp',
-    subtitle: 'Nền tảng số CTUT đồng hành từ ý tưởng đến dự án thực tế',
+    title: 'Hệ thống Hỗ trợ',
+    subtitle: 'Sinh viên Khởi nghiệp – SESS',
     sections: {
       hero: {
-        line1: 'Hệ thống Hỗ trợ Sinh viên Khởi nghiệp',
-        line2: 'SESS - Trường Đại học Kỹ thuật - Công nghệ Cần Thơ',
+        line1: 'Hệ thống Hỗ trợ',
+        line2: 'Sinh viên Khởi nghiệp – SESS',
       },
       description: 'Nền tảng số hỗ trợ sinh viên CTUT đăng ký dự án, kết nối cố vấn và thi đấu Cuộc thi Khởi nghiệp Sinh viên theo quy trình minh bạch, công bằng.',
-      ctaPrimary: { label: 'Đăng ký dự án', to: '/student/projects' },
-      ctaSecondary: { label: 'Xem thể lệ', to: '/rules' },
+      ctaPrimary: { label: 'Xem các cuộc thi', to: '/competitions' },
+      ctaSecondary: { label: 'Giới thiệu SESS', to: '/about' },
       pillars: [
-        { num: '01', title: 'Đăng ký dự án', desc: 'Nộp ý tưởng, hồ sơ và minh chứng trực tuyến trên một luồng duy nhất.' },
-        { num: '02', title: 'Kết nối Cố vấn', desc: 'Hệ thống phân công giảng viên, chuyên gia hướng dẫn từng nhóm dự án.' },
-        { num: '03', title: 'Đánh giá minh bạch', desc: 'Chấm theo rubric công khai, nhiều giám khảo, có phúc khảo và công bố kết quả.' },
-        { num: '04', title: 'Dữ liệu trung tâm', desc: 'Toàn bộ hồ sơ, điểm số, lịch trình tập trung – báo cáo chính xác, không giấy tờ rời rạc.' },
+        { num: '01', title: 'Phát triển ý tưởng', desc: 'Biến ý tưởng sáng tạo thành dự án khởi nghiệp thực tế.' },
+        { num: '02', title: 'Kết nối chuyên gia', desc: 'Gặp gỡ cố vấn, giảng viên và chuyên gia trong và ngoài trường.' },
+        { num: '03', title: 'Đánh giá minh bạch', desc: 'Chấm điểm theo tiêu chí rõ ràng, khách quan và công bằng.' },
+        { num: '04', title: 'Hành trình bền vững', desc: 'Đồng hành cùng sinh viên trên con đường khởi nghiệp bền vững.' },
       ],
       about: {
         label: '— VỀ SESS',

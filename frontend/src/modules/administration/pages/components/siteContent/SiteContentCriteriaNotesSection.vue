@@ -37,12 +37,12 @@
       <div class="space-y-3">
         <div class="flex items-center justify-between">
           <h3 class="text-lg font-semibold text-slate-900">Danh sách lưu ý</h3>
-          <button type="button" class="btn-ghost text-xs" @click="addNote">+ Thêm lưu ý</button>
+          <button type="button" class="gov-btn-secondary" @click="addNote">+ Thêm lưu ý</button>
         </div>
         <div v-for="(note, idx) in form.notes" :key="idx" class="flex items-center gap-2">
           <span class="text-slate-400 text-sm w-6 text-center">{{ idx + 1 }}.</span>
           <textarea :value="note" @input="updateNote(idx, $event.target.value)" rows="2" class="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15 resize-none" placeholder="Nội dung lưu ý..."></textarea>
-          <button type="button" class="btn-ghost text-xs text-rose-600 hover:bg-rose-50 p-1" @click="removeNote(idx)">
+          <button type="button" class="gov-btn-danger p-1" @click="removeNote(idx)">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
           </button>
         </div>

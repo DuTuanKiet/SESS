@@ -37,12 +37,12 @@
       <div class="space-y-3">
         <div class="flex items-center justify-between">
           <h3 class="text-lg font-semibold text-slate-900">Giá trị cốt lõi</h3>
-          <button type="button" class="btn-ghost text-xs" @click="addValue">+ Thêm giá trị</button>
+          <button type="button" class="gov-btn-secondary" @click="addValue">+ Thêm giá trị</button>
         </div>
         <div v-for="(val, idx) in form.values" :key="idx" class="space-y-3 p-4 rounded-md border border-slate-100 bg-slate-50">
           <div class="flex items-center justify-between">
             <h4 class="text-sm font-medium text-slate-900">Giá trị {{ idx + 1 }}</h4>
-            <button type="button" class="btn-ghost text-xs text-rose-600 hover:bg-rose-50" @click="removeValue(idx)" :disabled="form.values.length <= 1">Xóa</button>
+            <button type="button" class="gov-btn-danger" @click="removeValue(idx)" :disabled="form.values.length <= 1">Xóa</button>
           </div>
           <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
             <div>

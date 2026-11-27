@@ -49,12 +49,17 @@ export const useAdminSiteContentStore = defineStore('adminSiteContent', () => {
       if (res.success) {
         siteContent.value[key] = res.data;
         lastUpdated.value = new Date();
-        toastStore.add({ type: 'success', message: 'Đã lưu thay đổi thành công.' });
+        toastStore.add({ type: 'success', message: 'Đã lưu thay đổi và cập nhật lên cổng công khai' });
         return true;
       }
       throw new Error(res.message || 'Cập nhật thất bại.');
     } catch (e) {
-      errorMessage.value = e.message || 'Đã xảy ra lỗi khi lưu.';
+      const fieldErrors = Array.isArray(e.errors) && e.errors.length
+        ? e.errors.map((it) => `${it.field}: ${it.message}`).join('; ')
+        : '';
+      errorMessage.value = fieldErrors
+        ? `Lưu thất bại — ${fieldErrors}`
+        : e.message || 'Đã xảy ra lỗi khi lưu.';
       toastStore.add({ type: 'error', message: errorMessage.value });
       return false;
     } finally {
