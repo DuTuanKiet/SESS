@@ -1,5 +1,5 @@
 ﻿<template>
-  <section class="bg-[var(--sess-bg-page)] min-h-screen">
+  <section class="bg-[#F4F7FB] min-h-screen">
     <PublicPageHeader
       kicker="THỂ LỆ CUỘC THI"
       :breadcrumbs="[{ label: 'Trang chủ', to: '/' }, { label: 'Cuộc thi', to: '/competitions' }, { label: 'Thể lệ cuộc thi' }]"
@@ -15,36 +15,38 @@
       <div class="grid grid-cols-1 lg:grid-cols-[270px_minmax(0,1fr)] gap-6 lg:gap-8 items-start">
         <!-- Cột trái: Mục lục số (sticky trên Desktop) -->
         <aside class="lg:sticky lg:top-24">
-          <div class="sess-card p-4">
-            <h3 class="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--sess-ink-muted)] mb-3">Mục lục</h3>
-            <nav class="space-y-1">
-              <a
-                v-for="(item, idx) in toc"
-                :key="item.id"
-                :href="item.href"
-                :class="tocClasses(idx)"
-                @click="scrollTo(item.id)"
-              >
-                <span class="w-5 shrink-0 font-mono text-xs text-slate-400 mt-0.5 leading-none">{{ pad(idx + 1) }}</span>
-                <span class="leading-[1.5] min-w-0">{{ item.label }}</span>
-              </a>
-            </nav>
-          </div>
+          <section class="bg-white border-y border-slate-200/70 rounded-lg border border-slate-200/80 shadow-[0_2px_10px_rgba(11,37,69,0.05)] overflow-hidden">
+            <div class="sess-card p-0 md:p-5">
+              <h3 class="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--sess-ink-muted)] mb-3">Mục lục</h3>
+              <nav class="space-y-1">
+                <a
+                  v-for="(item, idx) in toc"
+                  :key="item.id"
+                  :href="item.href"
+                  :class="tocClasses(idx)"
+                  @click="scrollTo(item.id)"
+                >
+                  <span class="w-5 shrink-0 font-mono text-xs text-slate-400 mt-0.5 leading-none">{{ pad(idx + 1) }}</span>
+                  <span class="leading-[1.5] min-w-0">{{ item.label }}</span>
+                </a>
+              </nav>
+            </div>
+          </section>
         </aside>
 
         <!-- Cột phải: Các Điều khoản -->
-        <div class="min-w-0 space-y-5">
+        <div class="min-w-0 space-y-6">
           <article
             v-for="(article, idx) in articles"
             :key="article.id"
             :id="article.id"
-            class="sess-card p-6 md:p-7 scroll-section"
+            class="relative bg-white border border-slate-200/80 rounded-lg shadow-[0_2px_10px_rgba(11,37,69,0.05)] overflow-hidden border-l-4 border-[#0B2545] scroll-section"
           >
             <div class="border-b border-slate-100 pb-3.5 mb-4">
-              <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--sess-gold-500)] mb-1">ĐIỀU {{ pad(idx + 1) }}</p>
-              <h2 class="text-lg font-bold text-[var(--sess-navy-900)] tracking-tight">{{ article.label }}</h2>
+              <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#C69B3C] mb-1">ĐIỀU {{ pad(idx + 1) }}</p>
+              <h2 class="text-lg font-bold text-[#0B2545] tracking-tight">{{ article.label }}</h2>
             </div>
-            <div class="space-y-5 text-[14.5px] leading-relaxed text-slate-700">
+            <div class="space-y-5 text-[14.5px] leading-relaxed text-slate-700 p-6 md:p-7">
               <div
                 v-for="(para, pIdx) in article.body"
                 :key="pIdx"
@@ -93,8 +95,8 @@ const articles = computed(() =>
 const tocClasses = (idx) => [
   'flex items-start gap-2.5 px-3 py-2 rounded-lg text-[13.5px] leading-snug transition-colors',
   activeIdx.value === idx
-    ? 'bg-slate-100 text-[var(--sess-navy-900)] font-semibold'
-    : 'text-[var(--sess-ink-muted)] hover:bg-[var(--sess-surface-muted)]',
+    ? 'bg-[#0B2545]/10 text-[#0B2545] font-semibold'
+    : 'text-[var(--sess-ink-muted)] hover:bg-[#F4F7FB] hover:text-[#0B2545]',
 ];
 
 const scrollTo = (id) => {
