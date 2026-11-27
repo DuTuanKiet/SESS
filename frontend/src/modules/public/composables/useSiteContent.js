@@ -6,7 +6,7 @@
 import { ref } from 'vue';
 import httpClient from '@/services/http/httpClient';
 
-const CACHE_TTL_MS = 5 * 60 * 1000;
+const CACHE_TTL_MS = 0;
 
 // Bản fallback tiếng Việt, giữ nguyên thẩm mỹ Bright Editorial khi mất mạng.
 const FALLBACK_SITE_CONTENT = {
@@ -216,8 +216,8 @@ const FALLBACK_SITE_CONTENT = {
   },
 };
 
-const cache = new Map(); // key => { data, ts }
-const inflight = new Map(); // key => Promise
+const cache = new Map(); // key => { data, ts } — TTL = 0, luôn lấy dữ liệu mới nhất từ MongoDB khi vào trang / F5
+const inflight = new Map(); // key => Promise (dedupe các yêu cầu cùng key đang进行)
 
 function deepMerge(fallback, data) {
   if (data === null || data === undefined) return fallback;
@@ -235,6 +235,7 @@ function deepMerge(fallback, data) {
 }
 
 function getCached(key) {
+  if (CACHE_TTL_MS <= 0) return null; // tắt cache phiên: mỗi lần vào trang/F5 đều fetch mới từ MongoDB
   const entry = cache.get(key);
   if (entry && Date.now() - entry.ts < CACHE_TTL_MS) return entry.data;
   return null;

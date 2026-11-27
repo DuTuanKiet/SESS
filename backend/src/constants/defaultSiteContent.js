@@ -156,7 +156,7 @@ const DEFAULT_SITE_CONTENT = {
   criteria_notes: {
     key: 'criteria_notes',
     title: 'Tiêu chí đánh giá cuộc thi',
-    subtitle: 'Khung chấm điểm chuẩn của Cuộc thi Khởi nghiệp Sinh viên CTUT: bảng tiêu chí, trọng số phần trăm và công thức tính điểm tổng kết.',
+    subtitle: 'Khung chấm điểm chuẩn của Cuộc thi Khởi nghiệp Sinh viên CTUT: bảng tiêu chí, trọng số phần trăm, công thức tính điểm tổng kết và 3 mẫu phiếu đánh giá chính thức (Bài viết, Poster, Thuyết trình & Phản biện), mỗi mẫu tổng 100 điểm.',
     sections: {
       formulaTitle: 'Công thức tính điểm tổng kết',
       formulaText: 'Điểm tổng = Σ (Điểm tiêu chí × Trọng số / 100)\n\nTrong đó: trọng số quy đổi từ phần trăm sang hệ số (ví dụ 25% = 0,25), điểm từng tiêu chí chấm trên thang 0–10 theo rubric. Tổng điểm tối đa là 10. Các chỉ số dưới 0 hoặc trên 10 sẽ được làm tròn về ranh giới thang điểm trước khi quy đổi.',
@@ -181,8 +181,52 @@ const DEFAULT_SITE_CONTENT = {
       workingHours: 'Thứ 2 – Thứ 6 (07:30 – 11:30 | 13:30 – 17:00)',
     },
   },
-  home: { key: 'home', title: 'SESS', subtitle: '', sections: {} },
-  footer: { key: 'footer', title: 'Footer', subtitle: '', sections: {} },
+  home: {
+    key: 'home',
+    title: 'Hệ thống Hỗ trợ Sinh viên Khởi nghiệp',
+    subtitle: 'Nền tảng số CTUT đồng hành từ ý tưởng đến dự án thực tế',
+    sections: {
+      hero: {
+        line1: 'Hệ thống Hỗ trợ Sinh viên Khởi nghiệp',
+        line2: 'SESS - Trường Đại học Kỹ thuật - Công nghệ Cần Thơ',
+      },
+      description: 'Nền tảng số hỗ trợ sinh viên CTUT đăng ký dự án, kết nối cố vấn và thi đấu Cuộc thi Khởi nghiệp Sinh viên theo quy trình minh bạch, công bằng.',
+      ctaPrimary: { label: 'Đăng ký dự án', to: '/student/projects' },
+      ctaSecondary: { label: 'Xem thể lệ', to: '/rules' },
+      pillars: [
+        { num: '01', title: 'Đăng ký dự án', desc: 'Nộp ý tưởng, hồ sơ và minh chứng trực tuyến trên một luồng duy nhất.' },
+        { num: '02', title: 'Kết nối Cố vấn', desc: 'Hệ thống phân công giảng viên, chuyên gia hướng dẫn từng nhóm dự án.' },
+        { num: '03', title: 'Đánh giá minh bạch', desc: 'Chấm theo rubric công khai, nhiều giám khảo, có phúc khảo và công bố kết quả.' },
+        { num: '04', title: 'Dữ liệu trung tâm', desc: 'Toàn bộ hồ sơ, điểm số, lịch trình tập trung – báo cáo chính xác, không giấy tờ rời rạc.' },
+      ],
+      about: {
+        label: '— VỀ SESS',
+        title: 'Nền tảng kết nối',
+        highlight: 'và thúc đẩy khởi nghiệp sinh viên',
+        desc: 'SESS-CTUT là hệ thống hỗ trợ sinh viên trong quá trình khởi nghiệp, từ việc phát triển ý tưởng, xây dựng dự án đến kết nối cố vấn, đánh giá và tham gia các cuộc thi.',
+        btnLabel: 'Tìm hiểu thêm',
+        btnTo: '/about',
+      },
+    },
+  },
+  footer: {
+    key: 'footer',
+    title: 'Footer',
+    subtitle: 'Chân trang Cổng thông tin SESS',
+    sections: {
+      institutionName: 'Trường Đại học Kỹ thuật - Công nghệ Cần Thơ',
+      sloganParts: [
+        { text: 'Kiến tạo tri thức', highlight: false },
+        { text: 'Kết nối cộng đồng', highlight: true },
+        { text: 'Phát triển bền vững', highlight: false },
+      ],
+      description: 'Hệ thống quản lý, đồng hành và đánh giá dự án khởi nghiệp sinh viên Trường Đại học Kỹ thuật - Công nghệ Cần Thơ theo quy trình chuẩn hóa và minh bạch.',
+      address: '256 Nguyễn Văn Cừ, P. An Hòa, Q. Ninh Kiều, TP. Cần Thơ',
+      email: 'sess@ctuet.edu.vn',
+      hotline: '(0292) 3890 598',
+      copyright: '© 2026 Trường Đại học Kỹ thuật - Công nghệ Cần Thơ. Bản quyền thuộc về SESS-CTUT.',
+    },
+  },
 };
 
 module.exports = { DEFAULT_SITE_CONTENT };

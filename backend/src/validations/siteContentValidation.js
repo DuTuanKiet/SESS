@@ -66,6 +66,27 @@ const contactInfoSectionsSchema = z.object({
   workingHours: stringField(300),
 });
 
+// Home section validation (shape khớp với trang công khai: hero, cta, pillars, about)
+const homeSectionsSchema = z.object({
+  hero: z.object({ line1: stringField(200), line2: stringField(200) }).optional(),
+  description: stringField(1000).optional().default(''),
+  ctaPrimary: z.object({ label: stringField(100), to: stringField(200) }).optional(),
+  ctaSecondary: z.object({ label: stringField(100), to: stringField(200) }).optional(),
+  pillars: z.array(z.object({ num: stringField(20), title: stringField(200), desc: stringField(1000) })).max(6).optional().default([]),
+  about: z.object({ label: stringField(100), title: stringField(200), highlight: stringField(200), desc: stringField(2000), btnLabel: stringField(100), btnTo: stringField(200) }).optional(),
+});
+
+// Footer section validation (shape khớp với trang công khai: institutionName, sloganParts, hotline)
+const footerSectionsSchema = z.object({
+  institutionName: stringField(200),
+  sloganParts: z.array(z.object({ text: stringField(200), highlight: z.boolean().optional() })).max(6).optional().default([]),
+  description: stringField(1000).optional().default(''),
+  address: stringField(500).optional().default(''),
+  email: z.string().email('Email không hợp lệ').max(200).optional().default(''),
+  hotline: stringField(100).optional().default(''),
+  copyright: stringField(200).optional().default(''),
+});
+
 const updateSiteContentBodySchema = z.object({
   title: stringField(200),
   subtitle: stringField(500),
@@ -75,6 +96,8 @@ const updateSiteContentBodySchema = z.object({
     supportSectionsSchema,
     criteriaNotesSectionsSchema,
     contactInfoSectionsSchema,
+    homeSectionsSchema,
+    footerSectionsSchema,
   ]),
 });
 

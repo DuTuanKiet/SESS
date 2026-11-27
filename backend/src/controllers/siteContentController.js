@@ -43,6 +43,7 @@ async function getPublicSiteContent(req, res, next) {
     const content = await SiteContent.findOne({ key }).lean();
 
     if (!content) {
+      res.set('Cache-Control', 'no-store');
       return res.json({
         success: true,
         data: getDefaultContent(key),
@@ -50,6 +51,7 @@ async function getPublicSiteContent(req, res, next) {
     }
 
     const merged = mergeWithDefaults(key, content);
+    res.set('Cache-Control', 'no-store');
     res.json({ success: true, data: merged });
   } catch (e) {
     next(e);
@@ -80,13 +82,17 @@ async function updateSiteContent(req, res, next) {
     const existing = await SiteContent.findOne({ key }).lean();
     const oldValues = existing ? { title: existing.title, subtitle: existing.subtitle, sections: existing.sections } : null;
 
+    // Deep-merge sections vào bản hiện có để 2 khối chỉnh cùng key (ví dụ 'home')
+    // không bị ghi đè lẫn nhau khi mỗi lần bấm Lưu chỉ gửi một phần fields.
+    const mergedSections = deepMerge(existing?.sections ?? {}, sections ?? {});
+
     const updated = await SiteContent.findOneAndUpdate(
       { key },
       {
         $set: {
           title: title ?? '',
           subtitle: subtitle ?? '',
-          sections: sections ?? {},
+          sections: mergedSections,
           updatedBy: req.user._id,
         },
       },

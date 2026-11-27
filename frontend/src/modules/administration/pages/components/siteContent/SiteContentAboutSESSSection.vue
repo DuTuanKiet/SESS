@@ -85,14 +85,17 @@ function removeValue(idx) {
 }
 
 function emitSave() {
+  const pillars = form.value.values.map((v, i) => ({
+    num: String(i + 1).padStart(2, '0'),
+    title: v.title,
+    desc: v.description,
+  }));
   const payload = {
     title: 'Hệ thống SESS tại Trường Đại học Kỹ thuật - Công nghệ Cần Thơ',
     subtitle: 'Nền tảng số đồng hành sinh viên CTUT từ ý tưởng đến dự án khởi nghiệp thực tế — quy trình minh bạch, đánh giá công bằng, dữ liệu trung tâm.',
     sections: {
-      intro: form.value.intro,
-      mission: form.value.mission,
-      vision: form.value.vision,
-      values: form.value.values,
+      pillars,
+      about: { desc: form.value.intro },
     },
   };
   emit('save', payload);

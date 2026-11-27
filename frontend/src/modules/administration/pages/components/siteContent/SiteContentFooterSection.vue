@@ -92,19 +92,20 @@ const form = ref({
 });
 
 function emitSave() {
+  const sloganParts = [form.value.slogan1, form.value.slogan2, form.value.slogan3].map((text, i) => ({
+    text,
+    highlight: i === 1,
+  }));
   const payload = {
     title: 'Footer SESS CTUT',
     subtitle: 'Chân trang Cổng thông tin SESS',
     sections: {
-      schoolName: form.value.schoolName,
-      slogan1: form.value.slogan1,
-      slogan2: form.value.slogan2,
-      slogan3: form.value.slogan3,
+      institutionName: form.value.schoolName,
+      sloganParts,
       description: form.value.description,
       address: form.value.address,
-      phone: form.value.phone,
       email: form.value.email,
-      website: form.value.website,
+      hotline: form.value.phone,
       copyright: form.value.copyright,
     },
   };
