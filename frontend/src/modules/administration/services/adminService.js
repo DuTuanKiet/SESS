@@ -163,7 +163,7 @@ export const adminService = {
   updateVotingCampaignStatus: (id, payload) => request({ method: 'PATCH', url: `/admin/voting-campaigns/${id}/status`, data: payload }),
 
   // Site Content (CMS)
-  getAllSiteContent: () => request({ method: 'GET', url: '/admin/site-content' }),
+  getAllSiteContent: () => request({ method: 'GET', url: '/admin/site-content', headers: { 'Cache-Control': 'no-store' } }),
   updateSiteContent: (key, payload) => request({ method: 'PUT', url: `/admin/site-content/${key}`, data: payload }),
   resetSiteContent: (key) => request({ method: 'POST', url: `/admin/site-content/${key}/reset` }),
 

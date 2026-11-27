@@ -97,6 +97,7 @@
 }
 
 /* Nút hành động chính — Navy #0B2545 (px-3.5 py-2 rounded-md text-[13px] font-medium) */
+@layer components {
 .gov-btn-primary {
   display: inline-flex;
   align-items: center;
@@ -185,6 +186,7 @@
 .gov-btn-danger:disabled {
   opacity: 0.55;
   cursor: not-allowed;
+}
 }
 
 /* Trường nhập liệu chuẩn */
