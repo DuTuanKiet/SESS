@@ -19,7 +19,7 @@ const getMentorsQuerySchema = z.object({
     .optional()
     .default('10')
     .transform(Number)
-    .refine((v) => v >= 1 && v <= 100, { message: 'limit phải trong khoảng 1-100.' }),
+    .refine((v) => v >= 1 && v <= 500, { message: 'limit phải trong khoảng 1-500.' }),
   field: z.string().optional(),
   keyword: z.string().optional(),
   availability: z.enum(['all', 'available', 'full']).optional().default('all'),
@@ -48,7 +48,7 @@ const paginationQuerySchema = z.object({
     .optional()
     .default('10')
     .transform(Number)
-    .refine((v) => v >= 1 && v <= 100, { message: 'limit phải trong khoảng 1-100.' }),
+    .refine((v) => v >= 1 && v <= 500, { message: 'limit phải trong khoảng 1-500.' }),
   field: z.string().optional(),
   keyword: z.string().optional(),
 });

@@ -445,7 +445,7 @@ const listEvaluations = async ({
   if (status) q.status = status;
 
   const pageNum = Math.max(1, Number(page) || 1);
-  const limitNum = Math.max(1, Math.min(100, Number(limit) || 20));
+  const limitNum = Math.max(1, Math.min(500, Number(limit) || 20));
   const skip = (pageNum - 1) * limitNum;
 
   const [evaluations, total] = await Promise.all([

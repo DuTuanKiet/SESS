@@ -14,7 +14,7 @@ const projectParamsSchema = z.object({ id: objectIdSchema });
 
 const listProjectsQuerySchema = z.object({
   page: z.string().optional().default('1').transform(Number).pipe(z.number().int().min(1)),
-  limit: z.string().optional().default('10').transform(Number).pipe(z.number().int().min(1).max(100)),
+  limit: z.string().optional().default('10').transform(Number).pipe(z.number().int().min(1).max(500)),
   status: z.enum([...Object.values(PROJECT_STATUS), 'ACTIVE']).optional(),
 });
 
@@ -92,7 +92,7 @@ const getUnassignedProjectsQuerySchema = z.object({
     .optional()
     .default('10')
     .transform(Number)
-    .refine((v) => v >= 1 && v <= 100, { message: 'limit phải trong khoảng 1-100.' }),
+    .refine((v) => v >= 1 && v <= 500, { message: 'limit phải trong khoảng 1-500.' }),
   field: z.string().optional(),
   keyword: z.string().optional(),
 });

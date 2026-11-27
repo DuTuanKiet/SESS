@@ -4,7 +4,7 @@ const { z } = require('zod');
 const listCompetitionsQuerySchema = z
   .object({
     page: z.string().optional().default('1').transform(Number).pipe(z.number().int().min(1)),
-    limit: z.string().optional().default('20').transform(Number).pipe(z.number().int().min(1).max(100)),
+    limit: z.string().optional().default('20').transform(Number).pipe(z.number().int().min(1).max(500)),
     keyword: z.string().trim().optional(),
     status: z.string().trim().optional(),
     season: z.string().trim().optional(),

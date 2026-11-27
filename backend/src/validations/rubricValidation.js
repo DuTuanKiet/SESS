@@ -97,7 +97,7 @@ const getRubricsQuerySchema = z.object({
     .optional()
     .default('10')
     .transform(Number)
-    .refine((v) => v >= 1 && v <= 100, 'limit 1-100.'),
+    .refine((v) => v >= 1 && v <= 500, 'limit 1-500.'),
   status: z.enum(['Draft', 'Active', 'Deprecated']).optional(),
   keyword: z.string().optional(),
 });

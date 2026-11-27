@@ -20,7 +20,7 @@ const VOTE_TYPES = ['VIDEO', 'POSTER', 'PROJECT'];
 const listVotingCampaignsQuerySchema = z
   .object({
     page: z.string().optional().default('1').transform(Number).pipe(z.number().int().min(1)),
-    limit: z.string().optional().default('20').transform(Number).pipe(z.number().int().min(1).max(100)),
+    limit: z.string().optional().default('20').transform(Number).pipe(z.number().int().min(1).max(500)),
     keyword: z.string().trim().optional(),
     status: z.string().trim().optional(),
     voteType: z.string().trim().optional(),
@@ -73,7 +73,7 @@ const updateVotingCampaignStatusBodySchema = z
 const publicCampaignListQuerySchema = z
   .object({
     page: z.string().optional().default('1').transform(Number).pipe(z.number().int().min(1)),
-    limit: z.string().optional().default('20').transform(Number).pipe(z.number().int().min(1).max(100)),
+    limit: z.string().optional().default('20').transform(Number).pipe(z.number().int().min(1).max(500)),
     voteType: z.string().trim().optional(),
     status: z.string().trim().optional(),
   })
@@ -82,7 +82,7 @@ const publicCampaignListQuerySchema = z
 const publicLeaderboardQuerySchema = z
   .object({
     page: z.string().optional().default('1').transform(Number).pipe(z.number().int().min(1)),
-    limit: z.string().optional().default('20').transform(Number).pipe(z.number().int().min(1).max(100)),
+    limit: z.string().optional().default('20').transform(Number).pipe(z.number().int().min(1).max(500)),
     sortBy: z.string().trim().optional(),
   })
   .passthrough();

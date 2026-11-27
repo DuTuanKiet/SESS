@@ -5,7 +5,7 @@ const objectIdSchema = z.string().regex(/^[0-9a-fA-F]{24}$/, 'ID không hợp l�
 /** Query chung cho các API danh sách Admin (phân trang + lọc + sắp xếp) */
 const adminListQuerySchema = z.object({
   page: z.string().optional().default('1').transform(Number).pipe(z.number().int().min(1)),
-  limit: z.string().optional().default('20').transform(Number).pipe(z.number().int().min(1).max(100)),
+  limit: z.string().optional().default('20').transform(Number).pipe(z.number().int().min(1).max(500)),
   keyword: z.string().trim().optional(),
   status: z.string().trim().optional(),
   role: z.string().trim().optional(),
@@ -30,7 +30,7 @@ const listProjectsQuerySchema = adminListQuerySchema.extend({
 /** GET /admin/audit-logs */
 const listAuditLogsQuerySchema = z.object({
   page: z.string().optional().default('1').transform(Number).pipe(z.number().int().min(1)),
-  limit: z.string().optional().default('20').transform(Number).pipe(z.number().int().min(1).max(100)),
+  limit: z.string().optional().default('20').transform(Number).pipe(z.number().int().min(1).max(500)),
   action: z.string().trim().optional(),
   targetEntity: z.string().trim().optional(),
   actorId: z.string().regex(/^[0-9a-fA-F]{24}$/, 'actorId không hợp lệ').optional(),
@@ -49,7 +49,7 @@ const listMemberChangeRequestsQuerySchema = adminListQuerySchema.extend({
 /** GET /admin/email-logs */
 const listEmailLogsQuerySchema = z.object({
   page: z.string().optional().default('1').transform(Number).pipe(z.number().int().min(1)),
-  limit: z.string().optional().default('20').transform(Number).pipe(z.number().int().min(1).max(100)),
+  limit: z.string().optional().default('20').transform(Number).pipe(z.number().int().min(1).max(500)),
   status: z.string().trim().optional(),
   recipient: z.string().trim().optional(),
   projectId: z.string().regex(/^[0-9a-fA-F]{24}$/, 'projectId không hợp lệ').optional(),

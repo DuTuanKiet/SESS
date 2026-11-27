@@ -433,20 +433,7 @@ export const useAdminDashboardStore = defineStore('adminDashboard', () => {
 
   // Adapter sẵn sàng kết nối BE theo contract GET /admin/dashboard/summary và các endpoint liên quan
   async function fetchLiveDashboardData() {
-    const [
-      summaryRes,
-      projectsRes,
-      cancelsRes,
-      changesRes,
-      appealsRes,
-      notifsRes,
-      mentorsRes,
-      competitionsRes,
-      evaluationsRes,
-      milestonesRes,
-      votesRes,
-      contactRes,
-    ] = await Promise.all([
+    const results = await Promise.allSettled([
       adminService.getDashboardSummary(),
       adminService.listAdminProjects({ limit: 200 }),
       adminService.listCancellationRequests({ status: 'PENDING', limit: 20 }),
@@ -460,6 +447,22 @@ export const useAdminDashboardStore = defineStore('adminDashboard', () => {
       adminService.listVotes({ limit: 200 }),
       adminService.listContactMessages({ status: 'NEW', limit: 20 }),
     ]);
+
+    const toValue = (r) => (r.status === 'fulfilled' ? r.value : undefined);
+    const [
+      summaryRes,
+      projectsRes,
+      cancelsRes,
+      changesRes,
+      appealsRes,
+      notifsRes,
+      mentorsRes,
+      competitionsRes,
+      evaluationsRes,
+      milestonesRes,
+      votesRes,
+      contactRes,
+    ] = results.map(toValue);
 
     backendSummary.value = summaryRes?.data || summaryRes || null;
     const baseState = createEmptyDashboardState();

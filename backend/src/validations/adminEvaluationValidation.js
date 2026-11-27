@@ -17,8 +17,8 @@ const bulkAssignBodySchema = z.object({
 });
 
 const evaluationsQuerySchema = z.object({
-  page: z.string().optional(),
-  limit: z.string().optional(),
+  page: z.coerce.number().int().min(1).optional().default(1),
+  limit: z.coerce.number().int().min(1).max(500).optional().default(20),
   evaluationRoundId: objectIdSchema.optional(),
   projectId: objectIdSchema.optional(),
   evaluatorId: objectIdSchema.optional(),
