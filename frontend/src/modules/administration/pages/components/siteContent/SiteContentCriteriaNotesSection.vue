@@ -53,7 +53,7 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import ActionBar from './ActionBar.vue';
 
 const props = defineProps({
@@ -62,21 +62,32 @@ const props = defineProps({
 
 const emit = defineEmits(['save', 'reset', 'view-public']);
 
-const sections = computed(() => props.content.sections || {});
 const lastUpdated = computed(() => props.content.updatedAt || null);
 
-const form = ref({
-  title: props.content.title || 'Tiêu chí đánh giá cuộc thi',
-  subtitle: props.content.subtitle || 'Khung chấm điểm chuẩn của Cuộc thi Khởi nghiệp Sinh viên CTUT: bảng tiêu chí, trọng số phần trăm và công thức tính điểm tổng kết.',
-  formulaTitle: sections.value.formulaTitle || 'Công thức tính điểm tổng kết',
-  formulaText: sections.value.formulaText || 'Điểm tổng = Σ (Điểm tiêu chí × Trọng số / 100)\n\nTrong đó: trọng số quy đổi từ phần trăm sang hệ số (ví dụ 25% = 0,25), điểm từng tiêu chí chấm trên thang 0–10 theo rubric. Tổng điểm tối đa là 10. Các chỉ số dưới 0 hoặc trên 10 sẽ được làm tròn về ranh giới thang điểm trước khi quy đổi.',
-  noteTitle: sections.value.noteTitle || 'Nguyên tắc tính điểm & kiểm soát minh bạch',
-  notes: sections.value.notes?.length ? [...sections.value.notes] : [
-    'Chấm độc lập: Mỗi giám khảo chấm điểm trên cơ sở hồ sơ nộp của mình, không trao đổi điểm với giám khảo khác trước khi công bố kết quả.',
-    'Kiểm soát chênh lệch điểm: Nếu chênh lệch điểm giữa các giám khảo đối cùng một mục vượt ngưỡng cho phép, Ban Tổ Chức điều phối chấm lại mục đó hoặc triển khai phúc khảo theo quy định thể lệ.',
-    'Minh bạch: Trọng số và thang điểm được công khai trước khi cuộc thi mở đăng ký; công thức tính áp dụng đồng nhất cho mọi dự án.',
-  ],
-});
+function buildForm(content) {
+  const s = content?.sections || {};
+  return {
+    title: content?.title || 'Tiêu chí đánh giá cuộc thi',
+    subtitle: content?.subtitle || 'Khung chấm điểm chuẩn của Cuộc thi Khởi nghiệp Sinh viên CTUT: bảng tiêu chí, trọng số phần trăm và công thức tính điểm tổng kết.',
+    formulaTitle: s.formulaTitle || 'Công thức tính điểm tổng kết',
+    formulaText: s.formulaText || 'Điểm tổng = Σ (Điểm tiêu chí × Trọng số / 100)\n\nTrong đó: trọng số quy đổi từ phần trăm sang hệ số (ví dụ 25% = 0,25), điểm từng tiêu chí chấm trên thang 0–10 theo rubric. Tổng điểm tối đa là 100 điểm.',
+    noteTitle: s.noteTitle || 'Nguyên tắc tính điểm & kiểm soát minh bạch',
+    notes: Array.isArray(s.notes) && s.notes.length ? [...s.notes] : [
+      'Chấm độc lập: Mỗi giám khảo chấm điểm trên cơ sở hồ sơ nộp của mình, không trao đổi điểm với giám khảo khác trước khi công bố kết quả.',
+      'Kiểm soát chênh lệch điểm: Nếu chênh lệch điểm giữa các giám khảo đối cùng một mục vượt ngưỡng cho phép, Ban Tổ Chức điều phối chấm lại mục đó hoặc triển khai phúc khảo theo quy định thể lệ.',
+      'Minh bạch: Trọng số và thang điểm được công khai trước khi cuộc thi mở đăng ký; công thức tính áp dụng đồng nhất cho mọi dự án.',
+    ],
+  };
+}
+
+const form = ref(buildForm(props.content));
+
+watch(
+  () => props.content,
+  (val) => {
+    form.value = buildForm(val);
+  },
+);
 
 function updateNote(idx, value) {
   form.value.notes[idx] = value;

@@ -1,21 +1,18 @@
-﻿<template>
+<template>
   <section class="bg-[var(--sess-bg-page)] min-h-screen">
     <PublicPageHeader
-      kicker="LIÊN HỆ BAN TỔ CHỨC"
+      kicker="LIÊN HỆ BAN TỔ CHỨNG"
       :breadcrumbs="[
         { label: 'Trang chủ', to: '/' },
         { label: 'Giới thiệu', to: '/about' },
         { label: 'Liên hệ' }
       ]"
-      :title="content?.title || 'Liên hệ &amp; Tiếp nhận phản hồi'"
+      :title="content?.title || 'Liên hệ & Tiếp nhận phản hồi'"
       :description="content?.subtitle || 'Ban Tổ Chức SESS-CTUT tiếp nhận ý kiến, góp ý và yêu cầu hỗ trợ từ sinh viên, giảng viên và đối tác qua biểu mẫu trực tuyến bên dưới.'"
     />
 
     <main class="public-container pt-8 pb-14 md:pt-10 md:pb-16">
-      <!-- Khối thống nhất: thông tin liên hệ + biểu mẫu phản hồi -->
       <div class="sess-card overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
-
-        <!-- Cột trái: thông tin liên hệ chính thức -->
         <div class="lg:col-span-5 sess-well lg:border-b-0 lg:border-r p-7 md:p-9 flex flex-col justify-between">
           <div>
             <span class="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">CƠ QUAN THƯỞNG TRỰC</span>
@@ -25,7 +22,7 @@
             <dl class="divide-y divide-slate-200/80">
               <div class="py-4">
                 <dt class="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 mb-1">Đơn vị phụ trách</dt>
-                <dd class="text-sm text-slate-700 leading-relaxed">{{ content?.sections?.organization ?? 'Trung tâm Hỗ trợ Sinh viên &amp; Khởi nghiệp — Trường Đại học Kỹ thuật - Công nghệ Cần Thơ' }}</dd>
+                <dd class="text-sm text-slate-700 leading-relaxed">{{ content?.sections?.organization ?? 'Trung tâm Hỗ trợ Sinh viên & Khởi nghiệp — Trường Đại học Kỹ thuật - Công nghệ Cần Thơ' }}</dd>
               </div>
               <div class="py-4">
                 <dt class="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 mb-1">Địa chỉ trụ sở</dt>
@@ -57,7 +54,6 @@
           </div>
         </div>
 
-        <!-- Cột phải: biểu mẫu phản hồi trực tuyến -->
         <div class="lg:col-span-7 bg-white p-7 md:p-9">
           <div class="pb-5 mb-6 border-b border-slate-100">
             <h2 class="text-lg font-bold text-[var(--sess-navy-900)]">Gửi phản hồi trực tuyến</h2>
@@ -139,7 +135,6 @@
         </div>
       </div>
 
-      <!-- Bản đồ vị trí -->
       <section class="mt-10 lg:mt-14" aria-labelledby="map-title">
         <div class="sess-card overflow-hidden">
           <div class="px-6 py-4 border-b border-[var(--sess-border)] bg-slate-50 flex items-center justify-between gap-4">
@@ -182,7 +177,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const form = ref({ fullName: '', email: '', subject: '', message: '' });
 const errors = ref({});
-const status = ref('idle'); // 'idle' | 'submitting' | 'sent' | 'error'
+const status = ref('idle');
 const errorMessage = ref('');
 
 function validate() {

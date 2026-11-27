@@ -85,7 +85,7 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import ActionBar from './ActionBar.vue';
 
 const props = defineProps({
@@ -94,24 +94,46 @@ const props = defineProps({
 
 const emit = defineEmits(['save', 'reset', 'view-public']);
 
-const sections = computed(() => props.content.sections || {});
 const lastUpdated = computed(() => props.content.updatedAt || null);
 
-const form = ref({
-  heroTitleLine1: sections.value.heroTitleLine1 || 'Hệ thống Hỗ trợ Sinh viên Khởi nghiệp',
-  heroTitleLine2: sections.value.heroTitleLine2 || 'SESS - CTUT',
-  heroDescription: sections.value.heroDescription || 'Nền tảng số đồng hành sinh viên CTUT từ ý tưởng đến dự án khởi nghiệp thực tế — quy trình minh bạch, đánh giá công bằng, dữ liệu trung tâm.',
-  cta1Label: sections.value.cta1Label || 'Bắt đầu ngay',
-  cta1Link: sections.value.cta1Link || '/student/projects',
-  cta2Label: sections.value.cta2Label || 'Xem thể lệ',
-  cta2Link: sections.value.cta2Link || '/rules',
-  values: [
-    { title: sections.value.value1Title || 'Minh bạch', icon: sections.value.value1Icon || 'Shield', color: sections.value.value1Color || 'blue', description: sections.value.value1Desc || 'Tiêu chí đánh giá công khai trước khi mở đăng ký, áp dụng đồng nhất cho mọi dự án.' },
-    { title: sections.value.value2Title || 'Công bằng', icon: sections.value.value2Icon || 'Scale', color: sections.value.value2Color || 'emerald', description: sections.value.value2Desc || 'Quy trình chấm điểm, phối nghĩa và phúc khảo được quy định rõ trong Thể lệ cuộc thi.' },
-    { title: sections.value.value3Title || 'Trách nhiệm', icon: sections.value.value3Icon || 'Target', color: sections.value.value3Color || 'amber', description: sections.value.value3Desc || 'Kết quả và nhận xét của Ban Giám Khảo được lưu trữ, truy vết và công báo theo quy định nhà trường.' },
-    { title: sections.value.value4Title || 'Hiệu quả', icon: sections.value.value4Icon || 'Zap', color: sections.value.value4Color || 'rose', description: sections.value.value4Desc || 'Dữ liệu cuộc thi tập trung trên SESS, phục vụ báo cáo chính thức và cải tiến liên tục — không có hồ sơ giấy rời rạc.' },
-  ],
-});
+function buildForm(content) {
+  const s = content?.sections || {};
+  const hero = s.hero || {};
+  const ctaP = s.ctaPrimary || {};
+  const ctaS = s.ctaSecondary || {};
+  const pillars = Array.isArray(s.pillars) ? s.pillars : [];
+  const defs = [
+    { title: 'Minh bạch', icon: 'Shield', color: 'blue', description: 'Tiêu chí đánh giá công khai trước khi mở đăng ký, áp dụng đồng nhất cho mọi dự án.' },
+    { title: 'Công bằng', icon: 'Scale', color: 'emerald', description: 'Quy trình chấm điểm, phối nghĩa và phúc khảo được quy định rõ trong Thể lệ cuộc thi.' },
+    { title: 'Trách nhiệm', icon: 'Target', color: 'amber', description: 'Kết quả và nhận xét của Ban Giám Khảo được lưu trữ, truy vết và công báo theo quy định nhà trường.' },
+    { title: 'Hiệu quả', icon: 'Zap', color: 'rose', description: 'Dữ liệu cuộc thi tập trung trên SESS, phục vụ báo cáo chính thức và cải tiến liên tục — không có hồ sơ giấy rời rạc.' },
+  ];
+  const values = defs.map((d, i) => ({
+    title: pillars[i]?.title || d.title,
+    icon: d.icon,
+    color: d.color,
+    description: pillars[i]?.desc || d.description,
+  }));
+  return {
+    heroTitleLine1: hero.line1 || 'Hệ thống Hỗ trợ',
+    heroTitleLine2: hero.line2 || 'Sinh viên Khởi nghiệp – SESS',
+    heroDescription: s.description || 'Nền tảng số đồng hành sinh viên CTUT từ ý tưởng đến dự án khởi nghiệp thực tế — quy trình minh bạch, đánh giá công bằng, dữ liệu trung tâm.',
+    cta1Label: ctaP.label || 'Xem các cuộc thi',
+    cta1Link: ctaP.to || '/competitions',
+    cta2Label: ctaS.label || 'Giới thiệu SESS',
+    cta2Link: ctaS.to || '/about',
+    values,
+  };
+}
+
+const form = ref(buildForm(props.content));
+
+watch(
+  () => props.content,
+  (val) => {
+    form.value = buildForm(val);
+  },
+);
 
 function emitSave() {
   const payload = {

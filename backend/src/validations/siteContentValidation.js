@@ -33,7 +33,7 @@ const aboutSectionsSchema = z.object({
   vision: stringField(2000),
   values: z.array(valueItemSchema).max(10).optional().default([]),
   roles: z.array(roleItemSchema).max(10).optional().default([]),
-}).strict();
+}).passthrough();
 
 // Support section validation
 const faqItemSchema = z.object({
@@ -56,7 +56,7 @@ const criteriaNotesSectionsSchema = z.object({
   formulaText: stringField(5000),
   noteTitle: stringField(200),
   notes: z.array(z.string().trim().max(1000)).max(10).optional().default([]),
-}).strict();
+}).passthrough();
 
 // Contact info section validation
 const contactInfoSectionsSchema = z.object({
@@ -65,7 +65,8 @@ const contactInfoSectionsSchema = z.object({
   email: z.string().email('Email không hợp lệ').max(200).optional().default(''),
   hotline: stringField(100),
   workingHours: stringField(300),
-}).strict();
+  mapUrl: stringField(500).optional().default(''),
+}).passthrough();
 
 // Home section validation (shape khớp với trang công khai: hero, cta, pillars, about)
 const homeSectionsSchema = z.object({
@@ -75,7 +76,7 @@ const homeSectionsSchema = z.object({
   ctaSecondary: z.object({ label: stringField(100), to: stringField(200) }).optional(),
   pillars: z.array(z.object({ num: stringField(20), title: stringField(200), desc: stringField(1000) })).max(6).optional().default([]),
   about: z.object({ label: stringField(100), title: stringField(200), highlight: stringField(200), desc: stringField(2000), btnLabel: stringField(100), btnTo: stringField(200) }).optional(),
-}).strict();
+}).passthrough();
 
 // Footer section validation (shape khớp với trang công khai: institutionName, sloganParts, hotline)
 const footerSectionsSchema = z.object({
@@ -86,7 +87,7 @@ const footerSectionsSchema = z.object({
   email: z.string().email('Email không hợp lệ').max(200).optional().default(''),
   hotline: stringField(100).optional().default(''),
   copyright: stringField(200).optional().default(''),
-}).strict();
+}).passthrough();
 
 const updateSiteContentBodySchema = z.object({
   title: stringField(200),

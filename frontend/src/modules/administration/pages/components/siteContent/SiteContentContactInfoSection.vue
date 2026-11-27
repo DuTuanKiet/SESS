@@ -50,7 +50,7 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import ActionBar from './ActionBar.vue';
 
 const props = defineProps({
@@ -59,19 +59,30 @@ const props = defineProps({
 
 const emit = defineEmits(['save', 'reset', 'view-public']);
 
-const sections = computed(() => props.content.sections || {});
 const lastUpdated = computed(() => props.content.updatedAt || null);
 
-const form = ref({
-  title: props.content.title || 'Liên hệ & Tiếp nhận phản hồi',
-  subtitle: props.content.subtitle || 'Ban Tổ Chức SESS-CTUT tiếp nhận ý kiến, góp ý và yêu cầu hỗ trợ từ sinh viên, giảng viên và đối tác.',
-  organization: sections.value.organization || 'Trung tâm Hỗ trợ Sinh viên & Khởi nghiệp — Trường Đại học Kỹ thuật - Công nghệ Cần Thơ',
-  address: sections.value.address || '256 Nguyễn Văn Cừ, P. An Hòa, Q. Ninh Kiều, TP. Cần Thơ',
-  email: sections.value.email || 'sess@ctuet.edu.vn',
-  hotline: sections.value.hotline || '(0292) 3890 598',
-  workingHours: sections.value.workingHours || 'Thứ 2 – Thứ 6 (07:30 – 11:30 | 13:30 – 17:00)',
-  mapUrl: sections.value.mapUrl || '',
-});
+function buildForm(content) {
+  const s = content?.sections || {};
+  return {
+    title: content?.title || 'Liên hệ & Tiếp nhận phản hồi',
+    subtitle: content?.subtitle || 'Ban Tổ Chức SESS-CTUT tiếp nhận ý kiến, góp ý và yêu cầu hỗ trợ từ sinh viên, giảng viên và đối tác.',
+    organization: s.organization || 'Trung tâm Hỗ trợ Sinh viên & Khởi nghiệp — Trường Đại học Kỹ thuật - Công nghệ Cần Thơ',
+    address: s.address || '256 Nguyễn Văn Cừ, P. An Hòa, Q. Ninh Kiều, TP. Cần Thơ',
+    email: s.email || 'sess@ctuet.edu.vn',
+    hotline: s.hotline || '(0292) 3890 598',
+    workingHours: s.workingHours || 'Thứ 2 – Thứ 6 (07:30 – 11:30 | 13:30 – 17:00)',
+    mapUrl: s.mapUrl || '',
+  };
+}
+
+const form = ref(buildForm(props.content));
+
+watch(
+  () => props.content,
+  (val) => {
+    form.value = buildForm(val);
+  },
+);
 
 function emitSave() {
   const payload = {

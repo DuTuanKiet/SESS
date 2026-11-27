@@ -52,7 +52,7 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import ActionBar from './ActionBar.vue';
 
 const props = defineProps({
@@ -61,20 +61,33 @@ const props = defineProps({
 
 const emit = defineEmits(['save', 'reset', 'view-public']);
 
-const sections = computed(() => props.content.sections || {});
 const lastUpdated = computed(() => props.content.updatedAt || null);
 
-const form = ref({
-  intro: sections.value.intro || 'SESS được triển khai tại CTUT nhằm số hóa toàn bộ quy trình quản lý cuộc thi khởi nghiệp sinh viên, thay thế hồ sơ giấy và bảng tính rời rạc bằng một luồng làm việc duy nhất, tập trung dữ liệu trên nền tảng của nhà trường.',
-  mission: sections.value.mission || 'Luồng làm việc trên SESS: đăng ký dự án → phân công cố vấn → theo dõi mốc tiến độ → chấm điểm theo rubric công khai → bình chọn cộng đồng → công bố kết quả. Mọi dữ liệu được lưu trữ trung tâm, truy vết được và phục vụ báo cáo chính thức của nhà trường.',
-  vision: sections.value.vision || 'Trở thành nền tảng chuẩn quốc gia cho quản lý cuộc thi khởi nghiệp sinh viên, đảm bảo tính minh bạch, công bằng và hiệu quả.',
-  values: sections.value.values?.length ? [...sections.value.values] : [
+function buildForm(content) {
+  const s = content?.sections || {};
+  const pillars = Array.isArray(s.pillars) ? s.pillars : [];
+  const defs = [
     { title: 'Minh bạch', description: 'Tiêu chí đánh giá công khai trước khi mở đăng ký, áp dụng đồng nhất cho mọi dự án.' },
     { title: 'Công bằng', description: 'Quy trình chấm điểm, phối nghĩa và phúc khảo được quy định rõ trong Thể lệ cuộc thi.' },
     { title: 'Trách nhiệm', description: 'Kết quả và nhận xét của Ban Giám Khảo được lưu trữ, truy vết và công báo theo quy định nhà trường.' },
     { title: 'Hiệu quả', description: 'Dữ liệu cuộc thi tập trung trên SESS, phục vụ báo cáo chính thức và cải tiến liên tục — không có hồ sơ giấy rời rạc.' },
-  ],
-});
+  ];
+  return {
+    intro: s.about?.desc || s.intro || 'SESS được triển khai tại CTUT nhằm số hóa toàn bộ quy trình quản lý cuộc thi khởi nghiệp sinh viên, thay thế hồ sơ giấy và bảng tính rời rạc bằng một luồng làm việc duy nhất, tập trung dữ liệu trên nền tảng của nhà trường.',
+    mission: s.mission || 'Số hóa toàn bộ quy trình quản lý cuộc thi khởi nghiệp sinh viên, minh bạch và công bằng.',
+    vision: s.vision || 'Trở thành nền tảng chuẩn quốc gia cho quản lý cuộc thi khởi nghiệp sinh viên.',
+    values: defs.map((d, i) => ({ title: pillars[i]?.title || d.title, description: pillars[i]?.desc || d.description })),
+  };
+}
+
+const form = ref(buildForm(props.content));
+
+watch(
+  () => props.content,
+  (val) => {
+    form.value = buildForm(val);
+  },
+);
 
 function addValue() {
   form.value.values.push({ title: '', description: '' });

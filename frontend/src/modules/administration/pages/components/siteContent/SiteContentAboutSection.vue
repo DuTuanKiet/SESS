@@ -80,7 +80,7 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import ActionBar from './ActionBar.vue';
 
 const props = defineProps({
@@ -89,7 +89,6 @@ const props = defineProps({
 
 const emit = defineEmits(['save', 'reset', 'view-public']);
 
-const sections = computed(() => props.content.sections || {});
 const lastUpdated = computed(() => props.content.updatedAt || null);
 
 const roleLabels = {
@@ -99,25 +98,43 @@ const roleLabels = {
   admin: 'Ban Tổ chức & Nhà trường',
 };
 
-const form = ref({
-  title: props.content.title || 'Hệ thống SESS tại Trường Đại học Kỹ thuật - Công nghệ Cần Thơ',
-  subtitle: props.content.subtitle || 'Nền tảng số đồng hành sinh viên CTUT từ ý tưởng đến dự án khởi nghiệp thực tế — quy trình minh bạch, đánh giá công bằng, dữ liệu trung tâm.',
-  intro: sections.value.intro || 'SESS được triển khai tại CTUT nhằm số hóa toàn bộ quy trình quản lý cuộc thi khởi nghiệp sinh viên, thay thế hồ sơ giấy và bảng tính rời rạc bằng một luồng làm việc duy nhất, tập trung dữ liệu trên nền tảng của nhà trường.',
-  mission: sections.value.mission || 'Luồng làm việc trên SESS: đăng ký dự án → phân công cố vấn → theo dõi mốc tiến độ → chấm điểm theo rubric công khai → bình chọn cộng đồng → công bố kết quả. Mọi dữ liệu được lưu trữ trung tâm, truy vết được và phục vụ báo cáo chính thức của nhà trường.',
-  vision: sections.value.vision || 'Trở thành nền tảng chuẩn quốc gia cho quản lý cuộc thi khởi nghiệp sinh viên, đảm bảo tính minh bạch, công bằng và hiệu quả.',
-  values: sections.value.values?.length ? [...sections.value.values] : [
-    { title: 'Minh bạch', description: 'Tiêu chí đánh giá công khai trước khi mở đăng ký, áp dụng đồng nhất cho mọi dự án.' },
-    { title: 'Công bằng', description: 'Quy trình chấm điểm, phối nghĩa và phúc khảo được quy định rõ trong Thể lệ cuộc thi.' },
-    { title: 'Trách nhiệm', description: 'Kết quả và nhận xét của Ban Giám Khảo được lưu trữ, truy vết và công báo theo quy định nhà trường.' },
-    { title: 'Hiệu quả', description: 'Dữ liệu cuộc thi tập trung trên SESS, phục vụ báo cáo chính thức và cải tiến liên tục — không có hồ sơ giấy rời rạc.' },
-  ],
-  roles: [
-    { role: 'student', title: sections.value.roles?.[0]?.title || 'Sinh viên & Nhóm dự án', description: sections.value.roles?.[0]?.description || 'Đăng ký đề tài, nộp hồ sơ các vòng, theo dõi lịch chấm, nhận phản hồi cố vấn và kết quả đánh giá trên SESS.' },
-    { role: 'mentor', title: sections.value.roles?.[1]?.title || 'Ban Cố vấn chuyên môn', description: sections.value.roles?.[1]?.description || 'Giảng viên và chuyên gia hướng dẫn nhóm phát triển ý tưởng, theo dõi các mốc tiến độ, rà soát minh chứng và góp ý hoàn thiện hồ sơ dự thi.' },
-    { role: 'judge', title: sections.value.roles?.[2]?.title || 'Hội đồng Ban Giám khảo', description: sections.value.roles?.[2]?.description || 'Chuyên gia trong và ngoài trường nhận phân công, chấm theo rubric công khai, đưa ra nhận xét chuyên sâu, công bằng.' },
-    { role: 'admin', title: sections.value.roles?.[3]?.title || 'Ban Tổ chức & Nhà trường', description: sections.value.roles?.[3]?.description || 'Xây dựng lịch trình, cấu hình thể lệ, duyệt hồ sơ, công bố kết quả, xuất báo cáo thống kê cho cấp quản lý CTUT.' },
-  ],
-});
+function buildForm(content) {
+  const s = content?.sections || {};
+  const roles = Array.isArray(s.roles) ? s.roles : [];
+  const roleDefs = [
+    { role: 'student', title: 'Sinh viên & Nhóm dự án', description: 'Đăng ký đề tài, nộp hồ sơ các vòng, theo dõi lịch chấm, nhận phản hồi cố vấn và kết quả đánh giá trên SESS.' },
+    { role: 'mentor', title: 'Ban Cố vấn chuyên môn', description: 'Giảng viên và chuyên gia hướng dẫn nhóm phát triển ý tưởng, theo dõi các mốc tiến độ, rà soát minh chứng và góp ý hoàn thiện hồ sơ dự thi.' },
+    { role: 'judge', title: 'Hội đồng Ban Giám khảo', description: 'Chuyên gia trong và ngoài trường nhận phân công, chấm theo rubric công khai, đưa ra nhận xét chuyên sâu, công bằng.' },
+    { role: 'admin', title: 'Ban Tổ chức & Nhà trường', description: 'Xây dựng lịch trình, cấu hình thể lệ, duyệt hồ sơ, công bố kết quả, xuất báo cáo thống kê cho cấp quản lý CTUT.' },
+  ];
+  return {
+    title: content?.title || 'Hệ thống SESS tại Trường Đại học Kỹ thuật - Công nghệ Cần Thơ',
+    subtitle: content?.subtitle || 'Nền tảng số đồng hành sinh viên CTUT từ ý tưởng đến dự án khởi nghiệp thực tế — quy trình minh bạch, đánh giá công bằng, dữ liệu trung tâm.',
+    intro: s.intro || 'SESS được triển khai tại CTUT nhằm số hóa toàn bộ quy trình quản lý cuộc thi khởi nghiệp sinh viên, thay thế hồ sơ giấy và bảng tính rời rạc bằng một luồng làm việc duy nhất, tập trung dữ liệu trên nền tảng của nhà trường.',
+    mission: s.mission || 'Số hóa toàn bộ quy trình quản lý cuộc thi khởi nghiệp sinh viên, minh bạch và công bằng.',
+    vision: s.vision || 'Trở thành nền tảng chuẩn quốc gia cho quản lý cuộc thi khởi nghiệp sinh viên.',
+    values: Array.isArray(s.values) && s.values.length ? s.values.map((v) => ({ title: v.title || '', description: v.description || v.desc || '' })) : [
+      { title: 'Minh bạch', description: 'Tiêu chí đánh giá công khai trước khi mở đăng ký, áp dụng đồng nhất cho mọi dự án.' },
+      { title: 'Công bằng', description: 'Quy trình chấm điểm, phối nghĩa và phúc khảo được quy định rõ trong Thể lệ cuộc thi.' },
+      { title: 'Trách nhiệm', description: 'Kết quả và nhận xét của Ban Giám Khảo được lưu trữ, truy vết và công báo theo quy định nhà trường.' },
+      { title: 'Hiệu quả', description: 'Dữ liệu cuộc thi tập trung trên SESS, phục vụ báo cáo chính thức và cải tiến liên tục — không có hồ sơ giấy rời rạc.' },
+    ],
+    roles: roleDefs.map((d, i) => ({
+      role: d.role,
+      title: roles[i]?.title || d.title,
+      description: roles[i]?.description || d.description,
+    })),
+  };
+}
+
+const form = ref(buildForm(props.content));
+
+watch(
+  () => props.content,
+  (val) => {
+    form.value = buildForm(val);
+  },
+);
 
 function addValue() {
   form.value.values.push({ title: '', description: '' });

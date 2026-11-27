@@ -66,7 +66,7 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import ActionBar from './ActionBar.vue';
 
 const props = defineProps({
@@ -75,21 +75,33 @@ const props = defineProps({
 
 const emit = defineEmits(['save', 'reset', 'view-public']);
 
-const sections = computed(() => props.content.sections || {});
 const lastUpdated = computed(() => props.content.updatedAt || null);
 
-const form = ref({
-  schoolName: sections.value.schoolName || 'Trường Đại học Kỹ thuật - Công nghệ Cần Thơ',
-  slogan1: sections.value.slogan1 || 'Khẳng định vị thế - Tự chủ khoa học',
-  slogan2: sections.value.slogan2 || 'Đổi mới sáng tạo - Hội nhập quốc tế',
-  slogan3: sections.value.slogan3 || 'Phục vụ cộng đồng - Phát triển bền vững',
-  description: sections.value.description || 'Trường Đại học Kỹ thuật - Công nghệ Cần Thơ (CTUT) là cơ sở đào tạo công lập hàng đầu khu vực Đồng bằng sông Cửu Long, đào tạo kỹ sư, cử nhân, thạc sĩ, tiến sĩ các ngành kỹ thuật, công nghệ.',
-  address: sections.value.address || '256 Nguyễn Văn Cừ, P. An Hòa, Q. Ninh Kiều, TP. Cần Thơ',
-  phone: sections.value.phone || '(0292) 3890 598',
-  email: sections.value.email || 'sess@ctuet.edu.vn',
-  website: sections.value.website || 'https://ctuet.edu.vn',
-  copyright: sections.value.copyright || '© 2024 Trường Đại học Kỹ thuật - Công nghệ Cần Thơ. Bản quyền thuộc về SESS-CTUT.',
-});
+function buildForm(content) {
+  const s = content?.sections || {};
+  const parts = Array.isArray(s.sloganParts) ? s.sloganParts : [];
+  return {
+    schoolName: s.institutionName || 'Trường Đại học Kỹ thuật - Công nghệ Cần Thơ',
+    slogan1: parts[0]?.text || 'Khẳng định vị thế - Tự chủ khoa học',
+    slogan2: parts[1]?.text || 'Đổi mới sáng tạo - Hội nhập quốc tế',
+    slogan3: parts[2]?.text || 'Phục vụ cộng đồng - Phát triển bền vững',
+    description: s.description || 'Hệ thống quản lý, đồng hành và đánh giá dự án khởi nghiệp sinh viên Trường Đại học Kỹ thuật - Công nghệ Cần Thơ theo quy trình chuẩn hóa và minh bạch.',
+    address: s.address || '256 Nguyễn Văn Cừ, P. An Hòa, Q. Ninh Kiều, TP. Cần Thơ',
+    phone: s.hotline || '(0292) 3890 598',
+    email: s.email || 'sess@ctuet.edu.vn',
+    website: s.website || 'https://ctuet.edu.vn',
+    copyright: s.copyright || '© 2026 Trường Đại học Kỹ thuật - Công nghệ Cần Thơ. Bản quyền thuộc về SESS-CTUT.',
+  };
+}
+
+const form = ref(buildForm(props.content));
+
+watch(
+  () => props.content,
+  (val) => {
+    form.value = buildForm(val);
+  },
+);
 
 function emitSave() {
   const sloganParts = [form.value.slogan1, form.value.slogan2, form.value.slogan3].map((text, i) => ({
