@@ -398,6 +398,68 @@ async function handleExportAuditLogsExcel(req, res, next) {
   } catch (e) { next(e); }
 }
 
+async function handleExportMentorsExcel(req, res, next) {
+  try {
+    const { status, faculty, keyword } = req.query;
+    const q = { role: 'MENTOR' };
+    if (status) q.status = status;
+    if (faculty) q.faculty = faculty;
+    if (keyword) q.$or = [
+      { fullName: { $regex: keyword, $options: 'i' } },
+      { email: { $regex: keyword, $options: 'i' } },
+      { staffCode: { $regex: keyword, $options: 'i' } },
+    ];
+    const mentors = await User.find(q).select('fullName email staffCode faculty expertise status createdAt').lean();
+
+    const workbook = await createWorkbook();
+    const sheet = workbook.addWorksheet('Danh sách giảng viên cố vấn');
+
+    const totalCols = 8;
+    const title = 'DANH SÁCH GIẢNG VIÊN CỐ VẤN';
+    const subtitle = 'Trường Đại học Kỹ thuật - Công nghệ Cần Thơ';
+    const metaLines = [`Đơn vị: Trường Đại học Kỹ thuật - Công nghệ Cần Thơ`, `Thời gian xuất: ${new Date().toLocaleString('vi-VN')}`];
+
+    const headerEndRow = applyOfficialHeader(sheet, { totalCols, title, subtitle, metaLines });
+
+    const colConfigs = [
+      { width: 8, align: 'center' },
+      { width: 30, align: 'left' },
+      { width: 18, align: 'center' },
+      { width: 35, align: 'left' },
+      { width: 20, align: 'left' },
+      { width: 40, align: 'left' },
+      { width: 18, align: 'center' },
+      { width: 20, align: 'center' },
+    ];
+
+    const headerRowIdx = headerEndRow;
+    const headers = ['TT', 'Họ và tên', 'Mã GV', 'Email', 'Khoa/Đơn vị', 'Chuyên môn', 'Trạng thái', 'Ngày tạo'];
+    headers.forEach((h, i) => {
+      sheet.getCell(headerRowIdx, i + 1).value = h;
+    });
+
+    let currentRow = headerRowIdx + 1;
+    mentors.forEach((m, idx) => {
+      sheet.getCell(currentRow, 1).value = idx + 1;
+      sheet.getCell(currentRow, 2).value = m.fullName || '';
+      sheet.getCell(currentRow, 3).value = m.staffCode || '';
+      sheet.getCell(currentRow, 4).value = m.email || '';
+      sheet.getCell(currentRow, 5).value = m.faculty || '';
+      sheet.getCell(currentRow, 6).value = Array.isArray(m.expertise) ? m.expertise.join(', ') : (m.expertise || '');
+      sheet.getCell(currentRow, 7).value = m.status || '';
+      sheet.getCell(currentRow, 8).value = m.createdAt ? new Date(m.createdAt).toLocaleDateString('vi-VN') : '';
+      currentRow++;
+    });
+
+    const endDataRow = currentRow - 1;
+    styleTableAndAutoFit(sheet, { headerRowIdx, startDataRow: headerRowIdx + 1, endDataRow, colConfigs });
+    applyA4PrintSetup(sheet, { orientation: 'landscape' });
+
+    const filename = `Danh_sach_giang_vien_co_van_${new Date().toISOString().slice(0, 10)}.xlsx`;
+    return sendWorkbook(res, workbook, filename);
+  } catch (e) { next(e); }
+}
+
 module.exports = {
   handleDashboardSummary,
   handleAuditLogs,
@@ -405,6 +467,7 @@ module.exports = {
   handleExportAuditLogsExcel,
   handleExportUsersExcel,
   handleExportProjectsExcel,
+  handleExportMentorsExcel,
   handleListEmailLogs,
   handleListUsers,
   handleListProjects,

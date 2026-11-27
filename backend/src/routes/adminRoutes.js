@@ -207,6 +207,7 @@ router.get('/users/export', adminDashboardController.handleExportUsersExcel);
 router.get('/projects/export-excel', adminDashboardController.handleExportProjectsExcel);
 router.get('/audit-logs/export-excel', adminDashboardController.handleExportAuditLogsExcel);
 router.get('/competitions/export-excel', competitionController.handleExportCompetitionsExcel);
+router.get('/mentors/export-excel', adminDashboardController.handleExportMentorsExcel);
 
 // ---------------------------------------------------------------------------
 // Contact inbox (Admin)

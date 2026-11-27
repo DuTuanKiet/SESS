@@ -327,6 +327,7 @@ export const ADMIN_SIDEBAR_GROUPS = [
     title: 'QUẢN TRỊ HỆ THỐNG',
     items: [
       { key: 'users', label: 'Quản lý tài khoản', to: '/admin/users' },
+      { key: 'mentors', label: 'Giảng viên cố vấn', to: '/admin/mentors' },
       { key: 'audit', label: 'Nhật ký tác nghiệp', to: '/admin/audit-logs' },
     ],
   },
@@ -336,8 +337,8 @@ export const ADMIN_NAV_CRUMBS = {
   overview: 'Tổng quan vận hành',
   competitions: 'Cuộc thi & Mùa giải',
   users: 'Quản lý tài khoản',
+  mentors: 'Giảng viên cố vấn',
   projects: 'Hồ sơ dự án',
-  mentors: 'Phân công hội đồng',
   catalogs: 'Lĩnh vực dự thi',
   rubrics: 'Bộ tiêu chí chấm điểm',
   judging: 'Phúc khảo & Giải thưởng',

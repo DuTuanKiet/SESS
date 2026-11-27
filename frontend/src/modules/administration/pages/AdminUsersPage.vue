@@ -1,97 +1,50 @@
 <template>
   <div class="space-y-5">
-    <!-- Thanh tiêu đề & nút bật/tắt hướng dẫn quy trình -->
+    <!-- Thanh tiêu đề -->
     <div class="flex flex-wrap items-start justify-between gap-4">
       <div class="min-w-0">
         <h1 class="text-2xl font-bold tracking-tight text-slate-900">
-          Quản lý tài khoản &amp; Danh sách hợp lệ
+          Quản lý tài khoản & Danh sách hợp lệ
         </h1>
         <p class="mt-1 text-sm text-slate-500">
-          Cấp tài khoản đăng nhập cho thành viên và quản lý danh sách Sinh viên, Ban Giám khảo
-          được phép tham gia cuộc thi.
+          Cấp tài khoản, phân quyền và quản lý danh sách Sinh viên, Giảng viên cố vấn, Ban Giám khảo tham gia cuộc thi.
         </p>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg border bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-[#1E56D9] hover:text-[#1E56D9]"
-          :class="usersStore.showGuide ? 'border-[#1E56D9]' : 'border-slate-200'"
-          @click="usersStore.toggleQuickGuide()"
-        >
-          ? Hướng dẫn quy trình
-        </button>
       </div>
     </div>
 
     <div
       v-if="usersStore.errorMessage"
-      class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700"
+      class="gov-panel border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700"
       role="alert"
     >
       {{ usersStore.errorMessage }}
     </div>
 
-    <AdminUserQuickGuide
-      :is-open="usersStore.showGuide"
-      @close="usersStore.toggleQuickGuide(false)"
-    />
-
-    <!-- 4 thẻ KPI tương tác: bấm để chuyển đúng danh sách và lọc sẵn đối tượng cần xử lý -->
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <AdminKpiCard
-        label="Tài khoản hoạt động"
-        :subtext="
-          kpi.suspendedUsers
-            ? `${kpi.suspendedUsers} tài khoản đang tạm khóa`
-            : 'Toàn bộ tài khoản đang mở'
-        "
-        tone="navy"
-        hover-action-text="Xem →"
-        @select="usersStore.jumpFromKpi('users-accounts', { status: 'ACTIVE' })"
-      >
-        <template #value>
-          {{ kpi.activeUsers }}
-          <span class="text-base font-semibold text-slate-400">/{{ kpi.manageableTotal }}</span>
-        </template>
-      </AdminKpiCard>
-
-      <AdminKpiCard
-        label="Chờ đổi mật khẩu / Kích hoạt"
-        :value="kpi.pendingPassCount"
-        :tone="kpi.pendingPassCount ? 'amber' : 'emerald'"
-        :subtext="
-          kpi.pendingPassCount ? 'Cần người dùng đổi mật khẩu tạm' : 'Tất cả đã hoàn tất kích hoạt'
-        "
-        hover-action-text="Xem →"
-        @select="usersStore.jumpFromKpi('users-accounts', { status: 'MUST_CHANGE' })"
-      />
-
-      <AdminKpiCard
-        label="Sinh viên hợp lệ (Whitelist)"
-        :value="kpi.studentWhitelistTotal"
-        tone="blue"
-        :subtext="`${kpi.linkedStudents} đã có tài khoản • ${kpi.unlinkedStudents} chưa cấp TK`"
-        hover-action-text="Xem →"
-        @select="
-          usersStore.jumpFromKpi(
-            'users-students',
-            kpi.unlinkedStudents ? { account: 'unlinked' } : {}
-          )
-        "
-      />
-
-      <AdminKpiCard
-        label="Ban Giám khảo được duyệt"
-        :value="kpi.judgeWhitelistTotal"
-        tone="emerald"
-        :subtext="`${kpi.linkedJudges} đã có TK • ${kpi.ndaAcceptedCount} đã ký cam kết bảo mật`"
-        hover-action-text="Xem →"
-        @select="usersStore.jumpFromKpi('users-judges')"
-      />
+    <!-- Dải chỉ số thống kê .gov-metric-strip: 4 khoang đồng nhất màu #0B1F3A -->
+    <div class="gov-metric-strip">
+      <div>
+        <div class="metric-label">Tài khoản hệ thống</div>
+        <div class="metric-value">{{ kpi.activeUsers }}<span class="text-base font-semibold text-slate-400">/{{ kpi.manageableTotal }}</span></div>
+        <div class="metric-subtext">{{ kpi.activeUsers }} đang hoạt động · {{ kpi.suspendedUsers || 0 }} chờ kích hoạt</div>
+      </div>
+      <div>
+        <div class="metric-label">Sinh viên đủ điều kiện</div>
+        <div class="metric-value">{{ kpi.linkedStudents }}<span class="text-base font-semibold text-slate-400">/{{ kpi.studentWhitelistTotal }}</span></div>
+        <div class="metric-subtext">{{ kpi.linkedStudents }} đã cấp tài khoản · {{ kpi.unlinkedStudents }} chưa cấp</div>
+      </div>
+      <div>
+        <div class="metric-label">Giảng viên cố vấn</div>
+        <div class="metric-value">{{ kpi.mentorCount || 0 }}<span class="text-base font-semibold text-slate-400">/{{ kpi.mentorTotal || 0 }}</span></div>
+        <div class="metric-subtext">{{ kpi.mentorCount || 0 }} giảng viên · {{ kpi.activeMentorProjects || 0 }} đang hướng dẫn dự án</div>
+      </div>
+      <div>
+        <div class="metric-label">Ban Giám khảo</div>
+        <div class="metric-value">{{ kpi.linkedJudges }}<span class="text-base font-semibold text-slate-400">/{{ kpi.judgeWhitelistTotal }}</span></div>
+        <div class="metric-subtext">{{ kpi.linkedJudges }} thành viên · {{ kpi.ndaAcceptedCount }} đã ký cam kết bảo mật</div>
+      </div>
     </div>
 
-    <!-- Thanh chuyển 3 tab danh sách -->
+    <!-- Thanh chuyển 4 tab ngang hàng -->
     <AdminSubTabs
       :tabs="subTabs"
       :active-key="usersStore.activeTab"
@@ -122,8 +75,7 @@
         @create-user="openCreateUser()"
         @open-import="openImportModal()"
         @export-template="usersStore.exportDirectory('users', 'template')"
-        @export-filtered="usersStore.exportDirectory('users', 'filtered')"
-          @export-excel="usersStore.exportUsersExcelBackend"
+        @export-excel="usersStore.exportUsersExcelBackend"
         @update:page="(p) => usersStore.setPage('users', p)"
         @update:page-size="(s) => usersStore.setPageSize('users', s)"
       />
@@ -157,10 +109,36 @@
         @delete-student="(id) => openWhitelistDelete('students', [id])"
         @open-import="openImportModal()"
         @export-template="usersStore.exportDirectory('students', 'template')"
-        @export-filtered="usersStore.exportDirectory('students', 'filtered')"
-          @export-excel="usersStore.exportStudentsExcelBackend"
+        @export-excel="usersStore.exportStudentsExcelBackend"
         @update:page="(p) => usersStore.setPage('students', p)"
         @update:page-size="(s) => usersStore.setPageSize('students', s)"
+      />
+
+      <AdminMentorsTab
+        v-else-if="usersStore.activeTab === 'users-mentors'"
+        key="users-mentors"
+        :rows="usersStore.paginatedMentors"
+        :total-count="usersStore.mentors.length"
+        :filtered-count="usersStore.filteredMentors.length"
+        :filters="usersStore.mentorFilters"
+        :has-filters="usersStore.hasMentorFilters"
+        :faculty-options="usersStore.mentorFilterFaculties"
+        :selected-ids="usersStore.selectedIds.mentors"
+        :page="usersStore.pagination.mentors.page"
+        :page-size="usersStore.pagination.mentors.pageSize"
+        @update-filter="(patch) => handleFilterUpdate(usersStore.mentorFilters, patch)"
+        @reset-filters="usersStore.resetDirectoryFilters('mentors')"
+        @toggle-select-row="({ id, checked }) => usersStore.toggleSelectRow('mentors', id, checked)"
+        @toggle-select-all="(checked) => usersStore.toggleSelectAllOnPage('mentors', checked)"
+        @clear-selection="usersStore.clearSelection('mentors')"
+        @bulk-status="(status) => openMentorStatusConfirm(usersStore.selectedIds.mentors, status)"
+        @view-detail="(id) => openMentorDetail(id)"
+        @add-mentor="openMentorFormModal(null)"
+        @open-import="openImportModal()"
+        @export-template="usersStore.exportDirectory('mentors', 'template')"
+        @export-excel="usersStore.exportMentorsExcelBackend"
+        @update:page="(p) => usersStore.setPage('mentors', p)"
+        @update:page-size="(s) => usersStore.setPageSize('mentors', s)"
       />
 
       <AdminJudgeWhitelistTab
@@ -190,14 +168,13 @@
         @delete-judge="(id) => openWhitelistDelete('judges', [id])"
         @open-import="openImportModal()"
         @export-template="usersStore.exportDirectory('judges', 'template')"
-        @export-filtered="usersStore.exportDirectory('judges', 'filtered')"
-          @export-excel="usersStore.exportJudgesExcelBackend"
+        @export-excel="usersStore.exportJudgesExcelBackend"
         @update:page="(p) => usersStore.setPage('judges', p)"
         @update:page-size="(s) => usersStore.setPageSize('judges', s)"
       />
     </AdminSmoothTabTransition>
 
-    <!-- Hệ thống 9 Modals quản trị tài khoản, whitelist và trình nhập Excel/CSV -->
+    <!-- Hệ thống Modals quản trị tài khoản, whitelist, mentor và trình nhập Excel/CSV -->
     <AdminUserFormModal
       :is-open="userFormModal.isOpen"
       :user="userFormModal.user"
@@ -255,6 +232,32 @@
       @submit="handleJudgeModalSubmit"
     />
 
+    <AdminMentorFormModal
+      :is-open="mentorFormModal.isOpen"
+      :mentor="mentorFormModal.mentor"
+      :faculty-options="usersStore.activeFaculties"
+      :is-submitting="usersStore.isSubmitting"
+      @close="closeMentorFormModal"
+      @submit="handleMentorFormSubmit"
+    />
+
+    <AdminMentorDetailModal
+      :is-open="Boolean(viewingMentorId)"
+      :mentor="viewingMentorDetail"
+      @close="viewingMentorId = ''"
+      @edit="handleMentorDetailEdit"
+      @toggle-status="handleMentorDetailToggleStatus"
+    />
+
+    <AdminMentorStatusConfirmModal
+      :is-open="mentorStatusConfirmModal.isOpen"
+      :targets="mentorStatusConfirmModal.targets"
+      :forced-status="mentorStatusConfirmModal.forcedStatus"
+      :is-submitting="usersStore.isSubmitting"
+      @close="closeMentorStatusConfirmModal"
+      @submit="handleMentorStatusConfirmSubmit"
+    />
+
     <AdminWhitelistDeleteModal
       :is-open="deleteModal.isOpen"
       :kind="deleteModal.kind"
@@ -270,6 +273,7 @@
       :existing-users="usersStore.users"
       :student-whitelist="usersStore.studentWhitelist"
       :judge-whitelist="usersStore.judges"
+      :mentor-whitelist="usersStore.mentors"
       :completed-result="importModal.completedResult"
       :is-submitting="usersStore.isSubmitting"
       @close="closeImportModal"
@@ -292,12 +296,11 @@ import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useToastStore } from '@/stores/toast';
 import { useAdminUsersStore } from '@/modules/administration/stores/useAdminUsersStore';
-import AdminKpiCard from '@/modules/administration/components/dashboard/AdminKpiCard.vue';
 import AdminSubTabs from '@/modules/administration/common/components/ui/AdminSubTabs.vue';
 import AdminSmoothTabTransition from '@/modules/administration/common/components/ui/AdminSmoothTabTransition.vue';
-import AdminUserQuickGuide from '@/modules/administration/components/users/AdminUserQuickGuide.vue';
 import AdminAccountsTab from '@/modules/administration/components/users/AdminAccountsTab.vue';
 import AdminStudentWhitelistTab from '@/modules/administration/components/users/AdminStudentWhitelistTab.vue';
+import AdminMentorsTab from '@/modules/administration/components/users/AdminMentorsTab.vue';
 import AdminJudgeWhitelistTab from '@/modules/administration/components/users/AdminJudgeWhitelistTab.vue';
 import AdminUserFormModal from '@/modules/administration/components/users/AdminUserFormModal.vue';
 import AdminUserDetailModal from '@/modules/administration/components/users/AdminUserDetailModal.vue';
@@ -305,19 +308,23 @@ import AdminUserResetPasswordModal from '@/modules/administration/components/use
 import AdminUserStatusConfirmModal from '@/modules/administration/components/users/AdminUserStatusConfirmModal.vue';
 import AdminStudentWhitelistModal from '@/modules/administration/components/users/AdminStudentWhitelistModal.vue';
 import AdminJudgeWhitelistModal from '@/modules/administration/components/users/AdminJudgeWhitelistModal.vue';
+import AdminMentorFormModal from '@/modules/administration/components/users/AdminMentorFormModal.vue';
+import AdminMentorDetailModal from '@/modules/administration/components/users/AdminMentorDetailModal.vue';
+import AdminMentorStatusConfirmModal from '@/modules/administration/components/users/AdminMentorStatusConfirmModal.vue';
 import AdminWhitelistDeleteModal from '@/modules/administration/components/users/AdminWhitelistDeleteModal.vue';
 import BulkUserImportModal from '@/modules/administration/components/users/BulkUserImportModal.vue';
 import AdminBulkCredentialsModal from '@/modules/administration/components/users/AdminBulkCredentialsModal.vue';
 
-// Trang Quản lý tài khoản & Danh sách duyệt chuyển đổi từ StaticFE, điều phối 3 tab & 9 modal qua Pinia store
+// Trang Quản lý tài khoản & Danh sách duyệt chuyển đổi từ StaticFE, điều phối 4 tab & modal qua Pinia store
 const route = useRoute();
 const toastStore = useToastStore();
 const usersStore = useAdminUsersStore();
 
 const subTabs = [
-  { key: 'users-accounts', label: 'Tài khoản hệ thống' },
-  { key: 'users-students', label: 'Danh sách Sinh viên hợp lệ' },
-  { key: 'users-judges', label: 'Danh sách Ban Giám khảo' },
+  { key: 'users-accounts', label: 'Tất cả tài khoản' },
+  { key: 'users-students', label: 'Sinh viên đủ điều kiện' },
+  { key: 'users-mentors', label: 'Giảng viên cố vấn' },
+  { key: 'users-judges', label: 'Ban Giám khảo' },
 ];
 
 const kpi = computed(() => usersStore.kpiStats);
@@ -328,7 +335,13 @@ const userFormModal = reactive({
   prefill: null,
 });
 
+const mentorFormModal = reactive({
+  isOpen: false,
+  mentor: null,
+});
+
 const viewingUserId = ref('');
+const viewingMentorId = ref('');
 const resetPasswordTarget = ref(null);
 
 const statusConfirmModal = reactive({
@@ -337,6 +350,12 @@ const statusConfirmModal = reactive({
   forcedStatus: '',
   skippedProtected: false,
   returnToDetailId: '',
+});
+
+const mentorStatusConfirmModal = reactive({
+  isOpen: false,
+  targets: [],
+  forcedStatus: '',
 });
 
 const studentModal = reactive({
@@ -369,10 +388,17 @@ const detailModalContext = computed(() =>
   viewingUserId.value ? usersStore.getUserDetailContext(viewingUserId.value) : null
 );
 
+const viewingMentorDetail = computed(() =>
+  viewingMentorId.value ? usersStore.getMentorDetailContext(viewingMentorId.value) : null
+);
+
 const deleteModalTargets = computed(() => {
   const idSet = new Set(deleteModal.ids);
-  const source =
-    deleteModal.kind === 'students' ? usersStore.studentWhitelist : usersStore.judges;
+  let source;
+  if (deleteModal.kind === 'students') source = usersStore.studentWhitelist;
+  else if (deleteModal.kind === 'judges') source = usersStore.judges;
+  else if (deleteModal.kind === 'mentors') source = usersStore.mentors;
+  else source = usersStore.users;
   return source.filter((item) => idSet.has(item.id));
 });
 
@@ -550,6 +576,66 @@ async function handleJudgeModalSubmit(payload) {
   if (isSuccess) {
     closeJudgeModal();
   }
+}
+
+function openMentorFormModal(mentorId) {
+  mentorFormModal.mentor = mentorId
+    ? usersStore.mentors.find((m) => m.id === mentorId) || null
+    : null;
+  mentorFormModal.isOpen = true;
+}
+
+function closeMentorFormModal() {
+  mentorFormModal.isOpen = false;
+  mentorFormModal.mentor = null;
+}
+
+async function handleMentorFormSubmit(payload) {
+  const isSuccess = mentorFormModal.mentor
+    ? await usersStore.updateMentor(mentorFormModal.mentor.id, payload)
+    : await usersStore.createMentor(payload);
+  if (isSuccess) {
+    closeMentorFormModal();
+  }
+}
+
+function openMentorDetail(mentorId) {
+  viewingMentorId.value = String(mentorId || '');
+}
+
+function handleMentorDetailEdit(mentorId) {
+  viewingMentorId.value = '';
+  openMentorFormModal(mentorId);
+}
+
+function handleMentorDetailToggleStatus(mentorId) {
+  viewingMentorId.value = '';
+  openMentorStatusConfirm([mentorId], '');
+}
+
+function openMentorStatusConfirm(ids, forcedStatus = '') {
+  if (!ids?.length) return;
+  const idSet = new Set(ids);
+  const rawTargets = usersStore.mentors.filter((m) => idSet.has(m.id));
+  mentorStatusConfirmModal.targets = rawTargets;
+  mentorStatusConfirmModal.forcedStatus = forcedStatus;
+  mentorStatusConfirmModal.isOpen = true;
+}
+
+function closeMentorStatusConfirmModal() {
+  mentorStatusConfirmModal.isOpen = false;
+  mentorStatusConfirmModal.targets = [];
+  mentorStatusConfirmModal.forcedStatus = '';
+}
+
+async function handleMentorStatusConfirmSubmit({ forcedStatus, reason, hasEligible }) {
+  if (!hasEligible) {
+    closeMentorStatusConfirmModal();
+    return;
+  }
+  const ids = mentorStatusConfirmModal.targets.map((m) => m.id);
+  await usersStore.toggleMentorsStatus(ids, { forcedStatus, reason });
+  closeMentorStatusConfirmModal();
 }
 
 function openWhitelistDelete(kind, ids) {

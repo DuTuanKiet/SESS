@@ -35,6 +35,7 @@ import {
   isProtectedAdminUser,
   makeLocalId,
   normalizeJudgeFromApi,
+  normalizeMentorFromApi,
   normalizeStudentWhitelistFromApi,
   normalizeUserFromApi,
   resolveUserDetailContext,
@@ -43,11 +44,12 @@ import {
   buildCredentialsExportConfig,
   buildErrorRowsExportConfig,
   buildJudgesExportConfig,
+  buildMentorsExportConfig,
   buildStudentsExportConfig,
   buildUsersExportConfig,
 } from '@/modules/administration/utils/userDirectoryExportConfigs';
 
-const VALID_USER_TABS = new Set(['users-accounts', 'users-students', 'users-judges']);
+const VALID_USER_TABS = new Set(['users-accounts', 'users-students', 'users-mentors', 'users-judges']);
 
 // Pinia store quản lý Tài khoản & Danh sách duyệt (khởi tạo rỗng, luôn tải từ API thật)
 export const useAdminUsersStore = defineStore('admin-users', () => {
@@ -93,16 +95,24 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
     account: '',
   });
 
+  const mentorFilters = reactive({
+    keyword: '',
+    faculty: '',
+    status: '',
+  });
+
   const pagination = reactive({
     users: { page: 1, pageSize: 5 },
     students: { page: 1, pageSize: 5 },
     judges: { page: 1, pageSize: 5 },
+    mentors: { page: 1, pageSize: 5 },
   });
 
   const selectedIds = reactive({
     users: [],
     students: [],
     judges: [],
+    mentors: [],
   });
 
   const lastImportedCredentials = ref([]);
@@ -117,6 +127,10 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
 
   watch(judgeFilters, () => {
     pagination.judges.page = 1;
+  });
+
+  watch(mentorFilters, () => {
+    pagination.mentors.page = 1;
   });
 
   const manageableUsers = computed(() =>
@@ -148,6 +162,10 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
 
   const judgeFilterUnits = computed(() => collectSortedUnique(judges.value, 'unit'));
 
+  const mentorFilterFaculties = computed(() =>
+    collectSortedUnique(mentors.value, 'faculty')
+  );
+
   const hasAccountFilters = computed(() =>
     Boolean(
       accountFilters.keyword.trim() ||
@@ -170,6 +188,10 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
     Boolean(judgeFilters.keyword.trim() || judgeFilters.unit || judgeFilters.account)
   );
 
+  const hasMentorFilters = computed(() =>
+    Boolean(mentorFilters.keyword.trim() || mentorFilters.faculty || mentorFilters.status)
+  );
+
   const filteredAccounts = computed(() => filterAccounts(manageableUsers.value, accountFilters));
 
   const filteredStudents = computed(() =>
@@ -179,6 +201,28 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
   const filteredJudges = computed(() =>
     filterJudges(judges.value, judgeFilters, userByEmailMap.value)
   );
+
+  // Mentor filtering - need to import filterMentors helper
+  const filteredMentors = computed(() => {
+    let result = mentors.value;
+    if (mentorFilters.keyword.trim()) {
+      const kw = mentorFilters.keyword.trim().toLowerCase();
+      result = result.filter(
+        (m) =>
+          (m.fullName || m.name || '').toLowerCase().includes(kw) ||
+          (m.staffCode || m.code || '').toLowerCase().includes(kw) ||
+          (m.email || '').toLowerCase().includes(kw) ||
+          (m.faculty || m.unit || '').toLowerCase().includes(kw)
+      );
+    }
+    if (mentorFilters.faculty) {
+      result = result.filter((m) => (m.faculty || m.unit) === mentorFilters.faculty);
+    }
+    if (mentorFilters.status) {
+      result = result.filter((m) => m.status === mentorFilters.status);
+    }
+    return result;
+  });
 
   function slicePaginated(items, kind) {
     const pager = pagination[kind];
@@ -196,14 +240,24 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
   const paginatedStudents = computed(() => slicePaginated(filteredStudents.value, 'students'));
   const paginatedJudges = computed(() => slicePaginated(filteredJudges.value, 'judges'));
 
-  const kpiStats = computed(() =>
-    computeDirectoryKpis({
+  const paginatedMentors = computed(() => slicePaginated(filteredMentors.value, 'mentors'));
+
+  const kpiStats = computed(() => {
+    const activeMentors = mentors.value.filter((m) => m.status === 'ACTIVE');
+    const activeMentorProjects = activeMentors.reduce((sum, m) => sum + (m.activeProjectsCount || m.activeProjects || 0), 0);
+    const baseKpis = computeDirectoryKpis({
       manageableUsers: manageableUsers.value,
       studentWhitelist: studentWhitelist.value,
       judges: judges.value,
       userByEmailMap: userByEmailMap.value,
-    })
-  );
+    });
+    return {
+      ...baseKpis,
+      mentorCount: activeMentors.length,
+      mentorTotal: mentors.value.length,
+      activeMentorProjects,
+    };
+  });
 
   function notify(message, type = 'success') {
     toastStore.add({ message, type });
@@ -301,6 +355,13 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
       judgeFilters.unit = '';
       judgeFilters.account = '';
       pagination.judges.page = 1;
+      return;
+    }
+    if (kind === 'mentors') {
+      mentorFilters.keyword = '';
+      mentorFilters.faculty = '';
+      mentorFilters.status = '';
+      pagination.mentors.page = 1;
     }
   }
 
@@ -315,6 +376,12 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
     if (subTab === 'users-students') {
       resetDirectoryFilters('students');
       if (filterPatch.account) studentFilters.account = filterPatch.account;
+      return;
+    }
+    if (subTab === 'users-mentors') {
+      resetDirectoryFilters('mentors');
+      if (filterPatch.status) mentorFilters.status = filterPatch.status;
+      if (filterPatch.faculty) mentorFilters.faculty = filterPatch.faculty;
       return;
     }
     if (subTab === 'users-judges') {
@@ -433,10 +500,11 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
     isLoading.value = true;
     errorMessage.value = '';
     try {
-      const [usersRes, judgesRes, studentsRes] = await Promise.allSettled([
+      const [usersRes, judgesRes, studentsRes, mentorsRes] = await Promise.allSettled([
         adminService.listUsers({ limit: 100 }),
         adminService.getUserWhitelist({ limit: 100 }),
         adminService.listStudentWhitelist({ limit: 100 }),
+        adminService.listMentors({ limit: 100 }),
       ]);
 
       if (usersRes.status === 'fulfilled') {
@@ -448,8 +516,11 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
       if (studentsRes.status === 'fulfilled') {
         studentWhitelist.value = extractItems(studentsRes.value).map(normalizeStudentWhitelistFromApi);
       }
+      if (mentorsRes.status === 'fulfilled') {
+        mentors.value = extractItems(mentorsRes.value).map(normalizeMentorFromApi);
+      }
       if (!silent) {
-        notify('Đã đồng bộ danh sách tài khoản và whitelist từ hệ thống.');
+        notify('Đã đồng bộ danh sách tài khoản, whitelist và giảng viên cố vấn từ hệ thống.');
       }
     } catch (error) {
       errorMessage.value = error?.message || 'Không thể tải dữ liệu tài khoản từ máy chủ.';
@@ -917,6 +988,186 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
     }
   }
 
+  async function createMentor(payload) {
+    const fullName = String(payload?.fullName || '').trim();
+    const staffCode = String(payload?.staffCode || '').trim().toUpperCase();
+    const email = String(payload?.email || '').trim().toLowerCase();
+    const phoneCheck = normalizeVnPhone(payload?.phone);
+    const faculty = String(payload?.faculty || '').trim();
+    const expertise = Array.isArray(payload?.expertise) ? payload.expertise : [];
+
+    if (!fullName || !email || !faculty) {
+      notify('Vui lòng nhập đầy đủ Họ tên, Email và Khoa/Đơn vị.', 'error');
+      return false;
+    }
+    if (!EMAIL_REGEX.test(email)) {
+      notify('Email giảng viên không đúng định dạng.', 'error');
+      return false;
+    }
+    if (!phoneCheck.valid) {
+      notify('Số điện thoại chưa đúng định dạng Việt Nam.', 'error');
+      return false;
+    }
+
+    const isDuplicate = mentors.value.some(
+      (m) => m.email.toLowerCase() === email || (staffCode && String(m.staffCode || m.code || '').toUpperCase() === staffCode)
+    );
+    if (isDuplicate) {
+      notify('Email hoặc Mã giảng viên này đã có trong danh sách.', 'error');
+      return false;
+    }
+
+    isSubmitting.value = true;
+    try {
+      const dto = {
+        fullName,
+        staffCode,
+        email,
+        phone: phoneCheck.value,
+        faculty,
+        expertise,
+        status: 'ACTIVE',
+      };
+      await adminService.createMentor(dto);
+      mentors.value.unshift({
+        id: makeLocalId('mw'),
+        ...dto,
+        createdAt: new Date().toISOString(),
+      });
+      appendAuditLog({
+        action: 'WHITELIST_UPDATE',
+        targetId: email,
+        summary: `Thêm giảng viên cố vấn ${fullName} (${staffCode})`,
+      });
+      pagination.mentors.page = 1;
+      notify(`Đã thêm giảng viên cố vấn ${fullName}.`, 'success');
+      return true;
+    } catch (error) {
+      notify(error?.message || 'Thêm giảng viên cố vấn thất bại.', 'error');
+      return false;
+    } finally {
+      isSubmitting.value = false;
+    }
+  }
+
+  async function updateMentor(mentorId, payload) {
+    const target = mentors.value.find((m) => m.id === mentorId);
+    if (!target) {
+      notify('Không tìm thấy giảng viên cố vấn.', 'error');
+      return false;
+    }
+
+    const fullName = String(payload?.fullName || '').trim();
+    const staffCode = String(payload?.staffCode || '').trim().toUpperCase();
+    const email = String(payload?.email || '').trim().toLowerCase();
+    const phoneCheck = normalizeVnPhone(payload?.phone);
+    const faculty = String(payload?.faculty || '').trim();
+    const expertise = Array.isArray(payload?.expertise) ? payload.expertise : [];
+
+    if (!fullName || !email || !faculty) {
+      notify('Vui lòng nhập đầy đủ Họ tên, Email và Khoa/Đơn vị.', 'error');
+      return false;
+    }
+    if (!EMAIL_REGEX.test(email)) {
+      notify('Email giảng viên không đúng định dạng.', 'error');
+      return false;
+    }
+    if (!phoneCheck.valid) {
+      notify('Số điện thoại chưa đúng định dạng Việt Nam.', 'error');
+      return false;
+    }
+
+    const isDuplicate = mentors.value.some(
+      (m) =>
+        m.id !== mentorId &&
+        (m.email.toLowerCase() === email || (staffCode && String(m.staffCode || m.code || '').toUpperCase() === staffCode))
+    );
+    if (isDuplicate) {
+      notify('Email hoặc Mã giảng viên này đã có trong danh sách.', 'error');
+      return false;
+    }
+
+    isSubmitting.value = true;
+    try {
+      const dto = {
+        fullName,
+        staffCode,
+        email,
+        phone: phoneCheck.value,
+        faculty,
+        expertise,
+      };
+      await adminService.updateMentor(target.id, dto);
+      Object.assign(target, dto);
+      appendAuditLog({
+        action: 'WHITELIST_UPDATE',
+        targetId: email,
+        summary: `Cập nhật thông tin giảng viên cố vấn ${fullName} (${staffCode})`,
+      });
+      notify(`Đã cập nhật giảng viên cố vấn ${fullName}.`, 'success');
+      return true;
+    } catch (error) {
+      notify(error?.message || 'Cập nhật giảng viên cố vấn thất bại.', 'error');
+      return false;
+    } finally {
+      isSubmitting.value = false;
+    }
+  }
+
+  async function toggleMentorsStatus(ids = [], { forcedStatus = '', reason = '' } = {}) {
+    const idSet = new Set(ids);
+    const rawTargets = mentors.value.filter((m) => idSet.has(m.id));
+    const nextStatus = forcedStatus || (rawTargets[0]?.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE');
+    const eligible = rawTargets.filter((m) => m.status !== nextStatus);
+
+    if (!eligible.length) {
+      clearSelection('mentors');
+      return 0;
+    }
+
+    isSubmitting.value = true;
+    try {
+      await Promise.all(
+        eligible.map((m) => adminService.updateMentorStatus(m.id, nextStatus, { reason }))
+      );
+
+      const cleanReason = String(reason || '').trim();
+      eligible.forEach((mentor) => {
+        mentor.status = nextStatus;
+        appendAuditLog({
+          action: 'LOCK_USER',
+          targetId: mentor.email,
+          summary: `${nextStatus === 'INACTIVE' ? 'Tạm khóa' : 'Mở khóa'} giảng viên cố vấn ${mentor.fullName || mentor.name} (${mentor.staffCode || mentor.code})${cleanReason ? ` - ${cleanReason}` : ''}`,
+        });
+      });
+
+      clearSelection('mentors');
+      const isLock = nextStatus === 'INACTIVE';
+      notify(
+        isLock
+          ? `Đã tạm khóa ${eligible.length} giảng viên cố vấn.`
+          : `Đã mở khóa ${eligible.length} giảng viên cố vấn.`,
+        'success'
+      );
+      return eligible.length;
+    } catch (error) {
+      notify(error?.message || 'Cập nhật trạng thái giảng viên cố vấn thất bại.', 'error');
+      return 0;
+    } finally {
+      isSubmitting.value = false;
+    }
+  }
+
+  function getMentorDetailContext(mentorId) {
+    const mentor = mentors.value.find((m) => m.id === mentorId);
+    if (!mentor) return null;
+    return {
+      ...mentor,
+      projects: mentor.activeProjects || [],
+      pastProjects: mentor.pastProjects || [],
+    };
+  }
+
   async function deleteWhitelistItems(kind, ids = []) {
     if (!ids.length) return false;
     const isStudents = kind === 'students';
@@ -1337,6 +1588,20 @@ isSubmitting.value = true;
         return;
       }
 
+      if (kind === 'mentors') {
+        const list = filteredMentors.value;
+        if (!list.length) {
+          notify('Không có giảng viên cố vấn nào trong danh sách để xuất.', 'info');
+          return;
+        }
+        const res = await exportSpreadsheet({
+          ...buildMentorsExportConfig(list),
+          format,
+        });
+        notify(`Đã xuất ${list.length} giảng viên cố vấn (${res.filename}).`, 'success');
+        return;
+      }
+
       const list = filteredJudges.value;
       if (!list.length) {
         notify('Không có giám khảo nào trong danh sách để xuất.', 'info');
@@ -1435,6 +1700,27 @@ isSubmitting.value = true;
     }
   }
 
+  // Xuất Excel chuẩn CTUT từ Backend cho danh sách giảng viên cố vấn
+  async function exportMentorsExcelBackend() {
+    try {
+      isSubmitting.value = true;
+      const res = await httpClient.get('/api/v1/admin/users/export?role=MENTOR', { responseType: 'blob' });
+      const blob = new Blob([res.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `Danh_sach_giang_vien_co_van_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+      notify('Đã xuất danh sách giảng viên cố vấn ra Excel chuẩn CTUT.');
+    } catch (err) {
+      const msg = err?.response?.data?.message || err.message || 'Xuất Excel thất bại.';
+      notify(msg, 'error');
+      throw err;
+    } finally {
+      isSubmitting.value = false;
+    }
+  }
+
   // Xuất file mẫu nhập tài khoản (.xlsx chuẩn CTUT)
   async function downloadImportTemplateExcel(role = 'STUDENT') {
     try {
@@ -1472,6 +1758,7 @@ isSubmitting.value = true;
     accountFilters,
     studentFilters,
     judgeFilters,
+    mentorFilters,
     pagination,
     selectedIds,
     lastImportedCredentials,
@@ -1482,15 +1769,19 @@ isSubmitting.value = true;
     userFilterUnits,
     studentFilterFaculties,
     judgeFilterUnits,
+    mentorFilterFaculties,
     hasAccountFilters,
     hasStudentFilters,
     hasJudgeFilters,
+    hasMentorFilters,
     filteredAccounts,
     filteredStudents,
     filteredJudges,
+    filteredMentors,
     paginatedAccounts,
     paginatedStudents,
     paginatedJudges,
+    paginatedMentors,
     kpiStats,
     setActiveTab,
     toggleQuickGuide,
@@ -1512,6 +1803,10 @@ isSubmitting.value = true;
     toggleUsersStatus,
     saveStudentWhitelist,
     saveJudgeWhitelist,
+    createMentor,
+    updateMentor,
+    toggleMentorsStatus,
+    getMentorDetailContext,
     deleteWhitelistItems,
     bulkProvisionFromWhitelist,
     executeImport,
@@ -1519,6 +1814,7 @@ isSubmitting.value = true;
     exportUsersExcelBackend,
     exportStudentsExcelBackend,
     exportJudgesExcelBackend,
+    exportMentorsExcelBackend,
     downloadImportTemplateExcel,
     syncFacultyRename,
   };

@@ -102,6 +102,28 @@ export function normalizeJudgeFromApi(raw = {}) {
   };
 }
 
+/** Chuẩn hóa bản ghi giảng viên cố vấn từ payload API. */
+export function normalizeMentorFromApi(raw = {}) {
+  return {
+    id: String(raw._id || raw.id || `mw-${Date.now()}`),
+    staffCode: String(raw.staffCode || raw.code || '').toUpperCase(),
+    code: String(raw.code || raw.staffCode || '').toUpperCase(),
+    email: String(raw.email || '').toLowerCase(),
+    fullName: raw.fullName || raw.name || 'Chưa cập nhật',
+    name: raw.fullName || raw.name || 'Chưa cập nhật',
+    faculty: raw.faculty || raw.unit || '',
+    unit: raw.faculty || raw.unit || '',
+    phone: raw.phoneNumber || raw.phone || '',
+    expertise: Array.isArray(raw.expertise) ? raw.expertise : [],
+    fields: Array.isArray(raw.expertise) ? raw.expertise : [],
+    status: raw.status === 'INACTIVE' ? 'INACTIVE' : 'ACTIVE',
+    createdAt: formatApiDate(raw.createdAt) || formatTodayDate(),
+    activeProjectsCount: Number(raw.activeProjectsCount || raw.activeProjects || 0),
+    activeProjects: Array.isArray(raw.activeProjects) ? raw.activeProjects : [],
+    pastProjects: Array.isArray(raw.pastProjects) ? raw.pastProjects : [],
+  };
+}
+
 /** Sinh ID tạm ở phía client cho thao tác tạo bản ghi cục bộ. */
 export function makeLocalId(prefix) {
   return `${prefix}-${Date.now()}-${Math.floor(Math.random() * 10000)}`;

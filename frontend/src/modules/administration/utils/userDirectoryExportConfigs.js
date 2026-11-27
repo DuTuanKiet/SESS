@@ -125,3 +125,31 @@ export function buildJudgesExportConfig(list = [], userByEmailMap) {
     ]),
   };
 }
+
+/** Dựng cấu hình bảng tính xuất danh sách giảng viên cố vấn đã lọc. */
+export function buildMentorsExportConfig(list = []) {
+  return {
+    baseFilename: 'danh-sach-giang-vien-co-van',
+    sheetName: 'GiangVienCoVan',
+    headers: [
+      'Mã GV',
+      'Họ và tên',
+      'Email',
+      'Số điện thoại',
+      'Khoa / Đơn vị',
+      'Chuyên môn',
+      'Trạng thái',
+      'Ngày thêm',
+    ],
+    rows: list.map((m) => [
+      m.staffCode || m.code || '',
+      m.fullName || m.name || '',
+      m.email || '',
+      m.phone || '',
+      m.faculty || m.unit || '',
+      Array.isArray(m.expertise) ? m.expertise.join(', ') : (m.expertise || ''),
+      m.status === 'ACTIVE' ? 'Hoạt động' : 'Tạm khóa',
+      m.createdAt ? new Date(m.createdAt).toLocaleDateString('vi-VN') : '',
+    ]),
+  };
+}
