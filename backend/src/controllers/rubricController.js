@@ -1,4 +1,5 @@
 const rubricService = require('../services/rubricService');
+const { handleExportRubricExcel, handleExportAllRubricsExcel } = require('./rubricExportController');
 
 const send = (res, status, code, message, data) =>
   res.status(status).json({ success: true, code, message, data });
@@ -146,4 +147,6 @@ module.exports = {
   handleUpdateCriterion,
   handleDeleteCriterion,
   handleActivateRubric,
+  handleExportRubricExcel,
+  handleExportAllRubricsExcel,
 };

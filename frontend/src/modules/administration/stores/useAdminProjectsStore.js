@@ -9,6 +9,7 @@ import { useAdminCompetitionsStore } from '@/modules/administration/stores/useAd
 import { useAdminMentorAssignmentsStore } from '@/modules/administration/stores/useAdminMentorAssignmentsStore';
 import { useAdminUsersStore } from '@/modules/administration/stores/useAdminUsersStore';
 import { adminService } from '@/modules/administration/services/adminService';
+import { httpClient } from '@/services/http/httpClient';
 import {
   formatProjectTimestamp,
   getAllowedProjectTransitions,
@@ -700,6 +701,27 @@ export const useAdminProjectsStore = defineStore('adminProjects', () => {
     }
   }
 
+  // Xuất Excel chuẩn CTUT từ Backend cho danh sách dự án
+  async function exportProjectsExcelBackend() {
+    try {
+      isSubmitting.value = true;
+      const res = await httpClient.get('/api/v1/admin/projects/export-excel', { responseType: 'blob' });
+      const blob = new Blob([res.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `Danh_sach_ho_so_du_an_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+      notify('Đã xuất danh sách hồ sơ dự án ra Excel chuẩn CTUT.');
+    } catch (err) {
+      const msg = err?.response?.data?.message || err.message || 'Xuất Excel thất bại.';
+      notify(msg, 'error');
+      throw err;
+    } finally {
+      isSubmitting.value = false;
+    }
+  }
+
   return {
     isLoading,
     isSubmitting,
@@ -746,5 +768,6 @@ export const useAdminProjectsStore = defineStore('adminProjects', () => {
     respondMemberChange,
     reassignProjectMentor,
     syncCatalogRename,
+    exportProjectsExcelBackend,
   };
 });

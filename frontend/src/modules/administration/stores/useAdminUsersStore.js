@@ -4,6 +4,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { adminService } from '@/modules/administration/services/adminService';
 import { useToastStore } from '@/stores/toast';
 import { useAdminCatalogsStore } from '@/modules/administration/stores/useAdminCatalogsStore';
+import { httpClient } from '@/services/http/httpClient';
 import {
   ASSIGNABLE_ROLES,
   EMAIL_REGEX,
@@ -1371,6 +1372,90 @@ isSubmitting.value = true;
     if (judgeFilters.unit === oldName) judgeFilters.unit = newName;
   }
 
+  // Xuất Excel chuẩn CTUT từ Backend cho tài khoản
+  async function exportUsersExcelBackend() {
+    try {
+      isSubmitting.value = true;
+      const res = await httpClient.get('/api/v1/admin/users/export', { responseType: 'blob' });
+      const blob = new Blob([res.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `Danh_sach_tai_khoan_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+      notify('Đã xuất danh sách tài khoản ra Excel chuẩn CTUT.');
+    } catch (err) {
+      const msg = err?.response?.data?.message || err.message || 'Xuất Excel thất bại.';
+      notify(msg, 'error');
+      throw err;
+    } finally {
+      isSubmitting.value = false;
+    }
+  }
+
+  // Xuất Excel chuẩn CTUT từ Backend cho danh sách sinh viên
+  async function exportStudentsExcelBackend() {
+    try {
+      isSubmitting.value = true;
+      const res = await httpClient.get('/api/v1/admin/users/export?role=STUDENT', { responseType: 'blob' });
+      const blob = new Blob([res.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `Danh_sach_sinh_vien_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+      notify('Đã xuất danh sách sinh viên ra Excel chuẩn CTUT.');
+    } catch (err) {
+      const msg = err?.response?.data?.message || err.message || 'Xuất Excel thất bại.';
+      notify(msg, 'error');
+      throw err;
+    } finally {
+      isSubmitting.value = false;
+    }
+  }
+
+  // Xuất Excel chuẩn CTUT từ Backend cho danh sách giám khảo
+  async function exportJudgesExcelBackend() {
+    try {
+      isSubmitting.value = true;
+      const res = await httpClient.get('/api/v1/admin/users/export?role=JUDGE', { responseType: 'blob' });
+      const blob = new Blob([res.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `Danh_sach_giam_khao_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+      notify('Đã xuất danh sách giám khảo ra Excel chuẩn CTUT.');
+    } catch (err) {
+      const msg = err?.response?.data?.message || err.message || 'Xuất Excel thất bại.';
+      notify(msg, 'error');
+      throw err;
+    } finally {
+      isSubmitting.value = false;
+    }
+  }
+
+  // Xuất file mẫu nhập tài khoản (.xlsx chuẩn CTUT)
+  async function downloadImportTemplateExcel(role = 'STUDENT') {
+    try {
+      isSubmitting.value = true;
+      const res = await httpClient.get(`/api/v1/admin/users/import-template?role=${role}`, { responseType: 'blob' });
+      const blob = new Blob([res.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `Mau_nhap_tai_khoan_${role}_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+      notify('Đã tải file mẫu nhập tài khoản (.xlsx).');
+    } catch (err) {
+      const msg = err?.response?.data?.message || err.message || 'Tải mẫu thất bại.';
+      notify(msg, 'error');
+      throw err;
+    } finally {
+      isSubmitting.value = false;
+    }
+  }
+
   return {
     isLoading,
     isSubmitting,
@@ -1431,6 +1516,10 @@ isSubmitting.value = true;
     bulkProvisionFromWhitelist,
     executeImport,
     exportDirectory,
+    exportUsersExcelBackend,
+    exportStudentsExcelBackend,
+    exportJudgesExcelBackend,
+    downloadImportTemplateExcel,
     syncFacultyRename,
   };
 });

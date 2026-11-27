@@ -123,6 +123,7 @@
         @open-import="openImportModal()"
         @export-template="usersStore.exportDirectory('users', 'template')"
         @export-filtered="usersStore.exportDirectory('users', 'filtered')"
+          @export-excel="usersStore.exportUsersExcelBackend"
         @update:page="(p) => usersStore.setPage('users', p)"
         @update:page-size="(s) => usersStore.setPageSize('users', s)"
       />
@@ -157,6 +158,7 @@
         @open-import="openImportModal()"
         @export-template="usersStore.exportDirectory('students', 'template')"
         @export-filtered="usersStore.exportDirectory('students', 'filtered')"
+          @export-excel="usersStore.exportStudentsExcelBackend"
         @update:page="(p) => usersStore.setPage('students', p)"
         @update:page-size="(s) => usersStore.setPageSize('students', s)"
       />
@@ -189,6 +191,7 @@
         @open-import="openImportModal()"
         @export-template="usersStore.exportDirectory('judges', 'template')"
         @export-filtered="usersStore.exportDirectory('judges', 'filtered')"
+          @export-excel="usersStore.exportJudgesExcelBackend"
         @update:page="(p) => usersStore.setPage('judges', p)"
         @update:page-size="(s) => usersStore.setPageSize('judges', s)"
       />

@@ -43,6 +43,7 @@
         @update-filter="handleProjectFilterUpdate"
         @reset-filters="projectsStore.resetProjectFilters()"
         @view-detail="handleOpenProjectDetail"
+        @export-excel="projectsStore.exportProjectsExcelBackend"
         @update:page="(p) => projectsStore.setPage('projects', p)"
         @update:page-size="(s) => projectsStore.setPageSize('projects', s)"
       />

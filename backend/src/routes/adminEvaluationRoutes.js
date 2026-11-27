@@ -14,6 +14,7 @@ const {
   createRoundBodySchema,
   updateRoundBodySchema,
 } = require('../validations/adminEvaluationValidation');
+const { objectIdParamsSchema } = require('../validations/adminQueryValidation');
 
 const router = express.Router();
 
@@ -41,6 +42,11 @@ router.get(
   '/rounds/:evaluationRoundId/results',
   validate({ params: roundParamsSchema }),
   adminEvaluationController.getRoundResults,
+);
+router.get(
+  '/:evaluationId/export-excel',
+  validate({ params: objectIdParamsSchema }),
+  adminEvaluationController.exportEvaluationExcel
 );
 router.post(
   '/migrations/evaluation-submissions/dry-run',

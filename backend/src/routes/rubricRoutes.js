@@ -24,6 +24,8 @@ const {
   handleUpdateCriterion,
   handleDeleteCriterion,
   handleActivateRubric,
+  handleExportRubricExcel,
+  handleExportAllRubricsExcel,
 } = require('../controllers/rubricController');
 
 // ── ENDPOINT CÔNG KHAI: LẤY BỘ TIÊU CHÍ ĐANG ÁP DỤNG (KHÔNG CẦN ĐĂNG NHẬP) ──
@@ -99,6 +101,21 @@ router.delete(
   authorizeRoles(SYSTEM_ROLES.ADMIN),
   validate({ params: criterionParamsSchema }),
   handleDeleteCriterion
+);
+
+// Xuất Excel theo chuẩn CTUT
+router.get(
+  '/export-all-excel',
+  authMiddleware,
+  authorizeRoles(SYSTEM_ROLES.ADMIN),
+  handleExportAllRubricsExcel
+);
+router.get(
+  '/:rubricId/export-excel',
+  authMiddleware,
+  authorizeRoles(SYSTEM_ROLES.ADMIN, SYSTEM_ROLES.MENTOR),
+  validate({ params: rubricIdParamsSchema }),
+  handleExportRubricExcel
 );
 
 module.exports = router;

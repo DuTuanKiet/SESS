@@ -2,6 +2,7 @@ import { computed, reactive, ref } from 'vue';
 import { defineStore } from 'pinia';
 import { adminService } from '@/modules/administration/services/adminService';
 import { useToastStore } from '@/stores/toast';
+import { httpClient } from '@/services/http/httpClient';
 import {
   BANNER_PRESETS,
   COMPETITION_STATUS,
@@ -981,6 +982,27 @@ export const useAdminCompetitionsStore = defineStore('adminCompetitions', () => 
     }
   }
 
+  // Xuất Excel chuẩn CTUT từ Backend cho danh sách cuộc thi
+  async function exportCompetitionsExcelBackend() {
+    try {
+      isSubmitting.value = true;
+      const res = await httpClient.get('/api/v1/admin/competitions/export-excel', { responseType: 'blob' });
+      const blob = new Blob([res.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `Danh_sach_cuoc_thi_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+      toastStore.add({ type: 'success', message: 'Đã xuất danh sách cuộc thi ra Excel chuẩn CTUT.' });
+    } catch (err) {
+      const msg = err?.response?.data?.message || err.message || 'Xuất Excel thất bại.';
+      toastStore.add({ type: 'error', message: msg });
+      throw err;
+    } finally {
+      isSubmitting.value = false;
+    }
+  }
+
   return {
     isLoading,
     isSubmitting,
@@ -1023,5 +1045,6 @@ export const useAdminCompetitionsStore = defineStore('adminCompetitions', () => 
     saveAward,
     deleteAward,
     syncCatalogRename,
+    exportCompetitionsExcelBackend,
   };
 });

@@ -201,6 +201,14 @@ router.patch('/voting-campaigns/:id/projects/:projectId/lock', votingController.
 
 
 // ---------------------------------------------------------------------------
+// Xuất Excel chuẩn CTUT cho các danh mục quản trị
+// ---------------------------------------------------------------------------
+router.get('/users/export', adminDashboardController.handleExportUsersExcel);
+router.get('/projects/export-excel', adminDashboardController.handleExportProjectsExcel);
+router.get('/audit-logs/export-excel', adminDashboardController.handleExportAuditLogsExcel);
+router.get('/competitions/export-excel', competitionController.handleExportCompetitionsExcel);
+
+// ---------------------------------------------------------------------------
 // Contact inbox (Admin)
 router.get('/contact-messages', adminContactController.listContactMessages);
 router.patch('/contact-messages/:id', validate({ params: objectIdParamsSchema }), adminContactController.updateContactMessage);

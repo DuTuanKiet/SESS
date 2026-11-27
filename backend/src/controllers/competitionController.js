@@ -2,10 +2,19 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
 const multer = require('multer');
+const Competition = require('../models/Competition');
 const competitionService = require('../services/competitionService');
 const ApiError = require('../utils/apiError');
 const { logAuditAction } = require('../utils/audit');
 const { AUDIT_ENTITIES } = require('../utils/constants');
+const {
+  applyOfficialHeader,
+  styleTableAndAutoFit,
+  applyOfficialFooter,
+  applyA4PrintSetup,
+  createWorkbook,
+  sendWorkbook,
+} = require('../utils/ctutExcelBuilder');
 
 const UPLOADS_DIR = path.join(__dirname, '..', 'uploads');
 const UPLOADS_COMPETITIONS_DIR = path.join(UPLOADS_DIR, 'competitions');
@@ -257,8 +266,80 @@ const competitionController = {
       next(e);
     }
   },
+
+  /**
+   * ADMIN - GET /api/v1/admin/competitions/export-excel
+   * Xuất danh sách cuộc thi ra file Excel chuẩn CTUT
+   */
+  handleExportCompetitionsExcel: async (req, res, next) => {
+    try {
+      const { status, keyword, faculty } = req.query;
+      const q = {};
+      if (status) q.status = status;
+      if (keyword) q.$or = [
+        { name: { $regex: keyword, $options: 'i' } },
+        { code: { $regex: keyword, $options: 'i' } },
+      ];
+      if (faculty) q.faculties = faculty;
+
+      const competitions = await Competition.find(q).sort({ createdAt: -1 }).lean();
+
+      const workbook = await createWorkbook();
+      const sheet = workbook.addWorksheet('Danh sách cuộc thi');
+
+      const totalCols = 10;
+      const title = 'DANH SÁCH CUỘC THI';
+      const subtitle = 'Trường Đại học Kỹ thuật - Công nghệ Cần Thơ';
+      const metaLines = [`Đơn vị: Trường Đại học Kỹ thuật - Công nghệ Cần Thơ`, `Thời gian xuất: ${new Date().toLocaleString('vi-VN')}`];
+
+      const headerEndRow = applyOfficialHeader(sheet, { totalCols, title, subtitle, metaLines });
+
+      const colConfigs = [
+        { width: 8, align: 'center' },
+        { width: 15, align: 'center' },
+        { width: 35, align: 'left' },
+        { width: 15, align: 'center' },
+        { width: 15, align: 'center' },
+        { width: 18, align: 'center' },
+        { width: 18, align: 'center' },
+        { width: 20, align: 'left' },
+        { width: 30, align: 'left' },
+        { width: 20, align: 'center' },
+      ];
+
+      const headerRowIdx = headerEndRow;
+      const headers = ['TT', 'Mã cuộc thi', 'Tên cuộc thi', 'Trạng thái', 'Loại hình', 'Ngày bắt đầu', 'Ngày kết thúc', 'Khoa tham gia', 'Giải thưởng', 'Ngày tạo'];
+      headers.forEach((h, i) => {
+        sheet.getCell(headerRowIdx, i + 1).value = h;
+      });
+
+      let currentRow = headerRowIdx + 1;
+      competitions.forEach((c, idx) => {
+        sheet.getCell(currentRow, 1).value = idx + 1;
+        sheet.getCell(currentRow, 2).value = c.code || '';
+        sheet.getCell(currentRow, 3).value = c.name || '';
+        sheet.getCell(currentRow, 4).value = c.status || '';
+        sheet.getCell(currentRow, 5).value = c.type || '';
+        sheet.getCell(currentRow, 6).value = c.startDate ? new Date(c.startDate).toLocaleDateString('vi-VN') : '';
+        sheet.getCell(currentRow, 7).value = c.endDate ? new Date(c.endDate).toLocaleDateString('vi-VN') : '';
+        sheet.getCell(currentRow, 8).value = Array.isArray(c.faculties) ? c.faculties.join(', ') : (c.faculties || '');
+        const prizeSummary = Array.isArray(c.awards) ? c.awards.map(a => `${a.rank || ''} ${a.prizeName || ''}`.trim()).join('; ') : '';
+        sheet.getCell(currentRow, 9).value = prizeSummary;
+        sheet.getCell(currentRow, 10).value = c.createdAt ? new Date(c.createdAt).toLocaleDateString('vi-VN') : '';
+        currentRow++;
+      });
+
+      const endDataRow = currentRow - 1;
+      styleTableAndAutoFit(sheet, { headerRowIdx, startDataRow: headerRowIdx + 1, endDataRow, colConfigs });
+      applyA4PrintSetup(sheet, { orientation: 'landscape' });
+
+      const filename = `Danh_sach_cuoc_thi_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      return sendWorkbook(res, workbook, filename);
+    } catch (e) { next(e); }
+  },
 };
 
 module.exports = competitionController;
 module.exports.handleUploadBanner = handleUploadBanner;
 module.exports.bannerUpload = bannerUpload;
+module.exports.handleExportCompetitionsExcel = competitionController.handleExportCompetitionsExcel;

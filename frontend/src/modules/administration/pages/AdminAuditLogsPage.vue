@@ -13,6 +13,17 @@
       <div class="flex flex-wrap items-center gap-2">
         <button
           type="button"
+          class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-700"
+          @click="auditStore.exportAuditLogsExcelBackend"
+          :disabled="auditStore.isExporting"
+        >
+          <svg class="h-3.5 w-3.5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18M3 18h18M7 10v8M11 10v8M15 10v8" />
+          </svg>
+          Xuất Excel
+        </button>
+        <button
+          type="button"
           :disabled="auditStore.isExporting"
           class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-[#1E56D9] hover:text-[#1E56D9] disabled:cursor-not-allowed disabled:opacity-40"
           @click="auditStore.downloadAuditCsv()"

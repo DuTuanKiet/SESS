@@ -46,6 +46,22 @@
 
         <button
           type="button"
+          class="flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700"
+          @click="rubricsStore.exportAllRubricsExcel"
+        >
+          <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M3 10h18M3 14h18M3 18h18M7 10v8M11 10v8M15 10v8"
+            />
+          </svg>
+          Xuất trọn bộ 3 mẫu (.xlsx)
+        </button>
+
+        <button
+          type="button"
           class="flex items-center gap-1.5 rounded-xl bg-[#1E56D9] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#1d4ed8]"
           @click="emit('create-rubric')"
         >

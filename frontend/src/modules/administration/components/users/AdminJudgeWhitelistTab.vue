@@ -33,6 +33,16 @@
         </button>
         <button
           type="button"
+          class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-700"
+          @click="emit('export-excel')"
+        >
+          <svg class="h-3.5 w-3.5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18M3 18h18M7 10v8M11 10v8M15 10v8" />
+          </svg>
+          Xuất Excel
+        </button>
+        <button
+          type="button"
           class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg border border-[#C7D7F5] bg-[#F1F7FF] px-3 py-1.5 text-xs font-semibold text-[#1E56D9] transition hover:border-[#1E56D9] hover:bg-[#E4EEFF]"
           @click="emit('open-import')"
         >
@@ -329,6 +339,7 @@ const emit = defineEmits([
   'open-import',
   'export-template',
   'export-filtered',
+  'export-excel',
   'update:page',
   'update:pageSize',
 ]);

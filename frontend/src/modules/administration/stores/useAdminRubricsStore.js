@@ -2,6 +2,7 @@ import { computed, reactive, ref } from 'vue';
 import { defineStore } from 'pinia';
 import { useToastStore } from '@/stores/toast';
 import { adminService } from '@/modules/administration/services/adminService';
+import { httpClient } from '@/services/http/httpClient';
 
 /**
  * Store Pinia quản lý trạng thái nghiệp vụ Bộ tiêu chí đánh giá (Rubrics)
@@ -399,6 +400,51 @@ export const useAdminRubricsStore = defineStore('adminRubrics', () => {
     notify(`Đã xuất ${rubric.criteria.length} tiêu chí ra file ${fileName}.`);
   }
 
+  // Xuất phiếu chấm mẫu Excel chuẩn CTUT (mẫu trống hoặc đã điền)
+  async function exportRubricExcel(rubricId, filled = false) {
+    try {
+      isSubmitting.value = true;
+      const url = `/api/v1/admin/evaluation-rubrics/${rubricId}/export-excel${filled ? '?filled=true' : ''}`;
+      const res = await httpClient.get(url, { responseType: 'blob' });
+      const blob = new Blob([res.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      const rubric = rubrics.value.find((r) => r.id === rubricId) || selectedRubric.value;
+      const suffix = filled ? '_da_cham' : '_mau';
+      link.download = `Phieu_Danh_Gia_${rubric?.formType || 'Mau'}_${rubric?.name || 'rubric'}_v${rubric?.version || 1}${suffix}.xlsx`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+      notify(filled ? 'Đã xuất phiếu chấm đã điền (.xlsx).' : 'Đã xuất phiếu chấm mẫu (.xlsx).');
+    } catch (err) {
+      const msg = err?.response?.data?.message || err.message || 'Xuất Excel thất bại.';
+      notify(msg, 'error');
+      throw err;
+    } finally {
+      isSubmitting.value = false;
+    }
+  }
+
+  // Xuất trọn bộ 3 mẫu phiếu chấm Excel
+  async function exportAllRubricsExcel() {
+    try {
+      isSubmitting.value = true;
+      const res = await httpClient.get('/api/v1/admin/evaluation-rubrics/export-all-excel', { responseType: 'blob' });
+      const blob = new Blob([res.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `Phieu_Danh_Gia_Tron_Bo_3_Mau_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+      notify('Đã xuất trọn bộ 3 mẫu phiếu chấm (.xlsx).');
+    } catch (err) {
+      const msg = err?.response?.data?.message || err.message || 'Xuất Excel thất bại.';
+      notify(msg, 'error');
+      throw err;
+    } finally {
+      isSubmitting.value = false;
+    }
+  }
+
   return {
     rubrics,
     isLoading,
@@ -429,5 +475,7 @@ export const useAdminRubricsStore = defineStore('adminRubrics', () => {
     deleteCriterion,
     downloadTemplate,
     exportRubricCsv,
+    exportRubricExcel,
+    exportAllRubricsExcel,
   };
 });

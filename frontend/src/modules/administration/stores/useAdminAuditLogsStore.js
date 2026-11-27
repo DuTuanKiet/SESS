@@ -2,6 +2,7 @@ import { computed, reactive, ref, watch } from 'vue';
 import { defineStore } from 'pinia';
 import { adminService } from '@/modules/administration/services/adminService';
 import { useToastStore } from '@/stores/toast';
+import { httpClient } from '@/services/http/httpClient';
 import { AUDIT_ACTION_META } from '@/modules/administration/constants/adminConstants';
 import {
   computeAuditStats,
@@ -190,6 +191,27 @@ const emailLogsPaginated = computed(() =>
     }
   }
 
+  // Xuất Excel chuẩn CTUT từ Backend cho nhật ký kiểm toán
+  async function exportAuditLogsExcelBackend() {
+    isExporting.value = true;
+    try {
+      const res = await httpClient.get('/api/v1/admin/audit-logs/export-excel', { responseType: 'blob' });
+      const blob = new Blob([res.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `Nhat_ky_kiem_toan_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+      toastStore.add({ type: 'success', message: 'Đã xuất nhật ký kiểm toán ra Excel chuẩn CTUT.' });
+    } catch (err) {
+      const msg = err?.response?.data?.message || err.message || 'Xuất Excel thất bại.';
+      toastStore.add({ type: 'error', message: msg });
+      throw err;
+    } finally {
+      isExporting.value = false;
+    }
+  }
+
   return {
     isLoading,
     isExporting,
@@ -212,6 +234,7 @@ const emailLogsPaginated = computed(() =>
     setEmailPageSize,
     loadAuditLogs,
     downloadAuditCsv,
+    exportAuditLogsExcelBackend,
     fetchEmailLogs,
   };
 });
