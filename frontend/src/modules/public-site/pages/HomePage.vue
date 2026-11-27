@@ -2,7 +2,7 @@
   <!-- Hero Section -->
   <section class="relative w-full overflow-hidden bg-white" style="min-height: clamp(400px, 28vw, 500px);">
     <!-- Text Content: left side, constrained in max-w-7xl -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 h-full flex items-center">
+    <div class="sess-container relative z-10 h-full flex items-center">
       <div class="max-w-[650px] shrink-0 pr-12 pt-10">
         <h1 class="text-3xl sm:text-4xl lg:text-[38px] xl:text-[44px] font-bold leading-[1.16] tracking-[-0.025em] bg-gradient-to-br from-[#0A1E3D] via-[#1746A2] to-[#0EA5E9] bg-clip-text text-transparent pb-1.5">
           <span class="block">{{ site?.sections?.hero?.line1 ?? 'Hệ thống Hỗ trợ' }}</span>
@@ -46,7 +46,7 @@
   </section>
 
   <!-- Feature Cards: pushed up, overlapping Hero bottom for layered depth -->
-  <section class="relative -mt-12 z-30 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  <section class="relative -mt-12 z-30 sess-container">
       <div class="bg-white rounded-xl border border-slate-200/90 shadow-[0_10px_30px_-10px_rgba(15,23,42,0.1)] overflow-hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80">
         <div
           v-for="pillar in site?.sections?.pillars ?? []"
@@ -112,10 +112,10 @@
               <div v-if="resolveMediaUrl(item.thumbnailUrl || item.thumbnail || item.image)" class="w-14 h-14 shrink-0 rounded-lg bg-[var(--sess-surface-muted)] overflow-hidden flex-shrink-0">
                 <img :src="resolveMediaUrl(item.thumbnailUrl || item.thumbnail || item.image)" :alt="item.title" class="w-full h-full object-cover" />
               </div>
-              <div v-else class="w-14 h-14 shrink-0 rounded-lg bg-[#F1F5F9] border border-slate-200/80 flex flex-col items-center justify-center">
-                <span class="text-[18px] font-bold text-[var(--sess-navy-900)] leading-none">05</span>
-                <span class="text-[10px] font-semibold text-[var(--sess-ink-muted)]">11/26</span>
-              </div>
+<div v-else class="w-14 h-14 shrink-0 rounded-lg bg-[#F1F5F9] border border-slate-200/80 flex flex-col items-center justify-center">
+                  <span class="text-[18px] font-bold text-[var(--sess-navy-900)] leading-none">{{ dayOf(item.publishedAt || item.createdAt) }}</span>
+                  <span class="text-[10px] font-semibold text-[var(--sess-ink-muted)]">{{ monthYearOf(item.publishedAt || item.createdAt) }}</span>
+                </div>
               <!-- Nội dung bên phải thumbnail -->
               <div class="flex-1 flex flex-col justify-center">
                 <div class="flex items-center gap-1.5 mb-1">
@@ -159,6 +159,17 @@ const newsList = ref([]);
 const newsLoading = ref(true);
 const newsLoadError = ref(false);
 
+const dayOf = (date) => {
+  if (!date) return '';
+  try { return new Date(date).getDate().toString().padStart(2, '0'); } catch { return ''; }
+};
+const monthYearOf = (date) => {
+  if (!date) return '';
+  try {
+    const d = new Date(date);
+    return `${(d.getMonth() + 1).toString().padStart(2, '0')}/${String(d.getFullYear()).slice(-2)}`;
+  } catch { return ''; }
+};
 const formatDate = (date) => {
   if (!date) return '';
   try {

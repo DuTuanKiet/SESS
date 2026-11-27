@@ -22,20 +22,20 @@
   --font-sans: 'Roboto', 'Segoe UI', Arial, sans-serif;
 }
 
-/* ================= GOVTECH ADMIN DESIGN TOKENS ================= */
-/* Chuẩn Bộ: gọn, sắc, không phồng bo tròn kiểu AI — áp dụng cho TOÀN BỘ khu vực Quản trị */
-html,
-body,
-button,
-input,
-select,
-textarea {
-  font-family: var(--font-sans);
-  letter-spacing: 0;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
-  font-variant-numeric: tabular-nums;
+@layer base {
+  html,
+  body,
+  button,
+  input,
+  select,
+  textarea {
+    font-family: var(--font-sans);
+    letter-spacing: 0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-variant-numeric: tabular-nums;
+  }
 }
 
 .gov-panel {
@@ -241,22 +241,23 @@ table, .tabular-nums, .gov-metric-strip, .gov-table, .gov-table-head, input[type
   font-variant-numeric: tabular-nums;
 }
 
-/* Gỡ font-family phụ còn sót — áp dụng duy nhất bộ chữ Roboto thực tế trên toàn ứng dụng */
-* {
-  font-family: var(--font-sans) !important;
-}
+@layer base {
+  * {
+    font-family: var(--font-sans);
+  }
 
-html, body {
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
-  color: var(--sess-ink);
-  background: var(--sess-bg-page);
-}
+  html, body {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    color: var(--sess-ink);
+    background: var(--sess-bg-page);
+  }
 
-button, input, select, textarea {
-  font-family: inherit;
+  button, input, select, textarea {
+    font-family: inherit;
+  }
 }
 
 /* ================= THÔNG BÁO HÀNH CHÍNH (SESS / CTUT) ================= */
@@ -334,7 +335,54 @@ button, input, select, textarea {
 .gov-toast--warning { border-left-color: #B45309; }
 .gov-toast--info { border-left-color: #0B2545; }
 
-/* ================= ADMIN AREA UTILITIES ================= */
+@layer components {
+  .sess-container {
+    width: 100%;
+    max-width: 1280px;
+    margin-inline: auto;
+    padding-inline: 1.5rem;
+  }
+
+  .sess-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 6px;
+    padding: 0.625rem 1.25rem;
+    font-size: 14px;
+    font-weight: 500;
+    color: #FFFFFF;
+    background: #0B2545;
+    border: 1px solid #0B2545;
+    box-shadow: 0 1px 2px rgba(11, 37, 69, 0.15);
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+    cursor: pointer;
+  }
+  .sess-btn-primary:hover { background: #143A66; border-color: #143A66; }
+  .sess-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 6px;
+    padding: 0.625rem 1.25rem;
+    font-size: 14px;
+    font-weight: 500;
+    color: #0B2545;
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    cursor: pointer;
+  }
+  .sess-btn-secondary:hover { background: #F8FAFC; border-color: #94A3B8; }
+}
+@utility container {
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+  max-width: 1280px;
+}
+
 /* Toàn bộ khu vực quản trị kế thừa font Roboto, nền làm việc xám lạnh --admin-bg */
 .admin-page {
   @apply min-w-0 w-full space-y-6;

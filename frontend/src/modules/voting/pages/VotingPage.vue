@@ -345,7 +345,7 @@ async function handleVoteAction(projectId) {
         <div class="mt-8 lg:mt-10">
           <div
             v-if="filteredProjects.length > 0"
-            class="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 items-stretch"
+            class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch"
           >
             <VotingProjectCard
               v-for="project in filteredProjects"

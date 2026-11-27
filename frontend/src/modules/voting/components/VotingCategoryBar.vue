@@ -39,7 +39,7 @@ function handleSelectCategory(category) {
   <section
     class="border-b border-[var(--sess-border)] bg-[var(--sess-surface)]/95 backdrop-blur-md py-2.5 sticky top-16 z-30 shadow-2xs"
   >
-    <div class="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 flex items-center gap-2">
+    <div class="sess-container flex items-center gap-2">
       <button
         type="button"
         class="h-8 w-8 rounded-full flex items-center justify-center text-[var(--sess-ink-muted)] hover:text-[var(--sess-gold-500)] hover:bg-[var(--sess-navy-900)]/5 transition shrink-0 cursor-pointer"
@@ -52,25 +52,21 @@ function handleSelectCategory(category) {
 
       <div
         ref="categoryContainerRef"
-        class="flex-1 flex items-center gap-5 sm:gap-7 overflow-x-auto no-scrollbar scroll-smooth py-1"
+        class="flex-1 flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth py-1"
       >
         <button
           v-for="category in categories"
           :key="category"
           type="button"
-          class="whitespace-nowrap py-2.5 px-1 text-xs sm:text-sm transition cursor-pointer relative"
+          class="whitespace-nowrap py-1.5 px-3 text-xs sm:text-sm font-medium rounded-full transition cursor-pointer shrink-0"
           :class="
             category === selectedCategory
-              ? 'text-[var(--sess-gold-500)] font-bold'
-              : 'text-[var(--sess-ink-muted)] hover:text-[var(--sess-navy-900)] font-medium'
+              ? 'bg-[var(--sess-navy-900)] text-white shadow-sm'
+              : 'bg-white text-[var(--sess-ink)] border border-[var(--sess-border)] hover:bg-[var(--sess-surface-muted)] hover:border-[var(--sess-navy-900)]/30'
           "
           @click="handleSelectCategory(category)"
         >
-          <span>{{ category }}</span>
-          <span
-            v-if="category === selectedCategory"
-            class="absolute bottom-0 left-0 right-0 h-0.5 bg-[var(--sess-gold-500)] rounded-full"
-          ></span>
+          {{ category }}
         </button>
       </div>
 

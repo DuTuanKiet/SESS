@@ -93,7 +93,7 @@ const seedUser = async () => {
     status: USER_STATUS.ACTIVE,
     authProvider: AUTH_PROVIDERS.LOCAL,
     isEmailVerified,
-    fullName: args.fullName || whitelistEntry?.fullName || `Seed ${role}`,
+    fullName: args.fullName || whitelistEntry?.fullName || (role === 'ADMIN' ? 'Quản trị viên SESS CTUT' : `Seed ${role}`),
     // MSSV: ưu tiên tham số -> danh sách nhà trường -> trích từ email -> mặc định theo role
     studentId:
       args['student-id'] ||

@@ -28,7 +28,7 @@
               aria-hidden="true"
             />
 
-            <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
+            <div class="relative z-10 sess-container py-6 md:py-8">
               <!-- Header with Mode Toggle in flex flow (no absolute, no overlap) -->
               <div class="flex flex-col items-center gap-2.5 mb-8">
                 <!-- Mode Toggle Pill - in normal flow above kicker -->
@@ -260,7 +260,7 @@
               background: linear-gradient(180deg, #FFFFFF 0%, #F5F8FD 50%, #FFFFFF 100%);
             "
           >
-            <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-12 min-h-full flex flex-col justify-center lg:flex-row lg:items-start lg:justify-start lg:gap-12">
+            <div class="relative z-10 sess-container py-10 md:py-12 min-h-full flex flex-col justify-center lg:flex-row lg:items-start lg:justify-start lg:gap-12">
               <!-- Left Column: Info & CTA -->
               <div class="w-full lg:w-1/2 lg:pl-2">
                 <span class="inline-flex items-center justify-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-700 bg-emerald-50 border border-emerald-200/80">
@@ -454,7 +454,7 @@
 
       <!-- Carousel Controls (separate bar below slides) -->
       <div class="bg-white py-3.5">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="sess-container">
           <div class="flex items-center justify-center gap-4">
             <button
               class="w-9 h-9 rounded-full border border-slate-300 bg-white text-slate-700 hover:border-[#0F2342] hover:text-[#0F2342] transition-all duration-200 flex items-center justify-center"

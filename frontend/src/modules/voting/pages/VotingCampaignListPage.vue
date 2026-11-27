@@ -112,10 +112,10 @@ function handleResetFilters() {
 }
 
 const tabClass = (active, value) => [
-  'px-3 py-2 text-sm font-medium transition-colors border-b-2 border-b-transparent pb-[2px]',
+  'px-3 py-1.5 text-sm font-medium rounded-full transition-colors shrink-0',
   active === value
-    ? 'text-[var(--sess-navy-900)] border-b-[var(--sess-navy-900)] font-semibold'
-    : 'text-[var(--sess-ink-muted)] hover:text-[var(--sess-navy-900)] hover:border-b-[var(--sess-border)]/50',
+    ? 'bg-[var(--sess-navy-900)] text-white shadow-sm'
+    : 'bg-white text-[var(--sess-ink)] border border-[var(--sess-border)] hover:bg-[var(--sess-surface-muted)] hover:border-[var(--sess-navy-900)]/30',
 ];
 </script>
 

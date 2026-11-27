@@ -2,7 +2,7 @@
   <header class="sess-nav fixed top-0 left-0 right-0 z-50" :class="{ 'is-scrolled': scrolled, 'is-menu-open': mobileOpen }">
     <div class="nav-glass" aria-hidden="true"></div>
 
-    <div class="relative mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <div class="nav-inner flex items-center justify-between gap-2.5">
         <router-link to="/" class="group flex min-w-0 shrink-0 items-center gap-2.5" aria-label="SESS CTUT - Trang chủ" @click="closeAll">
           <span class="crest-wrap relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl">
