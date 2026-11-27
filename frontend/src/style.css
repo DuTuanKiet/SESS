@@ -6,15 +6,16 @@
   --sess-navy-800: #1E2D45;
   --sess-accent: #1D4ED8;
   --sess-gold-500: #C69B3C;
-  --sess-bg-page: #EDF2F7;
+  --sess-bg-page: #EEF2F7;
   --sess-surface: #FFFFFF;
   --sess-surface-muted: #F4F7FA;
   --sess-ink: #0F172A;
   --sess-ink-muted: #475569;
   --sess-border: #E2E8F0;
+  --sess-surface-border: #D8E2EE;
 
   /* Khu vực Quản trị - GovTech Institutional Shell */
-  --admin-bg: #EEF2F6;
+  --admin-bg: #F1F5F9;
   --admin-rail: #E7ECF2;
   --admin-topbar: #0B1F3A;
 
@@ -382,6 +383,49 @@ table, .tabular-nums, .gov-metric-strip, .gov-table, .gov-table-head, input[type
   }
   .sess-btn-secondary:hover { background: #F8FAFC; border-color: #94A3B8; }
 }
+
+/* ================= HỆ THỐNG BỀ MẶT PHÂN TẦNG (PUBLIC) ================= */
+/* Lớp thẻ nội dung: nền trắng tinh khiết, viền mảnh #D8E2EE, bo góc 8px, bóng đa lớp dịu mắt */
+@layer components {
+  .sess-card {
+    background: #FFFFFF;
+    border: 1px solid #D8E2EE;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(11, 37, 69, 0.06), 0 6px 16px rgba(11, 37, 69, 0.04);
+  }
+  /* Thẻ tương tác: nâng nhẹ khi hover */
+  .sess-card-hover {
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  }
+  .sess-card-hover:hover {
+    transform: translateY(-2px);
+    border-color: #B9C6D8;
+    box-shadow: 0 2px 6px rgba(11, 37, 69, 0.08), 0 12px 28px rgba(11, 37, 69, 0.08);
+  }
+  /* Khung phụ / cột mục lục / thanh lọc: khối nổi có tiêu đề gạch nhấn Navy */
+  .sess-panel {
+    background: #FFFFFF;
+    border: 1px solid #D8E2EE;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(11, 37, 69, 0.06), 0 6px 16px rgba(11, 37, 69, 0.04);
+  }
+  .sess-panel-title {
+    position: relative;
+    padding-left: 0.75rem;
+    font-weight: 700;
+    color: #0B2545;
+  }
+  .sess-panel-title::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.15em;
+    bottom: 0.15em;
+    width: 3px;
+    border-radius: 2px;
+    background: #0B2545;
+  }
+}
 @utility container {
   margin-inline: auto;
   padding-inline: 1.5rem;
@@ -402,9 +446,9 @@ table, .tabular-nums, .gov-metric-strip, .gov-table, .gov-table-head, input[type
 /* Thẻ admin: nền trắng, viền xám nhẹ, bo góc 8px, đổ bóng mảnh */
 .admin-card {
   background: #FFFFFF;
-  border: 1px solid #D5DDE7;
-  border-radius: 8px;
-  box-shadow: 0 1px 2px rgba(11, 31, 58, 0.05);
+  border: 1px solid #D8E2EE;
+  border-radius: 6px;
+  box-shadow: 0 1px 3px rgba(11, 37, 69, 0.06), 0 6px 16px rgba(11, 37, 69, 0.04);
 }
 
 /* Đầu bảng admin chuẩn */

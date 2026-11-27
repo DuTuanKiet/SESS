@@ -1,5 +1,5 @@
 ﻿<template>
-  <section class="bg-[#F4F7FB] min-h-screen">
+  <section class="bg-[var(--sess-bg-page)] min-h-screen">
     <PublicPageHeader
       kicker="LIÊN HỆ BAN TỔ CHỨC"
       :breadcrumbs="[

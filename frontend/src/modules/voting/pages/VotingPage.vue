@@ -261,7 +261,7 @@ async function handleVoteAction(projectId) {
 </script>
 
 <template>
-  <section class="bg-[#F4F7FB] min-h-screen">
+  <section class="bg-[var(--sess-bg-page)] min-h-screen">
     <template v-if="campaignLoading && !campaign">
       <PublicPageHeader
         kicker="BÌNH CHỌN"

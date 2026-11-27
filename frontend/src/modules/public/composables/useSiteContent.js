@@ -138,6 +138,31 @@ const FALLBACK_SITE_CONTENT = {
         { role: 'judge', title: 'Hội đồng Ban Giám khảo', desc: 'Chuyên gia trong và ngoài trường nhận phân công, chấm theo rubric công khai, đưa ra nhận xét chuyên sâu, công bằng.' },
         { role: 'admin', title: 'Ban Tổ chức & Nhà trường', desc: 'Xây dựng lịch trình, cấu hình thể lệ, duyệt hồ sơ, công bố kết quả, xuất báo cáo thống kê cho cấp quản lý CTUT.' },
       ],
+      coordinatingUnit: {
+        name: 'Trường Đại học Kỹ thuật - Công nghệ Cần Thơ (CTUT)',
+        unit: 'Trung tâm Hỗ trợ Sinh viên & Khởi nghiệp',
+        address: '256 Nguyễn Văn Cừ, P. An Hòa, Q. Ninh Kiều, TP. Cần Thơ',
+        email: 'sess@ctuet.edu.vn',
+        hours: 'Thứ 2 – Thứ 6 (07:30 – 11:30 | 13:30 – 17:00)',
+        desc: 'Đơn vị chủ trì xây dựng và vận hành Hệ thống Hỗ trợ Sinh viên Khởi nghiệp (SESS), trực thuộc Trường Đại học Kỹ thuật - Công nghệ Cần Thơ — bảo đảm đồng bộ thể lệ, dữ liệu tập trung và đồng hành cùng sinh viên trong suốt hành trình khởi nghiệp.',
+        tasks: [
+          'Tổ chức sân chơi học thuật và cuộc thi khởi nghiệp sinh viên thường niên.',
+          'Kết nối mạng lưới cố vấn doanh nghiệp – giảng viên đồng hành cùng dự án.',
+          'Chuẩn hóa quy trình đánh giá minh bạch, công bằng và truy vết được.',
+          'Hỗ trợ kết nối ươm tạo và thương mại hóa các dự án tiềm năng.',
+        ],
+        metrics: [
+          { value: '04', label: 'vai trò vận hành' },
+          { value: '03', label: 'vòng thi chuẩn' },
+          { value: '100%', label: 'số hóa quy trình' },
+        ],
+      },
+      roadmap: [
+        { step: '01', title: 'Khởi tạo ý tưởng', desc: 'Sinh viên đăng ký đề tài, xây dựng nhóm và nộp hồ sơ dự án qua SESS.', output: 'Hồ sơ dự án hợp lệ được tạo lập trên hệ thống.' },
+        { step: '02', title: 'Cố vấn hoàn thiện', desc: 'Giảng viên Cố vấn hướng dẫn nhóm phát triển ý tưởng và rà soát hồ sơ dự thi.', output: 'Dự án hoàn thiện kèm minh chứng tiến độ đầy đủ.' },
+        { step: '03', title: 'Đánh giá chuyên môn', desc: 'Hội đồng Giám khảo chấm điểm theo rubric công khai qua 03 vòng thi.', output: 'Kết quả chấm điểm minh bạch, truy vết được.' },
+        { step: '04', title: 'Kết nối ươm tạo', desc: 'Công bố kết quả, bình chọn cộng đồng và kết nối các dự án xuất sắc với đối tác thực tế.', output: 'Dự án tiêu biểu được kết nối ươm tạo và ghi nhận.' },
+      ],
       goalsTitle: 'Mục tiêu & Cam kết minh bạch',
       goalsDesc: 'Cam kết của CTUT đối với mọi nhóm dự án tham gia cuộc thi.',
       commitments: [
