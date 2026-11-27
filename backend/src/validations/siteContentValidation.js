@@ -9,6 +9,7 @@ const ruleItemSchema = z.object({
   code: z.string().trim().max(50).optional(),
   title: z.string().trim().max(200),
   summary: z.string().trim().max(500).optional(),
+  note: z.string().trim().max(2000).optional(),
   items: z.array(z.string().trim().max(2000)).max(20),
 });
 

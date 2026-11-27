@@ -5,7 +5,12 @@
         <h2 class="relative whitespace-nowrap pl-3 text-[14px] font-semibold tracking-tight text-slate-900 before:absolute before:bottom-0.5 before:left-0 before:top-0.5 before:w-1 before:rounded-full before:bg-[#1E56D9]">
           Trung tâm hỗ trợ
         </h2>
-        <ActionBar :last-updated="lastUpdated" @save="emitSave" @reset="emitReset" @view-public="emitViewPublic" />
+        <div class="flex flex-wrap items-center justify-end gap-2">
+          <input ref="fileInput" type="file" accept=".json,.xlsx,.xls" class="hidden" @change="onImportFile" />
+          <button type="button" class="gov-btn-secondary" @click="triggerImport">Nhập dữ liệu</button>
+          <button type="button" class="gov-btn-secondary" @click="downloadTemplate">Tải file mẫu</button>
+          <ActionBar :last-updated="lastUpdated" @save="emitSave" @reset="emitReset" @view-public="emitViewPublic" />
+        </div>
       </div>
     </div>
 
@@ -45,7 +50,7 @@
           <div class="space-y-2">
             <div class="flex items-center justify-between">
               <label class="text-sm font-medium text-slate-700">Câu hỏi - Trả lời</label>
-              <button type="button" class="gov-btn-secondary" @click="addQA(cat)">+ Thêm Q&A</button>
+              <button type="button" class="gov-btn-secondary" @click="addQA(cat)">+ Thêm câu hỏi</button>
             </div>
             <div v-for="(qa, qIdx) in cat.items" :key="qa.id" class="space-y-2 p-3 rounded-lg border border-slate-100 bg-slate-50">
               <div class="grid grid-cols-1 gap-2 md:grid-cols-2">
@@ -54,7 +59,7 @@
                   <input v-model="qa.question" type="text" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15" placeholder="VD: Làm thế nào để đăng ký tài khoản sinh viên?" />
                 </div>
                 <div class="flex items-end">
-                  <button type="button" class="gov-btn-danger w-full" @click="removeQA(cat, qIdx)">Xóa Q&A</button>
+                  <button type="button" class="gov-btn-danger w-full" @click="removeQA(cat, qIdx)">Xóa câu hỏi</button>
                 </div>
               </div>
               <div>
@@ -62,7 +67,7 @@
                 <textarea v-model="qa.answer" rows="3" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15 resize-none" placeholder="Câu trả lời chi tiết..."></textarea>
               </div>
             </div>
-            <div v-if="!cat.items.length" class="text-xs text-slate-400 italic">Chưa có cặp Q&A nào trong nhóm này</div>
+            <div v-if="!cat.items.length" class="text-xs text-slate-400 italic">Chưa có câu hỏi nào trong nhóm này</div>
           </div>
         </div>
 
@@ -75,27 +80,20 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import ActionBar from './ActionBar.vue';
+import { useToastStore } from '@/stores/toast';
+import { parseSupportFile, downloadSupportTemplate } from './siteContentImport';
 
 const props = defineProps({
   content: { type: Object, required: true },
 });
 
 const emit = defineEmits(['save', 'reset', 'view-public']);
+const toastStore = useToastStore();
 
-const sections = computed(() => props.content.sections || []);
 const lastUpdated = computed(() => props.content.updatedAt || null);
-
-const form = ref({
-  title: props.content.title || 'Trung tâm hỗ trợ SESS',
-  subtitle: props.content.subtitle || 'Tra cứu nhanh câu hỏi thường gặp và quy trình tham gia cuộc thi khởi nghiệp sinh viên CTUT.',
-  categories: sections.value.length ? sections.value.map((c, i) => ({
-    id: c.id || `cat-${i}`,
-    category: c.category || '',
-    items: (c.items || []).map((qa, qi) => ({ id: qa.id || `qa-${i}-${qi}`, question: qa.question, answer: qa.answer })),
-  })) : [],
-});
+const fileInput = ref(null);
 
 let catIdCounter = 0;
 let qaIdCounter = 0;
@@ -103,21 +101,43 @@ let qaIdCounter = 0;
 function generateCatId() {
   return `cat-${Date.now()}-${catIdCounter++}`;
 }
-
 function generateQAId() {
   return `qa-${Date.now()}-${qaIdCounter++}`;
 }
 
+function buildForm(content) {
+  const sections = Array.isArray(content?.sections) ? content.sections : [];
+  return {
+    title: content?.title || 'Trung tâm hỗ trợ SESS',
+    subtitle: content?.subtitle || 'Tra cứu nhanh câu hỏi thường gặp và quy trình tham gia cuộc thi khởi nghiệp sinh viên CTUT.',
+    categories: sections.map((c, i) => ({
+      id: c.id || `cat-${i}`,
+      category: c.category || '',
+      items: (c.items || []).map((qa, qi) => ({
+        id: (qa && qa.id) || `qa-${i}-${qi}`,
+        question: typeof qa === 'string' ? qa : (qa?.question || ''),
+        answer: typeof qa === 'string' ? '' : (qa?.answer || ''),
+      })),
+    })),
+  };
+}
+
+const form = ref(buildForm(props.content));
+
+// Đồng bộ 2 chiều: khi store đổi (Lưu/Khôi phục/Nhập) -> dựng lại form
+watch(
+  () => props.content,
+  (val) => {
+    form.value = buildForm(val);
+  },
+);
+
 function addCategory() {
-  form.value.categories.push({
-    id: generateCatId(),
-    category: '',
-    items: [],
-  });
+  form.value.categories.push({ id: generateCatId(), category: '', items: [] });
 }
 
 function removeCategory(id) {
-  const idx = form.value.categories.findIndex(c => c.id === id);
+  const idx = form.value.categories.findIndex((c) => c.id === id);
   if (idx !== -1) form.value.categories.splice(idx, 1);
 }
 
@@ -145,10 +165,10 @@ function emitSave() {
   const payload = {
     title: form.value.title,
     subtitle: form.value.subtitle,
-    sections: form.value.categories.map(c => ({
+    sections: form.value.categories.map((c) => ({
       id: c.id,
       category: c.category,
-      items: c.items.map(qa => ({ id: qa.id, question: qa.question, answer: qa.answer })),
+      items: c.items.map((qa) => ({ id: qa.id, question: qa.question, answer: qa.answer })),
     })),
   };
   emit('save', payload);
@@ -160,5 +180,41 @@ function emitReset() {
 
 function emitViewPublic() {
   emit('view-public');
+}
+
+function triggerImport() {
+  fileInput.value?.click();
+}
+
+async function onImportFile(e) {
+  const file = e.target.files?.[0];
+  e.target.value = '';
+  if (!file) return;
+  try {
+    const parsed = await parseSupportFile(file);
+    if (!parsed.sections.length) {
+      toastStore.add({ type: 'error', message: 'Tệp nhập không chứa nhóm câu hỏi hợp lệ nào.' });
+      return;
+    }
+    if (parsed.title) form.value.title = parsed.title;
+    if (parsed.subtitle) form.value.subtitle = parsed.subtitle;
+    form.value.categories = parsed.sections.map((c) => ({
+      id: generateCatId(),
+      category: c.category || '',
+      items: (c.items || []).map((qa) => ({ id: generateQAId(), question: qa.question || '', answer: qa.answer || '' })),
+    }));
+    const totalQA = form.value.categories.reduce((s, c) => s + c.items.length, 0);
+    toastStore.add({ type: 'success', message: `Đã nhập ${form.value.categories.length} nhóm / ${totalQA} câu hỏi. Kiểm tra rồi bấm "Lưu thay đổi".` });
+  } catch (err) {
+    toastStore.add({ type: 'error', message: `Nhập dữ liệu thất bại: ${err.message}` });
+  }
+}
+
+async function downloadTemplate() {
+  try {
+    await downloadSupportTemplate();
+  } catch (err) {
+    toastStore.add({ type: 'error', message: `Không tải được file mẫu: ${err.message}` });
+  }
 }
 </script>

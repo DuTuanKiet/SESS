@@ -85,7 +85,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAdminSiteContentStore } from '@/modules/administration/stores/useAdminSiteContentStore';
 import AdminSubTabs from '@/modules/administration/common/components/ui/AdminSubTabs.vue';
@@ -131,7 +131,7 @@ const tabLabels = {
 };
 
 function getContent(key) {
-  return computed(() => store.siteContent[key] || {});
+  return store.siteContent[key] || {};
 }
 
 function handleSave(key) {

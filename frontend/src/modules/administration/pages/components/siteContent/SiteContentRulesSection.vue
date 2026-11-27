@@ -5,7 +5,12 @@
         <h2 class="relative whitespace-nowrap pl-3 text-[14px] font-semibold tracking-tight text-slate-900 before:absolute before:bottom-0.5 before:left-0 before:top-0.5 before:w-1 before:rounded-full before:bg-[#1E56D9]">
           Thể lệ Cuộc thi
         </h2>
-        <ActionBar :last-updated="lastUpdated" @save="emitSave" @reset="emitReset" @view-public="emitViewPublic" />
+        <div class="flex flex-wrap items-center justify-end gap-2">
+          <input ref="fileInput" type="file" accept=".json,.xlsx,.xls" class="hidden" @change="onImportFile" />
+          <button type="button" class="gov-btn-secondary" @click="triggerImport">Nhập dữ liệu</button>
+          <button type="button" class="gov-btn-secondary" @click="downloadTemplate">Tải file mẫu</button>
+          <ActionBar :last-updated="lastUpdated" @save="emitSave" @reset="emitReset" @view-public="emitViewPublic" />
+        </div>
       </div>
     </div>
 
@@ -82,30 +87,20 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import ActionBar from './ActionBar.vue';
+import { useToastStore } from '@/stores/toast';
+import { parseRulesFile, downloadRulesTemplate } from './siteContentImport';
 
 const props = defineProps({
   content: { type: Object, required: true },
 });
 
 const emit = defineEmits(['save', 'reset', 'view-public']);
+const toastStore = useToastStore();
 
-const sections = computed(() => props.content.sections || []);
 const lastUpdated = computed(() => props.content.updatedAt || null);
-
-const form = ref({
-  title: props.content.title || 'Thể lệ cuộc thi Khởi nghiệp Sinh viên',
-  subtitle: props.content.subtitle || 'Quy trình và quy định tham gia cuộc thi, triển khai trên Hệ thống Hỗ trợ Sinh viên Khởi nghiệp (SESS) của Trường Đại học Kỹ thuật - Công nghệ Cần Thơ (CTUT).',
-  articles: sections.value.length ? sections.value.map((a, i) => ({
-    id: a.id || `d${i+1}`,
-    code: a.code || `ARTICLE_${i+1}`,
-    title: a.title || '',
-    summary: a.summary || '',
-    note: a.note || '',
-    items: (a.items || []).map((item, idx) => ({ id: item.id || `item-${i}-${idx}`, text: item })),
-  })) : [],
-});
+const fileInput = ref(null);
 
 let articleIdCounter = 0;
 let itemIdCounter = 0;
@@ -113,10 +108,38 @@ let itemIdCounter = 0;
 function generateArticleId() {
   return `d${Date.now()}-${articleIdCounter++}`;
 }
-
 function generateItemId() {
   return `item-${Date.now()}-${itemIdCounter++}`;
 }
+
+function buildForm(content) {
+  const sections = Array.isArray(content?.sections) ? content.sections : [];
+  return {
+    title: content?.title || 'Thể lệ cuộc thi Khởi nghiệp Sinh viên',
+    subtitle: content?.subtitle || 'Quy trình và quy định tham gia cuộc thi, triển khai trên Hệ thống Hỗ trợ Sinh viên Khởi nghiệp (SESS) của Trường Đại học Kỹ thuật - Công nghệ Cần Thơ (CTUT).',
+    articles: sections.map((a, i) => ({
+      id: a.id || `d${i + 1}`,
+      code: a.code || `ARTICLE_${i + 1}`,
+      title: a.title || '',
+      summary: a.summary || '',
+      note: a.note || '',
+      items: (a.items || []).map((item, idx) => ({
+        id: (item && item.id) || `item-${i}-${idx}`,
+        text: typeof item === 'string' ? item : (item?.text || ''),
+      })),
+    })),
+  };
+}
+
+const form = ref(buildForm(props.content));
+
+// Đồng bộ 2 chiều: khi store đổi (Lưu/Khôi phục/Nhập) -> dựng lại form
+watch(
+  () => props.content,
+  (val) => {
+    form.value = buildForm(val);
+  },
+);
 
 function addArticle() {
   const newIdx = form.value.articles.length;
@@ -131,7 +154,7 @@ function addArticle() {
 }
 
 function removeArticle(id) {
-  const idx = form.value.articles.findIndex(a => a.id === id);
+  const idx = form.value.articles.findIndex((a) => a.id === id);
   if (idx !== -1) form.value.articles.splice(idx, 1);
 }
 
@@ -159,13 +182,13 @@ function emitSave() {
   const payload = {
     title: form.value.title,
     subtitle: form.value.subtitle,
-    sections: form.value.articles.map(a => ({
+    sections: form.value.articles.map((a) => ({
       id: a.id,
       code: a.code,
       title: a.title,
       summary: a.summary,
       note: a.note,
-      items: a.items.map(i => i.text),
+      items: a.items.map((i) => i.text),
     })),
   };
   emit('save', payload);
@@ -177,5 +200,43 @@ function emitReset() {
 
 function emitViewPublic() {
   emit('view-public');
+}
+
+function triggerImport() {
+  fileInput.value?.click();
+}
+
+async function onImportFile(e) {
+  const file = e.target.files?.[0];
+  e.target.value = '';
+  if (!file) return;
+  try {
+    const parsed = await parseRulesFile(file);
+    if (!parsed.sections.length) {
+      toastStore.add({ type: 'error', message: 'Tệp nhập không chứa điều khoản hợp lệ nào.' });
+      return;
+    }
+    if (parsed.title) form.value.title = parsed.title;
+    if (parsed.subtitle) form.value.subtitle = parsed.subtitle;
+    form.value.articles = parsed.sections.map((a, i) => ({
+      id: generateArticleId(),
+      code: a.code || `ARTICLE_${i + 1}`,
+      title: a.title || '',
+      summary: a.summary || '',
+      note: a.note || '',
+      items: (a.items || []).map((t) => ({ id: generateItemId(), text: t })),
+    }));
+    toastStore.add({ type: 'success', message: `Đã nhập ${form.value.articles.length} điều khoản. Kiểm tra rồi bấm "Lưu thay đổi".` });
+  } catch (err) {
+    toastStore.add({ type: 'error', message: `Nhập dữ liệu thất bại: ${err.message}` });
+  }
+}
+
+async function downloadTemplate() {
+  try {
+    await downloadRulesTemplate();
+  } catch (err) {
+    toastStore.add({ type: 'error', message: `Không tải được file mẫu: ${err.message}` });
+  }
 }
 </script>

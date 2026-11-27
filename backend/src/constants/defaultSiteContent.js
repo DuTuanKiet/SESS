@@ -36,18 +36,18 @@ const DEFAULT_SITE_CONTENT = {
         id: 'd3',
         code: 'ARTICLE_3',
         title: 'Quy trình 03 vòng thi',
-        summary: 'Vòng Sơ loại – Bài viết → Vòng Bán kết – Poster → Vòng Chung kết – Thuyết trình &amp; Phản biện.',
+        summary: 'Vòng Sơ loại – Bài viết → Vòng Bán kết – Poster → Vòng Chung kết – Thuyết trình & Phản biện.',
         items: [
           '<strong>Vòng Sơ loại (Bài viết):</strong> nhóm nộp bài viết thuyết minh dự án qua SESS; Ban Tổ chức lọc hồ sơ và công bố danh sách dự án được nhận tư vấn vào vòng sau.',
           '<strong>Vòng Bán kết (Poster):</strong> các dự án vượt qua sơ loại thiết kế Poster chuyên môn; Hội đồng đánh giá khả năng truyền đạt trực quan và giá trị giải pháp.',
-          '<strong>Vòng Chung kết (Thuyết trình &amp; Phản biện):</strong> các đội xuất sắc nhất thuyết trình trực tiếp và trả lời câu hỏi phản biện trước Hội đồng Giám khảo để xếp hạng trao giải.',
+          '<strong>Vòng Chung kết (Thuyết trình & Phản biện):</strong> các đội xuất sắc nhất thuyết trình trực tiếp và trả lời câu hỏi phản biện trước Hội đồng Giám khảo để xếp hạng trao giải.',
         ],
         note: 'Lịch trình cụ thể của từng vòng được công bố trên trang Cuộc thi trước ngày mở đăng ký.',
       },
       {
         id: 'd4',
         code: 'ARTICLE_4',
-        title: 'Quy định hồ sơ, định dạng tài liệu &amp; đổi thành viên nhóm',
+        title: 'Quy định hồ sơ, định dạng tài liệu & đổi thành viên nhóm',
         summary: 'Yêu cầu hồ sơ, định dạng file và quy trình thay đổi nhân sự nhóm.',
         items: [
           'Tất cả hồ sơ, bài nộp và minh chứng (PDF, DOCX, PNG, ảnh, video, liên kết demo) phải được tải lên SESS trước hạn nộp của từng vòng; mỗi tệp nên dưới 10MB.',
@@ -60,7 +60,7 @@ const DEFAULT_SITE_CONTENT = {
       {
         id: 'd5',
         code: 'ARTICLE_5',
-        title: 'Sở hữu trí tuệ, liêm chính &amp; kỷ luật cuộc thi',
+        title: 'Sở hữu trí tuệ, liêm chính & kỷ luật cuộc thi',
         summary: 'Quyền sở hữu trí tuệ và quy định liêm chính học thuật.',
         items: [
           'Sở hữu trí tuệ của dự án vẫn thuộc về nhóm tác giả.',
@@ -72,7 +72,7 @@ const DEFAULT_SITE_CONTENT = {
       {
         id: 'd6',
         code: 'ARTICLE_6',
-        title: 'Cơ cấu giải thưởng &amp; quyền phúc khảo',
+        title: 'Cơ cấu giải thưởng & quyền phúc khảo',
         summary: 'Hạng giải và quy trình phúc khảo trong vòng 48 giờ.',
         items: [
           'Cơ cấu giải thưởng: Giải Nhất, Giải Nhị, Giải Ba và Giải Khuyến khích (tùy từng lĩnh vực/lượt thi, Ban Tổ chức công bố cụ thể trên SESS), kèm Giải Bình chọn cộng đồng.',
@@ -109,7 +109,7 @@ const DEFAULT_SITE_CONTENT = {
       ],
       coordinatingUnit: {
         name: 'Trường Đại học Kỹ thuật - Công nghệ Cần Thơ (CTUT)',
-        unit: 'Trung tâm Hỗ trợ Sinh viên &amp; Khởi nghiệp',
+        unit: 'Trung tâm Hỗ trợ Sinh viên & Khởi nghiệp',
         address: '256 Nguyễn Văn Cừ, P. An Hòa, Q. Ninh Kiều, TP. Cần Thơ',
         email: 'sess@ctuet.edu.vn',
         desc: 'Đơn vị chủ trì xây dựng và vận hành Hệ thống Hỗ trợ Sinh viên Khởi nghiệp (SESS), trực thuộc Trường Đại học Kỹ thuật - Công nghệ Cần Thơ.',
@@ -138,7 +138,7 @@ const DEFAULT_SITE_CONTENT = {
     sections: [
       {
         id: 'tai-khoan-dang-nhap',
-        category: 'Tài khoản &amp; Đăng nhập hệ thống',
+        category: 'Tài khoản & Đăng nhập hệ thống',
         items: [
           {
             id: 'tk-1',
@@ -152,14 +152,14 @@ const DEFAULT_SITE_CONTENT = {
           },
           {
             id: 'tk-3',
-            question: 'Tài khoản Cố vấn &amp; Giám khảo được cấp như thế nào và có cam kết bảo mật không?',
+            question: 'Tài khoản Cố vấn & Giám khảo được cấp như thế nào và có cam kết bảo mật không?',
             answer: 'Ban Tổ chức tạo và cấp tài khoản trực tiếp cho Giảng viên Cố vấn và thành viên Ban Giám khảo theo danh sách quyết định phân công, sau đó gửi thông tin đăng nhập về địa chỉ email đăng ký. Ở lần truy cập đầu tiên, Thầy/Cô nên đổi mật khẩu cá nhân để đảm bảo an toàn thông tin; riêng Ban Giám khảo cần thực hiện xác nhận "Cam kết bảo mật thông tin chấm thi" trực tuyến trước khi mở phiếu chấm.',
           },
         ],
       },
       {
         id: 'dang-ky-du-an-nhom-thi',
-        category: 'Đăng ký dự án &amp; Quản lý nhóm thi',
+        category: 'Đăng ký dự án & Quản lý nhóm thi',
         items: [
           {
             id: 'dk-1',
@@ -180,7 +180,7 @@ const DEFAULT_SITE_CONTENT = {
       },
       {
         id: 'co-van-tien-do',
-        category: 'Cố vấn chuyên môn &amp; Tiến độ thực hiện',
+        category: 'Cố vấn chuyên môn & Tiến độ thực hiện',
         items: [
           {
             id: 'cv-1',
@@ -190,7 +190,7 @@ const DEFAULT_SITE_CONTENT = {
           {
             id: 'cv-2',
             question: 'Quy trình báo cáo mốc tiến độ với Giảng viên Cố vấn thực hiện như thế nào?',
-            answer: 'Nhóm dự thi phối hợp cùng Giảng viên Cố vấn theo 04 bước:\nBước 1: Mở trang Chi tiết dự án → chọn mục "Tiến độ &amp; Cố vấn" để xem danh sách các mốc công việc và thời hạn hoàn thành.\nBước 2: Tải lên bản dự thảo bài viết, poster hoặc minh chứng thực hiện trước thời hạn từng mốc.\nBước 3: Theo dõi nhận xét, góp ý chuyên môn từ Giảng viên Cố vấn ngay dưới từng mốc tiến độ.\nBước 4: Chỉnh sửa hoàn thiện theo góp ý để Giảng viên xác nhận hoàn thành mốc tiến độ.',
+            answer: 'Nhóm dự thi phối hợp cùng Giảng viên Cố vấn theo 04 bước:\nBước 1: Mở trang Chi tiết dự án → chọn mục "Tiến độ & Cố vấn" để xem danh sách các mốc công việc và thời hạn hoàn thành.\nBước 2: Tải lên bản dự thảo bài viết, poster hoặc minh chứng thực hiện trước thời hạn từng mốc.\nBước 3: Theo dõi nhận xét, góp ý chuyên môn từ Giảng viên Cố vấn ngay dưới từng mốc tiến độ.\nBước 4: Chỉnh sửa hoàn thiện theo góp ý để Giảng viên xác nhận hoàn thành mốc tiến độ.',
           },
           {
             id: 'cv-3',
@@ -201,12 +201,12 @@ const DEFAULT_SITE_CONTENT = {
       },
       {
         id: 'vong-thi-tieu-chi-cham-diem',
-        category: 'Vòng thi &amp; Đánh giá kết quả',
+        category: 'Vòng thi & Đánh giá kết quả',
         items: [
           {
             id: 'vt-1',
             question: 'Cuộc thi Khởi nghiệp Sinh viên CTUT gồm những vòng thi nào?',
-            answer: 'Cuộc thi được tổ chức theo 03 vòng chính thức:\n- Vòng Sơ loại (Bài viết): Đánh giá ý tưởng, tính khả thi, mô hình kinh doanh và hồ sơ thuyết minh dự án.\n- Vòng Bán kết (Poster): Các dự án vượt qua sơ loại thiết kế Poster chuyên môn để Hội đồng đánh giá khả năng truyền đạt trực quan và giá trị giải pháp.\n- Vòng Chung kết (Thuyết trình &amp; Phản biện): Các đội xuất sắc nhất thuyết trình trực tiếp và trả lời câu hỏi phản biện trước Hội đồng Giám khảo để xếp hạng trao giải.',
+            answer: 'Cuộc thi được tổ chức theo 03 vòng chính thức:\n- Vòng Sơ loại (Bài viết): Đánh giá ý tưởng, tính khả thi, mô hình kinh doanh và hồ sơ thuyết minh dự án.\n- Vòng Bán kết (Poster): Các dự án vượt qua sơ loại thiết kế Poster chuyên môn để Hội đồng đánh giá khả năng truyền đạt trực quan và giá trị giải pháp.\n- Vòng Chung kết (Thuyết trình & Phản biện): Các đội xuất sắc nhất thuyết trình trực tiếp và trả lời câu hỏi phản biện trước Hội đồng Giám khảo để xếp hạng trao giải.',
           },
           {
             id: 'vt-2',
@@ -216,13 +216,13 @@ const DEFAULT_SITE_CONTENT = {
           {
             id: 'vt-3',
             question: 'Sinh viên xem điểm chi tiết và nhận xét của Ban Giám khảo ở đâu?',
-            answer: 'Sau khi Ban Giám khảo hoàn tất chấm điểm và Ban Tổ chức phê duyệt công bố kết quả vòng thi, hệ thống sẽ gửi thông báo chính thức. Sinh viên đăng nhập vào "Khu vực Sinh viên" → mở "Dự án của tôi" → chọn mục "Kết quả &amp; Đánh giá" để xem tổng điểm, điểm trung bình từng nhóm tiêu chí và nội dung góp ý từ Hội đồng.',
+            answer: 'Sau khi Ban Giám khảo hoàn tất chấm điểm và Ban Tổ chức phê duyệt công bố kết quả vòng thi, hệ thống sẽ gửi thông báo chính thức. Sinh viên đăng nhập vào "Khu vực Sinh viên" → mở "Dự án của tôi" → chọn mục "Kết quả & Đánh giá" để xem tổng điểm, điểm trung bình từng nhóm tiêu chí và nội dung góp ý từ Hội đồng.',
           },
         ],
       },
       {
         id: 'binh-chon-phuc-khao-lien-he',
-        category: 'Bình chọn cộng đồng, Phúc khảo &amp; Liên hệ',
+        category: 'Bình chọn cộng đồng, Phúc khảo & Liên hệ',
         items: [
           {
             id: 'bc-1',
@@ -251,7 +251,7 @@ const DEFAULT_SITE_CONTENT = {
     sections: {
       formulaTitle: 'Công thức tính điểm tổng kết',
       formulaText: 'Điểm tổng = Σ (Điểm tiêu chí × Trọng số / 100)\n\nTrong đó: trọng số quy đổi từ phần trăm sang hệ số (ví dụ 25% = 0,25), điểm từng tiêu chí chấm trên thang 0–10 theo rubric. Tổng điểm tối đa là 100 điểm. Các chỉ số dưới 0 hoặc trên 10 sẽ được làm tròn về ranh giới thang điểm trước khi quy đổi.',
-      noteTitle: 'Nguyên tắc chấm điểm độc lập &amp; công khai',
+      noteTitle: 'Nguyên tắc chấm điểm độc lập & công khai',
       notes: [
         'Chấm độc lập: Mỗi Giám khảo chấm điểm trên cơ sở hồ sơ nộp của mình, không trao đổi điểm với Giám khảo khác trước khi công bố kết quả.',
         'Kiểm soát chênh lệch điểm: Nếu chênh lệch điểm giữa các Giám khảo đối cùng một mục vượt ngưỡng cho phép, Ban Tổ Chức điều phối chấm lại mục đó hoặc triển khai phúc khảo theo quy định thể lệ.',
@@ -262,10 +262,10 @@ const DEFAULT_SITE_CONTENT = {
 
   contact_info: {
     key: 'contact_info',
-    title: 'Liên hệ &amp; Tiếp nhận phản hồi',
+    title: 'Liên hệ & Tiếp nhận phản hồi',
     subtitle: 'Ban Tổ Chức SESS-CTUT tiếp nhận ý kiến, góp ý và yêu cầu hỗ trợ từ sinh viên, giảng viên và đối tác.',
     sections: {
-      organization: 'Trung tâm Hỗ trợ Sinh viên &amp; Khởi nghiệp — Trường Đại học Kỹ thuật - Công nghệ Cần Thơ',
+      organization: 'Trung tâm Hỗ trợ Sinh viên & Khởi nghiệp — Trường Đại học Kỹ thuật - Công nghệ Cần Thơ',
       address: '256 Nguyễn Văn Cừ, P. An Hòa, Q. Ninh Kiều, TP. Cần Thơ',
       email: 'sess@ctuet.edu.vn',
       hotline: '(0292) 3890 598',
