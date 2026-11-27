@@ -386,6 +386,12 @@ table, .tabular-nums, .gov-metric-strip, .gov-table, .gov-table-head, input[type
   max-width: 1280px;
 }
 
+/* Khung căn giữa công khai: đồng nhất từ Header xuống Footer, không tràn ngang */
+.public-container {
+  @apply container;
+  width: 100%;
+}
+
 /* Toàn bộ khu vực quản trị kế thừa font Roboto, nền làm việc xám lạnh --admin-bg */
 .admin-page {
   @apply min-w-0 w-full space-y-6;

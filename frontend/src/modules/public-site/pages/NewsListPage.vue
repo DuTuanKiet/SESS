@@ -1,5 +1,5 @@
 ﻿<template>
-  <section class="bg-[var(--sess-bg-page)] min-h-[55vh]">
+  <section class="bg-[#F4F7FB] min-h-screen">
     <PublicPageHeader
       kicker="TIN TỨC"
       :breadcrumbs="[{ label: 'Trang chủ', to: '/' }, { label: 'Tin tức' }]"
@@ -7,7 +7,7 @@
       description="Cập nhật mới nhất về cuộc thi, hoạt động sinh viên và thông báo từ Ban Tổ Chức."
     />
 
-    <main class="sess-container pt-8 pb-14 md:pt-10 md:pb-16">
+    <main class="public-container pt-8 pb-14 md:pt-10 md:pb-16">
       <div v-if="loading" class="sess-card py-14 text-center">
         <p class="text-sm text-[var(--sess-ink-muted)]">Đang tải tin tức...</p>
       </div>

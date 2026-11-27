@@ -1,5 +1,5 @@
 ﻿<template>
-  <section class="bg-[var(--sess-bg-page)] min-h-[55vh]">
+  <section class="bg-[#F4F7FB] min-h-screen">
     <PublicPageHeader
       :breadcrumbs="[{ label: 'Trang chủ', to: '/' }, { label: 'Cuộc thi' }]"
       kicker="CUỘC THI KHỞI NGHIỆP SINH VIÊN"
@@ -12,7 +12,7 @@
       </template>
     </PublicPageHeader>
 
-    <main class="sess-container pt-8 pb-14 md:pt-10 md:pb-16">
+    <main class="public-container pt-8 pb-14 md:pt-10 md:pb-16">
       <!-- Khối 1: Dải tổng quan 4 chỉ số thật -->
       <div class="mb-10 lg:mb-12">
         <div class="sess-card grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 sm:divide-x divide-slate-200/80">

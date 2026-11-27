@@ -91,16 +91,16 @@
         type="button"
         title="Nhập tiêu chí từ Excel vào bộ này"
         :disabled="!isEditable"
-        class="rounded-md border border-slate-200 px-2.5 py-2 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50 hover:text-emerald-800 disabled:cursor-not-allowed disabled:opacity-40"
+        class="gov-btn-secondary whitespace-nowrap"
         @click.stop="emit('import-excel', rubric.id)"
       >
-        Excel
+        Nhập Excel
       </button>
       <button
         type="button"
         title="Sửa tên bộ tiêu chí"
         :disabled="!isEditable"
-        class="rounded-md border border-slate-200 px-2.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+        class="gov-btn-secondary whitespace-nowrap"
         @click.stop="emit('edit-rubric', rubric)"
       >
         Sửa

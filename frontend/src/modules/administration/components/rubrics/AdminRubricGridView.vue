@@ -14,10 +14,10 @@
       <div class="flex flex-wrap items-center gap-2.5">
         <button
           type="button"
-          class="flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
+          class="gov-btn-secondary whitespace-nowrap"
           @click="rubricsStore.downloadTemplate"
         >
-          <svg class="h-3.5 w-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg class="h-3.5 w-3.5 text-slate-500 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path
               stroke-linecap="round"
               stroke-linejoin="round"
@@ -30,10 +30,10 @@
 
         <button
           type="button"
-          class="flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-emerald-700 shadow-sm transition hover:bg-emerald-50 hover:text-emerald-800"
+          class="gov-btn-secondary whitespace-nowrap"
           @click="emit('import-excel', 'new')"
         >
-          <svg class="h-3.5 w-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg class="h-3.5 w-3.5 text-emerald-600 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path
               stroke-linecap="round"
               stroke-linejoin="round"
@@ -46,10 +46,10 @@
 
         <button
           type="button"
-          class="gov-btn-primary flex items-center gap-1.5 text-xs"
+          class="gov-btn-primary whitespace-nowrap"
           @click="rubricsStore.exportAllRubricsExcel"
         >
-          <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg class="h-3.5 w-3.5 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path
               stroke-linecap="round"
               stroke-linejoin="round"
@@ -62,10 +62,10 @@
 
         <button
           type="button"
-          class="flex items-center gap-1.5 gov-btn-primary"
+          class="gov-btn-primary whitespace-nowrap"
           @click="emit('create-rubric')"
         >
-          <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg class="h-3.5 w-3.5 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
           </svg>
           Tạo bộ tiêu chí

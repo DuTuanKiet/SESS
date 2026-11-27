@@ -1,5 +1,5 @@
 ﻿<template>
-  <section class="bg-[var(--sess-bg-page)] min-h-screen">
+  <section class="bg-[#F4F7FB] min-h-screen">
     <PublicPageHeader
       kicker="LIÊN HỆ BAN TỔ CHỨC"
       :breadcrumbs="[
@@ -11,7 +11,7 @@
       :description="content?.subtitle || 'Ban Tổ Chức SESS-CTUT tiếp nhận ý kiến, góp ý và yêu cầu hỗ trợ từ sinh viên, giảng viên và đối tác qua biểu mẫu trực tuyến bên dưới.'"
     />
 
-    <main class="sess-container pt-8 pb-14 md:pt-10 md:pb-16">
+    <main class="public-container pt-8 pb-14 md:pt-10 md:pb-16">
       <!-- Khối thống nhất: thông tin liên hệ + biểu mẫu phản hồi -->
       <div class="sess-card overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
 
