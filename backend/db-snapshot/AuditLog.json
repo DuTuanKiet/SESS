@@ -574,5 +574,23 @@
     "severity": "INFO",
     "timestamp": "2026-11-27T10:05:18.327Z",
     "createdAt": "2026-11-27T10:05:18.331Z"
+  },
+  {
+    "_id": "6b095fbcecaa1d5abf259c96",
+    "actorId": "6b0953b5521061e50426ef42",
+    "actorEmail": "admin.sess@ctuet.edu.vn",
+    "actorRole": "admin",
+    "userId": "6b0953b5521061e50426ef42",
+    "action": "LOGIN",
+    "targetEntity": "Users",
+    "targetId": "6b0953b5521061e50426ef42",
+    "oldValues": null,
+    "newValues": null,
+    "ipAddress": "::1",
+    "requestId": "86d87476-5c86-4ed2-8c12-da66a9db140c",
+    "reason": "Đăng nhập vào hệ thống",
+    "severity": "INFO",
+    "timestamp": "2026-11-27T10:47:24.398Z",
+    "createdAt": "2026-11-27T10:47:24.401Z"
   }
 ]

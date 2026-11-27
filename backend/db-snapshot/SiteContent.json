@@ -276,11 +276,56 @@
   {
     "_id": "6b0953b7521061e50426f0a5",
     "key": "home",
-    "title": "SESS",
-    "subtitle": "",
+    "title": "Hệ thống Hỗ trợ Sinh viên Khởi nghiệp",
+    "subtitle": "Nền tảng số CTUT đồng hành từ ý tưởng đến dự án thực tế",
     "updatedBy": "6b0953b5521061e50426ef42",
     "createdAt": "2026-11-27T09:56:07.555Z",
-    "updatedAt": "2026-11-27T09:56:07.555Z"
+    "updatedAt": "2026-11-27T11:02:27.536Z",
+    "sections": {
+      "hero": {
+        "line1": "Hệ thống Hỗ trợ",
+        "line2": "Sinh viên Khởi nghiệp – SESS"
+      },
+      "description": "Nền tảng số hỗ trợ sinh viên CTUT đăng ký dự án, kết nối cố vấn và thi đấu Cuộc thi Khởi nghiệp Sinh viên theo quy trình minh bạch, công bằng.",
+      "ctaPrimary": {
+        "label": "Xem các cuộc thi",
+        "to": "/competitions"
+      },
+      "ctaSecondary": {
+        "label": "Giới thiệu SESS",
+        "to": "/about"
+      },
+      "pillars": [
+        {
+          "num": "01",
+          "title": "Đăng ký dự án",
+          "desc": "Nộp ý tưởng, hồ sơ và minh chứng trực tuyến trên một luồng duy nhất."
+        },
+        {
+          "num": "02",
+          "title": "Kết nối Cố vấn",
+          "desc": "Hệ thống phân công giảng viên, chuyên gia hướng dẫn từng nhóm dự án."
+        },
+        {
+          "num": "03",
+          "title": "Đánh giá minh bạch",
+          "desc": "Chấm theo rubric công khai, nhiều giám khảo, có phúc khảo và công bố kết quả."
+        },
+        {
+          "num": "04",
+          "title": "Dữ liệu trung tâm",
+          "desc": "Toàn bộ hồ sơ, điểm số, lịch trình tập trung – báo cáo chính xác, không giấy tờ rời rạc."
+        }
+      ],
+      "about": {
+        "label": "— VỀ SESS",
+        "title": "Nền tảng kết nối",
+        "highlight": "và thúc đẩy khởi nghiệp sinh viên",
+        "desc": "SESS-CTUT là hệ thống hỗ trợ sinh viên trong quá trình khởi nghiệp, từ việc phát triển ý tưởng, xây dựng dự án đến kết nối cố vấn, đánh giá và tham gia các cuộc thi. Chúng tôi tin rằng mỗi ý tưởng đều có giá trị và xứng đáng được lắng nghe, hỗ trợ và phát triển.",
+        "btnLabel": "Tìm hiểu thêm",
+        "btnTo": "/about"
+      }
+    }
   },
   {
     "_id": "6b0953b7521061e50426f0a6",
@@ -289,6 +334,28 @@
     "subtitle": "",
     "updatedBy": "6b0953b5521061e50426ef42",
     "createdAt": "2026-11-27T09:56:07.556Z",
-    "updatedAt": "2026-11-27T09:56:07.556Z"
+    "updatedAt": "2026-11-27T11:02:27.555Z",
+    "sections": {
+      "institutionName": "Trường Đại học Kỹ thuật - Công nghệ Cần Thơ",
+      "sloganParts": [
+        {
+          "text": "Khoa học",
+          "highlight": true
+        },
+        {
+          "text": "Công nghệ",
+          "highlight": true
+        },
+        {
+          "text": "Phục vụ xã hội",
+          "highlight": false
+        }
+      ],
+      "description": "Hệ thống quản lý, đồng hành và đánh giá dự án khởi nghiệp sinh viên Trường Đại học Kỹ thuật - Công nghệ Cần Thơ theo quy trình chuẩn hóa và minh bạch.",
+      "address": "256 Nguyễn Văn Cừ, P. An Hòa, Q. Ninh Kiều, TP. Cần Thơ",
+      "email": "sess@ctuet.edu.vn",
+      "hotline": "(0292) 3890 598",
+      "copyright": "© 2026 SESS-CTUT. All rights reserved."
+    }
   }
 ]

@@ -58,7 +58,7 @@
     "status": "ACTIVE",
     "isEmailVerified": true,
     "authProvider": "LOCAL",
-    "lastLoginAt": "2026-11-27T10:05:18.064Z",
+    "lastLoginAt": "2026-11-27T10:47:24.220Z",
     "profile": {
       "fullName": "Quản trị viên SESS CTUT",
       "bio": "Quản trị viên hệ thống SESS CTUT.",
@@ -86,10 +86,16 @@
         "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
         "ip": "::1",
         "createdAt": "2026-11-27T10:20:24.501Z"
+      },
+      {
+        "tokenHash": "319b92103c6d1b013644bc3adb1c67806a2c83523834c707c19da5ef86d42dfb",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "ip": "::1",
+        "createdAt": "2026-11-27T10:47:24.268Z"
       }
     ],
     "createdAt": "2026-11-27T09:56:05.792Z",
-    "updatedAt": "2026-11-27T10:20:24.501Z",
+    "updatedAt": "2026-11-27T10:47:24.270Z",
     "__v": 0
   },
   {

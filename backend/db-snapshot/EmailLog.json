@@ -12114,5 +12114,109 @@
     "createdAt": "2026-11-27T10:05:22.597Z",
     "updatedAt": "2026-11-27T10:05:22.597Z",
     "__v": 0
+  },
+  {
+    "_id": "6b095fbcecaa1d5abf259c94",
+    "recipients": [
+      "admin.sess@ctuet.edu.vn"
+    ],
+    "subject": "[SESS - CTUT] Cảnh báo: Phát hiện đăng nhập mới",
+    "content": "Xin chào Quản trị viên SESS CTUT,\n\nHệ thống SESS - CTUT ghi nhận một phiên đăng nhập mới vào tài khoản của bạn.\n\n--- Chi tiết phiên đăng nhập ---\nTài khoản            : admin.sess@ctuet.edu.vn\nPhương thức đăng nhập: Mật khẩu / MSSV\nThời gian            : 27/11/2026 lúc 17:47\nThiết bị truy cập    : Windows / Google Chrome\nĐịa điểm/IP          : Localhost (Mạng nội bộ / Máy chủ phát triển)\nTrạng thái           : Xác thực thành công\n\nCẢNH BÁO BẢO MẬT: Nếu đây KHÔNG PHẢI LÀ BẠN, vui lòng liên hệ ngay với QUẢN TRỊ VIÊN hoặc tiến hành ĐỔI MẬT KHẨU để bảo vệ tài khoản.\n\nTrân trọng,\nNhóm phát triển SESS - CTUT\nTrường Đại học Kỹ thuật - Công nghệ Cần Thơ (CTUT)",
+    "status": "PENDING",
+    "provider": "SMTP",
+    "error": "",
+    "messageId": "",
+    "metadata": {
+      "loginAlert": true,
+      "loginMethod": "PASSWORD",
+      "deliveryTarget": {
+        "deliveryTo": "hlmquynhktpm2311024@student.ctuet.edu.vn",
+        "intendedTo": "admin.sess@ctuet.edu.vn",
+        "redirected": true,
+        "skipped": false,
+        "reason": ""
+      }
+    },
+    "sentAt": null,
+    "createdAt": "2026-11-27T10:47:24.404Z",
+    "updatedAt": "2026-11-27T10:47:24.404Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b095fbcecaa1d5abf259c95",
+    "recipients": [
+      "admin.sess@ctuet.edu.vn"
+    ],
+    "subject": "[SESS - CTUT] Thông báo bảo mật: Đăng nhập thành công",
+    "content": "Xin chào Quản trị viên SESS CTUT,\n\nHệ thống SESS - CTUT ghi nhận một phiên đăng nhập mới vào tài khoản của bạn.\n\n--- Chi tiết phiên đăng nhập ---\nTài khoản      : admin.sess@ctuet.edu.vn\nThời gian      : 27/11/2026 lúc 17:47\nThiết bị       : Windows / Google Chrome\nĐịa điểm/IP    : Localhost (Mạng nội bộ / Máy chủ phát triển)\nTrạng thái     : Xác thực thành công\n\nCảnh báo bảo mật: Nếu đây không phải là bạn, vui lòng liên hệ ngay với Quản trị viên hoặc tiến hành đổi mật khẩu để bảo vệ tài khoản.\n\nTrân trọng,\nNhóm phát triển SESS - CTUT\nTrường Đại học Kỹ thuật - Công nghệ Cần Thơ (CTUT)",
+    "status": "PENDING",
+    "provider": "SMTP",
+    "error": "",
+    "messageId": "",
+    "metadata": {
+      "deliveryTarget": {
+        "deliveryTo": "hlmquynhktpm2311024@student.ctuet.edu.vn",
+        "intendedTo": "admin.sess@ctuet.edu.vn",
+        "redirected": true,
+        "skipped": false,
+        "reason": ""
+      }
+    },
+    "sentAt": null,
+    "createdAt": "2026-11-27T10:47:24.420Z",
+    "updatedAt": "2026-11-27T10:47:24.420Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b095fbfecaa1d5abf259c97",
+    "recipients": [
+      "admin.sess@ctuet.edu.vn"
+    ],
+    "subject": "[SESS - CTUT] Cảnh báo: Phát hiện đăng nhập mới",
+    "content": "Xin chào Quản trị viên SESS CTUT,\n\nHệ thống SESS - CTUT ghi nhận một phiên đăng nhập mới vào tài khoản của bạn.\n\n--- Chi tiết phiên đăng nhập ---\nTài khoản            : admin.sess@ctuet.edu.vn\nPhương thức đăng nhập: Mật khẩu / MSSV\nThời gian            : 27/11/2026 lúc 17:47\nThiết bị truy cập    : Windows / Google Chrome\nĐịa điểm/IP          : Localhost (Mạng nội bộ / Máy chủ phát triển)\nTrạng thái           : Xác thực thành công\n\nCẢNH BÁO BẢO MẬT: Nếu đây KHÔNG PHẢI LÀ BẠN, vui lòng liên hệ ngay với QUẢN TRỊ VIÊN hoặc tiến hành ĐỔI MẬT KHẨU để bảo vệ tài khoản.\n\nTrân trọng,\nNhóm phát triển SESS - CTUT\nTrường Đại học Kỹ thuật - Công nghệ Cần Thơ (CTUT)",
+    "status": "SENT",
+    "provider": "SMTP",
+    "error": "",
+    "messageId": "<cf69fc80-8925-2b60-87c4-223a34e93bfa@gmail.com>",
+    "metadata": {
+      "loginAlert": true,
+      "loginMethod": "PASSWORD",
+      "deliveryTarget": {
+        "deliveryTo": "hlmquynhktpm2311024@student.ctuet.edu.vn",
+        "intendedTo": "admin.sess@ctuet.edu.vn",
+        "redirected": true,
+        "skipped": false,
+        "reason": ""
+      }
+    },
+    "sentAt": "2026-11-27T10:47:27.769Z",
+    "createdAt": "2026-11-27T10:47:27.770Z",
+    "updatedAt": "2026-11-27T10:47:27.770Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b095fc0ecaa1d5abf259c98",
+    "recipients": [
+      "admin.sess@ctuet.edu.vn"
+    ],
+    "subject": "[SESS - CTUT] Thông báo bảo mật: Đăng nhập thành công",
+    "content": "Xin chào Quản trị viên SESS CTUT,\n\nHệ thống SESS - CTUT ghi nhận một phiên đăng nhập mới vào tài khoản của bạn.\n\n--- Chi tiết phiên đăng nhập ---\nTài khoản      : admin.sess@ctuet.edu.vn\nThời gian      : 27/11/2026 lúc 17:47\nThiết bị       : Windows / Google Chrome\nĐịa điểm/IP    : Localhost (Mạng nội bộ / Máy chủ phát triển)\nTrạng thái     : Xác thực thành công\n\nCảnh báo bảo mật: Nếu đây không phải là bạn, vui lòng liên hệ ngay với Quản trị viên hoặc tiến hành đổi mật khẩu để bảo vệ tài khoản.\n\nTrân trọng,\nNhóm phát triển SESS - CTUT\nTrường Đại học Kỹ thuật - Công nghệ Cần Thơ (CTUT)",
+    "status": "SENT",
+    "provider": "SMTP",
+    "error": "",
+    "messageId": "<166fc76e-1b0c-3a57-57a8-2e46f906a627@gmail.com>",
+    "metadata": {
+      "deliveryTarget": {
+        "deliveryTo": "hlmquynhktpm2311024@student.ctuet.edu.vn",
+        "intendedTo": "admin.sess@ctuet.edu.vn",
+        "redirected": true,
+        "skipped": false,
+        "reason": ""
+      }
+    },
+    "sentAt": "2026-11-27T10:47:28.365Z",
+    "createdAt": "2026-11-27T10:47:28.366Z",
+    "updatedAt": "2026-11-27T10:47:28.366Z",
+    "__v": 0
   }
 ]
