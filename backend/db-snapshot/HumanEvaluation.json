@@ -141,35 +141,35 @@
     "rubricVersionId": "6b07310690de0d93b6a6cfe6",
     "scores": [
       {
-        "criterionId": "6b086b828fd562c3dd8d7437",
+        "criterionId": "6b0912283136595abb8352dd",
         "score": 8.5,
         "comment": "Ý tưởng mới mẻ, phù hợp vùng Đồng Bằng."
       },
       {
-        "criterionId": "6b086b828fd562c3dd8d7438",
+        "criterionId": "6b0912283136595abb8352de",
         "score": 9,
         "comment": "Hệ thống IoT chất lượng cao, demo tốt."
       },
       {
-        "criterionId": "6b086b828fd562c3dd8d7439",
+        "criterionId": "6b0912283136595abb8352df",
         "score": 8,
         "comment": "Thực tế tốt, có thể mở rộng."
       },
       {
-        "criterionId": "6b086b828fd562c3dd8d743a",
+        "criterionId": "6b0912283136595abb8352e0",
         "score": 8.5,
         "comment": "Trình bày rõ ràng, deck chuẩn."
       },
       {
-        "criterionId": "6b086b828fd562c3dd8d743b",
+        "criterionId": "6b0912283136595abb8352e1",
         "score": 7.5,
         "comment": "Tác động xã hội trung bình trở lên cao."
       }
     ],
     "status": "SUBMITTED",
-    "submittedAt": "2026-11-26T17:25:21.631Z",
+    "submittedAt": "2026-11-27T05:16:23.267Z",
     "totalScore": 41.5,
-    "updatedAt": "2026-11-26T18:36:48.721Z"
+    "updatedAt": "2026-11-27T05:16:24.347Z"
   },
   {
     "_id": "6b0731065dfc15f71414eeea",
@@ -184,35 +184,35 @@
     "rubricVersionId": "6b07310690de0d93b6a6cfe6",
     "scores": [
       {
-        "criterionId": "6b086b828fd562c3dd8d7437",
+        "criterionId": "6b0912283136595abb8352dd",
         "score": 8,
         "comment": "Ý tưởng nguồn gốc có ý nghĩa."
       },
       {
-        "criterionId": "6b086b828fd562c3dd8d7438",
+        "criterionId": "6b0912283136595abb8352de",
         "score": 7.5,
         "comment": "Blockchain demo chưa đầy đủ."
       },
       {
-        "criterionId": "6b086b828fd562c3dd8d7439",
+        "criterionId": "6b0912283136595abb8352df",
         "score": 8.5,
         "comment": "Thực tế cao người tiêu dùng quan tâm."
       },
       {
-        "criterionId": "6b086b828fd562c3dd8d743a",
+        "criterionId": "6b0912283136595abb8352e0",
         "score": 6.5,
         "comment": "Trình bày cần sửa đổi thêm."
       },
       {
-        "criterionId": "6b086b828fd562c3dd8d743b",
+        "criterionId": "6b0912283136595abb8352e1",
         "score": 7,
         "comment": "Tác động xã hội trung bình."
       }
     ],
     "status": "SUBMITTED",
-    "submittedAt": "2026-11-26T17:25:21.631Z",
+    "submittedAt": "2026-11-27T05:16:23.267Z",
     "totalScore": 37.5,
-    "updatedAt": "2026-11-26T18:36:48.721Z"
+    "updatedAt": "2026-11-27T05:16:24.352Z"
   },
   {
     "_id": "6b0731065dfc15f71414eeeb",
@@ -227,34 +227,34 @@
     "rubricVersionId": "6b07310690de0d93b6a6cfe6",
     "scores": [
       {
-        "criterionId": "6b086b828fd562c3dd8d7437",
+        "criterionId": "6b0912283136595abb8352dd",
         "score": 7.5,
         "comment": "Ý tưởng AI phù hợp trường học."
       },
       {
-        "criterionId": "6b086b828fd562c3dd8d7438",
+        "criterionId": "6b0912283136595abb8352de",
         "score": 8,
         "comment": "Mô hình nhận dạng chuẩn."
       },
       {
-        "criterionId": "6b086b828fd562c3dd8d7439",
+        "criterionId": "6b0912283136595abb8352df",
         "score": 7,
         "comment": "Thực tế của bộ học đường trung bình."
       },
       {
-        "criterionId": "6b086b828fd562c3dd8d743a",
+        "criterionId": "6b0912283136595abb8352e0",
         "score": 8,
         "comment": "Trình bày tốt, ứng dụng di động."
       },
       {
-        "criterionId": "6b086b828fd562c3dd8d743b",
+        "criterionId": "6b0912283136595abb8352e1",
         "score": 6,
         "comment": "Tác động xã hội hợp lý."
       }
     ],
     "status": "SUBMITTED",
-    "submittedAt": "2026-11-26T17:25:21.631Z",
+    "submittedAt": "2026-11-27T05:16:23.267Z",
     "totalScore": 36.5,
-    "updatedAt": "2026-11-26T18:36:48.721Z"
+    "updatedAt": "2026-11-27T05:16:24.357Z"
   }
 ]

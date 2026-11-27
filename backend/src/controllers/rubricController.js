@@ -25,6 +25,17 @@ async function handleGetRubrics(req, res, next) {
   }
 }
 
+//Lấy các bộ tiêu chí đang ACTIVE (công khai, không cần đăng nhập).
+// @route GET /api/v1/evaluation-rubrics/active
+async function handleGetActiveRubrics(req, res, next) {
+  try {
+    const data = await rubricService.getRubrics({ status: 'Active', limit: 100 });
+    return send(res, 200, 'ACTIVE_RUBRICS_FETCHED', 'Lấy bộ tiêu chí đang áp dụng thành công.', data);
+  } catch (e) {
+    next(e);
+  }
+}
+
 //Lấy thông tin chi tiết một bộ tiêu chí theo ID.
 // @route GET /api/v1/evaluation-rubrics/:rubricId
 async function handleGetRubricById(req, res, next) {
@@ -127,6 +138,7 @@ async function handleActivateRubric(req, res, next) {
 module.exports = {
   handleCreateRubric,
   handleGetRubrics,
+  handleGetActiveRubrics,
   handleGetRubricById,
   handleGetRubricVersions,
   handleUpdateRubric,

@@ -24,21 +24,21 @@
         "name": "Giải Nhất",
         "cashAmount": 30000000,
         "description": "Tiền thưởng và giấy chứng nhận.",
-        "_id": "6b086b828fd562c3dd8d7441"
+        "_id": "6b0912283136595abb83534d"
       },
       {
         "rank": "Giải Nhì",
         "name": "Giải Nhì",
         "cashAmount": 20000000,
         "description": "Tiền thưởng và giấy chứng nhận.",
-        "_id": "6b086b828fd562c3dd8d7442"
+        "_id": "6b0912283136595abb83534e"
       },
       {
         "rank": "Giải Ba",
         "name": "Giải Ba",
         "cashAmount": 10000000,
         "description": "Tiền thưởng và giấy chứng nhận.",
-        "_id": "6b086b828fd562c3dd8d7443"
+        "_id": "6b0912283136595abb83534f"
       }
     ],
     "registrationCloseAt": "2025-06-30T00:00:00.000Z",
@@ -48,7 +48,7 @@
     "season": "2025-2026",
     "slug": "sess-2025",
     "status": "COMPLETED",
-    "updatedAt": "2026-11-26T18:36:48.662Z",
+    "updatedAt": "2026-11-27T05:16:24.193Z",
     "updatedBy": "6b072ae492b4d4536042c803",
     "votingCloseAt": "2025-08-31T00:00:00.000Z",
     "votingOpenAt": "2025-07-01T00:00:00.000Z"
@@ -78,21 +78,21 @@
         "name": "Giải Nhất",
         "cashAmount": 30000000,
         "description": "Tiền thưởng và giấy chứng nhận.",
-        "_id": "6b086b828fd562c3dd8d7447"
+        "_id": "6b0912283136595abb835353"
       },
       {
         "rank": "Giải Nhì",
         "name": "Giải Nhì",
         "cashAmount": 20000000,
         "description": "Tiền thưởng và giấy chứng nhận.",
-        "_id": "6b086b828fd562c3dd8d7448"
+        "_id": "6b0912283136595abb835354"
       },
       {
         "rank": "Giải Ba",
         "name": "Giải Ba",
         "cashAmount": 10000000,
         "description": "Tiền thưởng và giấy chứng nhận.",
-        "_id": "6b086b828fd562c3dd8d7449"
+        "_id": "6b0912283136595abb835355"
       }
     ],
     "registrationCloseAt": "2026-06-30T00:00:00.000Z",
@@ -102,7 +102,7 @@
     "season": "2026-2027",
     "slug": "sess-2026",
     "status": "OPEN",
-    "updatedAt": "2026-11-26T18:36:48.662Z",
+    "updatedAt": "2026-11-27T05:16:24.204Z",
     "updatedBy": "6b072ae492b4d4536042c803",
     "votingCloseAt": "2026-12-31T00:00:00.000Z",
     "votingOpenAt": "2026-10-01T00:00:00.000Z"
@@ -134,7 +134,7 @@
     "season": "2026-2027",
     "slug": "sess-khoa-2026",
     "status": "UPCOMING",
-    "updatedAt": "2026-11-26T18:36:48.662Z",
+    "updatedAt": "2026-11-27T05:16:24.211Z",
     "updatedBy": "6b072ae492b4d4536042c803",
     "votingCloseAt": null,
     "votingOpenAt": null

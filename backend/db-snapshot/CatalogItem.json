@@ -13,7 +13,7 @@
     "metadata": null,
     "name": "CNTT & AI",
     "type": "PROJECT_CATEGORY",
-    "updatedAt": "2026-11-26T18:36:48.642Z",
+    "updatedAt": "2026-11-27T05:16:24.094Z",
     "updatedBy": "6b072ae492b4d4536042c803"
   },
   {
@@ -30,7 +30,7 @@
     "metadata": null,
     "name": "Nông nghiệp công nghệ cao",
     "type": "PROJECT_CATEGORY",
-    "updatedAt": "2026-11-26T18:36:48.642Z",
+    "updatedAt": "2026-11-27T05:16:24.097Z",
     "updatedBy": "6b072ae492b4d4536042c803"
   },
   {
@@ -47,7 +47,7 @@
     "metadata": null,
     "name": "Thương mại điện tử",
     "type": "PROJECT_CATEGORY",
-    "updatedAt": "2026-11-26T18:36:48.642Z",
+    "updatedAt": "2026-11-27T05:16:24.099Z",
     "updatedBy": "6b072ae492b4d4536042c803"
   },
   {
@@ -64,7 +64,7 @@
     "metadata": null,
     "name": "Giáo dục",
     "type": "PROJECT_CATEGORY",
-    "updatedAt": "2026-11-26T18:36:48.642Z",
+    "updatedAt": "2026-11-27T05:16:24.100Z",
     "updatedBy": "6b072ae492b4d4536042c803"
   },
   {
@@ -81,7 +81,7 @@
     "metadata": null,
     "name": "Môi trường & Du lịch",
     "type": "PROJECT_CATEGORY",
-    "updatedAt": "2026-11-26T18:36:48.642Z",
+    "updatedAt": "2026-11-27T05:16:24.102Z",
     "updatedBy": "6b072ae492b4d4536042c803"
   },
   {
@@ -100,7 +100,7 @@
     "metadata": null,
     "name": "Pitch Deck PDF",
     "type": "EVIDENCE_TYPE",
-    "updatedAt": "2026-11-26T18:36:48.642Z",
+    "updatedAt": "2026-11-27T05:16:24.115Z",
     "updatedBy": "6b072ae492b4d4536042c803"
   },
   {
@@ -120,7 +120,7 @@
     "metadata": null,
     "name": "Video Pitching",
     "type": "EVIDENCE_TYPE",
-    "updatedAt": "2026-11-26T18:36:48.642Z",
+    "updatedAt": "2026-11-27T05:16:24.116Z",
     "updatedBy": "6b072ae492b4d4536042c803"
   },
   {
@@ -141,7 +141,7 @@
     "metadata": null,
     "name": "Poster di thi",
     "type": "EVIDENCE_TYPE",
-    "updatedAt": "2026-11-26T18:36:48.642Z",
+    "updatedAt": "2026-11-27T05:16:24.118Z",
     "updatedBy": "6b072ae492b4d4536042c803"
   },
   {
@@ -161,7 +161,7 @@
     "metadata": null,
     "name": "Kế hoạch tài chính",
     "type": "EVIDENCE_TYPE",
-    "updatedAt": "2026-11-26T18:36:48.642Z",
+    "updatedAt": "2026-11-27T05:16:24.120Z",
     "updatedBy": "6b072ae492b4d4536042c803"
   },
   {
@@ -178,7 +178,7 @@
     "metadata": null,
     "name": "Khoa Công nghệ Thông tin",
     "type": "FACULTY",
-    "updatedAt": "2026-11-26T18:36:48.642Z",
+    "updatedAt": "2026-11-27T05:16:24.104Z",
     "updatedBy": "6b072ae492b4d4536042c803"
   },
   {
@@ -195,7 +195,7 @@
     "metadata": null,
     "name": "Khoa Cơ Khí",
     "type": "FACULTY",
-    "updatedAt": "2026-11-26T18:36:48.642Z",
+    "updatedAt": "2026-11-27T05:16:24.106Z",
     "updatedBy": "6b072ae492b4d4536042c803"
   },
   {
@@ -212,7 +212,7 @@
     "metadata": null,
     "name": "Khoa Điện - Điện tử",
     "type": "FACULTY",
-    "updatedAt": "2026-11-26T18:36:48.642Z",
+    "updatedAt": "2026-11-27T05:16:24.108Z",
     "updatedBy": "6b072ae492b4d4536042c803"
   },
   {
@@ -229,7 +229,7 @@
     "metadata": null,
     "name": "Khoa Quản trị Kinh Doanh",
     "type": "FACULTY",
-    "updatedAt": "2026-11-26T18:36:48.642Z",
+    "updatedAt": "2026-11-27T05:16:24.109Z",
     "updatedBy": "6b072ae492b4d4536042c803"
   },
   {
@@ -246,7 +246,7 @@
     "metadata": null,
     "name": "Khoa Quản lý Công nghiệp",
     "type": "FACULTY",
-    "updatedAt": "2026-11-26T18:36:48.642Z",
+    "updatedAt": "2026-11-27T05:16:24.112Z",
     "updatedBy": "6b072ae492b4d4536042c803"
   },
   {
@@ -263,7 +263,7 @@
     "metadata": null,
     "name": "Khoa Kỹ thuật - Công nghệ",
     "type": "FACULTY",
-    "updatedAt": "2026-11-26T18:36:48.642Z",
+    "updatedAt": "2026-11-27T05:16:24.113Z",
     "updatedBy": "6b072ae492b4d4536042c803"
   }
 ]

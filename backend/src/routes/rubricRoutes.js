@@ -16,6 +16,7 @@ const {
 const {
   handleCreateRubric,
   handleGetRubrics,
+  handleGetActiveRubrics,
   handleGetRubricById,
   handleGetRubricVersions,
   handleUpdateRubric,
@@ -24,6 +25,9 @@ const {
   handleDeleteCriterion,
   handleActivateRubric,
 } = require('../controllers/rubricController');
+
+// ── ENDPOINT CÔNG KHAI: LẤY BỘ TIÊU CHÍ ĐANG ÁP DỤNG (KHÔNG CẦN ĐĂNG NHẬP) ──
+router.get('/active', handleGetActiveRubrics);
 
 // ── ENDPOINTS ĐỌC: CHO PHÉP ADMIN VÀ MENTOR (STUDENT BỊ CHẶN) ───────────
 router.get(

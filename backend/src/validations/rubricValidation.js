@@ -21,6 +21,9 @@ const objectIdSchema = z
   .regex(/^[a-f\d]{24}$/i, { message: 'ID không đúng định dạng ObjectId.' });
 
 const criterionRawShape = {
+  code: z.string().max(50).optional().default(''),
+  groupNo: z.number().int().min(0).optional().default(0),
+  groupTitle: z.string().max(200).optional().default(''),
   name: z
     .string({ required_error: 'Tên tiêu chí là bắt buộc.' })
     .min(2, 'Tên tiêu chí ít nhất 2 ký tự.')
@@ -29,8 +32,7 @@ const criterionRawShape = {
   description: z.string().optional().default(''),
   weight: z
     .number({ required_error: 'Trọng số là bắt buộc.' })
-    .int('Trọng số phải là số nguyên.')
-    .min(1, 'Trọng số >= 1.')
+    .min(0, 'Trọng số >= 0.')
     .max(100, 'Trọng số <= 100.'),
   minScore: z.number().min(0, 'minScore >= 0.').default(0),
   maxScore: z.number().min(1, 'maxScore >= 1.').default(10),
@@ -47,9 +49,12 @@ const scoreRangeError = {
 const criterionBaseSchema = z.object(criterionRawShape).refine(validateScoreRangeSafe, scoreRangeError);
 
 const criterionUpdateShape = {
+  code: z.string().max(50).optional(),
+  groupNo: z.number().int().min(0).optional(),
+  groupTitle: z.string().max(200).optional(),
   name: z.string().min(2, 'Tên tiêu chí ít nhất 2 ký tự.').max(200).trim(),
   description: z.string().optional(),
-  weight: z.number().int('Trọng số phải là số nguyên.').min(1, 'Trọng số >= 1.').max(100, 'Trọng số <= 100.'),
+  weight: z.number().min(0, 'Trọng số >= 0.').max(100, 'Trọng số <= 100.'),
   minScore: z.number().min(0, 'minScore >= 0.'),
   maxScore: z.number().min(1, 'maxScore >= 1.'),
   order: z.number().int().min(0),
@@ -64,6 +69,9 @@ const rubricIdParamsSchema = z.object({ rubricId: objectIdSchema });
 const criterionParamsSchema = z.object({ rubricId: objectIdSchema, criterionId: objectIdSchema });
 
 const createRubricBodySchema = z.object({
+  code: z.string().max(50).optional().default(''),
+  formType: z.enum(['ARTICLE', 'POSTER', 'PITCHING']).optional(),
+  maxTotalScore: z.number().min(1).max(100).optional().default(100),
   name: z
     .string({ required_error: 'Tên bộ tiêu chí là bắt buộc.' })
     .min(3, 'Tên ít nhất 3 ký tự.')
@@ -74,6 +82,9 @@ const createRubricBodySchema = z.object({
 });
 
 const updateRubricBodySchema = z.object({
+  code: z.string().max(50).optional(),
+  formType: z.enum(['ARTICLE', 'POSTER', 'PITCHING']).optional(),
+  maxTotalScore: z.number().min(1).max(100).optional(),
   name: z.string().min(3).max(200).trim().optional(),
   description: z.string().optional(),
   criteria: z.array(criterionBaseSchema).optional(),

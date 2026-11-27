@@ -102,7 +102,7 @@
     "startDate": "2026-09-01T00:00:00.000Z",
     "status": "Completed",
     "title": "Lắp đặt hệ thống cảm biến độ ẩm và kết nối IoT trung tâm",
-    "updatedAt": "2026-11-26T18:36:48.695Z"
+    "updatedAt": "2026-11-27T05:16:24.315Z"
   },
   {
     "_id": "6b0731065dfc15f71414eee2",
@@ -123,7 +123,7 @@
     "startDate": "2026-10-07T00:00:00.000Z",
     "status": "Completed",
     "title": "Phát hành ứng dụng điều khiển tưới thông minh",
-    "updatedAt": "2026-11-26T18:36:48.695Z"
+    "updatedAt": "2026-11-27T05:16:24.322Z"
   },
   {
     "_id": "6b0731065dfc15f71414eee5",
@@ -144,7 +144,7 @@
     "startDate": "2026-09-10T00:00:00.000Z",
     "status": "Completed",
     "title": "Xây dựng mã QR và ghi nguồn gốc Blockchain",
-    "updatedAt": "2026-11-26T18:36:48.695Z"
+    "updatedAt": "2026-11-27T05:16:24.330Z"
   },
   {
     "_id": "6b0731065dfc15f71414eee7",
@@ -165,6 +165,6 @@
     "startDate": "2026-09-15T00:00:00.000Z",
     "status": "Completed",
     "title": "Tập huấn mô hình AI phân loại rác thai",
-    "updatedAt": "2026-11-26T18:36:48.695Z"
+    "updatedAt": "2026-11-27T05:16:24.336Z"
   }
 ]

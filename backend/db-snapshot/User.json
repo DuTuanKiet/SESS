@@ -46,12 +46,12 @@
     "fullName": "Quản trị viên SESS CTUT",
     "isEmailVerified": true,
     "isJudgeApproved": false,
-    "lastLoginAt": "2026-11-26T18:39:52.874Z",
+    "lastLoginAt": "2026-11-27T04:57:22.828Z",
     "ndaAccepted": false,
     "ndaAcceptedAt": null,
     "ndaVersion": "",
-    "password": "$2b$10$ILey3s9I0iQ4qXULYzmyte4./3gPuEldbIZ4XPvdd.F/P/AN/AIJi",
-    "passwordHash": "$2b$10$ILey3s9I0iQ4qXULYzmyte4./3gPuEldbIZ4XPvdd.F/P/AN/AIJi",
+    "password": "$2b$10$hgasX1TCq1fJ9kVk25y5Z.aQII1Ox99OCAPeReJULKS/u0R5OZX3y",
+    "passwordHash": "$2b$10$hgasX1TCq1fJ9kVk25y5Z.aQII1Ox99OCAPeReJULKS/u0R5OZX3y",
     "phoneNumber": null,
     "profile": {
       "fullName": "Quan tri vien SESS CTUT",
@@ -76,12 +76,18 @@
         "userAgent": "",
         "ip": "::1",
         "createdAt": "2026-11-26T18:39:52.878Z"
+      },
+      {
+        "tokenHash": "303c000460918b2bcf1f0682245bcbb2b0bfc87f835b364f252a4ff3969449b0",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "ip": "::1",
+        "createdAt": "2026-11-27T05:13:21.372Z"
       }
     ],
     "role": "admin",
     "status": "ACTIVE",
     "systemRole": "admin",
-    "updatedAt": "2026-11-26T18:39:52.878Z",
+    "updatedAt": "2026-11-27T05:16:23.345Z",
     "username": null
   },
   {
@@ -102,8 +108,8 @@
     "ndaAccepted": false,
     "ndaAcceptedAt": null,
     "ndaVersion": "",
-    "password": "$2b$10$V6oFRKAC3yPq3Ge2/RLDMucM7d1Zc7/XVTbJ7f5dTLBQAHLKlocBq",
-    "passwordHash": "$2b$10$V6oFRKAC3yPq3Ge2/RLDMucM7d1Zc7/XVTbJ7f5dTLBQAHLKlocBq",
+    "password": "$2b$10$tMiFwQ5jEBw9uUbQ/N41Xe5q8v5HvKe92c3jWOL1EcUl7MO0Fl8US",
+    "passwordHash": "$2b$10$tMiFwQ5jEBw9uUbQ/N41Xe5q8v5HvKe92c3jWOL1EcUl7MO0Fl8US",
     "phoneNumber": null,
     "profile": {
       "fullName": "Nguyen Van An",
@@ -122,7 +128,7 @@
     "status": "ACTIVE",
     "studentId": "2200101",
     "systemRole": "student",
-    "updatedAt": "2026-11-26T18:39:12.102Z",
+    "updatedAt": "2026-11-27T05:16:23.472Z",
     "username": null
   },
   {
@@ -143,8 +149,8 @@
     "ndaAccepted": false,
     "ndaAcceptedAt": null,
     "ndaVersion": "",
-    "password": "$2b$10$EwORnHMEWtjuNnc7754qPudSucGZ/3r6/RdvvQVT4TD.CKI2ce3km",
-    "passwordHash": "$2b$10$EwORnHMEWtjuNnc7754qPudSucGZ/3r6/RdvvQVT4TD.CKI2ce3km",
+    "password": "$2b$10$Fn8qqGhUDgDj7Mpjnsr7we4T3a6HSNq0hkT2p98cw.YiQ37LD283.",
+    "passwordHash": "$2b$10$Fn8qqGhUDgDj7Mpjnsr7we4T3a6HSNq0hkT2p98cw.YiQ37LD283.",
     "phoneNumber": null,
     "profile": {
       "fullName": "Tran Thi Bich Ngoc",
@@ -156,7 +162,7 @@
     "status": "ACTIVE",
     "studentId": "2200205",
     "systemRole": "student",
-    "updatedAt": "2026-11-26T18:36:48.496Z",
+    "updatedAt": "2026-11-27T05:16:23.543Z",
     "username": null
   },
   {
@@ -177,8 +183,8 @@
     "ndaAccepted": false,
     "ndaAcceptedAt": null,
     "ndaVersion": "",
-    "password": "$2b$10$hHovHW/v5hv9eMMalwIMjeKV2vbzlzLRl3bsCZes9Mr29TJQtcoKG",
-    "passwordHash": "$2b$10$hHovHW/v5hv9eMMalwIMjeKV2vbzlzLRl3bsCZes9Mr29TJQtcoKG",
+    "password": "$2b$10$qSuYXnA5WaZNARWq5xLjtOjM96ITF.szu9UPnN6C8AgjtHBcw550S",
+    "passwordHash": "$2b$10$qSuYXnA5WaZNARWq5xLjtOjM96ITF.szu9UPnN6C8AgjtHBcw550S",
     "phoneNumber": null,
     "profile": {
       "fullName": "Le Minh Hoang",
@@ -190,7 +196,7 @@
     "status": "ACTIVE",
     "studentId": "2200318",
     "systemRole": "student",
-    "updatedAt": "2026-11-26T18:36:48.496Z",
+    "updatedAt": "2026-11-27T05:16:23.610Z",
     "username": null
   },
   {
@@ -211,8 +217,8 @@
     "ndaAccepted": false,
     "ndaAcceptedAt": null,
     "ndaVersion": "",
-    "password": "$2b$10$7WCTPGu.6mned69vVw7diO9rr2rzDavmTuW8BNCMPQYAEZcUIdSAu",
-    "passwordHash": "$2b$10$7WCTPGu.6mned69vVw7diO9rr2rzDavmTuW8BNCMPQYAEZcUIdSAu",
+    "password": "$2b$10$dbBQM23Hc4IPoxGlFnNyCOMLFflrTUw5oQj62t7abXDO60JKmxyIS",
+    "passwordHash": "$2b$10$dbBQM23Hc4IPoxGlFnNyCOMLFflrTUw5oQj62t7abXDO60JKmxyIS",
     "phoneNumber": null,
     "profile": {
       "fullName": "TS. Pham Quoc Bao",
@@ -223,7 +229,7 @@
     "role": "mentor",
     "status": "ACTIVE",
     "systemRole": "mentor",
-    "updatedAt": "2026-11-26T18:36:48.496Z",
+    "updatedAt": "2026-11-27T05:16:23.682Z",
     "username": null
   },
   {
@@ -244,8 +250,8 @@
     "ndaAccepted": false,
     "ndaAcceptedAt": null,
     "ndaVersion": "",
-    "password": "$2b$10$ALI58eBDYTxN7rtqhs15.eFDGVxUOc4dS8AoG/Hum9lE7RtQ1eraO",
-    "passwordHash": "$2b$10$ALI58eBDYTxN7rtqhs15.eFDGVxUOc4dS8AoG/Hum9lE7RtQ1eraO",
+    "password": "$2b$10$69RoOKiRhttzGwUDHnTI4.Azweg9ABSi9S8XWodjjRld.3ZTN67n.",
+    "passwordHash": "$2b$10$69RoOKiRhttzGwUDHnTI4.Azweg9ABSi9S8XWodjjRld.3ZTN67n.",
     "phoneNumber": null,
     "profile": {
       "fullName": "ThS. Nguyen Thi Lan",
@@ -263,7 +269,7 @@
     "role": "mentor",
     "status": "ACTIVE",
     "systemRole": "mentor",
-    "updatedAt": "2026-11-26T18:39:12.288Z",
+    "updatedAt": "2026-11-27T05:16:23.753Z",
     "username": null
   },
   {
@@ -282,10 +288,10 @@
     "isJudgeApproved": false,
     "lastLoginAt": "2026-11-26T03:44:13.336Z",
     "ndaAccepted": true,
-    "ndaAcceptedAt": "2026-11-26T17:25:21.631Z",
+    "ndaAcceptedAt": "2026-11-27T05:16:23.267Z",
     "ndaVersion": "NDA-CTUT-v1.0",
-    "password": "$2b$10$BFO2nzGiaHNVaVGpzEOEJeh.c0LZbDc9CDEVZ3RaP7IsZY6KEQLzi",
-    "passwordHash": "$2b$10$BFO2nzGiaHNVaVGpzEOEJeh.c0LZbDc9CDEVZ3RaP7IsZY6KEQLzi",
+    "password": "$2b$10$kar9z1IvmtBnIigw7p1rsery5YDHgKff7uaurQGS7XlpR29YEreo6",
+    "passwordHash": "$2b$10$kar9z1IvmtBnIigw7p1rsery5YDHgKff7uaurQGS7XlpR29YEreo6",
     "phoneNumber": null,
     "profile": {
       "fullName": "PGS.TS. Huynh Minh Tri",
@@ -296,7 +302,7 @@
     "role": "judge",
     "status": "ACTIVE",
     "systemRole": "judge",
-    "updatedAt": "2026-11-26T18:36:48.496Z",
+    "updatedAt": "2026-11-27T05:16:23.821Z",
     "username": null
   },
   {
@@ -317,8 +323,8 @@
     "ndaAccepted": false,
     "ndaAcceptedAt": null,
     "ndaVersion": "",
-    "password": "$2b$10$yQZRqhC4swBmlHPOiul2huOi0h67WldLfvezWqNz7jopUMJSfpUVO",
-    "passwordHash": "$2b$10$yQZRqhC4swBmlHPOiul2huOi0h67WldLfvezWqNz7jopUMJSfpUVO",
+    "password": "$2b$10$A7ZsJUN08D3LYyveU59O7O5.V0yy13yeV2xnm/R4jq5qNH1z8dTV.",
+    "passwordHash": "$2b$10$A7ZsJUN08D3LYyveU59O7O5.V0yy13yeV2xnm/R4jq5qNH1z8dTV.",
     "phoneNumber": null,
     "profile": {
       "fullName": "ThS. Vo Thi Thanh Thao",
@@ -336,7 +342,7 @@
     "role": "judge",
     "status": "ACTIVE",
     "systemRole": "judge",
-    "updatedAt": "2026-11-26T18:39:12.443Z",
+    "updatedAt": "2026-11-27T05:16:23.895Z",
     "username": null
   }
 ]

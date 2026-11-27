@@ -108,12 +108,62 @@ export const useAdminRubricsStore = defineStore('adminRubrics', () => {
     filters.status = 'ALL';
   }
 
+  // Chuẩn hóa 1 bản ghi rubric từ API (đồng bộ _id/id, description/desc, minScore/min, maxScore/max)
+  function normalizeRubric(raw = {}) {
+    const id = String(raw._id || raw.id || '');
+    const criteria = Array.isArray(raw.criteria)
+      ? raw.criteria
+          .map((c, idx) => ({
+            id: String(c._id || c.id || `c-${idx}`),
+            code: c.code || '',
+            groupNo: Number(c.groupNo ?? 0),
+            groupTitle: c.groupTitle || '',
+            name: c.name || '',
+            description: c.description || c.desc || '',
+            desc: c.description || c.desc || '',
+            weight: Number(c.weight) || 0,
+            minScore: Number(c.minScore ?? c.min ?? 0),
+            maxScore: Number(c.maxScore ?? c.max ?? 10),
+            min: Number(c.minScore ?? c.min ?? 0),
+            max: Number(c.maxScore ?? c.max ?? 10),
+            order: Number(c.order ?? idx),
+          }))
+          .sort((a, b) => a.order - b.order)
+      : [];
+    return {
+      id,
+      _id: raw._id || id,
+      code: raw.code || '',
+      formType: raw.formType || '',
+      name: raw.name || '',
+      description: raw.description || '',
+      version: Number(raw.version ?? 1),
+      status: raw.status || 'Draft',
+      maxTotalScore: Number(raw.maxTotalScore ?? 100),
+      totalWeight:
+        raw.totalWeight != null ? Number(raw.totalWeight) : criteria.reduce((s, c) => s + c.weight, 0),
+      criteria,
+      createdAt: raw.createdAt,
+      updatedAt: raw.updatedAt,
+    };
+  }
+
   async function loadRubrics() {
     isLoading.value = true;
     errorMessage.value = '';
     try {
-      const res = await adminService.listRubrics();
-      rubrics.value = Array.isArray(res) ? res : (res.data || []);
+      const res = await adminService.listRubrics({ limit: 100 });
+      // adminService trả về res.data (body) = { success, code, message, data: { rubrics, pagination } }
+      const list = Array.isArray(res)
+        ? res
+        : Array.isArray(res?.data?.rubrics)
+          ? res.data.rubrics
+          : Array.isArray(res?.data)
+            ? res.data
+            : Array.isArray(res?.rubrics)
+              ? res.rubrics
+              : [];
+      rubrics.value = list.map(normalizeRubric);
     } catch (err) {
       errorMessage.value = err.message || 'Không tải được danh sách bộ tiêu chí.';
       throw err;
@@ -127,7 +177,8 @@ export const useAdminRubricsStore = defineStore('adminRubrics', () => {
     errorMessage.value = '';
     try {
       const res = await adminService.getRubric(id);
-      return res;
+      const raw = res?.data || res;
+      return normalizeRubric(raw);
     } catch (err) {
       errorMessage.value = err.message || 'Không tải được chi tiết bộ tiêu chí.';
       throw err;
@@ -151,17 +202,21 @@ export const useAdminRubricsStore = defineStore('adminRubrics', () => {
   }
 
   // Thêm bộ tiêu chí mới (gọi BE)
-  async function createRubric({ name, description }) {
+  async function createRubric({ name, description, code = '', formType = '' }) {
     isSubmitting.value = true;
     errorMessage.value = '';
     try {
-      const res = await adminService.createRubric({
+      const payload = {
         name: name.trim(),
         description: (description || '').trim(),
-      });
+      };
+      if (code) payload.code = code.trim();
+      if (formType) payload.formType = formType;
+      const res = await adminService.createRubric(payload);
       await loadRubrics();
-      notify(`Đã tạo mới bộ tiêu chí «${res.name}» (Bản nháp).`);
-      return res;
+      const created = res?.data || res;
+      notify(`Đã tạo mới bộ tiêu chí «${created?.name || name}» (Bản nháp).`);
+      return created;
     } catch (err) {
       errorMessage.value = err.message || 'Không tạo được bộ tiêu chí.';
       throw err;
@@ -181,8 +236,9 @@ export const useAdminRubricsStore = defineStore('adminRubrics', () => {
       });
       // Nếu rubric đang ACTIVE, BE tự nhân bản sang Version mới → làm mới danh sách
       await loadRubrics();
-      notify(`Đã cập nhật thông tin bộ tiêu chí «${res.name}».`);
-      return res;
+      const updated = res?.data || res;
+      notify(`Đã cập nhật thông tin bộ tiêu chí «${updated?.name || name}».`);
+      return updated;
     } catch (err) {
       errorMessage.value = err.message || 'Không cập nhật được bộ tiêu chí.';
       throw err;
@@ -215,14 +271,20 @@ export const useAdminRubricsStore = defineStore('adminRubrics', () => {
     try {
       const res = await adminService.addCriterion(rubricId, {
         name: criterionData.name.trim(),
-        desc: (criterionData.desc || '').trim(),
+        description: (criterionData.desc || criterionData.description || '').trim(),
         weight: Number(criterionData.weight) || 0,
-        min: Number.isFinite(Number(criterionData.min)) ? Number(criterionData.min) : 0,
-        max: Number.isFinite(Number(criterionData.max)) ? Number(criterionData.max) : 10,
+        minScore: Number.isFinite(Number(criterionData.min ?? criterionData.minScore))
+          ? Number(criterionData.min ?? criterionData.minScore)
+          : 0,
+        maxScore: Number.isFinite(Number(criterionData.max ?? criterionData.maxScore))
+          ? Number(criterionData.max ?? criterionData.maxScore)
+          : 10,
+        order: Number(criterionData.order) || 0,
       });
       await loadRubrics();
-      notify(`Đã thêm tiêu chí «${res.name || criterionData.name}».`);
-      return res;
+      const created = res?.data || res;
+      notify(`Đã thêm tiêu chí «${created?.name || criterionData.name}».`);
+      return created;
     } catch (err) {
       errorMessage.value = err.message || 'Không thêm được tiêu chí.';
       throw err;
@@ -238,14 +300,19 @@ export const useAdminRubricsStore = defineStore('adminRubrics', () => {
     try {
       const res = await adminService.updateCriterion(rubricId, criterionId, {
         name: criterionData.name.trim(),
-        desc: (criterionData.desc || '').trim(),
+        description: (criterionData.desc || criterionData.description || '').trim(),
         weight: Number(criterionData.weight) || 0,
-        min: Number.isFinite(Number(criterionData.min)) ? Number(criterionData.min) : 0,
-        max: Number.isFinite(Number(criterionData.max)) ? Number(criterionData.max) : 10,
+        minScore: Number.isFinite(Number(criterionData.min ?? criterionData.minScore))
+          ? Number(criterionData.min ?? criterionData.minScore)
+          : 0,
+        maxScore: Number.isFinite(Number(criterionData.max ?? criterionData.maxScore))
+          ? Number(criterionData.max ?? criterionData.maxScore)
+          : 10,
       });
       await loadRubrics();
-      notify(`Đã cập nhật tiêu chí «${res.name || criterionData.name}».`);
-      return res;
+      const updated = res?.data || res;
+      notify(`Đã cập nhật tiêu chí «${updated?.name || criterionData.name}».`);
+      return updated;
     } catch (err) {
       errorMessage.value = err.message || 'Không cập nhật được tiêu chí.';
       throw err;

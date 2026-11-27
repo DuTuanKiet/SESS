@@ -1,122 +1,116 @@
 [
   {
-    "_id": "6b086b828fd562c3dd8d74f1",
-    "__v": 0,
-    "content": "Dự án Hệ thống IoT Quản lý Độ ẩm của bạn đã được Admin duyệt trạng thái APPROVED.",
-    "createdAt": "2026-11-26T18:36:48.803Z",
-    "isRead": false,
-    "link": "/projects/6b072b0790de0d93b6a6cfd7",
-    "metadata": {
-      "seed": "init-official-ctut"
-    },
-    "read": false,
+    "_id": "6b0912283136595abb8353fd",
     "recipientId": "6b072ae492b4d4536042c804",
     "recipientRole": "student",
-    "relatedEvaluationId": null,
-    "relatedProjectId": "6b072b0790de0d93b6a6cfd7",
     "title": "Dự án của bạn đã được duyệt tham gia SESS 2026",
+    "content": "Dự án Hệ thống IoT Quản lý Độ ẩm của bạn đã được Admin duyệt trạng thái APPROVED.",
     "type": "success",
-    "updatedAt": "2026-11-26T18:36:48.803Z",
-    "userId": "6b072ae492b4d4536042c804"
-  },
-  {
-    "_id": "6b086b828fd562c3dd8d74f2",
-    "__v": 0,
-    "content": "Bạn được phân công cố vấn dự án Hệ thống IoT SESS-2026-001.",
-    "createdAt": "2026-11-26T18:36:48.803Z",
     "isRead": false,
     "link": "/projects/6b072b0790de0d93b6a6cfd7",
-    "metadata": {
-      "seed": "init-official-ctut"
-    },
-    "read": false,
-    "recipientId": "6b072b075c7fd07da298ba78",
-    "recipientRole": "mentor",
     "relatedEvaluationId": null,
     "relatedProjectId": "6b072b0790de0d93b6a6cfd7",
-    "title": "Bạn được phân công cố vấn dự án",
-    "type": "info",
-    "updatedAt": "2026-11-26T18:36:48.803Z",
-    "userId": "6b072b075c7fd07da298ba78"
-  },
-  {
-    "_id": "6b086b828fd562c3dd8d74f3",
-    "__v": 0,
-    "content": "Vòng chung kết SESS 2026 có 3 dự án cần bạn chấm tiêu chí.",
-    "createdAt": "2026-11-26T18:36:48.803Z",
-    "isRead": false,
-    "link": "/evaluate/6b07310690de0d93b6a6cfe7",
+    "userId": "6b072ae492b4d4536042c804",
+    "read": false,
     "metadata": {
       "seed": "init-official-ctut"
     },
+    "createdAt": "2026-11-27T05:16:23.267Z",
+    "updatedAt": "2026-11-27T05:16:23.267Z"
+  },
+  {
+    "_id": "6b0912283136595abb8353fe",
+    "recipientId": "6b072b075c7fd07da298ba78",
+    "recipientRole": "mentor",
+    "title": "Bạn được phân công cố vấn dự án",
+    "content": "Bạn được phân công cố vấn dự án Hệ thống IoT SESS-2026-001.",
+    "type": "info",
+    "isRead": false,
+    "link": "/projects/6b072b0790de0d93b6a6cfd7",
+    "relatedEvaluationId": null,
+    "relatedProjectId": "6b072b0790de0d93b6a6cfd7",
+    "userId": "6b072b075c7fd07da298ba78",
     "read": false,
+    "metadata": {
+      "seed": "init-official-ctut"
+    },
+    "createdAt": "2026-11-27T05:16:23.267Z",
+    "updatedAt": "2026-11-27T05:16:23.267Z"
+  },
+  {
+    "_id": "6b0912283136595abb8353ff",
     "recipientId": "6b072b075c7fd07da298ba7a",
     "recipientRole": "judge",
+    "title": "Có dự án mới cần chấm điểm",
+    "content": "Vòng chung kết SESS 2026 có 3 dự án cần bạn chấm tiêu chí.",
+    "type": "info",
+    "isRead": false,
+    "link": "/evaluate/6b07310690de0d93b6a6cfe7",
     "relatedEvaluationId": null,
     "relatedProjectId": null,
-    "title": "Có dự án mới cần chấm điểm",
-    "type": "info",
-    "updatedAt": "2026-11-26T18:36:48.803Z",
-    "userId": "6b072b075c7fd07da298ba7a"
-  },
-  {
-    "_id": "6b086b828fd562c3dd8d74f4",
-    "__v": 0,
-    "content": "Bạn được thêm vào dự án SESS-2026-001 chưa chấm. Vui lòng ký NDA trước khi chấm điểm.",
-    "createdAt": "2026-11-26T18:36:48.803Z",
-    "isRead": false,
-    "link": "/nda-accept",
+    "userId": "6b072b075c7fd07da298ba7a",
+    "read": false,
     "metadata": {
       "seed": "init-official-ctut"
     },
-    "read": false,
+    "createdAt": "2026-11-27T05:16:23.267Z",
+    "updatedAt": "2026-11-27T05:16:23.267Z"
+  },
+  {
+    "_id": "6b0912283136595abb835400",
     "recipientId": "6b072b075c7fd07da298ba7b",
     "recipientRole": "judge",
+    "title": "Bạn được phân công làm giám coi chưa ký NDA",
+    "content": "Bạn được thêm vào dự án SESS-2026-001 chưa chấm. Vui lòng ký NDA trước khi chấm điểm.",
+    "type": "warning",
+    "isRead": false,
+    "link": "/nda-accept",
     "relatedEvaluationId": null,
     "relatedProjectId": null,
-    "title": "Bạn được phân công làm giám coi chưa ký NDA",
-    "type": "warning",
-    "updatedAt": "2026-11-26T18:36:48.803Z",
-    "userId": "6b072b075c7fd07da298ba7b"
-  },
-  {
-    "_id": "6b086b828fd562c3dd8d74f5",
-    "__v": 0,
-    "content": "Yêu cầu phúc kháng của bạn trên dự án Quản lý Nhà máy Sấy đã được nhận, trạng thái PENDING.",
-    "createdAt": "2026-11-26T18:36:48.803Z",
-    "isRead": false,
-    "link": "/appeals/6b072b0790de0d93b6a6cfe0",
+    "userId": "6b072b075c7fd07da298ba7b",
+    "read": false,
     "metadata": {
       "seed": "init-official-ctut"
     },
-    "read": false,
+    "createdAt": "2026-11-27T05:16:23.267Z",
+    "updatedAt": "2026-11-27T05:16:23.267Z"
+  },
+  {
+    "_id": "6b0912283136595abb835401",
     "recipientId": "6b072ae492b4d4536042c805",
     "recipientRole": "student",
+    "title": "Yêu cầu phúc kháng của bạn đã được nhận",
+    "content": "Yêu cầu phúc kháng của bạn trên dự án Quản lý Nhà máy Sấy đã được nhận, trạng thái PENDING.",
+    "type": "info",
+    "isRead": false,
+    "link": "/appeals/6b072b0790de0d93b6a6cfe0",
     "relatedEvaluationId": null,
     "relatedProjectId": "6b072b0790de0d93b6a6cfdc",
-    "title": "Yêu cầu phúc kháng của bạn đã được nhận",
-    "type": "info",
-    "updatedAt": "2026-11-26T18:36:48.803Z",
-    "userId": "6b072ae492b4d4536042c805"
-  },
-  {
-    "_id": "6b086b828fd562c3dd8d74f6",
-    "__v": 0,
-    "content": "Dự án Thiết bị Sấy Nông sản (SESS-2026-004) đã nộp, đang cho Admin duyệt hồ sơ.",
-    "createdAt": "2026-11-26T18:36:48.803Z",
-    "isRead": false,
-    "link": "/admin/projects/6b072b0790de0d93b6a6cfda",
+    "userId": "6b072ae492b4d4536042c805",
+    "read": false,
     "metadata": {
       "seed": "init-official-ctut"
     },
-    "read": false,
+    "createdAt": "2026-11-27T05:16:23.267Z",
+    "updatedAt": "2026-11-27T05:16:23.267Z"
+  },
+  {
+    "_id": "6b0912283136595abb835402",
     "recipientId": "6b072ae492b4d4536042c803",
     "recipientRole": "admin",
+    "title": "Có hồ sơ dự án mới cho duyệt",
+    "content": "Dự án Thiết bị Sấy Nông sản (SESS-2026-004) đã nộp, đang cho Admin duyệt hồ sơ.",
+    "type": "warning",
+    "isRead": false,
+    "link": "/admin/projects/6b072b0790de0d93b6a6cfda",
     "relatedEvaluationId": null,
     "relatedProjectId": "6b072b0790de0d93b6a6cfda",
-    "title": "Có hồ sơ dự án mới cho duyệt",
-    "type": "warning",
-    "updatedAt": "2026-11-26T18:36:48.803Z",
-    "userId": "6b072ae492b4d4536042c803"
+    "userId": "6b072ae492b4d4536042c803",
+    "read": false,
+    "metadata": {
+      "seed": "init-official-ctut"
+    },
+    "createdAt": "2026-11-27T05:16:23.267Z",
+    "updatedAt": "2026-11-27T05:16:23.267Z"
   }
 ]

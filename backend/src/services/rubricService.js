@@ -101,9 +101,12 @@ async function _applyRubricMutation({ rubric, changes: { name, description, crit
 }
 
 // Tạo bộ tiêu chí mới (Draft v1) - KHÔNG GHI AUDITLOG
-async function createRubric({ name, description, criteria = [], adminId }) {
+async function createRubric({ code, formType, maxTotalScore, name, description, criteria = [], adminId }) {
   criteria.forEach((c) => validateScoreRange(c.minScore ?? 0, c.maxScore ?? 10));
   const rubric = new EvaluationRubric({
+    code: code || '',
+    formType: formType || undefined,
+    maxTotalScore: maxTotalScore || 100,
     name,
     description,
     criteria,
@@ -117,9 +120,20 @@ async function createRubric({ name, description, criteria = [], adminId }) {
 }
 
 // Cập nhật thông tin bộ tiêu chí
-async function updateRubric({ rubricId, name, description, criteria, adminId }) {
+async function updateRubric({ rubricId, code, formType, maxTotalScore, name, description, criteria, adminId }) {
   const rubric = await _findRubricById(rubricId);
   if (criteria) criteria.forEach((c) => validateScoreRange(c.minScore ?? 0, c.maxScore ?? 10));
+  const extra = {};
+  if (code !== undefined) extra.code = code;
+  if (formType !== undefined) extra.formType = formType || undefined;
+  if (maxTotalScore !== undefined) extra.maxTotalScore = maxTotalScore;
+  if (Object.keys(extra).length) {
+    if (rubric.status === RUBRIC_STATUS.ACTIVE) {
+      throw createError('Không thể đổi cấu hình bộ tiêu chí đang Active trực tiếp. Vui lòng tạo phiên bản nháp mới.', 400, 'CANNOT_EDIT_ACTIVE_CONFIG');
+    }
+    Object.assign(rubric, extra);
+    await rubric.save();
+  }
   return _applyRubricMutation({ rubric, changes: { name, description, criteria }, adminId, actionDetail: 'UPDATE_RUBRIC' });
 }
 

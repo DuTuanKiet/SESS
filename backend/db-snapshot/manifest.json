@@ -1,5 +1,5 @@
 {
-  "exportedAt": "2026-11-27T04:55:31.081Z",
+  "exportedAt": "2026-11-27T05:16:46.061Z",
   "collections": [
     {
       "name": "User",
@@ -33,7 +33,7 @@
     },
     {
       "name": "EvaluationRubric",
-      "count": 4,
+      "count": 7,
       "file": "EvaluationRubric.json"
     },
     {
@@ -113,7 +113,7 @@
     },
     {
       "name": "EmailLog",
-      "count": 406,
+      "count": 410,
       "file": "EmailLog.json"
     },
     {

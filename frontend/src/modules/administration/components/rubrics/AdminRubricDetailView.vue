@@ -188,79 +188,89 @@
         <table class="w-full text-left text-sm">
           <thead>
             <tr class="border-b border-slate-200 bg-slate-50/70 text-xs text-slate-600 font-semibold">
+              <th class="w-16 py-3 px-4 text-center">Mã</th>
               <th class="w-12 py-3 px-4 text-center">#</th>
               <th class="min-w-[260px] py-3 px-4">Tiêu chí &amp; Hướng dẫn đánh giá</th>
-              <th class="w-32 py-3 px-4 text-center">Trọng số (%)</th>
+              <th class="w-32 py-3 px-4 text-center">Điểm tối đa</th>
               <th class="w-32 py-3 px-4 text-center">Thang điểm</th>
               <th class="w-44 py-3 px-4">Tỷ lệ đóng góp</th>
               <th class="w-28 py-3 px-4 text-right">Thao tác</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100">
-            <tr
-              v-for="(c, i) in rubric.criteria"
-              :key="c.id || i"
-              class="transition-colors duration-150 hover:bg-slate-50/50"
-            >
-              <td class="whitespace-nowrap py-3.5 px-4 text-center text-xs font-semibold text-slate-400">
-                {{ i + 1 }}
-              </td>
-              <td class="min-w-[260px] py-3.5 px-4">
-                <p class="text-sm font-bold text-slate-800">{{ c.name }}</p>
-                <p class="mt-1 text-xs leading-relaxed text-slate-500">
-                  {{ c.desc || 'Chưa có mô tả hướng dẫn chi tiết.' }}
-                </p>
-              </td>
-              <td class="whitespace-nowrap py-3.5 px-4 text-center">
-                <span
-                  class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-bold"
-                  :class="isComplete ? 'bg-emerald-50 text-emerald-700' : 'bg-blue-50 text-[#1E56D9]'"
-                >
-                  {{ c.weight }}%
-                </span>
-              </td>
-              <td class="whitespace-nowrap py-3.5 px-4 text-center text-xs font-medium text-slate-700">
-                {{ c.min }} – {{ c.max }} điểm
-              </td>
-              <td class="py-3.5 px-4">
-                <div class="w-full">
-                  <div class="h-2 w-full overflow-hidden rounded-full bg-slate-100">
-                    <div
-                      class="h-full rounded-full bg-[#1E56D9] transition-all duration-300"
-                      :style="{ width: `${Math.min(c.weight, 100)}%` }"
-                    />
-                  </div>
-                  <span class="mt-1 block text-[10px] font-medium text-slate-400">
-                    {{ c.weight }} / 100 phần trăm
+            <template v-for="row in displayRows" :key="row.key">
+              <tr v-if="row.type === 'group'" class="bg-[#F1F7FF]">
+                <td colspan="7" class="py-2.5 px-4 text-xs font-bold text-[#1E56D9]">
+                  {{ row.groupTitle || `Nhóm ${row.groupNo}` }}
+                </td>
+              </tr>
+              <tr
+                v-else
+                class="transition-colors duration-150 hover:bg-slate-50/50"
+              >
+                <td class="whitespace-nowrap py-3.5 px-4 text-center text-xs font-mono font-bold text-slate-500">
+                  {{ row.criterion.code || '—' }}
+                </td>
+                <td class="whitespace-nowrap py-3.5 px-4 text-center text-xs font-semibold text-slate-400">
+                  {{ row.index }}
+                </td>
+                <td class="min-w-[260px] py-3.5 px-4">
+                  <p class="text-sm font-bold text-slate-800">{{ row.criterion.name }}</p>
+                  <p class="mt-1 text-xs leading-relaxed text-slate-500">
+                    {{ row.criterion.desc || row.criterion.description || 'Chưa có mô tả hướng dẫn chi tiết.' }}
+                  </p>
+                </td>
+                <td class="whitespace-nowrap py-3.5 px-4 text-center">
+                  <span
+                    class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-bold"
+                    :class="isComplete ? 'bg-emerald-50 text-emerald-700' : 'bg-blue-50 text-[#1E56D9]'"
+                  >
+                    {{ row.criterion.max ?? row.criterion.maxScore ?? 10 }} điểm
                   </span>
-                </div>
-              </td>
-              <td class="py-3.5 px-4 text-right">
-                <div class="flex justify-end gap-1.5 whitespace-nowrap">
-                  <template v-if="isEditable">
-                    <button
-                      type="button"
-                      class="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
-                      @click="emit('edit-criterion', c)"
-                    >
-                      Sửa
-                    </button>
-                    <button
-                      type="button"
-                      class="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-medium text-rose-700 transition hover:bg-rose-100"
-                      @click="handleDelete(c)"
-                    >
-                      Xóa
-                    </button>
-                  </template>
-                  <span v-else class="text-xs italic text-slate-400">Đã khóa</span>
-                </div>
-              </td>
-            </tr>
+                </td>
+                <td class="whitespace-nowrap py-3.5 px-4 text-center text-xs font-medium text-slate-700">
+                  {{ row.criterion.min ?? row.criterion.minScore ?? 0 }} – {{ row.criterion.max ?? row.criterion.maxScore ?? 10 }} điểm
+                </td>
+                <td class="py-3.5 px-4">
+                  <div class="w-full">
+                    <div class="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                      <div
+                        class="h-full rounded-full bg-[#1E56D9] transition-all duration-300"
+                        :style="{ width: `${Math.min(row.criterion.weight, 100)}%` }"
+                      />
+                    </div>
+                    <span class="mt-1 block text-[10px] font-medium text-slate-400">
+                      {{ row.criterion.weight }} / 100 điểm
+                    </span>
+                  </div>
+                </td>
+                <td class="py-3.5 px-4 text-right">
+                  <div class="flex justify-end gap-1.5 whitespace-nowrap">
+                    <template v-if="isEditable">
+                      <button
+                        type="button"
+                        class="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+                        @click="emit('edit-criterion', row.criterion)"
+                      >
+                        Sửa
+                      </button>
+                      <button
+                        type="button"
+                        class="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-medium text-rose-700 transition hover:bg-rose-100"
+                        @click="handleDelete(row.criterion)"
+                      >
+                        Xóa
+                      </button>
+                    </template>
+                    <span v-else class="text-xs italic text-slate-400">Đã khóa</span>
+                  </div>
+                </td>
+              </tr>
+            </template>
 
             <!-- Empty state tiêu chí -->
             <tr v-if="!rubric.criteria || rubric.criteria.length === 0">
-              <td colspan="6" class="py-14 text-center">
+              <td colspan="7" class="py-14 text-center">
                 <div class="mx-auto max-w-sm">
                   <div
                     class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400"
@@ -323,6 +333,27 @@ const emit = defineEmits([
 ]);
 
 const rubric = computed(() => rubricsStore.selectedRubric);
+
+// Sinh danh sách hàng hiển thị: chèn dòng tiêu đề nhóm khi có groupNo/groupTitle
+const displayRows = computed(() => {
+  const list = Array.isArray(rubric.value?.criteria) ? rubric.value.criteria : [];
+  const rows = [];
+  let lastGroup = null;
+  list.forEach((c, i) => {
+    const groupKey = c.groupNo ? `${c.groupNo}` : '';
+    if (groupKey && groupKey !== lastGroup) {
+      rows.push({
+        type: 'group',
+        key: `g-${groupKey}-${i}`,
+        groupNo: c.groupNo,
+        groupTitle: c.groupTitle,
+      });
+      lastGroup = groupKey;
+    }
+    rows.push({ type: 'criterion', key: c.id || `c-${i}`, criterion: c, index: i + 1 });
+  });
+  return rows;
+});
 
 const statusMeta = computed(() => {
   return RUBRIC_STATUS[rubric.value?.status] || {

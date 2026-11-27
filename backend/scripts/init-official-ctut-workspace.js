@@ -208,12 +208,13 @@ async function main() {
   for (const c of catalogs) await upsert(CatalogItem, { type: c.type, code: c.code }, { ...c, createdBy: adminNew._id, updatedBy: adminNew._id });
   console.log('[CATALOG] Upsert', catalogs.length, 'danh mục');
 
-  // ============ 3. BỞ TIÊU CHÍ ============
+  // ============ 3. BỘ TIÊU CHÍ ============
+  // 3.1. Bộ tiêu chí mẫu cũ (đang dính phiếu chấm cũ) -> chuyển Deprecated để giữ nguyên dữ liệu lịch sử
   let rubric = await upsert(EvaluationRubric, { name: 'Tiêu chí đánh giá dự án khởi nghiệp CTUT' }, {
     name: 'Tiêu chí đánh giá dự án khởi nghiệp CTUT',
     description: 'Bộ tiêu chí đánh giá toàn diện cho các dự án khởi nghiệp sinh viên tham gia SESS CTUT.',
     version: 1,
-    status: RUBRIC_STATUS.ACTIVE,
+    status: RUBRIC_STATUS.DEPRECATED,
     criteria: [
       { name: 'Ý tưởng', description: 'Tính mới mẻ và đột phá của ý tưởng khởi nghiệp.', weight: 25, minScore: 0, maxScore: 10, order: 1 },
       { name: 'Kỹ thuật', description: 'Chất lượng và khả năng thực hiện của giải pháp kỹ thuật.', weight: 25, minScore: 0, maxScore: 10, order: 2 },
@@ -229,7 +230,103 @@ async function main() {
     await rubric.save();
   }
   const criterionIds = rubric.criteria.map((c) => c._id);
-  console.log('[RUBRIC] Tạo bộ tiêu chí ACTIVE, trọng số =', rubric.criteria.reduce((s, c) => s + c.weight, 0), '%');
+  console.log('[RUBRIC] Giữ bộ tiêu chí cũ (Deprecated) cho phiếu chấm lịch sử, trọng số =', rubric.criteria.reduce((s, c) => s + c.weight, 0), '%');
+
+  // 3.2. Nạp NGUYÊN VĂN 3 bộ tiêu chí chính thức của CTUT (mỗi bộ tổng đúng 100 điểm)
+  const officialRubrics = [
+    {
+      code: 'MAU_01_BAI_VIET',
+      formType: 'ARTICLE',
+      name: 'Mẫu 01 — Phiếu đánh giá Bài viết',
+      description: 'Phiếu đánh giá chính thức của CTUT dành cho phần thi Bài viết (tổng 100 điểm).',
+      criteria: [
+        { code: '1.1', groupNo: 1, groupTitle: 'Nhóm 1 (TT 1)', name: 'Sự cần thiết của sản phẩm, dịch vụ đối với nhu cầu thị trường', description: '', weight: 10, minScore: 0, maxScore: 10, order: 1 },
+        { code: '1.2', groupNo: 1, groupTitle: 'Nhóm 1 (TT 1)', name: 'Giá trị của sản phẩm, dịch vụ đem lại cho khách hàng, cộng đồng và xã hội', description: '', weight: 5, minScore: 0, maxScore: 5, order: 2 },
+        { code: '1.3', groupNo: 1, groupTitle: 'Nhóm 1 (TT 1)', name: 'Xác định và đánh giá đúng đối tượng, phân khúc khách hàng mục tiêu của sản phẩm, dịch vụ', description: '', weight: 10, minScore: 0, maxScore: 10, order: 3 },
+        { code: '2.1', groupNo: 2, groupTitle: 'Nhóm 2 (TT 2)', name: 'Tính độc đáo, sáng tạo của sản phẩm, dịch vụ so với các sản phẩm đã có trên thị trường', description: '', weight: 10, minScore: 0, maxScore: 10, order: 4 },
+        { code: '2.2', groupNo: 2, groupTitle: 'Nhóm 2 (TT 2)', name: 'Lợi thế cạnh tranh của sản phẩm, dịch vụ', description: '', weight: 5, minScore: 0, maxScore: 5, order: 5 },
+        { code: '3.1', groupNo: 3, groupTitle: 'Nhóm 3 (TT 3)', name: 'Tính khả thi trong sản xuất, kinh doanh', description: '', weight: 5, minScore: 0, maxScore: 5, order: 6 },
+        { code: '3.2', groupNo: 3, groupTitle: 'Nhóm 3 (TT 3)', name: 'Tính hiệu quả của dự án bao gồm cơ cấu chi phí, giá thành cạnh tranh so với các loại sản phẩm, dịch vụ đã có trên thị trường', description: '', weight: 5, minScore: 0, maxScore: 5, order: 7 },
+        { code: '4.1', groupNo: 4, groupTitle: 'Nhóm 4 (TT 4)', name: 'Kế hoạch sản xuất, kinh doanh', description: '', weight: 5, minScore: 0, maxScore: 5, order: 8 },
+        { code: '4.2', groupNo: 4, groupTitle: 'Nhóm 4 (TT 4)', name: 'Phân tích, đánh giá rủi ro và kế hoạch ứng phó rủi ro', description: '', weight: 10, minScore: 0, maxScore: 10, order: 9 },
+        { code: '4.3', groupNo: 4, groupTitle: 'Nhóm 4 (TT 4)', name: 'Giải pháp xây dựng các kênh phân phối hàng hóa/ dịch vụ', description: '', weight: 10, minScore: 0, maxScore: 10, order: 10 },
+        { code: '4.4', groupNo: 4, groupTitle: 'Nhóm 4 (TT 4)', name: 'Kế hoạch phát triển, mở rộng thị trường', description: '', weight: 5, minScore: 0, maxScore: 5, order: 11 },
+        { code: '5.1', groupNo: 5, groupTitle: 'Nhóm 5 (TT 5)', name: 'Kết quả của dự án: doanh thu, lợi nhuận dự kiến', description: '', weight: 5, minScore: 0, maxScore: 5, order: 12 },
+        { code: '5.2', groupNo: 5, groupTitle: 'Nhóm 5 (TT 5)', name: 'Khả năng tăng trưởng, tốc độ phát triển dự án', description: '', weight: 5, minScore: 0, maxScore: 5, order: 13 },
+        { code: '6.1', groupNo: 6, groupTitle: 'Nhóm 6 (TT 6)', name: 'Đánh giá nguồn lực thực hiện: Tính sẵn sàng tham gia của đội ngũ nhân sự, cơ cấu tổ chức bộ máy nhân sự cho dự án; Các đối tác chính', description: '', weight: 5, minScore: 0, maxScore: 5, order: 14 },
+        { code: '6.2', groupNo: 6, groupTitle: 'Nhóm 6 (TT 6)', name: 'Giải pháp huy động vốn để triển khai dự án', description: '', weight: 5, minScore: 0, maxScore: 5, order: 15 },
+      ],
+    },
+    {
+      code: 'MAU_02_POSTER',
+      formType: 'POSTER',
+      name: 'Mẫu 02 — Phiếu đánh giá Poster',
+      description: 'Phiếu đánh giá chính thức của CTUT dành cho phần thi Poster (tổng 100 điểm).',
+      criteria: [
+        { code: '1.1', groupNo: 1, groupTitle: 'Nhóm 1 — Nội dung và kiến thức (30đ)', name: 'Thể hiện được nội dung chính của ý tưởng/dự án', description: '', weight: 15, minScore: 0, maxScore: 15, order: 1 },
+        { code: '1.2', groupNo: 1, groupTitle: 'Nhóm 1 — Nội dung và kiến thức (30đ)', name: 'Thể hiện được những giá trị mà ý tưởng/dự án mang lại cho khách hàng, cộng đồng và xã hội', description: '', weight: 15, minScore: 0, maxScore: 15, order: 2 },
+        { code: '2.1', groupNo: 2, groupTitle: 'Nhóm 2 — Tính sáng tạo (30đ)', name: 'Có nhiều điểm mới lạ, sáng tạo', description: '', weight: 15, minScore: 0, maxScore: 15, order: 3 },
+        { code: '2.2', groupNo: 2, groupTitle: 'Nhóm 2 — Tính sáng tạo (30đ)', name: 'Có sử dụng phương pháp độc đáo trong trình bày', description: '', weight: 15, minScore: 0, maxScore: 15, order: 4 },
+        { code: '3.1', groupNo: 3, groupTitle: 'Nhóm 3 — Hiệu quả truyền đạt và thông điệp (20đ)', name: 'Có thông điệp rõ ràng, dễ hiểu', description: '', weight: 10, minScore: 0, maxScore: 10, order: 5 },
+        { code: '3.2', groupNo: 3, groupTitle: 'Nhóm 3 — Hiệu quả truyền đạt và thông điệp (20đ)', name: 'Có hình ảnh, bảng biểu minh họa phù hợp với nội dung của ý tưởng/dự án', description: '', weight: 10, minScore: 0, maxScore: 10, order: 6 },
+        { code: '4.1', groupNo: 4, groupTitle: 'Nhóm 4 — Tính cân đối, hài hòa trong thiết kế và trình bày (20đ)', name: 'Màu sắc, hình ảnh phù hợp, có tính thẩm mỹ', description: '', weight: 10, minScore: 0, maxScore: 10, order: 7 },
+        { code: '4.2', groupNo: 4, groupTitle: 'Nhóm 4 — Tính cân đối, hài hòa trong thiết kế và trình bày (20đ)', name: 'Bố cục hợp lý, dễ nhìn, tạo sự thu hút từ xa', description: '', weight: 10, minScore: 0, maxScore: 10, order: 8 },
+      ],
+    },
+    {
+      code: 'MAU_03_THUYET_TRINH',
+      formType: 'PITCHING',
+      name: 'Mẫu 03 — Phiếu đánh giá Phần thi Thuyết trình và Phản biện',
+      description: 'Phiếu đánh giá chính thức của CTUT dành cho phần thi Thuyết trình và Phản biện (tổng 100 điểm).',
+      criteria: [
+        { code: '1', groupNo: 1, groupTitle: 'Nội dung trình bày', name: 'Nội dung trình bày: đúng tên dự án, trình bày logic, đầy đủ thông tin về dự án và sản phẩm của dự án.', description: '', weight: 25, minScore: 0, maxScore: 25, order: 1 },
+        { code: '2', groupNo: 2, groupTitle: 'Hình thức trình bày', name: 'Hình thức trình bày: các slide có nhiều hình ảnh thực tế trong quá trình xây dựng dự án, phát triển sản phẩm.', description: '', weight: 25, minScore: 0, maxScore: 25, order: 2 },
+        { code: '3', groupNo: 3, groupTitle: 'Kỹ năng thuyết trình', name: 'Kỹ năng thuyết trình: tự tin, lưu loát, có sử dụng kết hợp điệu bộ, nét mặt, cử chỉ... phù hợp với nội dung trình bày, ngữ điệu và âm điệu hài hòa tạo cảm giác dễ chịu và thu hút người nghe.', description: '', weight: 20, minScore: 0, maxScore: 20, order: 3 },
+        { code: '4', groupNo: 4, groupTitle: 'Kỹ năng trả lời', name: 'Kỹ năng trả lời: trả lời mạch lạc, rõ ràng, dễ hiểu và thuyết phục.', description: '', weight: 20, minScore: 0, maxScore: 20, order: 4 },
+        { code: '5', groupNo: 5, groupTitle: 'Kỹ năng làm việc nhóm', name: 'Kỹ năng làm việc nhóm: có sự phân công, phối hợp tốt giữa các thành viên trong lúc thuyết trình; đảm bảo đúng thời gian quy định', description: '', weight: 10, minScore: 0, maxScore: 10, order: 5 },
+      ],
+    },
+  ];
+
+  for (const item of officialRubrics) {
+    const total = item.criteria.reduce((s, c) => s + c.weight, 0);
+    if (total !== 100) {
+      throw new Error(`Bộ tiêu chí ${item.code} có tổng trọng số ${total} != 100. Dừng để đảm bảo chuẩn CTUT.`);
+    }
+    const existing = await EvaluationRubric.findOne({ code: item.code });
+    const doc = {
+      code: item.code,
+      formType: item.formType,
+      name: item.name,
+      description: item.description,
+      version: 1,
+      status: RUBRIC_STATUS.ACTIVE,
+      criteria: item.criteria,
+      totalWeight: 100,
+      maxTotalScore: 100,
+      createdBy: adminNew._id,
+    };
+    let saved;
+    if (existing) {
+      saved = await EvaluationRubric.findOneAndUpdate({ code: item.code }, { $set: doc }, { new: true });
+    } else {
+      saved = await EvaluationRubric.create(doc);
+      saved.rootRubricId = saved._id;
+      await saved.save();
+    }
+    console.log(`[RUBRIC] ${item.code} (${item.formType}) ACTIVE - ${saved.criteria.length} tiêu chí, tổng = ${saved.criteria.reduce((s, c) => s + c.weight, 0)} điểm`);
+  }
+
+  // 3.3. Chuyển các bộ tiêu chí mẫu cũ (không có code chính thức) sang Deprecated,
+  //      giữ lại 3 mẫu CTUT ACTIVE. Không xóa để tránh vỡ phiếu chấm lịch sử.
+  const legacyRubrics = await EvaluationRubric.find({ code: { $in: ['', null] } });
+  for (const legacy of legacyRubrics) {
+    if (legacy.status !== RUBRIC_STATUS.DEPRECATED) {
+      legacy.status = RUBRIC_STATUS.DEPRECATED;
+      await legacy.save();
+      console.log(`[RUBRIC] Chuyển bộ tiêu chí mẫu cũ «${legacy.name}» sang Deprecated`);
+    }
+  }
 
   // ============ 4. CUỘC THI ============
    const comp2025 = await upsert(Competition, { code: 'SESS-2025' }, {
