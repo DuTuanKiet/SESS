@@ -55,11 +55,20 @@
       @close="criterionModalState.isOpen = false"
     />
 
-    <!-- Modal Nhập Excel / CSV (UI xem trước) -->
-    <AdminRubricImportModal
+    <!-- Modal Nhập Excel dùng chung -->
+    <AdminExcelImportModal
       :is-open="importModalState.isOpen"
-      :target-rubric-id="importModalState.targetId"
+      template-api="/admin/rubrics/import-template"
+      preview-api="/admin/rubrics/import/preview"
+      commit-api="/admin/rubrics/import/commit"
+      :columns="[
+        { key: 'groupTitle', label: 'Nhóm tiêu chí' },
+        { key: 'code', label: 'Mã tiêu chí' },
+        { key: 'name', label: 'Tên tiêu chí' },
+        { key: 'maxScore', label: 'Điểm tối đa' },
+      ]"
       @close="importModalState.isOpen = false"
+      @committed="onImportCommitted"
     />
 
     <!-- Modal Lịch sử các phiên bản -->
@@ -82,6 +91,7 @@ import AdminRubricFormModal from '../components/rubrics/AdminRubricFormModal.vue
 import AdminRubricCriterionModal from '../components/rubrics/AdminRubricCriterionModal.vue';
 import AdminRubricImportModal from '../components/rubrics/AdminRubricImportModal.vue';
 import AdminRubricVersionsModal from '../components/rubrics/AdminRubricVersionsModal.vue';
+import AdminExcelImportModal from '@/modules/administration/common/components/AdminExcelImportModal.vue';
 
 const rubricsStore = useAdminRubricsStore();
 
@@ -138,6 +148,11 @@ function handleOpenImport(targetId) {
 function handleOpenVersions(rubricName) {
   versionsModalState.rubricName = rubricName;
   versionsModalState.isOpen = true;
+}
+
+async function onImportCommitted() {
+  importModalState.isOpen = false;
+  await rubricsStore.loadRubrics();
 }
 
 onMounted(async () => {

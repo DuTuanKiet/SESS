@@ -9,6 +9,7 @@
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button type="button" class="gov-btn-secondary text-xs" @click="exportExcel">Xuất bảng Excel</button>
         <router-link to="/admin/mentor-assignments" class="gov-btn-secondary text-xs">Phân công hội đồng</router-link>
         <router-link to="/admin/judge-assignments" class="gov-btn-secondary text-xs">Chấm điểm &amp; Phúc khảo</router-link>
       </div>
@@ -161,6 +162,15 @@ const route = useRoute();
 const router = useRouter();
 const toastStore = useToastStore();
 const projectsStore = useAdminProjectsStore();
+
+async function exportExcel() {
+  try {
+    const { downloadAdminExcel, adminService } = await import('@/modules/administration/composables/useAdminExcelExport');
+    await downloadAdminExcel(() => adminService.exportProjectsExcel(), `Ho_so_du_an_${new Date().toISOString().slice(0, 10)}.xlsx`);
+  } catch (err) {
+    console.error(err);
+  }
+}
 
 const viewingProjectId = ref('');
 const statusModalProjectId = ref('');

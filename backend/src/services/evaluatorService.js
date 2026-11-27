@@ -328,8 +328,8 @@ async function submitEvaluation(evaluationId, body, userId, isAdmin, req) {
       try {
         await Notification.create({
           recipientRole: 'admin',
-          title: 'Canh bao lech diem cham thi',
-          content: `Phieu cham ${evaluation._id} co diem lech ${deviation.deviationFromAverage} so voi trung binh (${deviation.peerAverageScore}). Can hoi y xu ly.`,
+          title: '[Cảnh báo chuyên môn] Chênh lệch điểm chấm cần rà soát',
+          content: `Phiếu chấm «${evaluation._id}» có điểm lệch ${deviation.deviationFromAverage} so với điểm trung bình của các Giám khảo khác (${deviation.peerAverageScore}). Đề nghị Ban Tổ chức xem xét, đối chiếu và xử lý theo quy định.`,
           type: 'warning',
           link: `/admin/evaluations/outliers?projectId=${evaluation.projectId}&roundId=${evaluation.evaluationRoundId}`,
           relatedEvaluationId: evaluation._id,

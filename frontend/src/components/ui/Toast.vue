@@ -9,16 +9,16 @@ import {
 } from 'lucide-vue-next';
 
 /**
- * Component hiển thị thông báo Toast toàn cục
- * Tuân thủ quy chuẩn frontend-code-standard và bảng màu SESS
+ * Component hiển thị thông báo Toast toàn cục.
+ * Chuẩn hành chính CTUT: nền trắng, viền mảnh #CBD5E1, vạch trái 3px theo loại, bóng nhẹ, chữ 13px.
  */
 const toastStore = useToastStore();
 
 const typeClasses = {
-  error: 'bg-rose-50 border-rose-200 text-rose-900 shadow-rose-900/5',
-  success: 'bg-emerald-50 border-emerald-200 text-emerald-900 shadow-emerald-900/5',
-  info: 'bg-[#F1F7FF] border-[#C7D7F5] text-[#0B1F4B] shadow-blue-900/5',
-  warning: 'bg-amber-50 border-amber-200 text-amber-900 shadow-amber-900/5',
+  error: 'gov-toast--error',
+  success: 'gov-toast--success',
+  info: 'gov-toast--info',
+  warning: 'gov-toast--warning',
 };
 
 const iconComponents = {
@@ -29,10 +29,10 @@ const iconComponents = {
 };
 
 const iconClasses = {
-  error: 'text-rose-600',
-  success: 'text-emerald-600',
-  info: 'text-[#1E56D9]',
-  warning: 'text-amber-600',
+  error: 'text-[#B91C1C]',
+  success: 'text-[#047857]',
+  info: 'text-[#0B2545]',
+  warning: 'text-[#B45309]',
 };
 </script>
 
@@ -43,18 +43,18 @@ const iconClasses = {
       <div
         v-for="toast in toastStore.toasts"
         :key="toast.id"
-        class="pointer-events-auto w-full p-4 rounded-2xl border shadow-md flex items-start gap-3 transition-all duration-300"
+        class="gov-toast pointer-events-auto"
         :class="typeClasses[toast.type] || typeClasses.info"
         role="alert"
       >
         <component
           :is="iconComponents[toast.type] || Info"
-          class="w-5 h-5 shrink-0 mt-0.5"
+          class="w-4 h-4 shrink-0 mt-0.5"
           :class="iconClasses[toast.type] || iconClasses.info"
         />
 
         <div class="flex-1 min-w-0">
-          <p class="text-xs sm:text-sm font-semibold leading-snug break-words">
+          <p class="font-medium leading-snug break-words">
             {{ toast.message }}
           </p>
         </div>
@@ -62,7 +62,7 @@ const iconClasses = {
         <button
           type="button"
           @click="toastStore.remove(toast.id)"
-          class="text-slate-400 hover:text-slate-700 transition-colors p-1 -mr-1 -mt-1 rounded-lg cursor-pointer"
+          class="text-slate-400 hover:text-slate-700 transition-colors p-0.5 -mr-0.5 -mt-0.5 rounded cursor-pointer shrink-0"
           aria-label="Đóng thông báo"
         >
           <X class="w-4 h-4" />

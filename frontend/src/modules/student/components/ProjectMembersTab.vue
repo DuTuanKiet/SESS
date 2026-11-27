@@ -78,7 +78,7 @@
         </button>
       </div>
       <p class="text-[11px] text-[#4B5B7A] flex items-center gap-1.5 pt-0.5">
-        <span>💡 Lưu ý: Bạn học cần có email trường và đã đăng nhập kích hoạt tài khoản SESS để có thể nhận lời mời.</span>
+        <span>Lưu ý: Bạn học cần có email trường và đã đăng nhập kích hoạt tài khoản SESS để có thể nhận lời mời.</span>
       </p>
     </div>
 

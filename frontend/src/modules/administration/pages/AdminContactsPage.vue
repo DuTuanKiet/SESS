@@ -9,14 +9,17 @@
         </p>
       </div>
 
-      <button
-        type="button"
-        :disabled="store.isLoading"
-        class="gov-btn-secondary"
-        @click="handleRefresh"
-      >
-        {{ store.isLoading ? 'Đang tải...' : 'Làm mới' }}
-      </button>
+      <div class="flex items-center gap-2">
+        <button type="button" class="gov-btn-secondary" @click="exportExcel">Xuất bảng Excel</button>
+        <button
+          type="button"
+          :disabled="store.isLoading"
+          class="gov-btn-secondary"
+          @click="handleRefresh"
+        >
+          {{ store.isLoading ? 'Đang tải...' : 'Làm mới' }}
+        </button>
+      </div>
     </div>
 
     <div v-if="store.errorMessage" class="gov-panel border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700" role="alert">
@@ -267,8 +270,17 @@ import { onMounted, ref } from 'vue';
 import { useAdminContactsStore } from '@/modules/administration/stores/useAdminContactsStore';
 import AdminPagination from '@/modules/administration/common/components/ui/AdminPagination.vue';
 import AdminModal from '@/modules/administration/common/components/ui/AdminModal.vue';
+import { downloadAdminExcel, adminService } from '@/modules/administration/composables/useAdminExcelExport';
 
 const store = useAdminContactsStore();
+
+async function exportExcel() {
+  try {
+    await downloadAdminExcel(() => adminService.exportContactsExcel(), `Hop_thu_lien_he_${new Date().toISOString().slice(0, 10)}.xlsx`);
+  } catch (err) {
+    console.error(err);
+  }
+}
 
 const detailModal = ref({ isOpen: false, message: null, form: { status: 'NEW', adminNote: '' } });
 const deleteConfirm = ref({ isOpen: false, message: null });

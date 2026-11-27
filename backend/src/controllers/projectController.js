@@ -1,5 +1,6 @@
 const projectService = require('../services/projectService');
-const { PROJECT_STATUS } = require('../utils/constants');
+const { logAuditAction } = require('../utils/audit');
+const { PROJECT_STATUS, AUDIT_ACTIONS, AUDIT_ENTITIES } = require('../utils/constants');
 const ApiError = require('../utils/apiError');
 
 const MAX_PAGE_LIMIT = 100;
@@ -137,6 +138,25 @@ const createProject = async (req, res) => {
     message: `Tạo dự án thành công với mã ${project.code} (trạng thái DRAFT).`,
     data: { project },
   });
+
+  // Ghi nhật ký tạo dự án (Sinh viên), không chặn luồng chính nếu lỗi
+  (async () => {
+    try {
+      await logAuditAction({
+        actor: req.user,
+        action: AUDIT_ACTIONS.CREATE_PROJECT,
+        targetEntity: AUDIT_ENTITIES.PROJECTS,
+        targetId: project._id,
+        actorRole: req.user.role || req.user.systemRole,
+        req,
+        ipAddress: req.ip || req.headers['x-forwarded-for'],
+        reason: `Tạo dự án mới "${project.title || project.name || ''}" (${project.code})`,
+        severity: 'INFO',
+      });
+    } catch (e) {
+      console.error('[Audit] Ghi log CREATE_PROJECT thất bại:', e.message);
+    }
+  })();
 };
 
 /** PUT /projects/:id - chỉ sửa được khi DRAFT/NEED_REVISION */
@@ -148,6 +168,25 @@ const updateProject = async (req, res) => {
   });
 
   res.status(200).json({ success: true, message: 'Cập nhật dự án thành công.', data: { project } });
+
+  // Ghi nhật ký cập nhật dự án (Sinh viên), không chặn luồng chính nếu lỗi
+  (async () => {
+    try {
+      await logAuditAction({
+        actor: req.user,
+        action: AUDIT_ACTIONS.CHANGE_PROJECT_STATUS,
+        targetEntity: AUDIT_ENTITIES.PROJECTS,
+        targetId: project._id,
+        actorRole: req.user.role || req.user.systemRole,
+        req,
+        ipAddress: req.ip || req.headers['x-forwarded-for'],
+        reason: `Cập nhật dự án "${project.title || project.name || ''}" (${project.code})`,
+        severity: 'INFO',
+      });
+    } catch (e) {
+      console.error('[Audit] Ghi log UPDATE_PROJECT thất bại:', e.message);
+    }
+  })();
 };
 
 /** POST /projects/:id/submit - nộp dự án, tạo snapshot revision và tăng version */
@@ -163,6 +202,25 @@ const submitProject = async (req, res) => {
     message: `Nộp dự án thành công (phiên bản v${revision.versionNumber}). Dự án đang chờ phản hồi từ Giảng viên/Mentor.`,
     data: { project, revision, digitalReceipt },
   });
+
+  // Ghi nhật ký nộp dự án (Sinh viên), không chặn luồng chính nếu lỗi
+  (async () => {
+    try {
+      await logAuditAction({
+        actor: req.user,
+        action: AUDIT_ACTIONS.CHANGE_PROJECT_STATUS,
+        targetEntity: AUDIT_ENTITIES.PROJECTS,
+        targetId: project._id,
+        actorRole: req.user.role || req.user.systemRole,
+        req,
+        ipAddress: req.ip || req.headers['x-forwarded-for'],
+        reason: `Nộp hồ sơ dự án "${project.title || project.name || ''}" (${project.code})`,
+        severity: 'INFO',
+      });
+    } catch (e) {
+      console.error('[Audit] Ghi log SUBMIT_PROJECT thất bại:', e.message);
+    }
+  })();
 };
 
 /** GET /projects/:id/revisions - lịch sử phiên bản đã nộp */

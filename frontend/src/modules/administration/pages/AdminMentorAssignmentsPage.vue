@@ -9,14 +9,18 @@
         </p>
       </div>
 
-      <button
-        type="button"
-        :disabled="mentorStore.isLoading"
-        class="gov-btn-secondary"
-        @click="handleRefresh"
-      >
-        {{ mentorStore.isLoading ? 'Đang đồng bộ...' : 'Làm mới' }}
-      </button>
+      <div class="flex items-center gap-2">
+        <button type="button" class="gov-btn-secondary" @click="importModal.isOpen = true">Nhập từ Excel</button>
+        <button type="button" class="gov-btn-secondary" @click="exportExcel">Xuất bảng Excel</button>
+        <button
+          type="button"
+          :disabled="mentorStore.isLoading"
+          class="gov-btn-secondary"
+          @click="handleRefresh"
+        >
+          {{ mentorStore.isLoading ? 'Đang đồng bộ...' : 'Làm mới' }}
+        </button>
+      </div>
     </div>
 
     <div
@@ -128,6 +132,20 @@
       :is-loading="mentorStore.isLoadingHistory"
       @close="closeHistoryModal"
     />
+
+    <AdminExcelImportModal
+      :is-open="importModal.isOpen"
+      template-api="/admin/assignments/import-template"
+      preview-api="/admin/assignments/import/preview"
+      commit-api="/admin/assignments/import/commit"
+      :columns="[
+        { key: 'projectCode', label: 'Mã dự án' },
+        { key: 'email', label: 'Email Giảng viên/Giám khảo' },
+        { key: 'role', label: 'Vai trò phân công' },
+      ]"
+      @close="importModal.isOpen = false"
+      @committed="onImportCommitted"
+    />
   </div>
 </template>
 
@@ -143,6 +161,8 @@ import AdminReassignMentorModal from '@/modules/administration/components/mentor
 import AdminMentorHistoryModal from '@/modules/administration/components/mentors/AdminMentorHistoryModal.vue';
 import AdminCancellationRequestsPanel from '@/modules/administration/components/mentors/AdminCancellationRequestsPanel.vue';
 import AdminHonorHistoriesPanel from '@/modules/administration/components/mentors/AdminHonorHistoriesPanel.vue';
+import AdminExcelImportModal from '@/modules/administration/common/components/AdminExcelImportModal.vue';
+import { adminService } from '@/modules/administration/services/adminService';
 
 // Trang điều phối cố vấn chuyển đổi từ StaticFE, điều phối dữ liệu qua Pinia store sẵn sàng cho Live API
 const route = useRoute();
@@ -172,6 +192,27 @@ const historyModal = reactive({
   project: null,
   entries: [],
 });
+
+const importModal = reactive({ isOpen: false });
+
+async function onImportCommitted() {
+  importModal.isOpen = false;
+  await mentorStore.loadMentorAssignments({ silent: true });
+}
+
+async function exportExcel() {
+  try {
+    const res = await adminService.exportMentorsExcel();
+    const blob = new Blob([res], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `Phan_cong_co_van_${new Date().toISOString().slice(0, 10)}.xlsx`;
+    link.click();
+    URL.revokeObjectURL(link.href);
+  } catch (err) {
+    console.error(err);
+  }
+}
 
 const availableReassignMentors = computed(() =>
   mentorStore.getAvailableReassignMentors(reassignModal.currentMentor?.id || '')

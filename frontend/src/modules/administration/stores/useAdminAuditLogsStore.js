@@ -23,6 +23,7 @@ const filters = reactive({
   action: '',
   targetEntity: '',
   actorId: '',
+  actorRole: '',
   dateFrom: '',
   dateTo: '',
   severity: '',
@@ -57,6 +58,7 @@ const hasFilters = computed(() =>
     filters.action ||
     filters.targetEntity ||
     filters.actorId ||
+    filters.actorRole ||
     filters.dateFrom ||
     filters.dateTo ||
     filters.severity
@@ -83,6 +85,7 @@ const emailLogsPaginated = computed(() =>
     filters.action = '';
     filters.targetEntity = '';
     filters.actorId = '';
+    filters.actorRole = '';
     filters.dateFrom = '';
     filters.dateTo = '';
     filters.severity = '';
@@ -116,6 +119,7 @@ const emailLogsPaginated = computed(() =>
         action: filters.action || undefined,
         targetEntity: filters.targetEntity || undefined,
         actorId: filters.actorId || undefined,
+        actorRole: filters.actorRole || undefined,
         dateFrom: filters.dateFrom || undefined,
         dateTo: filters.dateTo || undefined,
         severity: filters.severity || undefined,

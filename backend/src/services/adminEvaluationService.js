@@ -49,16 +49,17 @@ async function resolveRubricVersion({ rubricVersionId, evaluationRound }) {
 
 function buildJudgeNotificationContent({ project, round, rubric }) {
   const projectLabel = project?.title || project?.name || project?.code || 'Dự án';
+  const projectCode = project?.code ? ` (Mã: ${project.code})` : '';
   const roundLabel = round?.roundName ? `${round.roundName}${round.roundNumber ? ` (Vòng ${round.roundNumber})` : ''}` : 'Đợt đánh giá';
-  const rubricLabel = rubric?.name ? ` • Rubric: ${rubric.name}${rubric.version ? ` v${rubric.version}` : ''}` : '';
-  return `Bạn được phân công chấm điểm cho ${projectLabel} trong ${roundLabel}${rubricLabel}. Vui lòng truy cập workspace để bắt đầu/tiếp tục chấm điểm.`;
+  const rubricLabel = rubric?.name ? ` theo bộ tiêu chí «${rubric.name}»${rubric.version ? ` phiên bản ${rubric.version}` : ''}` : '';
+  return `Ban Tổ chức phân công Quý Thầy/Cô phụ trách chấm điểm dự án «${projectLabel}»${projectCode} trong ${roundLabel}${rubricLabel}. Kính đề nghị truy cập hệ thống để xác nhận và triển khai chấm điểm đúng tiến độ quy định.`;
 }
 
 async function createJudgeNotification({ evaluation, project, round, rubric, force = false }) {
   if (!evaluation?._id || !evaluation?.evaluatorId) return null;
 
   const link = `/judge/evaluations/${String(evaluation._id)}`;
-  const title = 'Bạn được phân công chấm điểm dự án mới';
+  const title = '[Phân công chuyên môn] Phân công chấm điểm dự án mới';
   const content = buildJudgeNotificationContent({ project, round, rubric });
 
   try {

@@ -3,7 +3,7 @@ import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useToastStore } from '@/stores/toast';
 import { evaluatorService } from '@/services/evaluatorService';
-import { Bell, Clock, CheckCircle, AlertCircle, RefreshCw } from 'lucide-vue-next';
+import { Clock, CheckCircle, AlertCircle, RefreshCw } from 'lucide-vue-next';
 
 const router = useRouter();
 const toastStore = useToastStore();
@@ -14,22 +14,33 @@ const error = ref('');
 
 const unreadCount = computed(() => notifications.value.filter((n) => !n.isRead).length);
 
-function typeVariant(type) {
-  const map = {
-    info: 'bg-indigo-50 border-indigo-100/80',
-    warning: 'bg-amber-50 border-amber-100/80',
-    success: 'bg-emerald-50 border-emerald-100/80',
-  };
-  return map[type] || map.info;
+function getVariant(type) {
+  if (type === 'warning') return 'deadline';
+  if (type === 'error') return 'urgent';
+  if (type === 'success') return 'success';
+  return 'system';
 }
 
-function typeIconColor(type) {
-  const map = {
-    info: 'text-indigo-600',
-    warning: 'text-amber-600',
-    success: 'text-emerald-600',
-  };
-  return map[type] || map.info;
+function getVariantClass(type) {
+  return `notif-card--${getVariant(type)}`;
+}
+
+function getTagClass(type) {
+  return `notif-type-tag--${getVariant(type)}`;
+}
+
+function getClassificationLabel(type) {
+  switch (type) {
+    case 'deadline':
+    case 'warning':
+      return 'Lịch trình & Cảnh báo';
+    case 'error':
+      return 'Khẩn & Yêu cầu bổ sung';
+    case 'success':
+      return 'Phê duyệt & Hoàn tất';
+    default:
+      return 'Thông báo chính thức';
+  }
 }
 
 function formatTime(createdAt) {
@@ -120,16 +131,16 @@ onMounted(loadNotifications);
       </div>
 
       <div v-else class="space-y-3">
-        <article v-for="notif in notifications" :key="String(notif._id)" @click="goTo(notif)" class="group cursor-pointer rounded-2xl border border-slate-200/60 bg-white p-4 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.05)] transition-all duration-300 hover:-translate-y-0.5 hover:border-indigo-200/70 hover:shadow-[0_18px_40px_-22px_rgba(79,70,229,0.18)] sm:p-5" :class="notif.isRead ? '' : 'ring-1 ring-inset ring-indigo-200/60'">
+        <article v-for="notif in notifications" :key="String(notif._id)" @click="goTo(notif)" class="notif-card group cursor-pointer p-4 sm:p-5" :class="[getVariantClass(notif.type), { 'notif-card--unread': !notif.isRead }]">
           <div class="flex items-start gap-3">
-            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border" :class="typeVariant(notif.type)"><Bell class="h-4 w-4" :class="typeIconColor(notif.type)" /></div>
             <div class="min-w-0 flex-1">
-              <div class="mb-1 flex items-start justify-between gap-2">
-                <h3 class="text-sm font-semibold tracking-tight text-slate-900 transition-colors group-hover:text-indigo-700">{{ notif.title || 'Thông báo hệ thống' }}</h3>
-                <span class="inline-flex shrink-0 items-center rounded-full px-2.5 py-1 text-[10px] font-semibold ring-1 ring-inset" :class="notif.isRead ? 'bg-slate-50 text-slate-400 ring-slate-200/70' : 'bg-indigo-50 text-indigo-700 ring-indigo-200/70'">{{ notif.isRead ? 'Đã đọc' : 'Mới' }}</span>
+              <div class="mb-1.5 flex items-start justify-between gap-2">
+                <span class="notif-type-tag" :class="getTagClass(notif.type)">{{ getClassificationLabel(notif.type) }}</span>
+                <span v-if="!notif.isRead" class="notif-unread-dot mt-1.5" title="Chưa đọc"></span>
               </div>
-              <p class="mb-2 whitespace-pre-line text-sm leading-relaxed text-slate-600">{{ notif.content || notif.message || '—' }}</p>
-              <div class="flex items-center gap-2 text-[11px] text-slate-400"><Clock class="h-3 w-3" /><span>{{ formatTime(notif.createdAt) }}</span><span v-if="notif.link" class="ml-auto font-semibold text-indigo-700">Mở chi tiết →</span></div>
+              <h3 class="text-sm font-semibold tracking-tight text-[#0B2545]" :class="notif.isRead ? '' : 'font-bold'">{{ notif.title || 'Thông báo hệ thống' }}</h3>
+              <p class="mt-1 mb-2 whitespace-pre-line text-[13px] leading-relaxed text-slate-600 line-clamp-2">{{ notif.content || notif.message || '—' }}</p>
+              <div class="flex items-center gap-2 text-[11px] text-slate-400 tabular-nums"><Clock class="h-3 w-3" /><span>{{ formatTime(notif.createdAt) }}</span><span v-if="notif.link" class="ml-auto font-semibold text-[#0B2545]">Mở chi tiết →</span></div>
             </div>
           </div>
         </article>

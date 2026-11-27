@@ -40,6 +40,8 @@ const {
 } = require('../validations/competitionValidation');
 const votingController = require('../controllers/votingController');
 const adminContactController = require('../controllers/adminContactController');
+const adminExcelImportController = require('../controllers/adminExcelImportController');
+const adminExtraExportController = require('../controllers/adminExtraExportController');
 const newsController = require('../controllers/newsController');
 const judgingCouncilController = require('../controllers/judgingCouncilController');
 const {
@@ -54,7 +56,7 @@ const router = express.Router();
 
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 10 * 1024 * 1024 },
+  limits: { fileSize: 5 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => {
     const allowedMimes = [
       'application/vnd.ms-excel',
@@ -67,7 +69,7 @@ const upload = multer({
     const mimeOk = allowedMimes.includes(file.mimetype);
     const extOk = allowedExts.includes(ext);
     if (mimeOk || extOk) cb(null, true);
-    else cb(new Error('Chỉ chấp nhận file Excel (.xls, .xlsx) hoặc CSV (.csv)'));
+    else cb(new Error('Chỉ chấp nhận file Excel (.xls, .xlsx) hoặc CSV (.csv), tối đa 5MB.'));
   },
 });
 
@@ -215,6 +217,26 @@ router.get('/projects/export-excel', adminDashboardController.handleExportProjec
 router.get('/audit-logs/export-excel', adminDashboardController.handleExportAuditLogsExcel);
 router.get('/competitions/export-excel', competitionController.handleExportCompetitionsExcel);
 router.get('/mentors/export-excel', adminDashboardController.handleExportMentorsExcel);
+router.get('/catalog/export-excel', adminExtraExportController.handleExportCatalogExcel);
+router.get('/votes/export-excel', adminExtraExportController.handleExportVotingExcel);
+router.get('/contact-messages/export-excel', adminExtraExportController.handleExportContactsExcel);
+router.get('/appeals/export-excel', adminExtraExportController.handleExportAppealsExcel);
+router.get('/results/export-excel', adminExtraExportController.handleExportResultsExcel);
+
+// ---------------------------------------------------------------------------
+// Nhập nhanh từ Excel (template + preview + commit) — catalog / rubrics / assignments
+// ---------------------------------------------------------------------------
+router.get('/catalog/import-template', adminExcelImportController.catalogImportTemplate);
+router.post('/catalog/import/preview', upload.single('file'), adminExcelImportController.catalogImportPreview);
+router.post('/catalog/import/commit', adminExcelImportController.catalogImportCommit);
+
+router.get('/rubrics/import-template', adminExcelImportController.rubricImportTemplate);
+router.post('/rubrics/import/preview', upload.single('file'), adminExcelImportController.rubricImportPreview);
+router.post('/rubrics/import/commit', adminExcelImportController.rubricImportCommit);
+
+router.get('/assignments/import-template', adminExcelImportController.assignmentImportTemplate);
+router.post('/assignments/import/preview', upload.single('file'), adminExcelImportController.assignmentImportPreview);
+router.post('/assignments/import/commit', adminExcelImportController.assignmentImportCommit);
 
 // ---------------------------------------------------------------------------
 // Contact inbox (Admin)

@@ -35,12 +35,13 @@ async function handleDashboardSummary(req, res, next) {
 
 async function handleAuditLogs(req, res, next) {
   try {
-    const { page = 1, limit = 20, action, targetEntity, targetId, actorId, dateFrom, dateTo, severity } = req.query;
+    const { page = 1, limit = 20, action, targetEntity, targetId, actorId, actorRole, dateFrom, dateTo, severity } = req.query;
     const q = {};
     if (action) q.action = action;
     if (targetEntity) q.targetEntity = targetEntity;
     if (targetId) q.targetId = targetId;
     if (actorId) q.actorId = actorId;
+    if (actorRole) q.actorRole = actorRole;
     if (severity) q.severity = severity;
     if (dateFrom || dateTo) {
       q.timestamp = {};
@@ -58,11 +59,12 @@ async function handleAuditLogs(req, res, next) {
 /** Xuất file CSV lịch sử kiểm toán theo bộ lọc */
 async function handleExportAuditLogs(req, res, next) {
   try {
-    const { action, targetEntity, actorId, dateFrom, dateTo, severity } = req.query;
+    const { action, targetEntity, actorId, actorRole, dateFrom, dateTo, severity } = req.query;
     const q = {};
     if (action) q.action = action;
     if (targetEntity) q.targetEntity = targetEntity;
     if (actorId) q.actorId = actorId;
+    if (actorRole) q.actorRole = actorRole;
     if (severity) q.severity = severity;
     if (dateFrom || dateTo) {
       q.timestamp = {};
@@ -332,11 +334,12 @@ async function handleExportProjectsExcel(req, res, next) {
 
 async function handleExportAuditLogsExcel(req, res, next) {
   try {
-    const { action, targetEntity, actorId, dateFrom, dateTo, severity } = req.query;
+    const { action, targetEntity, actorId, actorRole, dateFrom, dateTo, severity } = req.query;
     const q = {};
     if (action) q.action = action;
     if (targetEntity) q.targetEntity = targetEntity;
     if (actorId) q.actorId = actorId;
+    if (actorRole) q.actorRole = actorRole;
     if (severity) q.severity = severity;
     if (dateFrom || dateTo) {
       q.timestamp = {};

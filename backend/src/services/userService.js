@@ -297,8 +297,8 @@ const resetUserPassword = async ({ targetUserId, actor, req, password, sendReset
     eventName: AUDIT_ACTIONS.RESET_USER_PASSWORD,
     eventId: `${user._id}:${Date.now()}`,
     recipients: [user._id],
-    title: 'Mật khẩu tài khoản đã được đặt lại',
-    message: `Mật khẩu của tài khoản ${user.email} đã được quản trị viên đặt lại. Tất cả phiên đăng nhập hiện tại đã bị thu hồi.`,
+    title: '[Bảo mật tài khoản] Mật khẩu đã được đặt lại',
+    message: `Mật khẩu của tài khoản ${user.email} đã được Quản trị viên đặt lại. Toàn bộ phiên đăng nhập hiện tại đã bị thu hồi. Đề nghị đăng nhập và đổi mật khẩu mới để bảo đảm an toàn.`,
     type: 'warning',
     metadata: { userId: user._id, reason },
   });
@@ -335,10 +335,10 @@ const getUserDetail = async (targetUserId) => {
 /** Thông báo + email khi tài khoản bị khóa/mở khóa */
 const notifyAccountStatusChange = async ({ actor, user, previousStatus, reason, _req }) => {
   const isSuspended = user.status === USER_STATUS.SUSPENDED;
-  const title = isSuspended ? 'Tài khoản đã bị tạm khoá' : 'Tài khoản đã được mở khóa';
+  const title = isSuspended ? '[Thông báo tài khoản] Tài khoản đã bị tạm khóa' : '[Thông báo tài khoản] Tài khoản đã được mở khóa';
   const message = isSuspended
-    ? `Tài khoản ${user.email} đã bị tạm khoá.${reason ? ` Lý do: ${reason}` : ''}`
-    : `Tài khoản ${user.email} đã được mở khóa.${reason ? ` Lý do: ${reason}` : ''}`;
+    ? `Tài khoản ${user.email} đã bị tạm khóa.${reason ? ` Lý do: ${reason}` : ''} Đề nghị liên hệ Ban Tổ chức để được hỗ trợ.`
+    : `Tài khoản ${user.email} đã được mở khóa.${reason ? ` Lý do: ${reason}` : ''} Quý vị có thể đăng nhập và tiếp tục sử dụng hệ thống.`;
 
   await notificationService.createForRecipients({
     eventName: user.status === USER_STATUS.SUSPENDED ? AUDIT_ACTIONS.SUSPEND_USER : AUDIT_ACTIONS.ACTIVATE_USER,
@@ -363,8 +363,8 @@ const notifyAccountStatusChange = async ({ actor, user, previousStatus, reason, 
 
 /** Thông báo + email khi tài khoản đổi vai trò */
 const notifyAccountRoleChange = async ({ actor, user, previousRole, reason, _req }) => {
-  const title = 'Vai trò tài khoản đã được thay đổi';
-  const message = `Vai trò của tài khoản ${user.email} đã được thay đổi từ "${previousRole}" sang "${user.role}".${reason ? ` Lý do: ${reason}` : ''}`;
+  const title = '[Thông báo tài khoản] Vai trò tài khoản đã được thay đổi';
+  const message = `Vai trò của tài khoản ${user.email} đã được thay đổi từ "${previousRole}" sang "${user.role}".${reason ? ` Lý do: ${reason}` : ''} Đề nghị đăng nhập lại để cập nhật quyền truy cập.`;
 
   await notificationService.createForRecipients({
     eventName: AUDIT_ACTIONS.CHANGE_USER_ROLE,
@@ -561,11 +561,11 @@ const syncWhitelistForImport = async (user) => {
 /** Đẩy job email thông báo tài khoản mới (non-blocking, bắt lỗi) */
 const notifyNewImportedAccount = (user, plainPassword, actor) => {
   try {
-    const message = `Tài khoản ${user.email} (vai trò ${user.role}) đã được tạo. Mật khẩu tạm thời: ${plainPassword}. Vui lòng đổi mật khẩu sau khi đăng nhập.`;
+    const message = `Ban Tổ chức đã cấp tài khoản ${user.email} (vai trò ${user.role}) trên Cổng thông tin SESS-CTUT. Mật khẩu tạm thời: ${plainPassword}. Đề nghị đổi mật khẩu ngay sau khi đăng nhập để bảo đảm an toàn.`;
     queueService
       .enqueueGenericEmail({
         to: user.email,
-        subject: 'Tài khoản SESS của bạn đã được tạo',
+        subject: '[SESS-CTUT] Thông báo cấp tài khoản truy cập hệ thống',
         text: message,
         html: `<p>${message}</p>`,
         userId: actor?.id ?? actor?._id ?? null,

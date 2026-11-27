@@ -76,6 +76,19 @@
             />
 
             <select
+              :value="auditStore.filters.actorRole"
+              aria-label="Lọc theo vai trò"
+              class="w-44 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
+              @change="auditStore.setFilter('actorRole', $event.target.value)"
+            >
+              <option value="">Tất cả vai trò</option>
+              <option value="admin">Quản trị viên</option>
+              <option value="student">Sinh viên</option>
+              <option value="mentor">Giảng viên cố vấn</option>
+              <option value="judge">Ban Giám khảo</option>
+            </select>
+
+            <select
               :value="auditStore.filters.action"
               aria-label="Lọc theo hành động"
               class="w-48 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
@@ -161,15 +174,20 @@
                 class="border-b border-slate-100 last:border-0 hover:bg-[#F8FAFC]"
               >
                 <td class="whitespace-nowrap px-4 py-3 align-middle font-mono text-xs text-slate-500">
-                  {{ log.timestamp }}
+                  {{ formatTimestamp(log.timestamp) }}
                 </td>
 
                 <td class="px-4 py-3 align-middle">
-                  <p class="whitespace-nowrap text-xs font-medium text-slate-800">
-                    {{ log.actorEmail }}
-                  </p>
+                  <div class="flex items-center gap-2">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600 border border-slate-200">
+                      {{ roleLabel(log.actorRole) }}
+                    </span>
+                    <p class="whitespace-nowrap text-xs font-medium text-slate-800 truncate max-w-[140px]">
+                      {{ log.actorEmail || '—' }}
+                    </p>
+                  </div>
                   <p class="mt-0.5 whitespace-nowrap font-mono text-[11px] text-slate-400">
-                    {{ log.actorRole }} - IP {{ log.ipAddress || '—' }}
+                    IP {{ log.ipAddress || '—' }}
                   </p>
                 </td>
 
@@ -386,6 +404,32 @@ function emailStatusToneClass(status) {
     pending: 'gov-status-pending',
   };
   return map[status] || '';
+}
+
+const ROLE_LABEL_MAP = {
+  admin: 'Quản trị viên',
+  student: 'Sinh viên',
+  mentor: 'Giảng viên cố vấn',
+  teacher: 'Giảng viên cố vấn',
+  judge: 'Ban Giám khảo',
+};
+
+function roleLabel(role) {
+  if (!role) return '—';
+  return ROLE_LABEL_MAP[String(role).toLowerCase()] || String(role);
+}
+
+function formatTimestamp(raw) {
+  if (!raw) return '—';
+  const date = new Date(raw);
+  if (Number.isNaN(date.getTime())) return '—';
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const day = pad2(date.getDate());
+  const month = pad2(date.getMonth() + 1);
+  const year = date.getFullYear();
+  const hour = pad2(date.getHours());
+  const minute = pad2(date.getMinutes());
+  return `${day}/${month}/${year} ${hour}:${minute}`;
 }
 
 function formatEmailTimestamp(raw) {

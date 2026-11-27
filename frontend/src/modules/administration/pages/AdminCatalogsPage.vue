@@ -9,6 +9,10 @@
           môn toàn trường
         </p>
       </div>
+      <div class="flex items-center gap-2">
+        <button type="button" class="gov-btn-secondary" @click="openImportModal">Nhập từ Excel</button>
+        <button type="button" class="gov-btn-secondary" @click="exportExcel">Xuất bảng Excel</button>
+      </div>
     </div>
 
     <div
@@ -139,13 +143,30 @@
       @close="closeFacultyModal"
       @submit="handleFacultySubmit"
     />
+
+    <AdminExcelImportModal
+      :is-open="importModal.isOpen"
+      :template-api="`/admin/catalog/import-template?type=${catalogTypeForImport}`"
+      preview-api="/admin/catalog/import/preview"
+      commit-api="/admin/catalog/import/commit"
+      :extra-commit-data="{ type: catalogTypeForImport }"
+      :columns="[
+        { key: 'code', label: 'Mã danh mục' },
+        { key: 'name', label: 'Tên danh mục' },
+        { key: 'description', label: 'Mô tả' },
+      ]"
+      @close="importModal.isOpen = false"
+      @committed="onImportCommitted"
+    />
   </div>
 </template>
 
 <script setup>
-import { onMounted, reactive, watch } from 'vue';
+import { onMounted, reactive, watch, computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useAdminCatalogsStore } from '@/modules/administration/stores/useAdminCatalogsStore';
+import AdminExcelImportModal from '@/modules/administration/common/components/AdminExcelImportModal.vue';
+import { adminService } from '@/modules/administration/services/adminService';
 import AdminSubTabs from '@/modules/administration/common/components/ui/AdminSubTabs.vue';
 import AdminSmoothTabTransition from '@/modules/administration/common/components/ui/AdminSmoothTabTransition.vue';
 import AdminCatalogCategoriesTab from '@/modules/administration/components/catalogs/AdminCatalogCategoriesTab.vue';
@@ -179,6 +200,37 @@ const facultyModal = reactive({
   isOpen: false,
   item: null,
 });
+
+const importModal = reactive({ isOpen: false });
+const catalogTypeForImport = computed(() => {
+  const t = catalogsStore.activeTab;
+  if (t === 'catalog-evidences') return 'EVIDENCE_TYPE';
+  if (t === 'catalog-categories') return 'PROJECT_CATEGORY';
+  return 'FACULTY';
+});
+
+function openImportModal() {
+  importModal.isOpen = true;
+}
+
+async function onImportCommitted() {
+  importModal.isOpen = false;
+  await catalogsStore.loadCatalogs({ silent: true });
+}
+
+async function exportExcel() {
+  try {
+    const res = await adminService.exportCatalogExcel(catalogTypeForImport.value);
+    const blob = new Blob([res], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `Danh_muc_${catalogTypeForImport.value}_${new Date().toISOString().slice(0, 10)}.xlsx`;
+    link.click();
+    URL.revokeObjectURL(link.href);
+  } catch (err) {
+    console.error(err);
+  }
+}
 
 function openCategoryModal(item) {
   categoryModal.item = item || null;

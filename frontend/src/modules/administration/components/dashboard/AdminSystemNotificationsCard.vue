@@ -74,7 +74,7 @@
             class="flex items-center justify-between gap-3 px-5 transition-colors duration-150"
             :class="[
               isFullList ? 'flex-1 py-2.5' : 'py-3',
-              item.isRead ? 'bg-white' : 'bg-[#F8FAFC]',
+              item.isRead ? 'bg-white' : 'bg-[#F4F7FB]',
             ]"
           >
             <div
@@ -94,11 +94,12 @@
                 </p>
                 <span
                   v-if="item.type === 'warning' || item.type === 'error'"
-                  class="shrink-0 rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700"
+                  class="notif-type-tag shrink-0"
+                  :class="item.type === 'error' ? 'notif-type-tag--urgent' : 'notif-type-tag--deadline'"
                 >
-                  Cảnh báo
+                  {{ item.type === 'error' ? 'Khẩn' : 'Cảnh báo' }}
                 </span>
-                <span class="ml-auto shrink-0 font-mono text-[10.5px] text-slate-400">
+                <span class="ml-auto shrink-0 font-mono text-[10.5px] text-slate-400 tabular-nums">
                   {{ item.createdAt }}
                 </span>
               </div>

@@ -18,11 +18,11 @@
     >
       <Bell :class="variant === 'glass' ? 'w-4 h-4' : 'w-5 h-5'" />
 
-      <!-- Badge hiển thị số lượng chưa đọc (Tĩnh, không nhấp nháy giật mắt) -->
+      <!-- Số lượng chưa đọc (chấm navy tinh tế, không dùng badge đỏ) -->
       <span
         v-if="notificationStore.unreadCount > 0"
         :class="[
-          'absolute flex h-4 min-w-[16px] px-1 items-center justify-center rounded-full bg-rose-500 text-[10px] font-bold text-white shadow-xs',
+          'absolute flex h-4 min-w-[16px] px-1 items-center justify-center rounded-full bg-[#0B2545] text-[10px] font-bold text-white shadow-xs tabular-nums',
           variant === 'glass' ? '-top-1 -right-1 ring-2 ring-[#0f172a]' : 'top-1 right-1 ring-2 ring-white',
         ]"
       >
@@ -94,7 +94,7 @@
             <span>Chưa đọc</span>
             <span
               v-if="notificationStore.unreadCount > 0"
-              class="w-2 h-2 rounded-full bg-red-500"
+              class="w-1.5 h-1.5 rounded-full bg-[#0B2545]"
             ></span>
           </button>
         </div>
@@ -153,41 +153,39 @@
             :disabled="notificationStore.isLoading || notificationStore.isUpdating"
             :key="item.id"
             @click="handleNotificationClick(item)"
-            class="w-full text-left p-3.5 sm:p-4 hover:bg-slate-50 transition-colors cursor-pointer flex items-start gap-3 relative group disabled:cursor-wait"
-            :class="{ 'bg-blue-50/30': !item.isRead }"
+            class="notif-card w-full p-3.5 sm:p-4 flex items-start gap-3 relative group disabled:cursor-wait"
+            :class="[
+              getVariantClass(item.type),
+              { 'notif-card--unread': !item.isRead },
+            ]"
           >
-            <!-- Icon theo loại thông báo -->
-            <div
-              class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border"
-              :class="getTypeBadgeConfig(item.type).classes"
-            >
-              <component :is="getTypeBadgeConfig(item.type).icon" class="w-4 h-4" />
-            </div>
-
             <!-- Nội dung thông báo -->
             <div class="flex-1 min-w-0 pr-3">
               <div class="flex items-center justify-between gap-2 mb-1">
-                <h4
-                  class="text-xs font-semibold text-[#0B1F4B] truncate"
-                  :class="{ 'font-bold': !item.isRead }"
-                >
-                  {{ item.title }}
-                </h4>
-                <span class="text-[10px] text-slate-400 shrink-0">
+                <span class="notif-type-tag" :class="getTagClass(item.type)">
+                  {{ getClassificationLabel(item.type) }}
+                </span>
+                <span class="text-[10px] text-slate-400 shrink-0 tabular-nums">
                   {{ formatRelativeTime(item.createdAt) }}
                 </span>
               </div>
-              <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+              <h4
+                class="text-xs font-semibold text-[#0B1F4B] truncate"
+                :class="{ 'font-bold': !item.isRead }"
+              >
+                {{ item.title }}
+              </h4>
+              <p class="mt-0.5 text-xs text-slate-600 line-clamp-2 leading-relaxed">
                 {{ item.message }}
               </p>
             </div>
 
-            <!-- Chấm xanh đánh dấu chưa đọc -->
-            <div
+            <!-- Chấm tròn đánh dấu chưa đọc -->
+            <span
               v-if="!item.isRead"
-              class="w-2 h-2 rounded-full bg-[#1E56D9] absolute right-3 top-4 shrink-0 shadow-xs"
+              class="notif-unread-dot absolute right-3 top-4"
               title="Chưa đọc"
-            ></div>
+            ></span>
           </button>
 
           <div v-if="notificationStore.hasMore" class="p-3 text-center">
@@ -221,18 +219,9 @@
 import { ref, onMounted, onUnmounted, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import {
-  AlertTriangle,
   Bell,
   CheckCheck,
-  Clock,
-  MessageSquare,
-  Trophy,
-  Info,
   Inbox,
-  UserPlus,
-  ClipboardCheck,
-  CircleCheck,
-  XCircle,
 } from 'lucide-vue-next';
 import { useNotificationStore } from '@/stores/notificationStore';
 import { useAuthStore } from '@/stores/authStore';
@@ -294,63 +283,61 @@ function handleMarkAllRead() {
 }
 
 /**
- * Cấu hình Icon và Class theo loại thông báo
+ * Phân loại thông báo theo chuẩn hành chính CTUT.
+ * Trả về nhóm màu: system (navy) | deadline (vàng đồng) | urgent (đỏ trầm) | success (xanh lục).
  */
-function getTypeBadgeConfig(type) {
+function getVariant(type) {
   switch (type) {
     case 'deadline':
-      return {
-        icon: Clock,
-        classes: 'bg-amber-50 text-amber-600 border-amber-200',
-      };
     case 'warning':
     case 'cancellation':
-      return {
-        icon: AlertTriangle,
-        classes: 'bg-amber-50 text-amber-600 border-amber-200',
-      };
+      return 'deadline';
     case 'error':
-      return {
-        icon: XCircle,
-        classes: 'bg-rose-50 text-rose-600 border-rose-200',
-      };
+      return 'urgent';
     case 'success':
-      return {
-        icon: CircleCheck,
-        classes: 'bg-emerald-50 text-emerald-600 border-emerald-200',
-      };
-    case 'feedback':
-      return {
-        icon: MessageSquare,
-        classes: 'bg-blue-50 text-[#1E56D9] border-blue-200',
-      };
-    case 'invitation':
-      return {
-        icon: UserPlus,
-        classes: 'bg-indigo-50 text-indigo-600 border-indigo-200',
-      };
-    case 'project':
-      return {
-        icon: ClipboardCheck,
-        classes: 'bg-emerald-50 text-emerald-600 border-emerald-200',
-      };
     case 'review':
-      return {
-        icon: CircleCheck,
-        classes: 'bg-violet-50 text-violet-600 border-violet-200',
-      };
+    case 'project':
     case 'competition':
-      return {
-        icon: Trophy,
-        classes: 'bg-emerald-50 text-emerald-600 border-emerald-200',
-      };
+      return 'success';
     case 'info':
     case 'system':
     default:
-      return {
-        icon: Info,
-        classes: 'bg-blue-50 text-[#1E56D9] border-blue-200',
-      };
+      return 'system';
+  }
+}
+
+function getVariantClass(type) {
+  return `notif-card--${getVariant(type)}`;
+}
+
+function getTagClass(type) {
+  return `notif-type-tag--${getVariant(type)}`;
+}
+
+function getClassificationLabel(type) {
+  switch (type) {
+    case 'deadline':
+      return 'Lịch trình & Thời hạn';
+    case 'warning':
+    case 'cancellation':
+      return 'Nhắc hạn & Cảnh báo';
+    case 'error':
+      return 'Khẩn & Yêu cầu bổ sung';
+    case 'success':
+    case 'review':
+      return 'Phê duyệt & Hoàn tất';
+    case 'project':
+      return 'Cập nhật đề tài';
+    case 'competition':
+      return 'Cuộc thi';
+    case 'invitation':
+      return 'Lời mời tham gia';
+    case 'feedback':
+      return 'Phản hồi cố vấn';
+    case 'info':
+    case 'system':
+    default:
+      return 'Thông báo chính thức';
   }
 }
 

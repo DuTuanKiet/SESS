@@ -303,16 +303,16 @@ const createScoreOverride = async ({
     judgeUser &&
       notifyAndEmail({
         userId: judgeUser._id,
-        title: 'Điều chỉnh điểm số rubric',
-        message: `Điểm tiêu chí “${criterion.name}” của phiếu chấm dự án “${projectLabel}” đã được điều chỉnh từ ${originalScore} thành ${score} bởi ${actor.fullName || actor.email}. Total score mới: ${evaluation.totalScore}.`,
+        title: '[Điều chỉnh điểm] Điểm tiêu chí chấm đã được điều chỉnh',
+        message: `Điểm tiêu chí «${criterion.name}» của phiếu chấm dự án «${projectLabel}» đã được điều chỉnh từ ${originalScore} thành ${score} bởi ${actor.fullName || actor.email}. Tổng điểm mới: ${evaluation.totalScore}.`,
         link: `/judge/evaluations/${evaluation._id}`,
         metadata: { projectId: project.id, evaluationId: evaluation._id, overrideId: scoreOverride._id, criterionId },
       }),
     leaderUser &&
       notifyAndEmail({
         userId: leaderUser._id,
-        title: 'Cảnh báo điều chỉnh điểm số dự án',
-        message: `Điểm phiếu chấm dự án “${projectLabel}” của Giám khảo ${judgeUser ? judgeUser.fullName || judgeUser.email : ''} đã được điều chỉnh (${originalScore} -> ${score}). Total score mới: ${evaluation.totalScore}. Lý do: ${reason}.`,
+        title: '[Cảnh báo điều chỉnh] Điểm chấm dự án đã bị thay đổi',
+        message: `Điểm phiếu chấm dự án «${projectLabel}» của Giám khảo ${judgeUser ? judgeUser.fullName || judgeUser.email : ''} đã được điều chỉnh (${originalScore} → ${score}). Tổng điểm mới: ${evaluation.totalScore}. Lý do: ${reason}.`,
         link: `/admin/evaluations/${evaluation._id}`,
         metadata: { projectId: project.id, evaluationId: evaluation._id, overrideId: scoreOverride._id, criterionId },
       }),
@@ -437,16 +437,16 @@ const revokeScoreOverride = async ({ overrideId, revokedBy, revokeReason, req, a
     judgeUser &&
       notifyAndEmail({
         userId: judgeUser._id,
-        title: 'Thu hồi điều chỉnh điểm số rubric',
-        message: `Bản override điểm tiêu chí “${scoreOverride.criterionName}” trên dự án “${projectLabel}” đã bị thu hồi. Điểm đã khôi phục về ${scoreOverride.originalScore}; total score: ${evaluation.totalScore}.`,
+        title: '[Thu hồi điều chỉnh] Điểm tiêu chí chấm đã được khôi phục',
+        message: `Việc điều chỉnh điểm tiêu chí «${scoreOverride.criterionName}» trên dự án «${projectLabel}» đã bị thu hồi. Điểm đã khôi phục về ${scoreOverride.originalScore}; tổng điểm: ${evaluation.totalScore}.`,
         link: `/judge/evaluations/${evaluation._id}`,
         metadata: { projectId: scoreOverride.projectId, evaluationId: evaluation._id, overrideId: scoreOverride._id },
       }),
     leaderUser &&
       notifyAndEmail({
         userId: leaderUser._id,
-        title: 'Thu hồi điều chỉnh điểm số dự án',
-        message: `Điều chỉnh điểm số cho dự án “${projectLabel}” do ${actor.fullName || actor.email} đã bị thu hồi. Điểm đã khôi phục về ${scoreOverride.originalScore}; total score: ${evaluation.totalScore}.`,
+        title: '[Thu hồi điều chỉnh] Điểm chấm dự án đã được khôi phục',
+        message: `Việc điều chỉnh điểm số cho dự án «${projectLabel}» do ${actor.fullName || actor.email} thực hiện đã bị thu hồi. Điểm đã khôi phục về ${scoreOverride.originalScore}; tổng điểm: ${evaluation.totalScore}.`,
         link: `/admin/evaluations/${evaluation._id}`,
         metadata: { projectId: scoreOverride.projectId, evaluationId: evaluation._id, overrideId: scoreOverride._id },
       }),

@@ -43,15 +43,15 @@
     "createdAt": "2026-11-26T18:36:48.496Z",
     "email": "admin.sess@ctuet.edu.vn",
     "faculty": "Bộ Xử lý Điều hành",
-    "fullName": "Quản trị viên SESS CTUT",
+    "fullName": "Seed admin",
     "isEmailVerified": true,
     "isJudgeApproved": false,
-    "lastLoginAt": "2026-11-27T04:57:22.828Z",
+    "lastLoginAt": "2026-11-27T08:46:07.331Z",
     "ndaAccepted": false,
     "ndaAcceptedAt": null,
     "ndaVersion": "",
-    "password": "$2b$10$hgasX1TCq1fJ9kVk25y5Z.aQII1Ox99OCAPeReJULKS/u0R5OZX3y",
-    "passwordHash": "$2b$10$hgasX1TCq1fJ9kVk25y5Z.aQII1Ox99OCAPeReJULKS/u0R5OZX3y",
+    "password": "$2b$10$2qmGzgnW1qDjv.IiG6oDZ.zejFA8ctnZGceWYwyYaqpg4XYpghe7a",
+    "passwordHash": "$2b$10$2qmGzgnW1qDjv.IiG6oDZ.zejFA8ctnZGceWYwyYaqpg4XYpghe7a",
     "phoneNumber": null,
     "profile": {
       "fullName": "Quan tri vien SESS CTUT",
@@ -60,34 +60,40 @@
     },
     "refreshTokens": [
       {
-        "tokenHash": "4cefe2e39e3c2e6c0a69d547251f45036fe5c50afaced40af6bae578e4cb9455",
-        "userAgent": "",
-        "ip": "::1",
-        "createdAt": "2026-11-26T18:37:29.908Z"
-      },
-      {
-        "tokenHash": "06c07d1b40c2c170df714e47fb2fe0944e8f151e6fd5c4355fcf58b43f35b1aa",
-        "userAgent": "",
-        "ip": "::1",
-        "createdAt": "2026-11-26T18:39:11.696Z"
-      },
-      {
-        "tokenHash": "4dfa14faa8a2c9282d3f35a2644dfbc77f46e14249e1197d5094df1207fc13bc",
-        "userAgent": "",
-        "ip": "::1",
-        "createdAt": "2026-11-26T18:39:52.878Z"
-      },
-      {
-        "tokenHash": "303c000460918b2bcf1f0682245bcbb2b0bfc87f835b364f252a4ff3969449b0",
+        "tokenHash": "abba56c9973e9db94ed0477c85cf0122af6d04f70251390690b099d96ddf1c1d",
         "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
         "ip": "::1",
-        "createdAt": "2026-11-27T05:13:21.372Z"
+        "createdAt": "2026-11-27T07:53:19.817Z"
+      },
+      {
+        "tokenHash": "a957eb35fdbeb75e13eaaf81b7ba5906ebf6883d9c2cd2e5b3236ed0a58313a3",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "ip": "::1",
+        "createdAt": "2026-11-27T08:15:25.949Z"
+      },
+      {
+        "tokenHash": "dbca077d2dd9d48611b12e71da6005e37b25100a1d982671ed749acbfe336d3d",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "ip": "::1",
+        "createdAt": "2026-11-27T08:39:02.131Z"
+      },
+      {
+        "tokenHash": "a7893e51f45c391aaa67cee5038c5753728382898b48ae28846233240571fc9f",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "ip": "::1",
+        "createdAt": "2026-11-27T08:39:08.295Z"
+      },
+      {
+        "tokenHash": "b29a12a7da40c04721af8fb4174416607ebea0be84a824d0b0e1672797cfc115",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "ip": "::1",
+        "createdAt": "2026-11-27T08:46:07.443Z"
       }
     ],
     "role": "admin",
     "status": "ACTIVE",
     "systemRole": "admin",
-    "updatedAt": "2026-11-27T05:16:23.345Z",
+    "updatedAt": "2026-11-27T08:46:07.446Z",
     "username": null
   },
   {

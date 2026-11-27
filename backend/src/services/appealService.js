@@ -219,14 +219,15 @@ async function reviewAppeal({ appealId, status, adminResponse, actor, req, adjus
       }
     }
 
-    // Thong bao ket qua phuc khao cho sinh vien
-    const projectLabel = project ? (project.title || project.code || 'De tai') : 'De tai';
+    // Thông báo kết quả phúc khảo cho sinh viên
+    const projectLabel = project ? (project.title || project.code || 'Dự án') : 'Dự án';
+    const resultLabel = status === 'APPROVED' ? 'được chấp thuận' : 'đã hoàn tất xử lý';
     await notifyAndEmail({
       userId: appeal.submittedBy,
-      title: `Ket qua phuc khao: ${status}`,
-      message: `Yeu cau phuc khao cua ban ve de tai “${projectLabel}” da duoc ${status === 'APPROVED' ? 'duyet' : 'hoan tat'}. Phan hoi: ${appeal.adminResponse}. ${
-        evaluationResults.length ? `Diem phieu chiem da duoc cap nhat lai cho ${evaluationResults.length} phieu.` : ''
-      }`,
+      title: `[Kết quả phúc khảo] ${resultLabel.charAt(0).toUpperCase() + resultLabel.slice(1)}`,
+      message: `Yêu cầu phúc khảo của nhóm đối với dự án «${projectLabel}» ${resultLabel}. Phản hồi của Ban Tổ chức: ${appeal.adminResponse}. ${
+        evaluationResults.length ? `Điểm của ${evaluationResults.length} phiếu chấm đã được cập nhật lại.` : ''
+      } Đề nghị nhóm theo dõi kết quả trên hệ thống.`,
       link: `/projects/${appeal.projectId}/appeals/${appeal._id}`,
       metadata: { projectId: appeal.projectId, appealId: appeal.id, status, evaluationResults },
     });

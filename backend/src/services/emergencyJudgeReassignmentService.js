@@ -337,18 +337,18 @@ const completeEmergencyReassignment = async ({ reassignmentId, completedBy, pres
   await Promise.all([
     notifyAndEmail({
       userId: originalJudge._id,
-      title: 'Điều chuyển khẩn cấp Ban Giám khảo',
-      message: `Phiếu chấm dự án “${projectLabel}” của bạn đã được điều chuyển sang Giám khảo ${replacementJudge.fullName || replacementJudge.email}. Điểm nháp ${
-        reassignment.draftDataPreserved ? 'được bảo tồn' : 'được reset về DRAFT'
+      title: '[Điều chuyển khẩn] Thu hồi phân công chấm điểm',
+      message: `Phiếu chấm dự án «${projectLabel}» của Quý Thầy/Cô đã được điều chuyển sang Giám khảo ${replacementJudge.fullName || replacementJudge.email}. Điểm nháp ${
+        reassignment.draftDataPreserved ? 'được bảo tồn' : 'được đặt lại về trạng thái dự thảo'
       }.`,
       link: `/judge/evaluations/${evaluation._id}`,
       metadata: { projectId: project.id, evaluationId: evaluation._id, reassignmentId: reassignment.id },
     }),
     notifyAndEmail({
       userId: replacementJudge._id,
-      title: 'Nhận phân công chấm điểm khẩn cấp',
-      message: `Bạn nhận được phân công chấm dự án “${projectLabel}” thay cho Giám khảo ${originalJudge.fullName || originalJudge.email}. Điểm nháp ${
-        reassignment.draftDataPreserved ? 'được bảo tồn' : 'đã được reset, vui lòng chấm lại từ DRAFT'
+      title: '[Phân công khẩn] Nhận chấm điểm bổ sung',
+      message: `Ban Tổ chức phân công Quý Thầy/Cô chấm dự án «${projectLabel}» thay cho Giám khảo ${originalJudge.fullName || originalJudge.email}. Điểm nháp ${
+        reassignment.draftDataPreserved ? 'được bảo tồn' : 'đã được đặt lại, kính đề nghị chấm lại từ đầu'
       }.`,
       link: `/judge/evaluations/${evaluation._id}`,
       metadata: { projectId: project.id, evaluationId: evaluation._id, reassignmentId: reassignment.id },
@@ -453,15 +453,15 @@ const revokeEmergencyReassignment = async ({ reassignmentId, revokedBy, revokeRe
   await Promise.all([
     notifyAndEmail({
       userId: originalJudge._id,
-      title: 'Thu hồi điều chuyển khẩn cấp BGK',
-      message: `Điều chuyển khẩn cấp cho dự án “${projectLabel}” đã bị thu hồi. Phiếu chấm đã được hoàn trả về Giám khảo ${originalJudge.fullName || originalJudge.email}.`,
+      title: '[Thu hồi điều chuyển] Phân công chấm điểm được hoàn trả',
+      message: `Việc điều chuyển khẩn cấp cho dự án «${projectLabel}» đã bị thu hồi. Phiếu chấm đã được hoàn trả về Giám khảo ${originalJudge.fullName || originalJudge.email}.`,
       link: evaluation ? `/judge/evaluations/${evaluation._id}` : `/judge/evaluations`,
       metadata: { projectId: project ? project.id : null, reassignmentId: reassignment.id },
     }),
     notifyAndEmail({
       userId: replacementJudge._id,
-      title: 'Thu hồi phân công chấm điểm khẩn cấp',
-      message: `Phân công chấm dự án “${projectLabel}” đã bị thu hồi và hoàn trả về Giám khảo ${originalJudge.fullName || originalJudge.email}.`,
+      title: '[Thu hồi phân công] Chấm điểm khẩn cấp đã bị hủy',
+      message: `Phân công chấm dự án «${projectLabel}» đã bị thu hồi và hoàn trả về Giám khảo ${originalJudge.fullName || originalJudge.email}.`,
       link: evaluation ? `/judge/evaluations/${evaluation._id}` : `/judge/evaluations`,
       metadata: { projectId: project ? project.id : null, reassignmentId: reassignment.id },
     }),

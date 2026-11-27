@@ -1,4 +1,6 @@
 const milestoneService = require('../services/milestoneService');
+const { logAuditAction } = require('../utils/audit');
+const { AUDIT_ACTIONS, AUDIT_ENTITIES } = require('../utils/constants');
 
 //Tạo milestone cho dự án. Chỉ Mentor được phép.
 // @route POST /api/v1/projects/:projectId/milestones
@@ -16,6 +18,26 @@ async function handleCreateMilestone(req, res, next) {
       return res.status(400).json({ success: false, message: "Hạn chót cột mốc không được nhỏ hơn ngày hôm nay!" });
     }
     const data = await milestoneService.createMilestone({ projectId, mentorId, title, description, startDate, dueDate: deadline });
+
+    // Ghi nhật ký tạo milestone (Giảng viên cố vấn), không chặn luồng chính nếu lỗi
+    (async () => {
+      try {
+        await logAuditAction({
+          actor: req.user,
+          action: AUDIT_ACTIONS.CREATE_MILESTONE,
+          targetEntity: AUDIT_ENTITIES.PROJECT_MILESTONES,
+          targetId: data?._id ?? null,
+          actorRole: req.user.role || req.user.systemRole,
+          req,
+          ipAddress: req.ip || req.headers['x-forwarded-for'],
+          reason: `Tạo mốc tiến độ "${title || ''}" cho dự án ${projectId}`,
+          severity: 'INFO',
+        });
+      } catch (e) {
+        console.error('[Audit] Ghi log CREATE_MILESTONE thất bại:', e.message);
+      }
+    })();
+
     return res.status(201).json({ success: true, code: 'MILESTONE_CREATED', message: 'Tạo milestone thành công.', data });
   } catch (error) { next(error); }
 }
@@ -34,6 +56,25 @@ async function handleUpdateMilestone(req, res, next) {
       mentorId,
       updates,
     });
+
+    // Ghi nhật ký cập nhật milestone (Giảng viên cố vấn), không chặn luồng chính nếu lỗi
+    (async () => {
+      try {
+        await logAuditAction({
+          actor: req.user,
+          action: AUDIT_ACTIONS.UPDATE_MILESTONE,
+          targetEntity: AUDIT_ENTITIES.PROJECT_MILESTONES,
+          targetId: milestoneId,
+          actorRole: req.user.role || req.user.systemRole,
+          req,
+          ipAddress: req.ip || req.headers['x-forwarded-for'],
+          reason: `Cập nhật mốc tiến độ ${milestoneId} cho dự án ${projectId}`,
+          severity: 'INFO',
+        });
+      } catch (e) {
+        console.error('[Audit] Ghi log UPDATE_MILESTONE thất bại:', e.message);
+      }
+    })();
 
     return res.status(200).json({
       success: true,
@@ -97,6 +138,25 @@ async function handleSubmitEvidence(req, res, next) {
       url,
       note,
     });
+
+    // Ghi nhật ký nộp minh chứng milestone (Sinh viên), không chặn luồng chính nếu lỗi
+    (async () => {
+      try {
+        await logAuditAction({
+          actor: req.user,
+          action: AUDIT_ACTIONS.SUBMIT_EVIDENCE,
+          targetEntity: AUDIT_ENTITIES.PROJECT_MILESTONES,
+          targetId: milestoneId,
+          actorRole: req.user.role || req.user.systemRole,
+          req,
+          ipAddress: req.ip || req.headers['x-forwarded-for'],
+          reason: `Nộp minh chứng cho mốc ${milestoneId} của dự án ${projectId}`,
+          severity: 'INFO',
+        });
+      } catch (e) {
+        console.error('[Audit] Ghi log SUBMIT_EVIDENCE thất bại:', e.message);
+      }
+    })();
 
     return res.status(200).json({
       success: true,

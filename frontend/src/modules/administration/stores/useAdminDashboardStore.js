@@ -663,7 +663,7 @@ export const useAdminDashboardStore = defineStore('adminDashboard', () => {
     }
   }
 
-  async function broadcastNotification({ recipientRole = 'student', title = '', message = '' }) {
+  async function broadcastNotification({ recipientRole = 'student', title = '', message = '', type = 'info' }) {
     const cleanTitle = String(title).trim();
     const cleanMessage = String(message).trim();
     if (!cleanTitle || !cleanMessage) {
@@ -681,6 +681,7 @@ export const useAdminDashboardStore = defineStore('adminDashboard', () => {
         recipientRole,
         title: cleanTitle,
         content: cleanMessage,
+        type,
       });
       const recipientCount = result?.data?.recipientCount ?? 0;
       isBroadcastModalOpen.value = false;

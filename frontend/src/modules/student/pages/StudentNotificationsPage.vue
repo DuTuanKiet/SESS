@@ -166,31 +166,21 @@
               :key="item.id"
               type="button"
               @click="handleSelectNotification(item)"
-              class="w-full text-left p-4 transition-colors cursor-pointer flex items-start gap-3 relative"
+              class="notif-card w-full text-left p-4 flex items-start gap-3 relative"
               :class="[
-                selectedNotification?.id === item.id
-                  ? 'bg-[#F1F7FF] ring-1 ring-inset ring-[#C7D7F5]'
-                  : item.isRead
-                    ? 'bg-white hover:bg-slate-50'
-                    : 'bg-blue-50/35 hover:bg-blue-50/60',
+                getVariantClass(item.type),
+                {
+                  'notif-card--unread': !item.isRead,
+                  'ring-1 ring-inset ring-[#0B2545]/15': selectedNotification?.id === item.id,
+                },
               ]"
             >
-              <div
-                class="w-9 h-9 rounded-xl border flex items-center justify-center shrink-0"
-                :class="getTypeMeta(item.type).iconBoxClass"
-              >
-                <component :is="getTypeMeta(item.type).icon" class="w-4 h-4" />
-              </div>
-
               <div class="flex-1 min-w-0 pr-3">
                 <div class="flex items-center justify-between gap-2 mb-1">
-                  <span
-                    class="text-[10px] font-semibold uppercase tracking-wider"
-                    :class="getTypeMeta(item.type).labelClass"
-                  >
-                    {{ getTypeMeta(item.type).label }}
+                  <span class="notif-type-tag" :class="getTagClass(item.type)">
+                    {{ getClassificationLabel(item.type) }}
                   </span>
-                  <span class="text-[11px] text-[#4B5B7A] shrink-0">
+                  <span class="text-[11px] text-[#4B5B7A] shrink-0 tabular-nums">
                     {{ formatRelativeTime(item.createdAt) }}
                   </span>
                 </div>
@@ -207,7 +197,7 @@
 
               <span
                 v-if="!item.isRead"
-                class="w-2 h-2 rounded-full bg-[#1E56D9] absolute right-3.5 top-4.5 shrink-0"
+                class="notif-unread-dot absolute right-3.5 top-4.5"
                 title="Chưa đọc"
               ></span>
             </button>
@@ -231,60 +221,51 @@
           :class="selectedNotification ? 'order-1' : 'order-2'"
         >
           <template v-if="selectedNotification">
-            <div class="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-[#E4ECF7]">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E4ECF7]">
               <div class="flex items-center gap-2.5">
-                <div
-                  class="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0"
-                  :class="getTypeMeta(selectedNotification.type).iconBoxClass"
+                <span class="notif-type-tag" :class="getTagClass(selectedNotification.type)">
+                  {{ getClassificationLabel(selectedNotification.type) }}
+                </span>
+                <span
+                  class="inline-flex items-center rounded px-2.5 py-0.5 text-[11px] font-semibold"
+                  :class="selectedNotification.isRead ? 'bg-slate-100 text-slate-600' : 'bg-[#F4F7FB] text-[#0B2545] border border-[#CFD8E3]'"
                 >
-                  <component :is="getTypeMeta(selectedNotification.type).icon" class="w-5 h-5" />
-                </div>
-                <div>
-                  <span
-                    class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold border"
-                    :class="getTypeMeta(selectedNotification.type).badgeClass"
-                  >
-                    {{ getTypeMeta(selectedNotification.type).label }}
-                  </span>
-                  <div class="mt-1 flex items-center gap-1.5 text-xs text-[#4B5B7A]">
-                    <Clock class="w-3.5 h-3.5" />
-                    <span>{{ formatDateTime(selectedNotification.createdAt) }}</span>
-                    <span>•</span>
-                    <span>{{ formatRelativeTime(selectedNotification.createdAt) }}</span>
-                  </div>
-                </div>
+                  {{ selectedNotification.isRead ? 'Đã đọc' : 'Chưa đọc' }}
+                </span>
               </div>
-
-              <span
-                class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold"
-                :class="
-                  selectedNotification.isRead
-                    ? 'bg-slate-100 text-slate-600'
-                    : 'bg-blue-50 text-[#1E56D9] border border-[#C7D7F5]'
-                "
-              >
-                {{ selectedNotification.isRead ? 'Đã đọc' : 'Chưa đọc' }}
-              </span>
+              <span class="text-xs text-[#4B5B7A] tabular-nums">{{ formatDateTime(selectedNotification.createdAt) }}</span>
             </div>
 
-            <div class="py-6 flex-1 space-y-4">
-              <h2 class="text-lg sm:text-xl font-bold text-[#0B1F4B] leading-snug">
-                {{ selectedNotification.title }}
-              </h2>
-              <div class="rounded-xl bg-[#F8FBFF] border border-[#E4ECF7] p-4 sm:p-5">
-                <p class="text-sm text-[#334155] leading-relaxed whitespace-pre-line">
+            <!-- Khung văn bản thông báo chính thức -->
+            <article class="py-6 flex-1">
+              <div class="mx-auto max-w-xl rounded-sm border border-[#E2E8F0] bg-white p-6 sm:p-8 shadow-sm">
+                <p class="text-center text-[11px] font-bold uppercase tracking-wide text-[#0B2545]">
+                  TRƯỜNG ĐẠI HỌC KỸ THUẬT - CÔNG NGHỆ CẦN THƠ
+                </p>
+                <p class="text-center text-[11px] text-slate-600">Ban Tổ chức Cuộc thi SESS-CTUT</p>
+                <div class="my-4 border-t border-[#E2E8F0]"></div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="notif-type-tag" :class="getTagClass(selectedNotification.type)">
+                    {{ getClassificationLabel(selectedNotification.type) }}
+                  </span>
+                  <span class="text-[11px] text-slate-500 tabular-nums">{{ formatDateTime(selectedNotification.createdAt) }}</span>
+                </div>
+                <h2 class="mt-3 text-lg font-bold text-[#0B2545] leading-snug">
+                  {{ selectedNotification.title }}
+                </h2>
+                <p class="mt-4 whitespace-pre-line text-sm text-[#334155] leading-relaxed">
                   {{ selectedNotification.content || selectedNotification.message || 'Không có nội dung chi tiết.' }}
                 </p>
               </div>
-            </div>
+            </article>
 
-            <div class="pt-5 border-t border-[#E4ECF7] flex flex-wrap items-center justify-between gap-3">
+            <div class="pt-4 border-t border-[#E4ECF7] flex flex-wrap items-center justify-between gap-3">
               <button
                 v-if="!selectedNotification.isRead"
                 type="button"
                 :disabled="notificationStore.isUpdating"
                 @click="handleMarkSingleRead(selectedNotification.id)"
-                class="inline-flex items-center gap-1.5 rounded-full border border-[#C7D7F5] bg-white px-4 py-2 text-xs font-semibold text-[#1E56D9] hover:bg-[#F1F7FF] transition cursor-pointer"
+                class="gov-btn-secondary text-xs"
               >
                 <CheckCheck class="w-3.5 h-3.5" />
                 <span>Đánh dấu đã đọc</span>
@@ -297,7 +278,7 @@
                 v-if="hasValidTargetUrl(selectedNotification.targetUrl)"
                 type="button"
                 @click="handleGoToTarget(selectedNotification.targetUrl)"
-                class="inline-flex items-center gap-2 rounded-full bg-[#1E56D9] px-5 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#1d4ed8] cursor-pointer ml-auto"
+                class="gov-btn-primary text-xs ml-auto"
               >
                 <span>Đi tới nội dung liên quan</span>
                 <ArrowRight class="w-4 h-4" />
@@ -336,16 +317,8 @@ import {
   ArrowRight,
   Bell,
   CheckCheck,
-  CircleCheck,
-  ClipboardCheck,
-  Clock,
   Inbox,
-  Info,
-  MessageSquare,
   RefreshCw,
-  Trophy,
-  UserPlus,
-  XCircle,
 } from 'lucide-vue-next';
 import { useNotificationStore } from '@/stores/notificationStore';
 import { useToastStore } from '@/stores/toast';
@@ -418,76 +391,58 @@ function handleGoToTarget(targetUrl) {
   router.push(targetUrl);
 }
 
-function getTypeMeta(type) {
+function getVariant(type) {
   switch (type) {
-    case 'invitation':
-      return {
-        label: 'Lời mời nhóm',
-        icon: UserPlus,
-        iconBoxClass: 'bg-indigo-50 text-indigo-600 border-indigo-200',
-        badgeClass: 'bg-indigo-50 text-indigo-700 border-indigo-200',
-        labelClass: 'text-indigo-600',
-      };
-    case 'feedback':
-      return {
-        label: 'Phản hồi cố vấn',
-        icon: MessageSquare,
-        iconBoxClass: 'bg-blue-50 text-[#1E56D9] border-blue-200',
-        badgeClass: 'bg-blue-50 text-[#1E56D9] border-blue-200',
-        labelClass: 'text-[#1E56D9]',
-      };
-    case 'project':
-      return {
-        label: 'Cập nhật đề tài',
-        icon: ClipboardCheck,
-        iconBoxClass: 'bg-emerald-50 text-emerald-600 border-emerald-200',
-        badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-        labelClass: 'text-emerald-600',
-      };
-    case 'competition':
-      return {
-        label: 'Cuộc thi',
-        icon: Trophy,
-        iconBoxClass: 'bg-emerald-50 text-emerald-600 border-emerald-200',
-        badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-        labelClass: 'text-emerald-600',
-      };
+    case 'deadline':
     case 'warning':
     case 'cancellation':
-      return {
-        label: 'Cảnh báo',
-        icon: AlertTriangle,
-        iconBoxClass: 'bg-amber-50 text-amber-600 border-amber-200',
-        badgeClass: 'bg-amber-50 text-amber-700 border-amber-200',
-        labelClass: 'text-amber-600',
-      };
+      return 'deadline';
     case 'error':
-      return {
-        label: 'Lưu ý quan trọng',
-        icon: XCircle,
-        iconBoxClass: 'bg-rose-50 text-rose-600 border-rose-200',
-        badgeClass: 'bg-rose-50 text-rose-700 border-rose-200',
-        labelClass: 'text-rose-600',
-      };
+      return 'urgent';
     case 'success':
     case 'review':
-      return {
-        label: 'Kết quả xét duyệt',
-        icon: CircleCheck,
-        iconBoxClass: 'bg-emerald-50 text-emerald-600 border-emerald-200',
-        badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-        labelClass: 'text-emerald-600',
-      };
+    case 'project':
+    case 'competition':
+      return 'success';
     case 'info':
     case 'system':
     default:
-      return {
-        label: 'Thông báo hệ thống',
-        icon: Info,
-        iconBoxClass: 'bg-[#F1F7FF] text-[#1E56D9] border-[#C7D7F5]',
-        badgeClass: 'bg-[#F1F7FF] text-[#1E56D9] border-[#C7D7F5]',
-        labelClass: 'text-[#1E56D9]',
-      };
+      return 'system';
+  }
+}
+
+function getVariantClass(type) {
+  return `notif-card--${getVariant(type)}`;
+}
+
+function getTagClass(type) {
+  return `notif-type-tag--${getVariant(type)}`;
+}
+
+function getClassificationLabel(type) {
+  switch (type) {
+    case 'deadline':
+      return 'Lịch trình & Thời hạn';
+    case 'warning':
+    case 'cancellation':
+      return 'Nhắc hạn & Cảnh báo';
+    case 'error':
+      return 'Khẩn & Yêu cầu bổ sung';
+    case 'success':
+    case 'review':
+      return 'Phê duyệt & Hoàn tất';
+    case 'project':
+      return 'Cập nhật đề tài';
+    case 'competition':
+      return 'Cuộc thi';
+    case 'invitation':
+      return 'Lời mời tham gia';
+    case 'feedback':
+      return 'Phản hồi cố vấn';
+    case 'info':
+    case 'system':
+    default:
+      return 'Thông báo chính thức';
   }
 }
 

@@ -334,5 +334,28 @@
     "targetId": "6b072eed48a0771fc41af501",
     "timestamp": "2026-11-25T18:54:37.253Z",
     "userId": null
+  },
+  {
+    "_id": "6b094375318087b9137d15fc",
+    "actorId": "6b072ae492b4d4536042c803",
+    "actorEmail": "admin.sess@ctuet.edu.vn",
+    "actorRole": "admin",
+    "userId": "6b072ae492b4d4536042c803",
+    "action": "REVIEW_REWARD_CLAIM",
+    "targetEntity": "RewardClaims",
+    "targetId": "6b072b0790de0d93b6a6cfe1",
+    "oldValues": {
+      "status": "PENDING"
+    },
+    "newValues": {
+      "status": "PAID",
+      "reviewNote": "Nhận tiền thưởng Giải Nhất của mục giải SESS 2025."
+    },
+    "ipAddress": "::1",
+    "requestId": "02c436a3-a46e-4f5f-ab4f-a074442ac6fd",
+    "reason": "",
+    "severity": "INFO",
+    "timestamp": "2026-11-27T08:46:45.352Z",
+    "createdAt": "2026-11-27T08:46:45.353Z"
   }
 ]

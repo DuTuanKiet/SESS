@@ -653,7 +653,7 @@ const sendLoginAlertEmail = async ({
     `Địa điểm/IP          : ${ipLabel}`,
     'Trạng thái           : Xác thực thành công',
     '',
-    '⚠ CẢNH BÁO BẢO MẬT: Nếu đây KHÔNG PHẢI LÀ BẠN, vui lòng liên hệ ngay với QUẢN TRỊ VIÊN hoặc tiến hành ĐỔI MẬT KHẨU để bảo vệ tài khoản.',
+    'CẢNH BÁO BẢO MẬT: Nếu đây KHÔNG PHẢI LÀ BẠN, vui lòng liên hệ ngay với QUẢN TRỊ VIÊN hoặc tiến hành ĐỔI MẬT KHẨU để bảo vệ tài khoản.',
     '',
     'Trân trọng,',
     `Nhóm phát triển ${BRAND.name}`,
@@ -662,10 +662,10 @@ const sendLoginAlertEmail = async ({
 
   return sendMail({
     to,
-    subject: '[SESS - CTUT] ⚠ Cảnh báo: Phát hiện đăng nhập mới',
+    subject: '[SESS - CTUT] Cảnh báo: Phát hiện đăng nhập mới',
     text,
     html: renderEmailLayout({
-      heading: '⚠ Cảnh báo đăng nhập mới',
+      heading: 'Cảnh báo đăng nhập mới',
       preheader: `Đăng nhập ${BRAND.name} - ${methodLabel} - ${loginTime} - ${deviceLabel}`,
       contentHtml,
       brandExtra: renderCtutLogoImg(48),

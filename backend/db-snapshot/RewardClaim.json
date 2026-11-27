@@ -9,13 +9,13 @@
     "idCardNumber": "",
     "note": "Nhận tiền thưởng Giải Nhất của mục giải SESS 2025.",
     "projectId": "6b072b0790de0d93b6a6cfdb",
-    "reviewNote": "",
-    "reviewedAt": null,
-    "reviewedBy": null,
-    "status": "PENDING",
+    "reviewNote": "Nhận tiền thưởng Giải Nhất của mục giải SESS 2025.",
+    "reviewedAt": "2026-11-27T08:46:45.349Z",
+    "reviewedBy": "6b072ae492b4d4536042c803",
+    "status": "PAID",
     "submittedAt": "2025-09-20T00:00:00.000Z",
     "submittedBy": "6b072ae492b4d4536042c804",
     "taxCode": "",
-    "updatedAt": "2026-11-27T05:16:24.425Z"
+    "updatedAt": "2026-11-27T08:46:45.350Z"
   }
 ]

@@ -163,17 +163,46 @@ const previewUsersImport = async (req, res) => {
   });
 };
 
-/** GET /admin/users/import-template - tải file CSV mẫu nhập tài khoản */
-const downloadUsersImportTemplate = async (_req, res) => {
-  const header = ['email', 'password', 'role', 'fullName', 'studentId', 'faculty', 'className'];
-  const sample = [
-    ['sv1@student.ctuet.edu.vn', 'MatKhau@123', 'STUDENT', 'Nguyễn Văn A', '3120000001', 'Công nghệ thông tin', 'CNTT1'],
-    ['gv1@ctuet.edu.vn', 'MatKhau@123', 'MENTOR', 'Trần Thị B', '', 'Công nghệ thông tin', ''],
-  ];
-  const csv = '\uFEFF' + [header.join(','), ...sample.map((r) => r.map((c) => `"${c}"`).join(','))].join('\n');
-  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-  res.setHeader('Content-Disposition', 'attachment; filename="mau-nhap-tai-khoan.csv"');
-  res.status(200).send(csv);
+/** GET /admin/users/import-template - tải biểu mẫu Excel (.xlsx) nhập tài khoản theo loại */
+const downloadUsersImportTemplate = async (req, res, next) => {
+  try {
+    const importer = require('../utils/ctutExcelImporter');
+    const type = String(req.query?.type || req.query?.role || 'ALL_USERS').toUpperCase();
+    const roleMap = {
+      ALL_USERS: { sampleRole: 'STUDENT', label: 'TẤT CẢ TÀI KHOẢN' },
+      STUDENT: { sampleRole: 'STUDENT', label: 'SINH VIÊN' },
+      MENTOR: { sampleRole: 'MENTOR', label: 'GIẢNG VIÊN CỐ VẤN' },
+      JUDGE: { sampleRole: 'JUDGE', label: 'BAN GIÁM KHẢO' },
+    };
+    const cfg = roleMap[type] || roleMap.ALL_USERS;
+    const samples = [
+      ['sv1@student.ctuet.edu.vn', 'MatKhau@123', cfg.sampleRole, 'Nguyễn Văn A', '3120000001', 'Công nghệ thông tin', 'CNTT1'],
+      ['gv1@ctuet.edu.vn', 'MatKhau@123', cfg.sampleRole === 'STUDENT' ? 'MENTOR' : cfg.sampleRole, 'Trần Thị B', '', 'Công nghệ thông tin', ''],
+    ];
+    const { workbook, filename } = await importer.buildImportTemplate({
+      filename: `Mau_nhap_tai_khoan_${type}.xlsx`,
+      title: `BIỂU MẪU NHẬP TÀI KHOẢN - ${cfg.label}`,
+      columns: [
+        { label: 'Email', required: true, width: 30 },
+        { label: 'Mật khẩu', width: 16 },
+        { label: 'Vai trò', required: true, width: 14 },
+        { label: 'Họ tên', width: 24 },
+        { label: 'MSSV', width: 16 },
+        { label: 'Khoa', width: 24 },
+        { label: 'Lớp', width: 14 },
+      ],
+      samples,
+      guideLines: [
+        '1. Cột Email và Vai trò là bắt buộc (*).',
+        '2. Vai trò hợp lệ: STUDENT, MENTOR, JUDGE (hoặc tiếng Việt: Sinh viên, Giảng viên, Giám khảo).',
+        '3. Nếu bỏ trống Mật khẩu, hệ thống tự sinh mật khẩu tạm và gửi email.',
+        '4. Mỗi email chỉ xuất hiện 1 lần; hệ thống kiểm tra trùng trước khi lưu.',
+      ],
+    });
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', `attachment; filename*=UTF-8''${encodeURIComponent(filename)}`);
+    return workbook.xlsx.write(res);
+  } catch (e) { next(e); }
 };
 
 module.exports = {

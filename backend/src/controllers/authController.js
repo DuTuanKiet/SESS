@@ -1,6 +1,7 @@
 const authService = require('../services/authService');
 const mailerService = require('../services/mailerService');
-const { USER_ROLES } = require('../utils/constants');
+const { logAuditAction } = require('../utils/audit');
+const { USER_ROLES, AUDIT_ACTIONS, AUDIT_ENTITIES } = require('../utils/constants');
 
 /** Thông tin phiên đăng nhập đi kèm refresh token để quản lý thiết bị */
 const getSessionMeta = (req) => ({ userAgent: req.get('user-agent') ?? '', ip: req.ip ?? '' });
@@ -51,6 +52,25 @@ const login = async (req, res) => {
   })();
 
   res.status(200).json({ success: true, message: 'Đăng nhập thành công.', data });
+
+  // Ghi nhật ký đăng nhập (tất cả 4 vai trò), không chặn luồng chính nếu lỗi
+  (async () => {
+    try {
+      await logAuditAction({
+        actor: data.user,
+        action: AUDIT_ACTIONS.LOGIN,
+        targetEntity: AUDIT_ENTITIES.USERS,
+        targetId: data.user._id,
+        actorRole: data.user.role || data.user.systemRole,
+        ipAddress: req.ip || req.headers['x-forwarded-for'],
+        req,
+        reason: 'Đăng nhập vào hệ thống',
+        severity: 'INFO',
+      });
+    } catch (e) {
+      console.error('[Audit] Ghi log LOGIN thất bại:', e.message);
+    }
+  })();
 };
 
 const loginWithGoogle = async (req, res) => {
@@ -78,6 +98,25 @@ const loginWithGoogle = async (req, res) => {
   })();
 
   res.status(200).json({ success: true, message, data });
+
+  // Ghi nhật ký đăng nhập Google (tất cả 4 vai trò), không chặn luồng chính nếu lỗi
+  (async () => {
+    try {
+      await logAuditAction({
+        actor: data.user,
+        action: AUDIT_ACTIONS.LOGIN,
+        targetEntity: AUDIT_ENTITIES.USERS,
+        targetId: data.user._id,
+        actorRole: data.user.role || data.user.systemRole,
+        ipAddress: req.ip || req.headers['x-forwarded-for'],
+        req,
+        reason: 'Đăng nhập bằng Google OAuth',
+        severity: 'INFO',
+      });
+    } catch (e) {
+      console.error('[Audit] Ghi log LOGIN (Google) thất bại:', e.message);
+    }
+  })();
 };
 
 const refreshToken = async (req, res) => {
@@ -92,6 +131,25 @@ const logout = async (req, res) => {
     message: data.revokedAll ? 'Đã đăng xuất khỏi tất cả thiết bị.' : 'Đã đăng xuất.',
     data,
   });
+
+  // Ghi nhật ký đăng xuất (tất cả 4 vai trò), không chặn luồng chính nếu lỗi
+  (async () => {
+    try {
+      await logAuditAction({
+        actor: req.user,
+        action: AUDIT_ACTIONS.LOGOUT,
+        targetEntity: AUDIT_ENTITIES.USERS,
+        targetId: req.user?._id ?? null,
+        actorRole: req.user?.role || req.user?.systemRole,
+        ipAddress: req.ip || req.headers['x-forwarded-for'],
+        req,
+        reason: 'Đăng xuất khỏi hệ thống',
+        severity: 'INFO',
+      });
+    } catch (e) {
+      console.error('[Audit] Ghi log LOGOUT thất bại:', e.message);
+    }
+  })();
 };
 
 const getMe = async (req, res) => {

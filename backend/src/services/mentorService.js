@@ -395,6 +395,24 @@ async function assignMentorToProject({ projectId, mentorId, adminId, note }) {
   } finally {
     if (session) await session.endSession();
   }
+
+  // Thông báo phân công cố vấn tới Giảng viên được phân công
+  try {
+    const projectLabel = project?.title || project?.name || project?.code || 'Dự án';
+    const projectCode = project?.code ? ` (Mã: ${project.code})` : '';
+    await notificationService.createForRecipients({
+      eventName: 'mentor-assigned',
+      eventId: `mentor-assigned:${result?.assignmentId ?? Date.now()}`,
+      recipients: [mentorId],
+      title: '[Phân công chuyên môn] Phân công Giảng viên cố vấn',
+      message: `Ban Tổ chức phân công Thầy/Cô phụ trách cố vấn dự án «${projectLabel}»${projectCode}. Kính đề nghị truy cập hệ thống để xác nhận và triển khai hỗ trợ nhóm theo tiến độ quy định.`,
+      type: 'info',
+      actionUrl: `/mentor/projects/${projectId}`,
+      metadata: { projectId, mentorId },
+    });
+  } catch (notifyError) {
+    console.warn('[Mentor] Không tạo được thông báo phân công cố vấn:', notifyError.message);
+  }
   return result;
 }
 /**
@@ -702,22 +720,22 @@ async function reviewAssignmentCancellationRequest({ cancellationId, status, rev
     recipientEmails.push(leader.email);
   }
 
-  const actionText = decision === 'approved' ? 'đã được duyệt' : 'đã bị từ chối';
+  const actionText = decision === 'approved' ? 'đã được phê duyệt' : 'đã bị từ chối';
   await notificationService.createForRecipients({
     eventName: 'assignment-cancellation-reviewed',
     eventId: `${request._id}:${Date.now()}`,
     recipients: recipientIds,
-    title: `Yêu cầu hủy phân công ${actionText}`,
-    message: `Yêu cầu hủy phân công mentor của đề tài "${project?.title || project?.name || ''}" ${actionText}.${request.reviewNote ? ` Ghi chú: ${request.reviewNote}` : ''}`,
+    title: `[Phân công cố vấn] Yêu cầu hủy phân công ${actionText}`,
+    message: `Yêu cầu hủy phân công Giảng viên cố vấn của dự án «${project?.title || project?.name || ''}» ${actionText}.${request.reviewNote ? ` Ghi chú: ${request.reviewNote}` : ''}`,
     type: decision === 'approved' ? 'success' : 'warning',
     metadata: { projectId: request.projectId, requestId: request._id, decision },
   });
 
   await queueService.enqueueGenericEmail({
     to: recipientEmails.join(','),
-    subject: `Yêu cầu hủy phân công mentor ${actionText}`,
-    text: `Yêu cầu hủy phân công mentor của đề tài "${project?.title || project?.name || ''}" ${actionText}.`,
-    html: `<p>Yêu cầu hủy phân công mentor của đề tài <strong>${project?.title || project?.name || ''}</strong> ${actionText}.</p>`,
+    subject: `[SESS-CTUT] Yêu cầu hủy phân công cố vấn ${actionText}`,
+    text: `Yêu cầu hủy phân công Giảng viên cố vấn của dự án «${project?.title || project?.name || ''}» ${actionText}.`,
+    html: `<p>Yêu cầu hủy phân công Giảng viên cố vấn của dự án <strong>${project?.title || project?.name || ''}</strong> ${actionText}.</p>`,
     userId: actor.id,
     recipients: recipientEmails,
   });

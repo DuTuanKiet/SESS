@@ -150,6 +150,9 @@ const RUBRIC_STATUS = Object.freeze({
 
 /** Hành động ghi vào AuditLog (FR14) - hợp nhất hành động của cả 2 nhánh */
 const AUDIT_ACTIONS = Object.freeze({
+  // Hành động xác thực (tất cả 4 vai trò)
+  LOGIN: 'LOGIN',
+  LOGOUT: 'LOGOUT',
   // FR05-FR08
   ASSIGN_MENTOR: 'ASSIGN_MENTOR',
   REASSIGN_MENTOR: 'REASSIGN_MENTOR',

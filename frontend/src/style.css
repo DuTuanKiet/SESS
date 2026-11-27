@@ -259,6 +259,81 @@ button, input, select, textarea {
   font-family: inherit;
 }
 
+/* ================= THÔNG BÁO HÀNH CHÍNH (SESS / CTUT) ================= */
+/* Thẻ thông báo chuẩn công văn: nền trắng, viền mảnh #CFD8E3, vạch nhấn trái 3px */
+.notif-card {
+  position: relative;
+  background: #FFFFFF;
+  border: 1px solid #CFD8E3;
+  border-left-width: 3px;
+  border-left-style: solid;
+  border-radius: 6px;
+  text-align: left;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.notif-card:hover {
+  box-shadow: 0 2px 6px rgba(11, 37, 69, 0.08);
+}
+.notif-card--unread {
+  background: #F4F7FB;
+}
+.notif-card--system { border-left-color: #0B2545; }
+.notif-card--deadline { border-left-color: #B45309; }
+.notif-card--urgent { border-left-color: #B91C1C; }
+.notif-card--success { border-left-color: #047857; }
+
+/* Nhãn phân loại khung vuông mảnh */
+.notif-type-tag {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #CBD5E1;
+  border-radius: 4px;
+  background: #FFFFFF;
+  padding: 0.0625rem 0.4375rem;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #334155;
+}
+.notif-type-tag--system { color: #0B2545; border-color: #B9C6D8; }
+.notif-type-tag--deadline { color: #B45309; border-color: #E7C9A3; }
+.notif-type-tag--urgent { color: #B91C1C; border-color: #E9B4B4; }
+.notif-type-tag--success { color: #047857; border-color: #A9D8C6; }
+
+/* Chấm tròn chưa đọc 6px */
+.notif-unread-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #0B2545;
+  flex-shrink: 0;
+}
+
+/* Toast / Banner phản hồi thao tác chuẩn hành chính */
+.gov-toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  width: 100%;
+  background: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  border-left-width: 3px;
+  border-left-style: solid;
+  border-radius: 6px;
+  padding: 0.75rem 0.875rem;
+  box-shadow: 0 4px 12px rgba(11, 37, 69, 0.10);
+  font-size: 13px;
+  line-height: 1.45;
+  color: #0F172A;
+}
+.gov-toast--error { border-left-color: #B91C1C; }
+.gov-toast--success { border-left-color: #047857; }
+.gov-toast--warning { border-left-color: #B45309; }
+.gov-toast--info { border-left-color: #0B2545; }
+
 /* ================= ADMIN AREA UTILITIES ================= */
 /* Toàn bộ khu vực quản trị kế thừa font Roboto, nền làm việc xám lạnh --admin-bg */
 .admin-page {

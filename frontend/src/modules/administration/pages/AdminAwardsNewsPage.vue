@@ -9,6 +9,9 @@
           tức cuộc thi
         </p>
       </div>
+      <div class="flex items-center gap-2">
+        <button type="button" class="gov-btn-secondary" @click="exportVotingExcel">Xuất bảng Excel</button>
+      </div>
     </div>
 
     <!-- Thanh chuyển 3 phân mục không kèm badge đếm số -->
@@ -146,6 +149,15 @@ const route = useRoute();
 const router = useRouter();
 const toastStore = useToastStore();
 const awardsStore = useAdminAwardsNewsStore();
+
+async function exportVotingExcel() {
+  try {
+    const { downloadAdminExcel, adminService } = await import('@/modules/administration/composables/useAdminExcelExport');
+    await downloadAdminExcel(() => adminService.exportVotingExcel(), `Thong_ke_binh_chon_${new Date().toISOString().slice(0, 10)}.xlsx`);
+  } catch (err) {
+    console.error(err);
+  }
+}
 
 const DEFAULT_TAB = 'awards-claims';
 const subTabs = [

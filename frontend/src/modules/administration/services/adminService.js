@@ -193,5 +193,23 @@ export const adminService = {
   // Judges / mentors / rounds lookups for dropdowns
   listJudges: (params = {}) => request({ method: 'GET', url: '/admin/users', params: { role: 'JUDGE', limit: 100, ...params } }),
   listMentors: (params = {}) => request({ method: 'GET', url: '/admin/mentors', params }),
+
+  // Excel fast-import (template + preview + commit)
+  importTemplateUsers: (type = 'ALL_USERS') => request({ method: 'GET', url: '/admin/users/import-template', params: { type }, responseType: 'blob' }),
+  importTemplateCatalog: (type = 'FACULTY') => request({ method: 'GET', url: '/admin/catalog/import-template', params: { type }, responseType: 'blob' }),
+  importTemplateRubrics: () => request({ method: 'GET', url: '/admin/rubrics/import-template', responseType: 'blob' }),
+  importTemplateAssignments: () => request({ method: 'GET', url: '/admin/assignments/import-template', responseType: 'blob' }),
+
+  // Excel A4 exports (CTUT standard)
+  exportUsersExcel: (params = {}) => request({ method: 'GET', url: '/admin/users/export', params, responseType: 'blob' }),
+  exportProjectsExcel: (params = {}) => request({ method: 'GET', url: '/admin/projects/export-excel', params, responseType: 'blob' }),
+  exportResultsExcel: (params = {}) => request({ method: 'GET', url: '/admin/results/export-excel', params, responseType: 'blob' }),
+  exportCatalogExcel: (type = 'FACULTY') => request({ method: 'GET', url: '/admin/catalog/export-excel', params: { type }, responseType: 'blob' }),
+  exportVotingExcel: (params = {}) => request({ method: 'GET', url: '/admin/votes/export-excel', params, responseType: 'blob' }),
+  exportContactsExcel: (params = {}) => request({ method: 'GET', url: '/admin/contact-messages/export-excel', params, responseType: 'blob' }),
+  exportAppealsExcel: (params = {}) => request({ method: 'GET', url: '/admin/appeals/export-excel', params, responseType: 'blob' }),
+  exportAuditLogsExcel: (params = {}) => request({ method: 'GET', url: '/admin/audit-logs/export-excel', params, responseType: 'blob' }),
+  exportMentorsExcel: (params = {}) => request({ method: 'GET', url: '/admin/mentors/export-excel', params, responseType: 'blob' }),
+  exportCompetitionsExcel: (params = {}) => request({ method: 'GET', url: '/admin/competitions/export-excel', params, responseType: 'blob' }),
 };
 export default adminService;

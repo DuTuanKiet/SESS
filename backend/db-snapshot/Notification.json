@@ -3,8 +3,8 @@
     "_id": "6b0912283136595abb8353fd",
     "recipientId": "6b072ae492b4d4536042c804",
     "recipientRole": "student",
-    "title": "Dự án của bạn đã được duyệt tham gia SESS 2026",
-    "content": "Dự án Hệ thống IoT Quản lý Độ ẩm của bạn đã được Admin duyệt trạng thái APPROVED.",
+    "title": "[Phê duyệt hồ sơ] Dự án «Hệ thống IoT Quản lý Độ ẩm và Tưới thông minh» đã đủ điều kiện tham dự",
+    "content": "Hồ sơ dự án «Hệ thống IoT Quản lý Độ ẩm và Tưới thông minh vùng Đồng Bằng Sông Cửu Long» (Mã: SESS-2026-001) đã được Ban Tổ chức phê duyệt đủ điều kiện tham dự vòng tiếp theo. Đề nghị nhóm theo dõi lịch làm việc cùng Giảng viên cố vấn và hoàn thiện tài liệu đúng hạn.",
     "type": "success",
     "isRead": false,
     "link": "/projects/6b072b0790de0d93b6a6cfd7",
@@ -16,14 +16,14 @@
       "seed": "init-official-ctut"
     },
     "createdAt": "2026-11-27T05:16:23.267Z",
-    "updatedAt": "2026-11-27T05:16:23.267Z"
+    "updatedAt": "2026-11-27T08:51:19.485Z"
   },
   {
     "_id": "6b0912283136595abb8353fe",
     "recipientId": "6b072b075c7fd07da298ba78",
     "recipientRole": "mentor",
-    "title": "Bạn được phân công cố vấn dự án",
-    "content": "Bạn được phân công cố vấn dự án Hệ thống IoT SESS-2026-001.",
+    "title": "[Phân công chuyên môn] Phân công Giảng viên cố vấn dự án SESS-2026-001",
+    "content": "Ban Tổ chức phân công Thầy/Cô phụ trách cố vấn dự án «Hệ thống IoT Quản lý Độ ẩm và Tưới thông minh» (Mã: SESS-2026-001). Kính đề nghị truy cập hệ thống để xác nhận và triển khai hỗ trợ nhóm theo tiến độ quy định.",
     "type": "info",
     "isRead": false,
     "link": "/projects/6b072b0790de0d93b6a6cfd7",
@@ -35,14 +35,14 @@
       "seed": "init-official-ctut"
     },
     "createdAt": "2026-11-27T05:16:23.267Z",
-    "updatedAt": "2026-11-27T05:16:23.267Z"
+    "updatedAt": "2026-11-27T08:51:19.496Z"
   },
   {
     "_id": "6b0912283136595abb8353ff",
     "recipientId": "6b072b075c7fd07da298ba7a",
     "recipientRole": "judge",
-    "title": "Có dự án mới cần chấm điểm",
-    "content": "Vòng chung kết SESS 2026 có 3 dự án cần bạn chấm tiêu chí.",
+    "title": "[Phân công chuyên môn] Phân công chấm điểm vòng Chung kết SESS 2026",
+    "content": "Ban Tổ chức phân công Quý Thầy/Cô phụ trách chấm điểm các dự án tại vòng Chung kết Cuộc thi SESS-CTUT 2026. Kính đề nghị truy cập hệ thống để xác nhận và triển khai chấm điểm theo đúng tiến độ quy định.",
     "type": "info",
     "isRead": false,
     "link": "/evaluate/6b07310690de0d93b6a6cfe7",
@@ -54,14 +54,14 @@
       "seed": "init-official-ctut"
     },
     "createdAt": "2026-11-27T05:16:23.267Z",
-    "updatedAt": "2026-11-27T05:16:23.267Z"
+    "updatedAt": "2026-11-27T08:51:19.500Z"
   },
   {
     "_id": "6b0912283136595abb835400",
     "recipientId": "6b072b075c7fd07da298ba7b",
     "recipientRole": "judge",
-    "title": "Bạn được phân công làm giám coi chưa ký NDA",
-    "content": "Bạn được thêm vào dự án SESS-2026-001 chưa chấm. Vui lòng ký NDA trước khi chấm điểm.",
+    "title": "[Yêu cầu bổ sung] Hoàn tất cam kết bảo mật (NDA) trước khi chấm điểm",
+    "content": "Quý Thầy/Cô được phân công vào dự án SESS-2026-001 nhưng chưa hoàn tất cam kết bảo mật (NDA). Kính đề nghị ký NDA trên hệ thống trước khi thực hiện chấm điểm theo quy định.",
     "type": "warning",
     "isRead": false,
     "link": "/nda-accept",
@@ -73,14 +73,14 @@
       "seed": "init-official-ctut"
     },
     "createdAt": "2026-11-27T05:16:23.267Z",
-    "updatedAt": "2026-11-27T05:16:23.267Z"
+    "updatedAt": "2026-11-27T08:51:19.502Z"
   },
   {
     "_id": "6b0912283136595abb835401",
     "recipientId": "6b072ae492b4d4536042c805",
     "recipientRole": "student",
-    "title": "Yêu cầu phúc kháng của bạn đã được nhận",
-    "content": "Yêu cầu phúc kháng của bạn trên dự án Quản lý Nhà máy Sấy đã được nhận, trạng thái PENDING.",
+    "title": "[Tiếp nhận phúc khảo] Yêu cầu phúc khảo đã được ghi nhận",
+    "content": "Yêu cầu phúc khảo của nhóm đối với dự án «Quản lý Nhà máy Sấy Nông sản Nhỏ bằng IoT» (Mã: SESS-2025-002) đã được Ban Tổ chức tiếp nhận, đang ở trạng thái chờ xử lý. Đề nghị nhóm theo dõi kết quả trên hệ thống.",
     "type": "info",
     "isRead": false,
     "link": "/appeals/6b072b0790de0d93b6a6cfe0",
@@ -92,14 +92,14 @@
       "seed": "init-official-ctut"
     },
     "createdAt": "2026-11-27T05:16:23.267Z",
-    "updatedAt": "2026-11-27T05:16:23.267Z"
+    "updatedAt": "2026-11-27T08:51:19.503Z"
   },
   {
     "_id": "6b0912283136595abb835402",
     "recipientId": "6b072ae492b4d4536042c803",
     "recipientRole": "admin",
-    "title": "Có hồ sơ dự án mới cho duyệt",
-    "content": "Dự án Thiết bị Sấy Nông sản (SESS-2026-004) đã nộp, đang cho Admin duyệt hồ sơ.",
+    "title": "[Chờ phê duyệt] Có hồ sơ dự án mới cần thẩm định",
+    "content": "Hồ sơ dự án «Thiết bị Sấy Nông sản Năng lượng Mặt trời Thông minh» (Mã: SESS-2026-004) đã được nộp và đang chờ Ban Tổ chức phê duyệt. Đề nghị Quý cán bộ truy cập hệ thống để thẩm định và xử lý theo quy trình.",
     "type": "warning",
     "isRead": false,
     "link": "/admin/projects/6b072b0790de0d93b6a6cfda",
@@ -111,6 +111,6 @@
       "seed": "init-official-ctut"
     },
     "createdAt": "2026-11-27T05:16:23.267Z",
-    "updatedAt": "2026-11-27T05:16:23.267Z"
+    "updatedAt": "2026-11-27T08:51:19.505Z"
   }
 ]

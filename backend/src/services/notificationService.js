@@ -35,7 +35,7 @@ const safeString = (value, fallback = '') => String(value ?? fallback).trim();
 const describeProject = (project) => {
   const title = safeString(project?.title, 'Đề tài');
   const code = safeString(project?.code);
-  return code ? `“${title}” (${code})` : `“${title}”`;
+  return code ? `«${title}» (Mã: ${code})` : `«${title}»`;
 };
 
 /**
@@ -163,8 +163,8 @@ const notifyInvitationCreated = async ({ project, invitation, invitee }) =>
       eventName: EVENT_NAMES.INVITATION_CREATED,
       eventId: getEventOccurrenceId(invitation),
       recipients: [invitee?._id],
-      title: 'Bạn nhận được lời mời tham gia đề tài',
-      message: `Bạn được mời tham gia đề tài ${describeProject(project)}.`,
+      title: '[Lời mời tham gia] Mời tham gia nhóm dự án khởi nghiệp',
+      message: `Ban Tổ chức trân trọng kính mời Ông/Bà tham gia nhóm thực hiện dự án ${describeProject(project)}. Đề nghị xem xét và phản hồi lời mời trên hệ thống trước thời hạn quy định.`,
       type: 'invitation',
       actionUrl: '/student/projects',
       metadata: {
@@ -183,10 +183,10 @@ const notifyInvitationResponded = async ({ project, invitation }) =>
       eventName: EVENT_NAMES.INVITATION_RESPONDED,
       eventId: getEventOccurrenceId(invitation),
       recipients: [invitation?.invitedBy],
-      title: accepted ? 'Lời mời tham gia đề tài đã được chấp nhận' : 'Lời mời tham gia đề tài đã bị từ chối',
+      title: accepted ? '[Phê duyệt tham gia] Lời mời đã được chấp nhận' : '[Từ chối tham gia] Lời mời đã bị từ chối',
       message:
-        `Lời mời vào đề tài ${describeProject(project)} ` +
-        `đã được ${accepted ? 'chấp nhận' : 'từ chối'}.`,
+        `Lời mời tham gia dự án ${describeProject(project)} ` +
+        `đã được ${accepted ? 'chấp nhận' : 'từ chối'}. Đề nghị ${accepted ? 'bố trí phân công công việc và theo dõi tiến độ thực hiện' : 'tiếp tục tìm kiếm thành viên phù hợp cho nhóm'}.`,
       type: 'invitation',
       actionUrl: `/student/projects/${getId(project)}`,
       metadata: { projectId: getId(project), invitationId: getId(invitation), response: invitation?.status },
@@ -203,8 +203,8 @@ const notifyProjectSubmitted = async ({ project, revision }) =>
       eventName: EVENT_NAMES.PROJECT_SUBMITTED,
       eventId: revision?._id,
       recipients: admins.map((admin) => admin._id),
-      title: 'Có đề tài mới được nộp',
-      message: `Đề tài ${describeProject(project)} đã được nộp để xét duyệt.`,
+      title: '[Chờ phê duyệt] Có hồ sơ dự án mới được nộp',
+      message: `Hồ sơ dự án ${describeProject(project)} đã được nộp và đang chờ Ban Tổ chức phê duyệt. Đề nghị Quý cán bộ truy cập hệ thống để thẩm định và xử lý theo quy trình.`,
       type: 'project',
       actionUrl: '/admin',
       metadata: { projectId: getId(project), revisionId: getId(revision), projectCode: project?.code ?? '' },
@@ -224,10 +224,10 @@ const notifyMilestoneCommentAdded = async ({ project, milestone, comment }) =>
       eventName: EVENT_NAMES.MILESTONE_COMMENT_ADDED,
       eventId: comment?._id,
       recipients: memberIds,
-      title: 'Mentor đã nhận xét milestone',
+      title: '[Phản hồi cố vấn] Giảng viên cố vấn đã nhận xét tiến độ',
       message:
-        `Mentor đã thêm nhận xét cho milestone “${safeString(milestone?.title, 'Milestone')}” ` +
-        `của đề tài ${describeProject(project)}.`,
+        `Giảng viên cố vấn đã thêm nhận xét cho mốc tiến độ «${safeString(milestone?.title, 'Milestone')}» ` +
+        `của dự án ${describeProject(project)}. Đề nghị nhóm xem xét và triển khai điều chỉnh theo nhận xét.`,
       type: 'feedback',
       actionUrl: `/student/projects/${getId(project)}`,
       metadata: {
@@ -247,8 +247,8 @@ const notifyMemberChangeApproved = async ({ project, changeRequest }) =>
       eventName: EVENT_NAMES.MEMBER_CHANGE_APPROVED,
       eventId: changeRequest?._id,
       recipients: [changeRequest?.requesterId, changeRequest?.targetUserId],
-      title: 'Yêu cầu thay đổi thành viên đã được duyệt',
-      message: `Yêu cầu ${action} thành viên trong đề tài “${projectTitle}” đã được duyệt.`,
+      title: '[Phê duyệt thay đổi] Yêu cầu thay đổi thành viên đã được duyệt',
+      message: `Yêu cầu ${action} thành viên trong dự án «${projectTitle}» đã được Ban Tổ chức phê duyệt. Đề nghị nhóm cập nhật danh sách thành viên và phân công công việc phù hợp.`,
       type: 'review',
       actionUrl: `/student/projects/${getId(project)}`,
       metadata: {
@@ -271,8 +271,8 @@ const notifyProjectCancellationApproved = async ({ project, request }) =>
       eventName: EVENT_NAMES.PROJECT_CANCELLATION_APPROVED,
       eventId: request?._id,
       recipients: [request?.requestedBy, ...memberIds],
-      title: 'Yêu cầu hủy đề tài đã được duyệt',
-      message: `Yêu cầu hủy đề tài ${describeProject(project)} đã được Admin duyệt.`,
+      title: '[Phê duyệt] Yêu cầu hủy dự án đã được duyệt',
+      message: `Yêu cầu hủy dự án ${describeProject(project)} đã được Ban Tổ chức phê duyệt. Đề nghị nhóm hoàn tất việc bàn giao tài liệu và đóng các mốc tiến độ liên quan.`,
       type: 'cancellation',
       actionUrl: `/student/projects/${getId(project)}`,
       metadata: { projectId: getId(project), requestId: getId(request), projectCode: project?.code ?? '' },

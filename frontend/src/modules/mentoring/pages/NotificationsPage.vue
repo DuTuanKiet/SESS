@@ -33,21 +33,19 @@
       </div>
 
       <div v-else class="divide-y divide-slate-200/70">
-        <div v-for="n in notifications" :key="n.id || n._id" class="group cursor-pointer px-6 py-5 transition-colors hover:bg-slate-50/70 sm:px-8">
+        <article v-for="n in notifications" :key="n.id || n._id" class="notif-card group px-6 py-5 sm:px-8" :class="[getVariantClass(n.type), { 'notif-card--unread': !n.read }]">
           <div class="flex items-start justify-between gap-4">
             <div class="min-w-0 flex-1">
-              <div class="mb-1 flex items-center gap-2">
-                <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ring-1 ring-inset" :class="n.read ? 'bg-emerald-50 text-emerald-700 ring-emerald-200/70' : 'bg-slate-100 text-[#1e3a8a] ring-slate-200/70'">
-                  {{ n.read ? "Đã đọc" : "Mới" }}
-                </span>
-                <span class="ml-auto text-[11px] text-slate-400">{{ formatDate(n.createdAt || n.timestamp) }}</span>
+              <div class="mb-1.5 flex items-center gap-2">
+                <span class="notif-type-tag" :class="getTagClass(n.type)">{{ getClassificationLabel(n.type) }}</span>
+                <span v-if="!n.read" class="notif-unread-dot"></span>
+                <span class="ml-auto text-[11px] text-slate-400 tabular-nums">{{ formatDate(n.createdAt || n.timestamp) }}</span>
               </div>
-              <h3 class="text-[15px] font-semibold text-[#0f172a] transition-colors group-hover:text-[#1e3a8a]">{{ n.title || n.message || "Thông báo" }}</h3>
-              <p class="mt-1 text-sm leading-relaxed text-slate-600">{{ n.content || n.body || n.description || "" }}</p>
+              <h3 class="text-[15px] font-semibold text-[#0B2545]">{{ n.title || n.message || "Thông báo" }}</h3>
+              <p class="mt-1 text-[13px] leading-relaxed text-slate-600 whitespace-pre-line">{{ n.content || n.body || n.description || "" }}</p>
             </div>
-            <ChevronRight class="h-4 w-4 shrink-0 text-slate-300 transition-colors group-hover:text-[#1e3a8a]" />
           </div>
-        </div>
+        </article>
       </div>
     </div>
   </div>
@@ -55,10 +53,32 @@
 
 <script setup>
 import { ref, onMounted } from "vue"
-import { AlertCircle, Inbox, RefreshCw, ChevronRight } from "lucide-vue-next"
+import { AlertCircle, Inbox, RefreshCw } from "lucide-vue-next"
 import mentorService from "../common/services/mentorService"
 import EmptyState from "@/modules/mentoring/common/components/EmptyState.vue"
 import SkeletonLoader from "@/modules/mentoring/common/components/SkeletonLoader.vue"
+
+const getVariant = (type) => {
+  if (type === "warning" || type === "deadline") return "deadline"
+  if (type === "error") return "urgent"
+  if (type === "success") return "success"
+  return "system"
+}
+const getVariantClass = (type) => `notif-card--${getVariant(type)}`
+const getTagClass = (type) => `notif-type-tag--${getVariant(type)}`
+const getClassificationLabel = (type) => {
+  switch (type) {
+    case "deadline":
+    case "warning":
+      return "Lịch trình & Cảnh báo"
+    case "error":
+      return "Khẩn & Yêu cầu bổ sung"
+    case "success":
+      return "Phê duyệt & Hoàn tất"
+    default:
+      return "Thông báo chính thức"
+  }
+}
 
 const notifications = ref([])
 const loading = ref(false)
