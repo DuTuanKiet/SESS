@@ -8,13 +8,12 @@ const ApiError = require('../utils/apiError');
 const { logAuditAction } = require('../utils/audit');
 const { AUDIT_ENTITIES } = require('../utils/constants');
 const {
-  applyOfficialHeader,
-  styleTableAndAutoFit,
-  applyOfficialFooter,
-  applyA4PrintSetup,
-  createWorkbook,
+  buildReportWorkbook,
   sendWorkbook,
-} = require('../utils/ctutExcelBuilder');
+  localize,
+  fmtDate,
+  COMPETITION_STATUS_LABELS,
+} = require('../utils/excelFormatter');
 
 const UPLOADS_DIR = path.join(__dirname, '..', 'uploads');
 const UPLOADS_COMPETITIONS_DIR = path.join(UPLOADS_DIR, 'competitions');
@@ -284,54 +283,42 @@ const competitionController = {
 
       const competitions = await Competition.find(q).sort({ createdAt: -1 }).lean();
 
-      const workbook = await createWorkbook();
-      const sheet = workbook.addWorksheet('Danh sách cuộc thi');
-
-      const totalCols = 10;
-      const title = 'DANH SÁCH CUỘC THI';
-      const subtitle = 'Trường Đại học Kỹ thuật - Công nghệ Cần Thơ';
-      const metaLines = [`Đơn vị: Trường Đại học Kỹ thuật - Công nghệ Cần Thơ`, `Thời gian xuất: ${new Date().toLocaleString('vi-VN')}`];
-
-      const headerEndRow = applyOfficialHeader(sheet, { totalCols, title, subtitle, metaLines });
-
-      const colConfigs = [
-        { width: 8, align: 'center' },
-        { width: 15, align: 'center' },
-        { width: 35, align: 'left' },
-        { width: 15, align: 'center' },
-        { width: 15, align: 'center' },
-        { width: 18, align: 'center' },
-        { width: 18, align: 'center' },
-        { width: 20, align: 'left' },
-        { width: 30, align: 'left' },
-        { width: 20, align: 'center' },
+      const columns = [
+        { header: 'STT', key: 'stt', align: 'center', width: 8 },
+        { header: 'Mã cuộc thi', key: 'code', align: 'center' },
+        { header: 'Tên cuộc thi', key: 'name', align: 'left' },
+        { header: 'Trạng thái', key: 'status', align: 'center', map: (v) => localize(v, COMPETITION_STATUS_LABELS) },
+        { header: 'Loại hình', key: 'type', align: 'center' },
+        { header: 'Ngày bắt đầu', key: 'startDate', align: 'center' },
+        { header: 'Ngày kết thúc', key: 'endDate', align: 'center' },
+        { header: 'Khoa tham gia', key: 'faculties', align: 'left' },
+        { header: 'Giải thưởng', key: 'awards', align: 'left' },
+        { header: 'Ngày tạo', key: 'createdAt', align: 'center' },
       ];
-
-      const headerRowIdx = headerEndRow;
-      const headers = ['TT', 'Mã cuộc thi', 'Tên cuộc thi', 'Trạng thái', 'Loại hình', 'Ngày bắt đầu', 'Ngày kết thúc', 'Khoa tham gia', 'Giải thưởng', 'Ngày tạo'];
-      headers.forEach((h, i) => {
-        sheet.getCell(headerRowIdx, i + 1).value = h;
+      const rows = competitions.map((c, idx) => {
+        const prizeSummary = Array.isArray(c.awards)
+          ? c.awards.map((a) => `${a.rank || ''} ${a.prizeName || ''}`.trim()).join('; ')
+          : '';
+        return {
+          stt: idx + 1,
+          code: c.code || '',
+          name: c.name || '',
+          status: c.status || '',
+          type: c.type || '',
+          startDate: fmtDate(c.startDate),
+          endDate: fmtDate(c.endDate),
+          faculties: Array.isArray(c.faculties) ? c.faculties.join(', ') : (c.faculties || ''),
+          awards: prizeSummary,
+          createdAt: fmtDate(c.createdAt),
+        };
       });
 
-      let currentRow = headerRowIdx + 1;
-      competitions.forEach((c, idx) => {
-        sheet.getCell(currentRow, 1).value = idx + 1;
-        sheet.getCell(currentRow, 2).value = c.code || '';
-        sheet.getCell(currentRow, 3).value = c.name || '';
-        sheet.getCell(currentRow, 4).value = c.status || '';
-        sheet.getCell(currentRow, 5).value = c.type || '';
-        sheet.getCell(currentRow, 6).value = c.startDate ? new Date(c.startDate).toLocaleDateString('vi-VN') : '';
-        sheet.getCell(currentRow, 7).value = c.endDate ? new Date(c.endDate).toLocaleDateString('vi-VN') : '';
-        sheet.getCell(currentRow, 8).value = Array.isArray(c.faculties) ? c.faculties.join(', ') : (c.faculties || '');
-        const prizeSummary = Array.isArray(c.awards) ? c.awards.map(a => `${a.rank || ''} ${a.prizeName || ''}`.trim()).join('; ') : '';
-        sheet.getCell(currentRow, 9).value = prizeSummary;
-        sheet.getCell(currentRow, 10).value = c.createdAt ? new Date(c.createdAt).toLocaleDateString('vi-VN') : '';
-        currentRow++;
+      const workbook = buildReportWorkbook({
+        sheetName: 'Danh sách cuộc thi',
+        title: 'DANH SÁCH CUỘC THI KHỞI NGHIỆP SINH VIÊN',
+        columns,
+        rows,
       });
-
-      const endDataRow = currentRow - 1;
-      styleTableAndAutoFit(sheet, { headerRowIdx, startDataRow: headerRowIdx + 1, endDataRow, colConfigs });
-      applyA4PrintSetup(sheet, { orientation: 'landscape' });
 
       const filename = `Danh_sach_cuoc_thi_${new Date().toISOString().slice(0, 10)}.xlsx`;
       return sendWorkbook(res, workbook, filename);

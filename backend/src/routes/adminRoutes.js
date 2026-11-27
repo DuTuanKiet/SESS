@@ -180,6 +180,7 @@ router.get('/email-logs', validate({ query: listEmailLogsQuerySchema }), adminDa
 // Quản lý cuộc thi (Admin)
 // ---------------------------------------------------------------------------
 router.get('/competitions', validate({ query: listCompetitionsQuerySchema }), competitionController.handleListAdminCompetitions);
+router.get('/competitions/export-excel', competitionController.handleExportCompetitionsExcel);
 router.get('/competitions/:id', validate({ params: competitionIdParamsSchema }), competitionController.handleGetAdminCompetitionById);
 router.post('/competitions', validate({ body: createCompetitionBodySchema }), competitionController.handleCreateCompetition);
   router.put('/competitions/:id', validate({ params: competitionIdParamsSchema, body: updateCompetitionBodySchema }), competitionController.handleUpdateCompetition);
@@ -216,7 +217,6 @@ router.patch('/voting-campaigns/:id/projects/:projectId/lock', votingController.
 router.get('/users/export', adminDashboardController.handleExportUsersExcel);
 router.get('/projects/export-excel', adminDashboardController.handleExportProjectsExcel);
 router.get('/audit-logs/export-excel', adminDashboardController.handleExportAuditLogsExcel);
-router.get('/competitions/export-excel', competitionController.handleExportCompetitionsExcel);
 router.get('/mentors/export-excel', adminDashboardController.handleExportMentorsExcel);
 router.get('/catalog/export-excel', adminExtraExportController.handleExportCatalogExcel);
 router.get('/votes/export-excel', adminExtraExportController.handleExportVotingExcel);

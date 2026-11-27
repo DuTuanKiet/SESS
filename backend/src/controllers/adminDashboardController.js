@@ -9,13 +9,16 @@ const Project = require('../models/Project');
 const { z } = require('zod');
 const { buildPagination } = require('../utils/pagination');
 const {
-  applyOfficialHeader,
-  styleTableAndAutoFit,
-  applyOfficialFooter,
-  applyA4PrintSetup,
-  createWorkbook,
+  buildReportWorkbook,
   sendWorkbook,
-} = require('../utils/ctutExcelBuilder');
+  localize,
+  fmtDate,
+  fmtDateTime,
+  ROLE_LABELS,
+  USER_STATUS_LABELS,
+  PROJECT_STATUS_LABELS,
+  SEVERITY_LABELS,
+} = require('../utils/excelFormatter');
 
 const awardSchema = z.object({
   rank: z.string().trim().max(100).optional().default(''),
@@ -210,49 +213,33 @@ async function handleExportUsersExcel(req, res, next) {
     ];
     const users = await User.find(q).select('fullName email role studentId faculty className status createdAt').lean();
 
-    const workbook = await createWorkbook();
-    const sheet = workbook.addWorksheet('Danh sách tài khoản');
-
-    const totalCols = 8;
-    const title = 'DANH SÁCH TÀI KHOẢN HỆ THỐNG';
-    const subtitle = 'Trường Đại học Kỹ thuật - Công nghệ Cần Thơ';
-    const metaLines = [`Đơn vị: Trường Đại học Kỹ thuật - Công nghệ Cần Thơ`, `Thời gian xuất: ${new Date().toLocaleString('vi-VN')}`];
-
-    const headerEndRow = applyOfficialHeader(sheet, { totalCols, title, subtitle, metaLines });
-
-    const colConfigs = [
-      { width: 8, align: 'center' },
-      { width: 30, align: 'left' },
-      { width: 35, align: 'left' },
-      { width: 15, align: 'center' },
-      { width: 18, align: 'center' },
-      { width: 20, align: 'left' },
-      { width: 18, align: 'center' },
-      { width: 20, align: 'center' },
+    const columns = [
+      { header: 'STT', key: 'stt', align: 'center', width: 8 },
+      { header: 'Họ và tên', key: 'fullName', align: 'left' },
+      { header: 'Email', key: 'email', align: 'left' },
+      { header: 'Vai trò', key: 'role', align: 'center', map: (v) => localize(v, ROLE_LABELS) },
+      { header: 'Mã SV/CB', key: 'studentId', align: 'center' },
+      { header: 'Khoa/Lớp', key: 'facultyClass', align: 'left' },
+      { header: 'Trạng thái', key: 'status', align: 'center', map: (v) => localize(v, USER_STATUS_LABELS) },
+      { header: 'Ngày tạo', key: 'createdAt', align: 'center' },
     ];
+    const rows = users.map((u, idx) => ({
+      stt: idx + 1,
+      fullName: u.fullName || '',
+      email: u.email || '',
+      role: u.role || '',
+      studentId: u.studentId || '',
+      facultyClass: `${u.faculty || ''} ${u.className || ''}`.trim(),
+      status: u.status || '',
+      createdAt: fmtDate(u.createdAt),
+    }));
 
-    const headerRowIdx = headerEndRow;
-    const headers = ['TT', 'Họ và tên', 'Email', 'Vai trò', 'Mã SV/CB', 'Khoa/Lớp', 'Trạng thái', 'Ngày tạo'];
-    headers.forEach((h, i) => {
-      sheet.getCell(headerRowIdx, i + 1).value = h;
+    const workbook = buildReportWorkbook({
+      sheetName: 'Danh sách tài khoản',
+      title: 'DANH SÁCH TÀI KHOẢN HỆ THỐNG',
+      columns,
+      rows,
     });
-
-    let currentRow = headerRowIdx + 1;
-    users.forEach((u, idx) => {
-      sheet.getCell(currentRow, 1).value = idx + 1;
-      sheet.getCell(currentRow, 2).value = u.fullName || '';
-      sheet.getCell(currentRow, 3).value = u.email || '';
-      sheet.getCell(currentRow, 4).value = u.role || '';
-      sheet.getCell(currentRow, 5).value = u.studentId || '';
-      sheet.getCell(currentRow, 6).value = `${u.faculty || ''} ${u.className || ''}`.trim();
-      sheet.getCell(currentRow, 7).value = u.status || '';
-      sheet.getCell(currentRow, 8).value = u.createdAt ? new Date(u.createdAt).toLocaleDateString('vi-VN') : '';
-      currentRow++;
-    });
-
-    const endDataRow = currentRow - 1;
-    styleTableAndAutoFit(sheet, { headerRowIdx, startDataRow: headerRowIdx + 1, endDataRow, colConfigs });
-    applyA4PrintSetup(sheet, { orientation: 'landscape' });
 
     const filename = `Danh_sach_tai_khoan_${new Date().toISOString().slice(0, 10)}.xlsx`;
     return sendWorkbook(res, workbook, filename);
@@ -279,53 +266,37 @@ async function handleExportProjectsExcel(req, res, next) {
       .limit(limit)
       .lean();
 
-    const workbook = await createWorkbook();
-    const sheet = workbook.addWorksheet('Danh sách hồ sơ dự án');
-
-    const totalCols = 10;
-    const title = 'DANH SÁCH HỒ SƠ DỰ ÁN';
-    const subtitle = 'Trường Đại học Kỹ thuật - Công nghệ Cần Thơ';
-    const metaLines = [`Đơn vị: Trường Đại học Kỹ thuật - Công nghệ Cần Thơ`, `Thời gian xuất: ${new Date().toLocaleString('vi-VN')}`];
-
-    const headerEndRow = applyOfficialHeader(sheet, { totalCols, title, subtitle, metaLines });
-
-    const colConfigs = [
-      { width: 8, align: 'center' },
-      { width: 15, align: 'center' },
-      { width: 35, align: 'left' },
-      { width: 18, align: 'center' },
-      { width: 18, align: 'center' },
-      { width: 20, align: 'left' },
-      { width: 15, align: 'center' },
-      { width: 18, align: 'center' },
-      { width: 18, align: 'center' },
-      { width: 20, align: 'center' },
+    const columns = [
+      { header: 'STT', key: 'stt', align: 'center', width: 8 },
+      { header: 'Mã dự án', key: 'code', align: 'center' },
+      { header: 'Tên dự án', key: 'title', align: 'left' },
+      { header: 'Trạng thái', key: 'status', align: 'center', map: (v) => localize(v, PROJECT_STATUS_LABELS) },
+      { header: 'Cuộc thi', key: 'competition', align: 'left' },
+      { header: 'Trưởng nhóm', key: 'owner', align: 'left' },
+      { header: 'Mã SV Trưởng nhóm', key: 'ownerStudentId', align: 'center' },
+      { header: 'Giảng viên HD', key: 'advisor', align: 'left' },
+      { header: 'Khoa', key: 'faculty', align: 'left' },
+      { header: 'Ngày tạo', key: 'createdAt', align: 'center' },
     ];
+    const rows = projects.map((p, idx) => ({
+      stt: idx + 1,
+      code: p.code || '',
+      title: p.title || p.name || '',
+      status: p.status || '',
+      competition: p.competitionId?.name || p.competitionId?.code || '',
+      owner: p.ownerId?.fullName || '',
+      ownerStudentId: p.ownerId?.studentId || '',
+      advisor: p.advisorInfo?.fullName || '',
+      faculty: p.faculty || '',
+      createdAt: fmtDate(p.createdAt),
+    }));
 
-    const headerRowIdx = headerEndRow;
-    const headers = ['TT', 'Mã dự án', 'Tên dự án', 'Trạng thái', 'Cuộc thi', 'Trưởng nhóm', 'Mã SV Trưởng nhóm', 'Giảng viên HD', 'Khoa', 'Ngày tạo'];
-    headers.forEach((h, i) => {
-      sheet.getCell(headerRowIdx, i + 1).value = h;
+    const workbook = buildReportWorkbook({
+      sheetName: 'Danh sách hồ sơ dự án',
+      title: 'DANH SÁCH HỒ SƠ DỰ ÁN KHỞI NGHIỆP SINH VIÊN',
+      columns,
+      rows,
     });
-
-    let currentRow = headerRowIdx + 1;
-    projects.forEach((p, idx) => {
-      sheet.getCell(currentRow, 1).value = idx + 1;
-      sheet.getCell(currentRow, 2).value = p.code || '';
-      sheet.getCell(currentRow, 3).value = p.title || p.name || '';
-      sheet.getCell(currentRow, 4).value = p.status || '';
-      sheet.getCell(currentRow, 5).value = p.competitionId?.name || p.competitionId?.code || '';
-      sheet.getCell(currentRow, 6).value = p.ownerId?.fullName || '';
-      sheet.getCell(currentRow, 7).value = p.ownerId?.studentId || '';
-      sheet.getCell(currentRow, 8).value = p.advisorInfo?.fullName || '';
-      sheet.getCell(currentRow, 9).value = p.faculty || '';
-      sheet.getCell(currentRow, 10).value = p.createdAt ? new Date(p.createdAt).toLocaleDateString('vi-VN') : '';
-      currentRow++;
-    });
-
-    const endDataRow = currentRow - 1;
-    styleTableAndAutoFit(sheet, { headerRowIdx, startDataRow: headerRowIdx + 1, endDataRow, colConfigs });
-    applyA4PrintSetup(sheet, { orientation: 'landscape' });
 
     const filename = `Danh_sach_ho_so_du_an_${new Date().toISOString().slice(0, 10)}.xlsx`;
     return sendWorkbook(res, workbook, filename);
@@ -348,53 +319,39 @@ async function handleExportAuditLogsExcel(req, res, next) {
     }
     const items = await AuditLog.find(q).sort({ timestamp: -1, createdAt: -1 }).populate('actorId', 'fullName email role').lean();
 
-    const workbook = await createWorkbook();
-    const sheet = workbook.addWorksheet('Nhật ký kiểm toán');
-
-    const totalCols = 10;
-    const title = 'NHẬT KÝ KIỂM TOÁN HỆ THỐNG';
-    const subtitle = 'Trường Đại học Kỹ thuật - Công nghệ Cần Thơ';
-    const metaLines = [`Đơn vị: Trường Đại học Kỹ thuật - Công nghệ Cần Thơ`, `Thời gian xuất: ${new Date().toLocaleString('vi-VN')}`];
-
-    const headerEndRow = applyOfficialHeader(sheet, { totalCols, title, subtitle, metaLines });
-
-    const colConfigs = [
-      { width: 20, align: 'center' },
-      { width: 30, align: 'left' },
-      { width: 20, align: 'center' },
-      { width: 25, align: 'left' },
-      { width: 18, align: 'center' },
-      { width: 30, align: 'left' },
-      { width: 15, align: 'center' },
-      { width: 12, align: 'center' },
-      { width: 40, align: 'left' },
-      { width: 18, align: 'center' },
+    const columns = [
+      { header: 'STT', key: 'stt', align: 'center', width: 8 },
+      { header: 'Thời gian', key: 'time', align: 'center' },
+      { header: 'Người thực hiện', key: 'actor', align: 'left' },
+      { header: 'Hành động', key: 'action', align: 'left' },
+      { header: 'Đối tượng', key: 'targetEntity', align: 'left' },
+      { header: 'ID đối tượng', key: 'targetId', align: 'center' },
+      { header: 'Email người thực hiện', key: 'actorEmail', align: 'left' },
+      { header: 'Vai trò', key: 'actorRole', align: 'center', map: (v) => localize(v, ROLE_LABELS) },
+      { header: 'Mức độ', key: 'severity', align: 'center', map: (v) => localize(v, SEVERITY_LABELS) },
+      { header: 'Tóm tắt', key: 'reason', align: 'left' },
+      { header: 'IP', key: 'ip', align: 'center' },
     ];
+    const rows = items.map((it, idx) => ({
+      stt: idx + 1,
+      time: fmtDateTime(it.timestamp),
+      actor: it.actorId?.fullName || it.actorId || '',
+      action: it.action || '',
+      targetEntity: it.targetEntity || '',
+      targetId: it.targetId || '',
+      actorEmail: it.actorId?.email || '',
+      actorRole: it.actorId?.role || '',
+      severity: it.severity || '',
+      reason: it.reason || '',
+      ip: it.ipAddress || '',
+    }));
 
-    const headerRowIdx = headerEndRow;
-    const headers = ['Thời gian', 'Người thực hiện', 'Hành động', 'Đối tượng', 'ID đối tượng', 'Email người thực hiện', 'Vai trò', 'Mức độ', 'Tóm tắt', 'IP'];
-    headers.forEach((h, i) => {
-      sheet.getCell(headerRowIdx, i + 1).value = h;
+    const workbook = buildReportWorkbook({
+      sheetName: 'Nhật ký kiểm toán',
+      title: 'NHẬT KÝ KIỂM TOÁN HỆ THỐNG',
+      columns,
+      rows,
     });
-
-    let currentRow = headerRowIdx + 1;
-    items.forEach((it, idx) => {
-      sheet.getCell(currentRow, 1).value = it.timestamp ? new Date(it.timestamp).toLocaleString('vi-VN') : '';
-      sheet.getCell(currentRow, 2).value = it.actorId?.fullName || it.actorId || '';
-      sheet.getCell(currentRow, 3).value = it.action || '';
-      sheet.getCell(currentRow, 4).value = it.targetEntity || '';
-      sheet.getCell(currentRow, 5).value = it.targetId || '';
-      sheet.getCell(currentRow, 6).value = it.actorId?.email || '';
-      sheet.getCell(currentRow, 7).value = it.actorId?.role || '';
-      sheet.getCell(currentRow, 8).value = it.severity || '';
-      sheet.getCell(currentRow, 9).value = it.reason || '';
-      sheet.getCell(currentRow, 10).value = it.ipAddress || '';
-      currentRow++;
-    });
-
-    const endDataRow = currentRow - 1;
-    styleTableAndAutoFit(sheet, { headerRowIdx, startDataRow: headerRowIdx + 1, endDataRow, colConfigs });
-    applyA4PrintSetup(sheet, { orientation: 'landscape' });
 
     const filename = `Nhat_ky_kiem_toan_${new Date().toISOString().slice(0, 10)}.xlsx`;
     return sendWorkbook(res, workbook, filename);
@@ -414,49 +371,33 @@ async function handleExportMentorsExcel(req, res, next) {
     ];
     const mentors = await User.find(q).select('fullName email staffCode faculty expertise status createdAt').lean();
 
-    const workbook = await createWorkbook();
-    const sheet = workbook.addWorksheet('Danh sách giảng viên cố vấn');
-
-    const totalCols = 8;
-    const title = 'DANH SÁCH GIẢNG VIÊN CỐ VẤN';
-    const subtitle = 'Trường Đại học Kỹ thuật - Công nghệ Cần Thơ';
-    const metaLines = [`Đơn vị: Trường Đại học Kỹ thuật - Công nghệ Cần Thơ`, `Thời gian xuất: ${new Date().toLocaleString('vi-VN')}`];
-
-    const headerEndRow = applyOfficialHeader(sheet, { totalCols, title, subtitle, metaLines });
-
-    const colConfigs = [
-      { width: 8, align: 'center' },
-      { width: 30, align: 'left' },
-      { width: 18, align: 'center' },
-      { width: 35, align: 'left' },
-      { width: 20, align: 'left' },
-      { width: 40, align: 'left' },
-      { width: 18, align: 'center' },
-      { width: 20, align: 'center' },
+    const columns = [
+      { header: 'STT', key: 'stt', align: 'center', width: 8 },
+      { header: 'Họ và tên', key: 'fullName', align: 'left' },
+      { header: 'Mã GV', key: 'staffCode', align: 'center' },
+      { header: 'Email', key: 'email', align: 'left' },
+      { header: 'Khoa/Đơn vị', key: 'faculty', align: 'left' },
+      { header: 'Chuyên môn', key: 'expertise', align: 'left' },
+      { header: 'Trạng thái', key: 'status', align: 'center', map: (v) => localize(v, USER_STATUS_LABELS) },
+      { header: 'Ngày tạo', key: 'createdAt', align: 'center' },
     ];
+    const rows = mentors.map((m, idx) => ({
+      stt: idx + 1,
+      fullName: m.fullName || '',
+      staffCode: m.staffCode || '',
+      email: m.email || '',
+      faculty: m.faculty || '',
+      expertise: Array.isArray(m.expertise) ? m.expertise.join(', ') : (m.expertise || ''),
+      status: m.status || '',
+      createdAt: fmtDate(m.createdAt),
+    }));
 
-    const headerRowIdx = headerEndRow;
-    const headers = ['TT', 'Họ và tên', 'Mã GV', 'Email', 'Khoa/Đơn vị', 'Chuyên môn', 'Trạng thái', 'Ngày tạo'];
-    headers.forEach((h, i) => {
-      sheet.getCell(headerRowIdx, i + 1).value = h;
+    const workbook = buildReportWorkbook({
+      sheetName: 'Danh sách giảng viên cố vấn',
+      title: 'DANH SÁCH GIẢNG VIÊN CỐ VẤN',
+      columns,
+      rows,
     });
-
-    let currentRow = headerRowIdx + 1;
-    mentors.forEach((m, idx) => {
-      sheet.getCell(currentRow, 1).value = idx + 1;
-      sheet.getCell(currentRow, 2).value = m.fullName || '';
-      sheet.getCell(currentRow, 3).value = m.staffCode || '';
-      sheet.getCell(currentRow, 4).value = m.email || '';
-      sheet.getCell(currentRow, 5).value = m.faculty || '';
-      sheet.getCell(currentRow, 6).value = Array.isArray(m.expertise) ? m.expertise.join(', ') : (m.expertise || '');
-      sheet.getCell(currentRow, 7).value = m.status || '';
-      sheet.getCell(currentRow, 8).value = m.createdAt ? new Date(m.createdAt).toLocaleDateString('vi-VN') : '';
-      currentRow++;
-    });
-
-    const endDataRow = currentRow - 1;
-    styleTableAndAutoFit(sheet, { headerRowIdx, startDataRow: headerRowIdx + 1, endDataRow, colConfigs });
-    applyA4PrintSetup(sheet, { orientation: 'landscape' });
 
     const filename = `Danh_sach_giang_vien_co_van_${new Date().toISOString().slice(0, 10)}.xlsx`;
     return sendWorkbook(res, workbook, filename);

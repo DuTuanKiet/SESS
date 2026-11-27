@@ -5,62 +5,44 @@ const ContactMessage = require('../models/ContactMessage');
 const Appeal = require('../models/Appeal');
 const HumanEvaluation = require('../models/HumanEvaluation');
 const {
-  applyOfficialHeader,
-  styleTableAndAutoFit,
-  applyA4PrintSetup,
-  createWorkbook,
+  buildReportWorkbook,
   sendWorkbook,
-} = require('../utils/ctutExcelBuilder');
+  localize,
+  fmtDate,
+  fmtDateTime,
+  CONTACT_STATUS_LABELS,
+  APPEAL_STATUS_LABELS,
+} = require('../utils/excelFormatter');
 
 const CATALOG_LABELS = {
   FACULTY: 'KHOA / ĐƠN VỊ',
   PROJECT_CATEGORY: 'LOẠI DỰ ÁN',
   EVIDENCE_TYPE: 'LOẠI MINH CHỨNG',
 };
-const STATUS_LABELS = { NEW: 'Mới', IN_PROGRESS: 'Đang xử lý', RESOLVED: 'Đã xử lý' };
-
-function baseSheet(workbook, name, { title, subtitle, totalCols, colConfigs, headers }) {
-  const sheet = workbook.addWorksheet(name);
-  const headerEndRow = applyOfficialHeader(sheet, {
-    totalCols,
-    title,
-    subtitle: subtitle || 'Trường Đại học Kỹ thuật - Công nghệ Cần Thơ',
-    metaLines: [`Thời gian xuất: ${new Date().toLocaleString('vi-VN')}`],
-  });
-  const headerRowIdx = headerEndRow;
-  headers.forEach((h, i) => { sheet.getCell(headerRowIdx, i + 1).value = h; });
-  return { sheet, headerRowIdx, colConfigs };
-}
-
-function finalize(sheet, headerRowIdx, endDataRow, colConfigs, orientation = 'landscape') {
-  if (endDataRow >= headerRowIdx + 1) {
-    styleTableAndAutoFit(sheet, { headerRowIdx, startDataRow: headerRowIdx + 1, endDataRow, colConfigs });
-  }
-  applyA4PrintSetup(sheet, { orientation });
-}
 
 // Danh mục Khoa & Lĩnh vực
 async function handleExportCatalogExcel(req, res, next) {
   try {
     const type = String(req.query.type || 'FACULTY').toUpperCase();
     const items = await CatalogItem.find({ type }).sort({ displayOrder: 1, name: 1 }).lean();
-    const workbook = await createWorkbook();
-    const colConfigs = [{ width: 8, align: 'center' }, { width: 20, align: 'center' }, { width: 40, align: 'left' }, { width: 50, align: 'left' }];
-    const { sheet, headerRowIdx } = baseSheet(workbook, 'Danh mục', {
+    const columns = [
+      { header: 'STT', key: 'stt', align: 'center', width: 8 },
+      { header: 'Mã', key: 'code', align: 'center' },
+      { header: 'Tên', key: 'name', align: 'left' },
+      { header: 'Mô tả', key: 'description', align: 'left' },
+    ];
+    const rows = items.map((it, idx) => ({
+      stt: idx + 1,
+      code: it.code || '',
+      name: it.name || '',
+      description: it.description || '',
+    }));
+    const workbook = buildReportWorkbook({
+      sheetName: 'Danh mục',
       title: `DANH MỤC ${CATALOG_LABELS[type] || type}`,
-      totalCols: 4,
-      colConfigs,
-      headers: ['TT', 'Mã', 'Tên', 'Mô tả'],
+      columns,
+      rows,
     });
-    let r = headerRowIdx + 1;
-    items.forEach((it, idx) => {
-      sheet.getCell(r, 1).value = idx + 1;
-      sheet.getCell(r, 2).value = it.code || '';
-      sheet.getCell(r, 3).value = it.name || '';
-      sheet.getCell(r, 4).value = it.description || '';
-      r += 1;
-    });
-    finalize(sheet, headerRowIdx, r - 1, colConfigs);
     return sendWorkbook(res, workbook, `Danh_muc_${type}_${new Date().toISOString().slice(0, 10)}.xlsx`);
   } catch (e) { next(e); }
 }
@@ -78,24 +60,27 @@ async function handleExportVotingExcel(req, res, next) {
       { $group: { _id: '$projectId', votes: { $sum: 1 } } },
       { $sort: { votes: -1 } },
     ]);
-    const workbook = await createWorkbook();
-    const colConfigs = [{ width: 8, align: 'center' }, { width: 22, align: 'center' }, { width: 50, align: 'left' }, { width: 16, align: 'center' }];
-    const { sheet, headerRowIdx } = baseSheet(workbook, 'Bình chọn', {
-      title: 'THỐNG KÊ BÌNH CHỌN CỘNG ĐỒNG',
-      totalCols: 4,
-      colConfigs,
-      headers: ['TT', 'Mã dự án', 'Tên dự án', 'Số phiếu'],
-    });
-    let r = headerRowIdx + 1;
-    grouped.forEach((g, idx) => {
+    const columns = [
+      { header: 'STT', key: 'stt', align: 'center', width: 8 },
+      { header: 'Mã dự án', key: 'code', align: 'center' },
+      { header: 'Tên dự án', key: 'title', align: 'left' },
+      { header: 'Số phiếu', key: 'votes', align: 'right', numFmt: '#,##0' },
+    ];
+    const rows = grouped.map((g, idx) => {
       const p = codeMap.get(g._id.toString());
-      sheet.getCell(r, 1).value = idx + 1;
-      sheet.getCell(r, 2).value = p?.code || '';
-      sheet.getCell(r, 3).value = p?.title || '';
-      sheet.getCell(r, 4).value = g.votes;
-      r += 1;
+      return {
+        stt: idx + 1,
+        code: p?.code || '',
+        title: p?.title || '',
+        votes: g.votes,
+      };
     });
-    finalize(sheet, headerRowIdx, r - 1, colConfigs);
+    const workbook = buildReportWorkbook({
+      sheetName: 'Bình chọn',
+      title: 'THỐNG KÊ BÌNH CHỌN CỘNG ĐỒNG',
+      columns,
+      rows,
+    });
     return sendWorkbook(res, workbook, `Thong_ke_binh_chon_${new Date().toISOString().slice(0, 10)}.xlsx`);
   } catch (e) { next(e); }
 }
@@ -106,25 +91,28 @@ async function handleExportContactsExcel(req, res, next) {
     const { status } = req.query;
     const q = status ? { status } : {};
     const messages = await ContactMessage.find(q).sort({ createdAt: -1 }).lean();
-    const workbook = await createWorkbook();
-    const colConfigs = [{ width: 8, align: 'center' }, { width: 24, align: 'left' }, { width: 30, align: 'left' }, { width: 32, align: 'left' }, { width: 16, align: 'center' }, { width: 20, align: 'center' }];
-    const { sheet, headerRowIdx } = baseSheet(workbook, 'Hộp thư', {
+    const columns = [
+      { header: 'STT', key: 'stt', align: 'center', width: 8 },
+      { header: 'Họ tên', key: 'fullName', align: 'left' },
+      { header: 'Email', key: 'email', align: 'left' },
+      { header: 'Tiêu đề', key: 'subject', align: 'left' },
+      { header: 'Trạng thái', key: 'status', align: 'center', map: (v) => localize(v, CONTACT_STATUS_LABELS) },
+      { header: 'Ngày gửi', key: 'createdAt', align: 'center' },
+    ];
+    const rows = messages.map((m, idx) => ({
+      stt: idx + 1,
+      fullName: m.fullName || '',
+      email: m.email || '',
+      subject: m.subject || '',
+      status: m.status || '',
+      createdAt: fmtDateTime(m.createdAt),
+    }));
+    const workbook = buildReportWorkbook({
+      sheetName: 'Hộp thư',
       title: 'HỘP THƯ LIÊN HỆ',
-      totalCols: 6,
-      colConfigs,
-      headers: ['TT', 'Họ tên', 'Email', 'Tiêu đề', 'Trạng thái', 'Ngày gửi'],
+      columns,
+      rows,
     });
-    let r = headerRowIdx + 1;
-    messages.forEach((m, idx) => {
-      sheet.getCell(r, 1).value = idx + 1;
-      sheet.getCell(r, 2).value = m.fullName || '';
-      sheet.getCell(r, 3).value = m.email || '';
-      sheet.getCell(r, 4).value = m.subject || '';
-      sheet.getCell(r, 5).value = STATUS_LABELS[m.status] || m.status || '';
-      sheet.getCell(r, 6).value = m.createdAt ? new Date(m.createdAt).toLocaleString('vi-VN') : '';
-      r += 1;
-    });
-    finalize(sheet, headerRowIdx, r - 1, colConfigs);
     return sendWorkbook(res, workbook, `Hop_thu_lien_he_${new Date().toISOString().slice(0, 10)}.xlsx`);
   } catch (e) { next(e); }
 }
@@ -135,24 +123,26 @@ async function handleExportAppealsExcel(req, res, next) {
     const { status } = req.query;
     const q = status ? { status } : {};
     const appeals = await Appeal.find(q).sort({ createdAt: -1 }).lean();
-    const workbook = await createWorkbook();
-    const colConfigs = [{ width: 8, align: 'center' }, { width: 30, align: 'left' }, { width: 40, align: 'left' }, { width: 16, align: 'center' }, { width: 20, align: 'center' }];
-    const { sheet, headerRowIdx } = baseSheet(workbook, 'Phúc khảo', {
+    const columns = [
+      { header: 'STT', key: 'stt', align: 'center', width: 8 },
+      { header: 'Người gửi', key: 'applicant', align: 'left' },
+      { header: 'Nội dung', key: 'reason', align: 'left' },
+      { header: 'Trạng thái', key: 'status', align: 'center', map: (v) => localize(v, APPEAL_STATUS_LABELS) },
+      { header: 'Ngày gửi', key: 'createdAt', align: 'center' },
+    ];
+    const rows = appeals.map((a, idx) => ({
+      stt: idx + 1,
+      applicant: a.applicantName || a.fullName || a.email || '',
+      reason: a.reason || a.content || '',
+      status: a.status || '',
+      createdAt: fmtDate(a.createdAt),
+    }));
+    const workbook = buildReportWorkbook({
+      sheetName: 'Phúc khảo',
       title: 'DANH SÁCH PHÚC KHẢO',
-      totalCols: 5,
-      colConfigs,
-      headers: ['TT', 'Người gửi', 'Nội dung', 'Trạng thái', 'Ngày gửi'],
+      columns,
+      rows,
     });
-    let r = headerRowIdx + 1;
-    appeals.forEach((a, idx) => {
-      sheet.getCell(r, 1).value = idx + 1;
-      sheet.getCell(r, 2).value = a.applicantName || a.fullName || a.email || '';
-      sheet.getCell(r, 3).value = a.reason || a.content || '';
-      sheet.getCell(r, 4).value = a.status || '';
-      sheet.getCell(r, 5).value = a.createdAt ? new Date(a.createdAt).toLocaleDateString('vi-VN') : '';
-      r += 1;
-    });
-    finalize(sheet, headerRowIdx, r - 1, colConfigs);
     return sendWorkbook(res, workbook, `Danh_sach_phuc_khao_${new Date().toISOString().slice(0, 10)}.xlsx`);
   } catch (e) { next(e); }
 }
@@ -174,28 +164,33 @@ async function handleExportResultsExcel(req, res, next) {
       if (!byProject.has(pid)) byProject.set(pid, []);
       byProject.get(pid).push(e);
     });
-    const workbook = await createWorkbook();
-    const colConfigs = [{ width: 8, align: 'center' }, { width: 22, align: 'center' }, { width: 44, align: 'left' }, { width: 16, align: 'center' }, { width: 16, align: 'center' }];
-    const { sheet, headerRowIdx } = baseSheet(workbook, 'Kết quả', {
-      title: 'BẢNG TỔNG HỢP ĐIỂM & KẾT QUẢ CUỘC THI',
-      totalCols: 5,
-      colConfigs,
-      headers: ['TT', 'Mã dự án', 'Tên dự án', 'Số phiếu chấm', 'Điểm TB'],
-    });
-    let r = headerRowIdx + 1;
+    const columns = [
+      { header: 'STT', key: 'stt', align: 'center', width: 8 },
+      { header: 'Mã dự án', key: 'code', align: 'center' },
+      { header: 'Tên dự án', key: 'title', align: 'left' },
+      { header: 'Số phiếu chấm', key: 'count', align: 'right', numFmt: '#,##0' },
+      { header: 'Điểm TB', key: 'avg', align: 'right', numFmt: '#,##0.00' },
+    ];
+    const rows = [];
     let idx = 0;
     byProject.forEach((list, pid) => {
       const p = codeMap.get(pid);
       const avg = list.reduce((s, e) => s + (e.totalScore || 0), 0) / list.length;
       idx += 1;
-      sheet.getCell(r, 1).value = idx;
-      sheet.getCell(r, 2).value = p?.code || '';
-      sheet.getCell(r, 3).value = p?.title || '';
-      sheet.getCell(r, 4).value = list.length;
-      sheet.getCell(r, 5).value = Math.round(avg * 100) / 100;
-      r += 1;
+      rows.push({
+        stt: idx,
+        code: p?.code || '',
+        title: p?.title || '',
+        count: list.length,
+        avg: Math.round(avg * 100) / 100,
+      });
     });
-    finalize(sheet, headerRowIdx, r - 1, colConfigs);
+    const workbook = buildReportWorkbook({
+      sheetName: 'Kết quả',
+      title: 'BẢNG TỔNG HỢP ĐIỂM & KẾT QUẢ CUỘC THI',
+      columns,
+      rows,
+    });
     return sendWorkbook(res, workbook, `Bang_tong_hop_diem_${new Date().toISOString().slice(0, 10)}.xlsx`);
   } catch (e) { next(e); }
 }
