@@ -384,7 +384,9 @@ export function useSiteContent(key) {
       data.value = normalized;
       return normalized;
     } catch (e) {
-      error.value = e.message || 'Không tải được nội dung.';
+      const msg = e.message || 'Không tải được nội dung.';
+      console.error(`[useSiteContent] GET /public/site-content/${key} thất bại:`, e);
+      error.value = msg;
       data.value = normalizeContent(key, null);
       return data.value;
     } finally {

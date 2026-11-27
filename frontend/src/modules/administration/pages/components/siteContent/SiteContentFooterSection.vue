@@ -5,7 +5,7 @@
         <h2 class="relative whitespace-nowrap pl-3 text-[14px] font-semibold tracking-tight text-slate-900 before:absolute before:bottom-0.5 before:left-0 before:top-0.5 before:w-1 before:rounded-full before:bg-[#1E56D9]">
           Chân trang (Footer)
         </h2>
-        <ActionBar :last-updated="lastUpdated" @save="emitSave" @reset="emitReset" @view-public="emitViewPublic" />
+        <ActionBar :last-updated="lastUpdated" :is-submitting="isSubmitting" @save="emitSave" @reset="emitReset" @view-public="emitViewPublic" />
       </div>
     </div>
 
@@ -71,6 +71,7 @@ import ActionBar from './ActionBar.vue';
 
 const props = defineProps({
   content: { type: Object, required: true },
+  isSubmitting: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(['save', 'reset', 'view-public']);

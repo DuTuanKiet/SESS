@@ -34,6 +34,7 @@ export const useAdminSiteContentStore = defineStore('adminSiteContent', () => {
         lastUpdated.value = new Date();
       }
     } catch (e) {
+      console.error('[adminSiteContent] GET /admin/site-content thất bại:', e);
       errorMessage.value = e.message || 'Không tải được nội dung trang.';
       if (!silent) toastStore.add({ type: 'error', message: errorMessage.value });
     } finally {
@@ -47,13 +48,14 @@ export const useAdminSiteContentStore = defineStore('adminSiteContent', () => {
     try {
       const res = await adminService.updateSiteContent(key, payload);
       if (res.success) {
-        siteContent.value[key] = res.data;
+        siteContent.value = { ...siteContent.value, [key]: res.data };
         lastUpdated.value = new Date();
         toastStore.add({ type: 'success', message: 'Đã lưu thay đổi và cập nhật lên cổng công khai' });
         return true;
       }
       throw new Error(res.message || 'Cập nhật thất bại.');
     } catch (e) {
+      console.error(`[adminSiteContent] PUT /admin/site-content/${key} thất bại:`, e);
       const fieldErrors = Array.isArray(e.errors) && e.errors.length
         ? e.errors.map((it) => `${it.field}: ${it.message}`).join('; ')
         : '';
@@ -73,13 +75,14 @@ export const useAdminSiteContentStore = defineStore('adminSiteContent', () => {
     try {
       const res = await adminService.resetSiteContent(key);
       if (res.success) {
-        siteContent.value[key] = res.data;
+        siteContent.value = { ...siteContent.value, [key]: res.data };
         lastUpdated.value = new Date();
         toastStore.add({ type: 'success', message: 'Đã khôi phục nội dung mặc định.' });
         return true;
       }
       throw new Error(res.message || 'Khôi phục thất bại.');
     } catch (e) {
+      console.error(`[adminSiteContent] POST /admin/site-content/${key}/reset thất bại:`, e);
       errorMessage.value = e.message || 'Đã xảy ra lỗi khi khôi phục.';
       toastStore.add({ type: 'error', message: errorMessage.value });
       return false;

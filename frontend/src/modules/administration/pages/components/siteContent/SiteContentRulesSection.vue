@@ -9,7 +9,7 @@
           <input ref="fileInput" type="file" accept=".json,.xlsx,.xls" class="hidden" @change="onImportFile" />
           <button type="button" class="gov-btn-secondary" @click="triggerImport">Nhập dữ liệu</button>
           <button type="button" class="gov-btn-secondary" @click="downloadTemplate">Tải file mẫu</button>
-          <ActionBar :last-updated="lastUpdated" @save="emitSave" @reset="emitReset" @view-public="emitViewPublic" />
+          <ActionBar :last-updated="lastUpdated" :is-submitting="isSubmitting" @save="emitSave" @reset="emitReset" @view-public="emitViewPublic" />
         </div>
       </div>
     </div>
@@ -97,6 +97,7 @@ import { parseRulesFile, downloadRulesTemplate } from './siteContentImport';
 
 const props = defineProps({
   content: { type: Object, required: true },
+  isSubmitting: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(['save', 'reset', 'view-public']);

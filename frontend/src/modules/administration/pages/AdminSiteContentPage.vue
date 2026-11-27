@@ -26,38 +26,38 @@
     <AdminSmoothTabTransition>
       <!-- Tab 1: Trang chủ (Hero & Về SESS) -->
       <div v-if="activeTab === 'home'" key="tab-home" class="space-y-5">
-        <SiteContentHeroSection :content="getContent('home')" @save="handleSave('home')" @reset="handleReset('home')" @view-public="openPublicPage('/')" />
-        <SiteContentAboutSESSSection :content="getContent('home')" @save="handleSave('home')" @reset="handleReset('home')" @view-public="openPublicPage('/')" />
+        <SiteContentHeroSection :content="store.getContent('home')" :is-submitting="store.isSubmitting" @save="handleSave('home')" @reset="handleReset('home')" @view-public="openPublicPage('/')" />
+        <SiteContentAboutSESSSection :content="store.getContent('home')" :is-submitting="store.isSubmitting" @save="handleSave('home')" @reset="handleReset('home')" @view-public="openPublicPage('/')" />
       </div>
 
       <!-- Tab 2: Thể lệ (/rules) -->
       <div v-else-if="activeTab === 'rules'" key="tab-rules" class="space-y-5">
-        <SiteContentRulesSection :content="getContent('rules')" @save="handleSave('rules')" @reset="handleReset('rules')" @view-public="openPublicPage('/rules')" />
+        <SiteContentRulesSection :content="store.getContent('rules')" :is-submitting="store.isSubmitting" @save="handleSave('rules')" @reset="handleReset('rules')" @view-public="openPublicPage('/rules')" />
       </div>
 
       <!-- Tab 3: Về chúng tôi (/about) -->
       <div v-else-if="activeTab === 'about'" key="tab-about" class="space-y-5">
-        <SiteContentAboutSection :content="getContent('about')" @save="handleSave('about')" @reset="handleReset('about')" @view-public="openPublicPage('/about')" />
+        <SiteContentAboutSection :content="store.getContent('about')" :is-submitting="store.isSubmitting" @save="handleSave('about')" @reset="handleReset('about')" @view-public="openPublicPage('/about')" />
       </div>
 
       <!-- Tab 4: Trung tâm hỗ trợ (/support) -->
       <div v-else-if="activeTab === 'support'" key="tab-support" class="space-y-5">
-        <SiteContentSupportSection :content="getContent('support')" @save="handleSave('support')" @reset="handleReset('support')" @view-public="openPublicPage('/support')" />
+        <SiteContentSupportSection :content="store.getContent('support')" :is-submitting="store.isSubmitting" @save="handleSave('support')" @reset="handleReset('support')" @view-public="openPublicPage('/support')" />
       </div>
 
       <!-- Tab 5: Ghi chú Tiêu chí (/criteria) -->
       <div v-else-if="activeTab === 'criteria_notes'" key="tab-criteria" class="space-y-5">
-        <SiteContentCriteriaNotesSection :content="getContent('criteria_notes')" @save="handleSave('criteria_notes')" @reset="handleReset('criteria_notes')" @view-public="openPublicPage('/criteria')" />
+        <SiteContentCriteriaNotesSection :content="store.getContent('criteria_notes')" :is-submitting="store.isSubmitting" @save="handleSave('criteria_notes')" @reset="handleReset('criteria_notes')" @view-public="openPublicPage('/criteria')" />
       </div>
 
       <!-- Tab 6: Thông tin Liên hệ (/contact) -->
       <div v-else-if="activeTab === 'contact_info'" key="tab-contact" class="space-y-5">
-        <SiteContentContactInfoSection :content="getContent('contact_info')" @save="handleSave('contact_info')" @reset="handleReset('contact_info')" @view-public="openPublicPage('/contact')" />
+        <SiteContentContactInfoSection :content="store.getContent('contact_info')" :is-submitting="store.isSubmitting" @save="handleSave('contact_info')" @reset="handleReset('contact_info')" @view-public="openPublicPage('/contact')" />
       </div>
 
       <!-- Tab 7: Chân trang (Footer) -->
       <div v-else-if="activeTab === 'footer'" key="tab-footer" class="space-y-5">
-        <SiteContentFooterSection :content="getContent('footer')" @save="handleSave('footer')" @reset="handleReset('footer')" @view-public="openPublicPage('/')" />
+        <SiteContentFooterSection :content="store.getContent('footer')" :is-submitting="store.isSubmitting" @save="handleSave('footer')" @reset="handleReset('footer')" @view-public="openPublicPage('/')" />
       </div>
     </AdminSmoothTabTransition>
 
@@ -129,10 +129,6 @@ const tabLabels = {
   contact_info: 'Thông tin Liên hệ',
   footer: 'Chân trang (Footer)',
 };
-
-function getContent(key) {
-  return store.siteContent[key] || {};
-}
 
 function handleSave(key) {
   return (payload) => store.updateContent(key, payload);
