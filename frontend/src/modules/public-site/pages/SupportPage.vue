@@ -59,17 +59,22 @@ const query = ref('');
 const openId = ref(null);
 
 const groups = computed(() =>
-  (content?.sections || []).map((g) => ({
-    id: g.id,
-    title: g.category || g.title,
-    items: Array.isArray(g.items) ? g.items : [],
+  (Array.isArray(content?.sections) ? content.sections : []).map((g, i) => ({
+    id: g?.id || `g-${i}`,
+    title: g?.category || g?.title || 'Nhóm câu hỏi',
+    items: Array.isArray(g?.items) ? g.items.map((it, j) => ({
+      id: it?.id || `q-${i}-${j}`,
+      q: it?.q || it?.question || '',
+      a: it?.a || it?.answer || '',
+    })) : [],
   }))
 );
 
 const filteredGroups = computed(() => {
   const q = query.value.trim().toLowerCase();
-  if (!q) return groups;
-  return groups.value.map((g) => ({ ...g, items: g.items.filter((it) => it.q.toLowerCase().includes(q) || it.a.toLowerCase().includes(q)) })).filter((g) => g.items.length > 0);
+  const list = groups.value || [];
+  if (!q) return list;
+  return list.map((g) => ({ ...g, items: (g.items || []).filter((it) => (it.q || '').toLowerCase().includes(q) || (it.a || '').toLowerCase().includes(q)) })).filter((g) => (g.items || []).length > 0);
 });
 
 function isOpen(id) { return openId.value === id; }
