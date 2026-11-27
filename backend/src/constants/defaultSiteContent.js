@@ -115,42 +115,90 @@ const DEFAULT_SITE_CONTENT = {
     subtitle: 'Tra cứu nhanh câu hỏi thường gặp và quy trình tham gia cuộc thi khởi nghiệp sinh viên CTUT.',
     sections: [
       {
-        id: 'account',
-        category: 'Đăng ký & Tài khoản sinh viên',
+        id: 'tai-khoan-dang-nhap',
+        category: 'Tài khoản & Đăng nhập',
         items: [
-          { id: 'acc-1', question: 'Làm thế nào để đăng ký tài khoản sinh viên?', answer: 'Sinh viên đăng nhập hệ thống SESS bằng tài khoản do nhà trường cấp. Nếu chưa có tài khoản, vui lòng liên hệ ban tổ chức qua trang Liên hệ.' },
-          { id: 'acc-2', question: 'Tôi quên mật khẩu thì xử lý ra sao?', answer: 'Tại màn hình đăng nhập, chọn chức năng lấy lại mật khẩu và làm theo hướng dẫn gửi về email sinh viên.' },
-          { id: 'acc-3', question: 'Một sinh viên được tham gia bao nhiêu dự án?', answer: 'Mỗi sinh viên nên tập trung vào một dự án chính trong mỗi mùa giải. Trường hợp đặc biệt cần thay đổi, vui lòng trao đổi với cố vấn phụ trách.' },
-        ],
+          {
+            id: 'tk-1',
+            question: 'Cách cấp tài khoản sinh viên CTUT và đăng nhập Google @student.ctuet.edu.vn?',
+            answer: 'Sinh viên CTUT sử dụng tài khoản Google Workspace do nhà trường cấp (@student.ctuet.edu.vn) để đăng nhập SESS. Không cần đăng ký riêng — chỉ cần chọn "Đăng nhập bằng Google" và chọn tài khoản sinh viên. Nếu tài khoản chưa được kích hoạt, liên hệ Trung tâm Tin học hoặc Ban Tổ chức SESS qua trang Liên hệ để được hỗ trợ.'
+          },
+          {
+            id: 'tk-2',
+            question: 'Quên mật khẩu hoặc tài khoản chưa kích hoạt thì xử lý thế nào?',
+            answer: 'Mật khẩu tài khoản @student.ctuet.edu.vn do Trung tâm Tin học CTUT quản lý. Sinh viên quên mật khẩu phải vào cổng thông tin sinh viên hoặc liên hệ Trung tâm Tin học để đặt lại. SESS không lưu trữ và không thể reset mật khẩu Google Workspace. Tài khoản chưa kích hoạt: sinh viên đến trực tiếp Trung tâm Tin học (phòng 101, nhà A) hoặc gửi email hỗ trợ qua trang Liên hệ.'
+          },
+          {
+            id: 'tk-3',
+            question: 'Một sinh viên được tham gia bao nhiêu dự án trong một mùa giải?',
+            answer: 'Mỗi sinh viên chỉ được đăng ký một dự án chính trong một kỳ thi theo Thể lệ. Trường hợp đặc biệt cần điều chỉnh, phải xin ý kiến Giảng viên cố vấn và báo Ban Tổ chức qua trang Liên hệ trước khi thay đổi.'
+          }
+        ]
       },
       {
-        id: 'team',
-        category: 'Lập nhóm & Nộp dự án',
+        id: 'dang-ky-nop-ho-so',
+        category: 'Đăng ký & Nộp hồ sơ dự án',
         items: [
-          { id: 'team-1', question: 'Quy định số lượng thành viên trong một nhóm?', answer: 'Mỗi nhóm cần có đội trưởng và các thành viên cố định được khai báo trong hệ thống. Danh sách thành viên phải được chốt trước hạn nộp hồ sơ.' },
-          { id: 'team-2', question: 'Nộp hồ sơ dự án ở đâu và định dạng nào?', answer: 'Hồ sơ dự án được nộp trực tiếp trong mục Dự án của tôi trên hệ thống SESS. Quy cách chi tiết tại trang Tài nguyên & Biểu mẫu.' },
-          { id: 'team-3', question: 'Có thể chỉnh sửa dự án sau khi nộp không?', answer: 'Bạn có thể cập nhật dự án trước khi vòng thi đóng. Sau thời hạn nộp, hồ sơ được khóa để phục vụ chấm điểm.' },
-        ],
+          {
+            id: 'dk-1',
+            question: 'Điều kiện thành lập nhóm dự thi và quy mô nhóm?',
+            answer: 'Mỗi nhóm từ 2 đến 5 thành viên, có 1 Trưởng nhóm làm người đại diện. Tất cả thành viên phải là sinh viên CTUT. Danh sách thành viên chốt trước hạn nộp hồ sơ sơ khảo trên SESS. Thay đổi thành viên sau khi chốt cần duyệt của Ban Tổ chức (xem câu hỏi thay đổi thành viên).'
+          },
+          {
+            id: 'dk-2',
+            question: 'Cách nộp Bài viết & Poster đúng quy cách CTUT?',
+            answer: 'Bài viết: file PDF, tối đa 10 trang A4, font Times New Roman 13, khoảng cách 1.5 dòng. Poster: kích thước A0 (841x1189mm) hoặc A1 (594x841mm), định dạng PDF/PNG, dung lượng ≤ 20MB. Cả hai nộp trong mục "Dự án của tôi" → chọn vòng thi → tải lên trước hạn chót. Mẫu biểu mẫu tại trang Tài nguyên & Biểu mẫu.'
+          },
+          {
+            id: 'dk-3',
+            question: 'Quy trình gửi yêu cầu thay đổi thành viên nhóm?',
+            answer: 'Trưởng nhóm vào SESS → "Dự án của tôi" → chọn dự án → "Yêu cầu thay đổi thành viên" → điền lý do, thành viên cũ/mới, xác nhận của Cố vấn → gửi duyệt. Ban Tổ chức xem xét trong 2 ngày làm việc. Thay đổi chỉ được phép trước vòng Chung kết. Không tự ý thêm/xóa thành viên trên hệ thống khi chưa có duyệt.'
+          }
+        ]
       },
       {
-        id: 'advisor',
-        category: 'Cố vấn & Minh chứng tiến độ',
+        id: 'co-van-cham-diem',
+        category: 'Cố vấn chuyên môn & Chấm điểm',
         items: [
-          { id: 'adv-1', question: 'Làm sao để được phân công cố vấn?', answer: 'Ban tổ chức điều phối và phân công cố vấn cho từng dự án. Sinh viên theo dõi thông tin trong khu vực cố vấn.' },
-          { id: 'adv-2', question: 'Minh chứng tiến độ cần nộp những gì?', answer: 'Minh chứng tiến độ gồm các mốc công việc đã hoàn thành, kèm tài liệu, hình ảnh hoặc video. Quy cách nộp tại trang Tài nguyên & Biểu mẫu.' },
-          { id: 'adv-3', question: 'Cố vấn đánh giá tiến độ như thế nào?', answer: 'Cố vấn ghi nhận nhận xét và đánh giá theo từng mốc thời gian trên hệ thống. Sinh viên cần cập nhật tiến độ đúng hạn.' },
-        ],
+          {
+            id: 'cv-1',
+            question: 'Cách làm việc và cập nhật mốc tiến độ với Giảng viên cố vấn?',
+            answer: 'Cố vấn được phân công bởi Ban Tổ chức, hiển thị trong "Khu vực Cố vấn" của dự án. Sinh viên chủ động liên hệ, đặt lịch họp và cập nhật tiến độ theo các mốc: (1) Khởi động ý tưởng, (2) Hoàn thiện hồ sơ sơ khảo, (3) Triển khai mẫu thử/nghiên cứu, (4) Hoàn thiện Bài viết & Poster chung kết. Mỗi mốc: cập nhật mô tả, tải minh chứng (PDF/ảnh/video), Cố vấn ghi nhận nhận xét trên SESS.'
+          },
+          {
+            id: 'cv-2',
+            question: 'Cấu trúc 3 mẫu phiếu đánh giá thang 100 điểm của CTUT?',
+            answer: 'CTUT áp dụng 3 phiếu chấm chính thức tổng 100 điểm mỗi mẫu: (1) Phiếu đánh giá Bài viết — 5 tiêu chí (Tính mới, Khả thi, Hiệu quả, Tính xã hội, Trình bày). (2) Phiếu đánh giá Poster — 4 tiêu chí (Nội dung, Thiết kế, Súc tích, Tác động). (3) Phiếu đánh giá Thuyết trình & Phản biện — 5 tiêu chí (Nội dung trình bày, Kỹ năng truyền đạt, Xử lý câu hỏi, Minh chứng demo, Tác động). Trọng số từng tiêu chí công khai tại trang Tiêu chí đánh giá.'
+          },
+          {
+            id: 'cv-3',
+            question: 'Cách xem điểm và nhận xét của Hội đồng chấm?',
+            answer: 'Sau khi Ban Tổ chức công bố kết quả vòng thi, sinh viên vào "Dự án của tôi" → chọn dự án → tab "Kết quả chấm". Hiển thị: điểm từng giám khảo, điểm trung bình, nhận xét viết của từng người, và điểm tổng kết theo công thức. Không công bố tên giám khảo riêng lẻ. Có khiếu nại trong 3 ngày theo quy định Phúc khảo.'
+          }
+        ]
       },
       {
-        id: 'judging',
-        category: 'Chấm điểm & Bình chọn công khai',
+        id: 'binh-chon-phuc-khao',
+        category: 'Bình chọn cộng đồng & Phúc khảo',
         items: [
-          { id: 'jud-1', question: 'Tiêu chí chấm điểm gồm những hạng mục nào?', answer: 'Đề tài được đánh giá theo các tiêu chí công bố tại trang Tiêu chí đánh giá, bao gồm tính khả thi, tính đổi mới, hiệu quả và khả năng trình bày.' },
-          { id: 'jud-2', question: 'Bình chọn công khai diễn ra khi nào?', answer: 'Bình chọn công khai được mở theo thông báo của ban tổ chức tại mục Bình chọn.' },
-          { id: 'jud-3', question: 'Khi nào có kết quả chính thức?', answer: 'Kết quả được công bố sau khi ban giám khảo hoàn tất chấm điểm và ban tổ chức tổng hợp. Thông tin trao giải cập nhật trên trang Tin tức.' },
-        ],
-      },
-    ],
+          {
+            id: 'bc-1',
+            question: 'Quy định bình chọn công khai (mỗi tài khoản 1 lượt/đợt)?',
+            answer: 'Bình chọn mở theo đợt do Ban Tổ chức công bố. Mỗi tài khoản @student.ctuet.edu.vn chỉ được bình chọn 1 lần cho 1 dự án trong 1 đợt. Hệ thống tự khóa trùng lặp theo email. Kết quả bình chọn cộng đồng chiếm tỷ trọng % theo Thể lệ (xem trang Thể lệ). Không dùng tài khoản giả, bot — vi phạm sẽ bị hủy lượt chọn và xử lý kỷ luật.'
+          },
+          {
+            id: 'bc-2',
+            question: 'Thời hạn và cách gửi đơn phúc khảo kết quả?',
+            answer: 'Đơn phúc khảo nộp trong vòng 3 ngày làm việc sau khi công bố kết quả vòng liên quan. Trưởng nhóm vào SESS → "Dự án của tôi" → "Phúc khảo" → điền lý do cụ thể, điểm mong muốn, đính kèm minh chứng (nếu có) → gửi. Ban Tổ chức xử lý và phản hồi bằng văn bản trong 7 ngày làm việc. Quyết định phúc khảo là cuối cùng cho vòng đó.'
+          },
+          {
+            id: 'bc-3',
+            question: 'Kênh liên hệ Ban Tổ chức khi cần hỗ trợ gấp?',
+            answer: 'Ưu tiên: trang Liên hệ trên SESS (điền chủ đề "Hỗ trợ gấp" → phản hồi trong 4h làm việc). Email trực tiếp: sess@ctuet.edu.vn. Điện thoại văn phòng: (0292) 3890 598 (Thứ 2–6, 07:30–11:30 | 13:30–17:00). Địa chỉ: Trung tâm Hỗ trợ Sinh viên & Khởi nghiệp, 256 Nguyễn Văn Cừ, P. An Hòa, Q. Ninh Kiều, TP. Cần Thơ.'
+          }
+        ]
+      }
+    ]
   },
 
   criteria_notes: {
@@ -211,7 +259,7 @@ const DEFAULT_SITE_CONTENT = {
   },
   footer: {
     key: 'footer',
-    title: 'Footer',
+    title: 'Footer SESS CTUT',
     subtitle: 'Chân trang Cổng thông tin SESS',
     sections: {
       institutionName: 'Trường Đại học Kỹ thuật - Công nghệ Cần Thơ',
