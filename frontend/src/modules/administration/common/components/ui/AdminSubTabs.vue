@@ -1,7 +1,7 @@
 <template>
   <nav
     ref="navRef"
-    class="no-scrollbar relative flex gap-6 overflow-x-auto border-b border-slate-200"
+    class="no-scrollbar relative flex gap-6 overflow-x-auto overflow-y-hidden border-b border-slate-200"
     :aria-label="ariaLabel"
     role="tablist"
   >

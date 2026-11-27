@@ -32,15 +32,17 @@
           <button type="button" class="gov-btn-primary" @click="addArticle">+ Thêm Điều khoản</button>
         </div>
 
-        <div v-for="(article, idx) in form.articles" :key="article.id" class="space-y-3 p-4 rounded-md border border-slate-200 bg-white">
-          <div class="flex items-center justify-between">
-            <h4 class="text-sm font-medium text-slate-900">Điều khoản {{ idx + 1 }}</h4>
+        <div v-for="(article, idx) in form.articles" :key="article.id" class="rounded-md border border-slate-200 bg-white overflow-hidden">
+          <div class="flex items-center justify-between gap-2 bg-[#F8FAFC] px-4 py-3 border-b border-slate-200">
+            <h4 class="text-sm font-semibold text-slate-900">Điều khoản {{ idx + 1 }}</h4>
             <div class="flex items-center gap-2">
+              <button type="button" class="gov-btn-secondary" @click="toggleCollapse(article.id)">{{ isCollapsed(article.id) ? 'Mở rộng' : 'Thu gọn' }}</button>
               <button type="button" class="gov-btn-secondary" @click="moveUp(idx)" :disabled="idx === 0">↑ Lên</button>
               <button type="button" class="gov-btn-secondary" @click="moveDown(idx)" :disabled="idx === form.articles.length - 1">↓ Xuống</button>
               <button type="button" class="gov-btn-danger" @click="removeArticle(article.id)" :disabled="form.articles.length <= 1">Xóa</button>
             </div>
           </div>
+          <div v-show="!isCollapsed(article.id)" class="p-4 space-y-3">
 
           <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
             <div>
@@ -75,6 +77,7 @@
               </button>
             </div>
             <div v-if="!article.items.length" class="text-xs text-slate-400 italic">Chưa có ý chi tiết nào</div>
+          </div>
           </div>
         </div>
 
@@ -140,6 +143,17 @@ watch(
     form.value = buildForm(val);
   },
 );
+
+const collapsed = ref(new Set());
+function isCollapsed(id) {
+  return collapsed.value.has(id);
+}
+function toggleCollapse(id) {
+  const s = new Set(collapsed.value);
+  if (s.has(id)) s.delete(id);
+  else s.add(id);
+  collapsed.value = s;
+}
 
 function addArticle() {
   const newIdx = form.value.articles.length;

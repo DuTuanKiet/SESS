@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen flex flex-col bg-white overflow-x-clip">
+  <div class="min-h-screen flex flex-col bg-[var(--sess-bg-page)] overflow-x-clip">
     <StudentNavbar v-if="shouldUseStudentNavbar" />
     <Navbar v-else />
     <!-- Cơ chế duy nhất toàn bộ Public Layout: Navbar cố định fixed top-0 (--nav-h: 64px), main dùng pt-16 (64px) đệm ngay phía dưới → Navbar liền mạch đầu trang, không khe trắng giữa Navbar và PublicPageHeader, tiêu đề không bị cắt -->

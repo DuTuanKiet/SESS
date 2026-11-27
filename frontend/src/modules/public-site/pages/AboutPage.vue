@@ -24,7 +24,7 @@
       <section class="sess-card overflow-hidden">
         <div class="grid grid-cols-1 lg:grid-cols-12">
           <!-- Cột trái: thông tin đơn vị (nền Navy nhạt, thanh nhấn dọc) -->
-          <div class="lg:col-span-5 bg-[#F1F5F9] border-l-[3px] border-l-[#0B2545] p-6 md:p-7">
+          <div class="lg:col-span-5 bg-[#F4F7FB] border-l-[3px] border-l-[#0B2545] p-6 md:p-7">
             <h2 class="sess-panel-title text-lg tracking-tight mb-4">Đơn vị chủ trì</h2>
             <p class="text-sm font-bold text-[#0B2545] leading-snug">{{ unit.name }}</p>
             <p class="mt-1 text-sm text-[var(--sess-ink-muted)] leading-snug">{{ unit.unit }}</p>

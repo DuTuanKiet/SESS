@@ -30,15 +30,17 @@
           <button type="button" class="gov-btn-primary" @click="addCategory">+ Thêm nhóm câu hỏi</button>
         </div>
 
-        <div v-for="(cat, cIdx) in form.categories" :key="cat.id" class="space-y-3 p-4 rounded-md border border-slate-200 bg-white">
-          <div class="flex items-center justify-between">
-            <h4 class="text-sm font-medium text-slate-900">Nhóm {{ cIdx + 1 }}: {{ cat.category }}</h4>
+        <div v-for="(cat, cIdx) in form.categories" :key="cat.id" class="rounded-md border border-slate-200 bg-white overflow-hidden">
+          <div class="flex items-center justify-between gap-2 bg-[#F8FAFC] px-4 py-3 border-b border-slate-200">
+            <h4 class="text-sm font-semibold text-slate-900">Nhóm {{ cIdx + 1 }}: {{ cat.category }}</h4>
             <div class="flex items-center gap-2">
+              <button type="button" class="gov-btn-secondary" @click="toggleCollapse(cat.id)">{{ isCollapsed(cat.id) ? 'Mở rộng' : 'Thu gọn' }}</button>
               <button type="button" class="gov-btn-secondary" @click="moveCategoryUp(cIdx)" :disabled="cIdx === 0">↑ Lên</button>
               <button type="button" class="gov-btn-secondary" @click="moveCategoryDown(cIdx)" :disabled="cIdx === form.categories.length - 1">↓ Xuống</button>
               <button type="button" class="gov-btn-danger" @click="removeCategory(cat.id)" :disabled="form.categories.length <= 1">Xóa nhóm</button>
             </div>
           </div>
+          <div v-show="!isCollapsed(cat.id)" class="p-4 space-y-3">
 
           <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
             <div>
@@ -68,6 +70,7 @@
               </div>
             </div>
             <div v-if="!cat.items.length" class="text-xs text-slate-400 italic">Chưa có câu hỏi nào trong nhóm này</div>
+          </div>
           </div>
         </div>
 
@@ -131,6 +134,17 @@ watch(
     form.value = buildForm(val);
   },
 );
+
+const collapsed = ref(new Set());
+function isCollapsed(id) {
+  return collapsed.value.has(id);
+}
+function toggleCollapse(id) {
+  const s = new Set(collapsed.value);
+  if (s.has(id)) s.delete(id);
+  else s.add(id);
+  collapsed.value = s;
+}
 
 function addCategory() {
   form.value.categories.push({ id: generateCatId(), category: '', items: [] });

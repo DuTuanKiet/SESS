@@ -35,7 +35,7 @@
             <div>
               <p class="metric-label">Phần thi hiện tại</p>
               <p class="metric-value">{{ activeRubric.name }}</p>
-              <p class="metric-subtext">Mẫu phiếu {{ activeRubric.formType }} · phiên bản {{ activeRubric.version }}</p>
+              <p class="metric-subtext">Vòng thi chính thức của cuộc thi</p>
             </div>
             <div>
               <p class="metric-label">Số nhóm tiêu chí</p>

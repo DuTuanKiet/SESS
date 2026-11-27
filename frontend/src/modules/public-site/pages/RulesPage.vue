@@ -95,8 +95,8 @@ const articles = computed(() =>
 const tocClasses = (idx) => [
   'flex items-start gap-2.5 px-3 py-2 rounded-lg text-[13.5px] leading-snug transition-colors',
   activeIdx.value === idx
-    ? 'bg-[#0B2545]/10 text-[#0B2545] font-semibold'
-    : 'text-[var(--sess-ink-muted)] hover:bg-[#F4F7FB] hover:text-[#0B2545]',
+    ? 'bg-[#EBF2FC] text-[#0B2545] font-semibold border-l-2 border-[#0B2545]'
+    : 'text-[var(--sess-ink-muted)] hover:bg-[#F4F7FB] hover:text-[#0B2545] border-l-2 border-transparent',
 ];
 
 const scrollTo = (id) => {
