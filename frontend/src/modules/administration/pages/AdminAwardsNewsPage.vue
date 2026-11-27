@@ -155,7 +155,7 @@ async function exportVotingExcel() {
     const { downloadAdminExcel, adminService } = await import('@/modules/administration/composables/useAdminExcelExport');
     await downloadAdminExcel(() => adminService.exportVotingExcel(), `Thong_ke_binh_chon_${new Date().toISOString().slice(0, 10)}.xlsx`);
   } catch (err) {
-    console.error(err);
+    toastStore.add({ message: err?.response?.data?.message || err.message || 'Xuất Excel thống kê bình chọn thất bại.', type: 'error' });
   }
 }
 

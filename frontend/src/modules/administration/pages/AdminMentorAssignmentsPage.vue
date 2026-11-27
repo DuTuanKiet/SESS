@@ -152,6 +152,7 @@
 <script setup>
 import { computed, onMounted, reactive, watch, ref } from 'vue';
 import { useRoute } from 'vue-router';
+import { useToastStore } from '@/stores/toast';
 import { useAdminMentorAssignmentsStore } from '@/modules/administration/stores/useAdminMentorAssignmentsStore';
 import AdminSubTabs from '@/modules/administration/common/components/ui/AdminSubTabs.vue';
 import AdminUnassignedProjectsPanel from '@/modules/administration/components/mentors/AdminUnassignedProjectsPanel.vue';
@@ -166,6 +167,7 @@ import { adminService } from '@/modules/administration/services/adminService';
 
 // Trang điều phối cố vấn chuyển đổi từ StaticFE, điều phối dữ liệu qua Pinia store sẵn sàng cho Live API
 const route = useRoute();
+const toastStore = useToastStore();
 const mentorStore = useAdminMentorAssignmentsStore();
 
 const activeTab = ref('assignments');
@@ -210,7 +212,7 @@ async function exportExcel() {
     link.click();
     URL.revokeObjectURL(link.href);
   } catch (err) {
-    console.error(err);
+    toastStore.add({ message: err?.response?.data?.message || err.message || 'Xuất phân công cố vấn ra Excel thất bại.', type: 'error' });
   }
 }
 

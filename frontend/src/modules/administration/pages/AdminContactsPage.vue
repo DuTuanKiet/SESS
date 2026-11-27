@@ -267,18 +267,20 @@
 
 <script setup>
 import { onMounted, ref } from 'vue';
+import { useToastStore } from '@/stores/toast';
 import { useAdminContactsStore } from '@/modules/administration/stores/useAdminContactsStore';
 import AdminPagination from '@/modules/administration/common/components/ui/AdminPagination.vue';
 import AdminModal from '@/modules/administration/common/components/ui/AdminModal.vue';
 import { downloadAdminExcel, adminService } from '@/modules/administration/composables/useAdminExcelExport';
 
 const store = useAdminContactsStore();
+const toastStore = useToastStore();
 
 async function exportExcel() {
   try {
     await downloadAdminExcel(() => adminService.exportContactsExcel(), `Hop_thu_lien_he_${new Date().toISOString().slice(0, 10)}.xlsx`);
   } catch (err) {
-    console.error(err);
+    toastStore.add({ message: err?.response?.data?.message || err.message || 'Xuất hộp thư liên hệ ra Excel thất bại.', type: 'error' });
   }
 }
 

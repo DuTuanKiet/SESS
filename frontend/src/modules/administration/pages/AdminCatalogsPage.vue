@@ -164,6 +164,7 @@
 <script setup>
 import { onMounted, reactive, watch, computed } from 'vue';
 import { useRoute } from 'vue-router';
+import { useToastStore } from '@/stores/toast';
 import { useAdminCatalogsStore } from '@/modules/administration/stores/useAdminCatalogsStore';
 import AdminExcelImportModal from '@/modules/administration/common/components/AdminExcelImportModal.vue';
 import { adminService } from '@/modules/administration/services/adminService';
@@ -178,6 +179,7 @@ import AdminCatalogFacultyModal from '@/modules/administration/components/catalo
 
 // Trang quản lý Danh mục dữ liệu & Minh chứng chuyển đổi từ StaticFE, điều phối 3 subtabs và đồng bộ SSOT qua Pinia store
 const route = useRoute();
+const toastStore = useToastStore();
 const catalogsStore = useAdminCatalogsStore();
 
 const subTabs = [
@@ -228,7 +230,7 @@ async function exportExcel() {
     link.click();
     URL.revokeObjectURL(link.href);
   } catch (err) {
-    console.error(err);
+    toastStore.add({ message: err?.response?.data?.message || err.message || 'Xuất danh mục ra Excel thất bại.', type: 'error' });
   }
 }
 

@@ -168,7 +168,7 @@ async function exportExcel() {
     const { downloadAdminExcel, adminService } = await import('@/modules/administration/composables/useAdminExcelExport');
     await downloadAdminExcel(() => adminService.exportProjectsExcel(), `Ho_so_du_an_${new Date().toISOString().slice(0, 10)}.xlsx`);
   } catch (err) {
-    console.error(err);
+    toastStore.add({ message: err?.response?.data?.message || err.message || 'Xuất hồ sơ dự án ra Excel thất bại.', type: 'error' });
   }
 }
 
