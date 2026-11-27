@@ -230,6 +230,16 @@ const router = createRouter({
 });
 
 router.onError((error) => {
+  const message = String(error?.message || '');
+  const isChunkLoad = /Failed to fetch dynamically imported module|loading CSS chunk/i.test(message);
+  const key = 'sess:chunk-reloaded';
+
+  if (isChunkLoad && !sessionStorage.getItem(key)) {
+    sessionStorage.setItem(key, '1');
+    window.location.reload();
+    return;
+  }
+
   console.error('[Vue Router] Navigation error:', error);
 });
 
@@ -355,6 +365,10 @@ router.beforeEach((to, from) => {
   }
 
   return true;
+});
+
+router.afterEach(() => {
+  sessionStorage.removeItem('sess:chunk-reloaded');
 });
 
 export default router;

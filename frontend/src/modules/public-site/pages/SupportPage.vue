@@ -59,15 +59,6 @@ const query = ref('');
 const openId = ref(null);
 const selectedCategory = ref('all');
 
-watch(
-  () => content.value,
-  () => {
-    const first = groups.value[0];
-    selectedCategory.value = first ? first.id : 'all';
-  },
-  { immediate: true }
-);
-
 const groups = computed(() =>
   (Array.isArray(content?.sections) ? content.sections : []).map((g, i) => ({
     id: g?.id || `g-${i}`,
@@ -90,4 +81,13 @@ const filteredGroups = computed(() => {
 
 function isOpen(id) { return openId.value === id; }
 function toggle(id) { openId.value = openId.value === id ? null : id; }
+
+watch(
+  () => content.value,
+  () => {
+    const first = groups.value[0];
+    selectedCategory.value = first ? first.id : 'all';
+  },
+  { immediate: true }
+);
 </script>

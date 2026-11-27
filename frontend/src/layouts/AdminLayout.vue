@@ -59,6 +59,23 @@
       </div>
     </header>
 
+    <!-- Khung lỗi chạy ngang: giữ nguyên thanh điều hướng, không để màn hình trắng -->
+    <div
+      v-if="error"
+      class="w-full border-b border-[#CFD8E3] bg-[#FEF3C7] text-[#0B1F3A] px-4 py-3 shadow-sm sticky top-14 z-30"
+      role="alert"
+      aria-live="polite"
+    >
+      <div class="max-w-[1380px] mx-auto flex items-center gap-3 px-6">
+        <span class="text-[10px] font-semibold uppercase tracking-wider text-[#C89B3C]/90">Có lỗi xảy ra</span>
+        <span class="text-[11px] text-slate-700 truncate">{{ errorMessage }}</span>
+      </div>
+      <div class="max-w-[1380px] mx-auto flex items-center justify-center px-6 pb-3">
+        <button type="button" @click="reloadPage" class="inline-flex items-center gap-1.5 rounded-md border border-[#0B1F3A] bg-[#0B1F3A] px-3 py-1.5 text-[11px] font-medium text-white transition">Tải lại trang</button>
+        <button type="button" @click="goHome" class="inline-flex items-center gap-1.5 rounded-md border border-[#0B1F3A] bg-white px-3 py-1.5 text-[11px] font-medium text-[#0B1F3A] transition">Về trang chủ</button>
+      </div>
+    </div>
+
     <!-- ================= TẦNG 2 — THÂN 2 CỘT NGANG ================= -->
     <div class="flex flex-1 min-h-[calc(100vh-3.5rem)] w-full min-w-0">
 
@@ -186,7 +203,7 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onErrorCaptured, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/authStore';
 import { useAdminDashboardStore } from '@/modules/administration/stores/useAdminDashboardStore';
@@ -258,6 +275,30 @@ async function handleBroadcastSubmit(payload) {
 function handleLogout() {
   authStore.logout();
   router.replace('/');
+}
+
+const error = ref(null);
+const errorMessage = ref('');
+
+onErrorCaptured((err) => {
+  error.value = err;
+  errorMessage.value = err?.message || 'Không thể hiển thị trang này.';
+  return false;
+});
+
+watch(() => route.path, () => {
+  error.value = null;
+  errorMessage.value = '';
+});
+
+function reloadPage() {
+  window.location.reload();
+}
+
+function goHome() {
+  error.value = null;
+  errorMessage.value = '';
+  router.push('/');
 }
 
 // Giữ cố định không gian thanh cuộn khi ở cổng Quản trị để chuyển tab không bị giật ngang
