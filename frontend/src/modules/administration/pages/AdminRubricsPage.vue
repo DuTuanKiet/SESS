@@ -1,9 +1,19 @@
 <template>
   <div class="space-y-5">
+    <!-- Tiêu đề trang Bộ tiêu chí chấm điểm -->
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div class="min-w-0">
+        <h1 class="text-2xl font-bold tracking-tight text-[#0B1F3A]">Bộ tiêu chí chấm điểm</h1>
+        <p class="mt-1 text-sm text-slate-500">
+          Quản lý bộ tiêu chí, phiên bản, tiêu chí chi tiết và nhập từ Excel cho các vòng chấm điểm.
+        </p>
+      </div>
+    </div>
+
     <!-- Thông báo lỗi hệ thống (nếu có) -->
     <div
       v-if="rubricsStore.errorMessage"
-      class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700"
+      class="gov-panel border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700"
       role="alert"
     >
       {{ rubricsStore.errorMessage }}

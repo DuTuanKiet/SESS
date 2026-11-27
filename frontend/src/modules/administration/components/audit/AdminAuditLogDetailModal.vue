@@ -1,7 +1,7 @@
 <template>
   <AdminModal
     :is-open="isOpen && Boolean(log)"
-    title="Chi tiết bản ghi Audit Log"
+    title="Chi tiết bản ghi nhật ký thao tác"
     :subtitle="modalSubtitle"
     max-width="3xl"
     @close="emit('close')"

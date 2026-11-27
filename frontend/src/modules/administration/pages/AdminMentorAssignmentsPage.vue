@@ -3,7 +3,7 @@
     <!-- Thanh tiêu đề trang điều phối cố vấn -->
     <div class="flex flex-wrap items-start justify-between gap-4">
       <div class="min-w-0">
-        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Điều phối cố vấn</h1>
+        <h1 class="text-2xl font-bold tracking-tight text-[#0B1F3A]">Điều phối cố vấn</h1>
         <p class="mt-1 text-xs text-slate-500">
           Chọn dự án chưa có cố vấn ở cột trái và phân công cố vấn còn chỉ tiêu hướng dẫn (tối đa 2 dự án/cố vấn).
         </p>
@@ -12,7 +12,7 @@
       <button
         type="button"
         :disabled="mentorStore.isLoading"
-        class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-[#1E56D9] hover:text-[#1E56D9] disabled:cursor-not-allowed disabled:opacity-40"
+        class="gov-btn-secondary"
         @click="handleRefresh"
       >
         {{ mentorStore.isLoading ? 'Đang đồng bộ...' : 'Làm mới' }}
@@ -21,35 +21,19 @@
 
     <div
       v-if="mentorStore.errorMessage"
-      class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700"
+      class="gov-panel border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700"
       role="alert"
     >
       {{ mentorStore.errorMessage }}
     </div>
 
-    <!-- Tab điều hướng các khu vực chức năng -->
-    <div
-      class="flex flex-wrap gap-2 border-b border-slate-200 px-1 pb-1"
-      role="tablist"
+    <!-- Tab điều hướng các khu vực chức năng - dùng AdminSubTabs -->
+    <AdminSubTabs
+      :tabs="tabs"
+      :active-key="activeTab"
       aria-label="Chức năng điều phối cố vấn"
-    >
-      <button
-        v-for="tab in tabs"
-        :key="tab.key"
-        type="button"
-        role="tab"
-        :aria-selected="activeTab === tab.key"
-        :class="[
-          'cursor-pointer whitespace-nowrap rounded-t-lg px-4 py-2 text-sm font-medium transition',
-          activeTab === tab.key
-            ? 'bg-white text-[#1E56D9] border-b-2 border-[#1E56D9] shadow-sm'
-            : 'text-slate-500 hover:text-slate-800 border-b-2 border-transparent',
-        ]"
-        @click="activeTab = tab.key"
-      >
-        {{ tab.label }}
-      </button>
-    </div>
+      @update:active-key="activeTab = $event"
+    />
 
     <!-- Nội dung theo tab đang chọn -->
     <div v-if="activeTab === 'assignments'">
@@ -151,6 +135,7 @@
 import { computed, onMounted, reactive, watch, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { useAdminMentorAssignmentsStore } from '@/modules/administration/stores/useAdminMentorAssignmentsStore';
+import AdminSubTabs from '@/modules/administration/common/components/ui/AdminSubTabs.vue';
 import AdminUnassignedProjectsPanel from '@/modules/administration/components/mentors/AdminUnassignedProjectsPanel.vue';
 import AdminMentorsQuotaTable from '@/modules/administration/components/mentors/AdminMentorsQuotaTable.vue';
 import AdminAssignMentorModal from '@/modules/administration/components/mentors/AdminAssignMentorModal.vue';

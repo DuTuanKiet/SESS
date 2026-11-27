@@ -3,7 +3,7 @@
     <!-- Tiêu đề trang Nhật ký kiểm toán & thao tác xuất CSV -->
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div class="min-w-0">
-        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Nhật ký kiểm toán</h1>
+        <h1 class="text-2xl font-bold tracking-tight text-[#0B1F3A]">Nhật ký thao tác</h1>
         <p class="mt-1 text-sm text-slate-500">
           Theo dõi lịch sử thay đổi dữ liệu trọng yếu trước và sau chỉnh sửa, người thực hiện và
           địa chỉ IP
@@ -13,19 +13,19 @@
       <div class="flex flex-wrap items-center gap-2">
         <button
           type="button"
-          class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-700"
+          class="gov-btn-secondary"
           @click="auditStore.exportAuditLogsExcelBackend"
           :disabled="auditStore.isExporting"
         >
           <svg class="h-3.5 w-3.5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18M3 18h18M7 10v8M11 10v8M15 10v8" />
           </svg>
-          Xuất Excel
+          Xuất bảng Excel
         </button>
         <button
           type="button"
           :disabled="auditStore.isExporting"
-          class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-[#1E56D9] hover:text-[#1E56D9] disabled:cursor-not-allowed disabled:opacity-40"
+          class="gov-btn-secondary"
           @click="auditStore.downloadAuditCsv()"
         >
           {{ auditStore.isExporting ? 'Đang xuất...' : 'Xuất CSV nhật ký' }}
@@ -34,76 +34,36 @@
     </div>
 
     <!-- Tab điều hướng: Nhật ký Kiểm toán / Nhật ký Email -->
-    <div
-      class="flex flex-wrap gap-2 border-b border-slate-200 px-1 pb-1"
-      role="tablist"
+    <AdminSubTabs
+      :tabs="tabs"
+      :active-key="activeTab"
       aria-label="Loại nhật ký"
-    >
-      <button
-        v-for="tab in tabs"
-        :key="tab.key"
-        type="button"
-        role="tab"
-        :aria-selected="activeTab === tab.key"
-        :class="[
-          'cursor-pointer whitespace-nowrap rounded-t-lg px-4 py-2 text-sm font-medium transition',
-          activeTab === tab.key
-            ? 'bg-white text-[#1E56D9] border-b-2 border-[#1E56D9] shadow-sm'
-            : 'text-slate-500 hover:text-slate-800 border-b-2 border-transparent',
-        ]"
-        @click="activeTab = tab.key"
-      >
-        {{ tab.label }}
-      </button>
-    </div>
+      @update:active-key="activeTab = $event"
+    />
 
     <!-- 3 thẻ KPI tổng hợp trạng thái nhật ký (chỉ hiển thị cho tab Kiểm toán) -->
-    <div v-if="activeTab === 'audit'" class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-      <div
-        class="overflow-hidden rounded-2xl border border-slate-200/70 bg-white px-5 py-4 shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)]"
-      >
-        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-          Tổng bản ghi nhật ký
-        </p>
-        <p class="mt-1 text-2xl font-bold tabular-nums text-slate-900">
-          {{ auditStore.kpiStats.total }}
-        </p>
+    <div v-if="activeTab === 'audit'" class="gov-metric-strip">
+      <div>
+        <div class="metric-label">Tổng bản ghi nhật ký</div>
+        <div class="metric-value">{{ auditStore.kpiStats.total }}</div>
       </div>
 
-      <div
-        class="overflow-hidden rounded-2xl border border-slate-200/70 bg-white px-5 py-4 shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)]"
-      >
-        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-          Thao tác trong ngày
-        </p>
-        <p class="mt-1 text-2xl font-bold tabular-nums text-[#1E56D9]">
-          {{ auditStore.kpiStats.todayCount }}
-        </p>
+      <div>
+        <div class="metric-label">Thao tác trong ngày</div>
+        <div class="metric-value">{{ auditStore.kpiStats.todayCount }}</div>
       </div>
 
-      <div
-        class="overflow-hidden rounded-2xl border border-slate-200/70 bg-white px-5 py-4 shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)]"
-      >
-        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-          Thao tác nhạy cảm / khẩn cấp
-        </p>
-        <p class="mt-1 text-2xl font-bold tabular-nums text-rose-600">
-          {{ auditStore.kpiStats.sensitiveCount }}
-        </p>
+      <div>
+        <div class="metric-label">Thao tác nhạy cảm / khẩn cấp</div>
+        <div class="metric-value">{{ auditStore.kpiStats.sensitiveCount }}</div>
       </div>
     </div>
 
     <!-- Tab Nội dung: Nhật ký Kiểm toán -->
     <div v-if="activeTab === 'audit'">
-      <section
-        class="overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)]"
-      >
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-3.5">
-          <h2
-            class="relative whitespace-nowrap pl-3 text-[14px] font-semibold tracking-tight text-slate-900 before:absolute before:bottom-0.5 before:left-0 before:top-0.5 before:w-1 before:rounded-full before:bg-[#1E56D9]"
-          >
-            Lịch sử thao tác hệ thống
-          </h2>
+      <section class="gov-panel">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/60 px-5 py-3.5">
+          <h2 class="text-[14px] font-semibold tracking-tight text-[#0B1F3A]">Lịch sử thao tác hệ thống</h2>
 
           <div class="flex flex-wrap items-center gap-2">
             <input
@@ -170,7 +130,7 @@
             <button
               v-if="auditStore.hasFilters"
               type="button"
-              class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-[#1E56D9] hover:text-[#1E56D9]"
+              class="gov-btn-secondary"
               @click="auditStore.resetFilters()"
             >
               Đặt lại
@@ -185,9 +145,7 @@
         <div v-else class="overflow-x-auto">
           <table class="w-full text-sm">
             <thead>
-              <tr
-                class="border-b border-slate-100 bg-[#F8FAFC] text-left text-[11px] uppercase tracking-wider text-slate-500"
-              >
+              <tr class="gov-table-head">
                 <th class="whitespace-nowrap px-4 py-2.5">Thời gian</th>
                 <th class="whitespace-nowrap px-4 py-2.5">Người thực hiện & IP</th>
                 <th class="whitespace-nowrap px-4 py-2.5">Hành động</th>
@@ -216,21 +174,20 @@
                 </td>
 
                 <td class="px-4 py-3 align-middle">
-                  <AdminStatusBadge
-                    :label="getActionMeta(log.action).label"
-                    :tone="getActionMeta(log.action).tone"
-                  />
+                  <span class="gov-status-dot" :class="statusDotClass(log.action)">
+                    {{ getActionMeta(log.action).label }}
+                  </span>
                 </td>
 
                 <td class="min-w-[260px] px-4 py-3 align-middle">
-                  <p class="font-mono text-xs font-semibold text-[#1E56D9]">{{ log.targetId }}</p>
+                  <p class="font-mono text-xs font-semibold text-[#0B1F3A]">{{ log.targetId }}</p>
                   <p class="mt-1 text-xs leading-relaxed text-slate-600">{{ log.summary }}</p>
                 </td>
 
                 <td class="px-4 py-3 text-right align-middle">
                   <button
                     type="button"
-                    class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-[#1E56D9] hover:text-[#1E56D9]"
+                    class="gov-btn-secondary"
                     @click="selectedLog = log"
                   >
                     Xem chi tiết
@@ -260,15 +217,9 @@
 
     <!-- Tab Nội dung: Nhật ký Email -->
     <div v-else-if="activeTab === 'email'">
-      <section
-        class="overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)]"
-      >
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-3.5">
-          <h2
-            class="relative whitespace-nowrap pl-3 text-[14px] font-semibold tracking-tight text-slate-900 before:absolute before:bottom-0.5 before:left-0 before:top-0.5 before:w-1 before:rounded-full before:bg-[#1E56D9]"
-          >
-            Nhật ký Email
-          </h2>
+      <section class="gov-panel">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/60 px-5 py-3.5">
+          <h2 class="text-[14px] font-semibold tracking-tight text-[#0B1F3A]">Nhật ký Email</h2>
 
           <div class="flex flex-wrap items-center gap-2">
             <input
@@ -295,7 +246,7 @@
             <button
               v-if="auditStore.hasFilters"
               type="button"
-              class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-[#1E56D9] hover:text-[#1E56D9]"
+              class="gov-btn-secondary"
               @click="auditStore.resetFilters()"
             >
               Đặt lại
@@ -303,7 +254,7 @@
 
             <button
               type="button"
-              class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-[#1E56D9] hover:text-[#1E56D9]"
+              class="gov-btn-secondary"
               @click="auditStore.fetchEmailLogs({ silent: false })"
               :disabled="auditStore.isLoadingEmailLogs"
             >
@@ -319,9 +270,7 @@
         <div v-else class="overflow-x-auto">
           <table class="w-full text-sm">
             <thead>
-              <tr
-                class="border-b border-slate-100 bg-[#F8FAFC] text-left text-[11px] uppercase tracking-wider text-slate-500"
-              >
+              <tr class="gov-table-head">
                 <th class="whitespace-nowrap px-4 py-2.5">Thời gian</th>
                 <th class="whitespace-nowrap px-4 py-2.5">Người nhận</th>
                 <th class="whitespace-nowrap px-4 py-2.5">Tiêu đề</th>
@@ -349,10 +298,9 @@
                 </td>
 
                 <td class="px-4 py-3 align-middle">
-                  <AdminStatusBadge
-                    :label="emailStatusLabel(email.status)"
-                    :tone="emailStatusTone(email.status)"
-                  />
+                  <span class="gov-status-dot" :class="emailStatusToneClass(email.status)">
+                    {{ emailStatusLabel(email.status) }}
+                  </span>
                 </td>
 
                 <td class="px-4 py-3 align-middle max-w-xs">
@@ -397,21 +345,29 @@ import {
 } from '@/modules/administration/constants/adminConstants';
 import { useAdminAuditLogsStore } from '@/modules/administration/stores/useAdminAuditLogsStore';
 import AdminPagination from '@/modules/administration/common/components/ui/AdminPagination.vue';
-import AdminStatusBadge from '@/modules/administration/common/components/ui/AdminStatusBadge.vue';
+import AdminSubTabs from '@/modules/administration/common/components/ui/AdminSubTabs.vue';
 import AdminAuditLogDetailModal from '@/modules/administration/components/audit/AdminAuditLogDetailModal.vue';
 
-// Trang Nhật ký kiểm toán vận hành qua Pinia store và gộp read-only các thao tác phát sinh trong phiên
+// Trang Nhật ký thao tác vận hành qua Pinia store và gộp read-only các thao tác phát sinh trong phiên
 const auditStore = useAdminAuditLogsStore();
 const selectedLog = ref(null);
 const activeTab = ref('audit');
 
 const tabs = [
-  { key: 'audit', label: 'Nhật ký Kiểm toán' },
+  { key: 'audit', label: 'Nhật ký thao tác' },
   { key: 'email', label: 'Nhật ký Email' },
 ];
 
 function getActionMeta(actionKey) {
   return AUDIT_ACTION_META[actionKey] || { label: actionKey || '—', tone: 'slate' };
+}
+
+function statusDotClass(actionKey) {
+  const meta = AUDIT_ACTION_META[actionKey] || {};
+  const tone = meta.tone || 'slate';
+  if (tone === 'rose' || tone === 'critical') return 'gov-status-suspended';
+  if (tone === 'amber' || tone === 'warning') return 'gov-status-pending';
+  return 'gov-status-active';
 }
 
 function emailStatusLabel(status) {
@@ -423,13 +379,13 @@ function emailStatusLabel(status) {
   return map[status] || status || '—';
 }
 
-function emailStatusTone(status) {
+function emailStatusToneClass(status) {
   const map = {
-    sent: 'green',
-    failed: 'rose',
-    pending: 'amber',
+    sent: 'gov-status-active',
+    failed: 'gov-status-suspended',
+    pending: 'gov-status-pending',
   };
-  return map[status] || 'slate';
+  return map[status] || '';
 }
 
 function formatEmailTimestamp(raw) {

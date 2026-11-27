@@ -3,9 +3,7 @@
     <!-- Thanh tiêu đề trang Danh mục dữ liệu & Minh chứng -->
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div class="min-w-0">
-        <h1 class="text-2xl font-bold tracking-tight text-slate-900">
-          Danh mục dữ liệu &amp; Minh chứng
-        </h1>
+        <h1 class="text-2xl font-bold tracking-tight text-[#0B1F3A]">Danh mục dữ liệu & Minh chứng</h1>
         <p class="mt-1 text-sm text-slate-500">
           Quản lý lĩnh vực đề tài, loại minh chứng nộp bài gắn theo cuộc thi và danh mục khoa chuyên
           môn toàn trường
@@ -15,40 +13,31 @@
 
     <div
       v-if="catalogsStore.errorMessage"
-      class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700"
+      class="gov-panel border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700"
       role="alert"
     >
       {{ catalogsStore.errorMessage }}
     </div>
 
-    <!-- 3 thẻ KPI tương tác: bấm để chuyển nhanh tới từng phân mục danh mục -->
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-      <AdminKpiCard
-        label="Thể loại đề tài đang mở"
-        :value="catalogsStore.activeCategoriesCount"
-        tone="navy"
-        subtext="Gắn theo từng cuộc thi hoặc toàn hệ thống"
-        hover-action-text="Xem →"
-        @select="catalogsStore.jumpFromKpi('catalog-categories')"
-      />
+    <!-- Dải chỉ số thống kê .gov-metric-strip: 3 khoang đồng nhất màu #0B1F3A -->
+    <div class="gov-metric-strip">
+      <div>
+        <div class="metric-label">Thể loại đề tài đang mở</div>
+        <div class="metric-value">{{ catalogsStore.activeCategoriesCount }}</div>
+        <div class="metric-subtext">Gắn theo từng cuộc thi hoặc toàn hệ thống</div>
+      </div>
 
-      <AdminKpiCard
-        label="Loại minh chứng & sản phẩm nộp"
-        :value="catalogsStore.activeEvidenceTypesCount"
-        tone="blue"
-        subtext="Cấu hình cho vòng thi, thuyết minh & mốc tiến độ"
-        hover-action-text="Xem →"
-        @select="catalogsStore.jumpFromKpi('catalog-evidences')"
-      />
+      <div>
+        <div class="metric-label">Loại minh chứng & sản phẩm nộp</div>
+        <div class="metric-value">{{ catalogsStore.activeEvidenceTypesCount }}</div>
+        <div class="metric-subtext">Cấu hình cho vòng thi, thuyết minh & mốc tiến độ</div>
+      </div>
 
-      <AdminKpiCard
-        label="Khoa chuyên môn đang hoạt động"
-        :value="catalogsStore.activeFacultiesCount"
-        tone="emerald"
-        subtext="Đồng bộ bộ lọc cuộc thi, dự án & whitelist"
-        hover-action-text="Xem →"
-        @select="catalogsStore.jumpFromKpi('catalog-faculties')"
-      />
+      <div>
+        <div class="metric-label">Khoa chuyên môn đang hoạt động</div>
+        <div class="metric-value">{{ catalogsStore.activeFacultiesCount }}</div>
+        <div class="metric-subtext">Đồng bộ bộ lọc cuộc thi, dự án & whitelist</div>
+      </div>
     </div>
 
     <!-- Thanh chuyển 3 phân mục danh mục -->
@@ -157,7 +146,6 @@
 import { onMounted, reactive, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useAdminCatalogsStore } from '@/modules/administration/stores/useAdminCatalogsStore';
-import AdminKpiCard from '@/modules/administration/components/dashboard/AdminKpiCard.vue';
 import AdminSubTabs from '@/modules/administration/common/components/ui/AdminSubTabs.vue';
 import AdminSmoothTabTransition from '@/modules/administration/common/components/ui/AdminSmoothTabTransition.vue';
 import AdminCatalogCategoriesTab from '@/modules/administration/components/catalogs/AdminCatalogCategoriesTab.vue';

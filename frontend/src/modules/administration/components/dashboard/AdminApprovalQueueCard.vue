@@ -84,10 +84,10 @@
               <td class="whitespace-nowrap px-4 py-2.5 text-right align-middle">
                 <button
                   type="button"
-                  class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 transition hover:border-[#1E56D9] hover:text-[#1E56D9]"
+                  class="gov-btn-secondary text-[11px]"
                   @click="emit('open-item', item)"
                 >
-                  Mở →
+                  Mở
                 </button>
               </td>
             </tr>
@@ -106,10 +106,10 @@
       <span>Hiển thị {{ recentItems.length }}/{{ items.length }} mới nhất</span>
       <button
         type="button"
-        class="cursor-pointer font-semibold text-[#1E56D9] hover:underline"
+        class="gov-btn-secondary"
         @click="emit('view-all', activeFilter)"
       >
-        Xem xử lý →
+        Xem xử lý
       </button>
     </div>
   </section>

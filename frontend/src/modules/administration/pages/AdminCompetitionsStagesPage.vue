@@ -5,7 +5,7 @@
       <div v-if="!isDetailMode" key="comp-list" class="space-y-5">
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 class="text-2xl font-bold tracking-tight text-slate-900">Quản lý cuộc thi</h1>
+          <h1 class="text-2xl font-bold tracking-tight text-[#0B1F3A]">Quản lý cuộc thi</h1>
           <p class="mt-1 text-sm text-slate-500">
             Chọn một cuộc thi để xem chi tiết, chỉnh sửa thông tin, quản lý vòng thi và cơ cấu giải thưởng
           </p>
@@ -14,17 +14,17 @@
         <div class="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700"
+            class="gov-btn-secondary"
             @click="competitionsStore.exportCompetitionsExcelBackend"
           >
             <svg class="h-3.5 w-3.5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18M3 18h18M7 10v8M11 10v8M15 10v8" />
             </svg>
-            Xuất Excel
+            Xuất bảng Excel
           </button>
           <button
             type="button"
-            class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg bg-[#1E56D9] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#1d4ed8]"
+            class="gov-btn-primary"
             @click="openCreateCompetitionModal"
           >
             + Tạo cuộc thi
@@ -34,18 +34,16 @@
 
       <div
         v-if="competitionsStore.errorMessage"
-        class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700"
+        class="gov-panel border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700"
         role="alert"
       >
         {{ competitionsStore.errorMessage }}
       </div>
 
-      <section class="overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)]">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-3.5">
+      <section class="gov-panel">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/60 px-5 py-3.5">
           <div class="flex flex-wrap items-center gap-2">
-            <h2 class="relative whitespace-nowrap pl-3 text-[14px] font-semibold tracking-tight text-slate-900 before:absolute before:bottom-0.5 before:left-0 before:top-0.5 before:w-1 before:rounded-full before:bg-[#1E56D9]">
-              Danh sách cuộc thi
-            </h2>
+            <h2 class="text-[14px] font-semibold tracking-tight text-[#0B1F3A]">Danh sách cuộc thi</h2>
             <span class="text-xs text-slate-400">
               Hiển thị {{ competitionsStore.filteredCompetitions.length }}/{{
                 competitionsStore.competitions.length
@@ -130,7 +128,7 @@
           @change-status="isStatusModalOpen = true"
         />
 
-        <section class="overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)]">
+        <section class="gov-panel">
           <div class="px-5 pt-3.5">
             <AdminSubTabs
               :tabs="detailTabs"

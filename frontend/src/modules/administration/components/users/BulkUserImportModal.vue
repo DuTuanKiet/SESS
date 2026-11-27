@@ -306,7 +306,7 @@
                 class="h-3.5 w-3.5 accent-[#1E56D9]"
               />
               <span>
-                Tự động bổ sung Sinh viên / Giám khảo vào Danh sách hợp lệ nếu chưa có tên
+                Tự động bổ sung Sinh viên / Giám khảo vào Danh sách đủ điều kiện nếu chưa có tên
                 <strong v-if="analyzed?.stats.missingWhitelistCount" class="text-[#1E56D9] ml-1">
                   ({{ analyzed.stats.missingWhitelistCount }} người)
                 </strong>
@@ -582,7 +582,7 @@
             </li>
             <li v-if="selectedTarget === 'users' && autoSyncWhitelist && analyzed?.stats.missingWhitelistCount" class="flex items-center gap-2">
               <svg class="w-4 h-4 text-blue-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
-              Tự động thêm {{ analyzed.stats.missingWhitelistCount }} hồ sơ vào Danh sách hợp lệ
+              Tự động thêm {{ analyzed.stats.missingWhitelistCount }} hồ sơ vào Danh sách đủ điều kiện
             </li>
             <li v-if="selectedTarget === 'users' && autoCreateMentor" class="flex items-center gap-2">
               <svg class="w-4 h-4 text-green-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>

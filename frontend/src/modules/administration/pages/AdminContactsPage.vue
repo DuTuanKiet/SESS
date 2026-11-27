@@ -3,7 +3,7 @@
     <!-- Tiêu đề trang Hộp thư Liên hệ -->
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div class="min-w-0">
-        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Hộp thư Liên hệ</h1>
+        <h1 class="text-2xl font-bold tracking-tight text-[#0B1F3A]">Hộp thư liên hệ</h1>
         <p class="mt-1 text-sm text-slate-500">
           Quản lý tin nhắn gửi từ form liên hệ trang Public: lọc theo trạng thái, tìm kiếm, xem chi tiết, cập nhật trạng thái & ghi chú.
         </p>
@@ -12,23 +12,21 @@
       <button
         type="button"
         :disabled="store.isLoading"
-        class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-[#1E56D9] hover:text-[#1E56D9] disabled:cursor-not-allowed disabled:opacity-40"
+        class="gov-btn-secondary"
         @click="handleRefresh"
       >
         {{ store.isLoading ? 'Đang tải...' : 'Làm mới' }}
       </button>
     </div>
 
-    <div v-if="store.errorMessage" class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700" role="alert">
+    <div v-if="store.errorMessage" class="gov-panel border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700" role="alert">
       {{ store.errorMessage }}
     </div>
 
     <!-- Bộ lọc & Tìm kiếm -->
-    <section class="overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)]">
-      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-3.5">
-        <h2 class="relative whitespace-nowrap pl-3 text-[14px] font-semibold tracking-tight text-slate-900 before:absolute before:bottom-0.5 before:left-0 before:top-0.5 before:w-1 before:rounded-full before:bg-[#1E56D9]">
-          Danh sách tin nhắn
-        </h2>
+    <section class="gov-panel">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/60 px-5 py-3.5">
+        <h2 class="text-[14px] font-semibold tracking-tight text-[#0B1F3A]">Danh sách tin nhắn</h2>
 
         <div class="flex flex-wrap items-center gap-2">
           <input
@@ -53,7 +51,7 @@
           <button
             v-if="store.hasFilters"
             type="button"
-            class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-[#1E56D9] hover:text-[#1E56D9]"
+            class="gov-btn-secondary"
             @click="store.resetFilters()"
           >
             Đặt lại
@@ -68,7 +66,7 @@
       <div v-else class="overflow-x-auto">
         <table class="w-full text-sm">
           <thead>
-            <tr class="border-b border-slate-100 bg-[#F8FAFC] text-left text-[11px] uppercase tracking-wider text-slate-500">
+            <tr class="gov-table-head">
               <th class="whitespace-nowrap px-4 py-2.5">Thời gian</th>
               <th class="whitespace-nowrap px-4 py-2.5">Người gửi</th>
               <th class="whitespace-nowrap px-4 py-2.5">Tiêu đề</th>
@@ -97,17 +95,16 @@
               </td>
 
               <td class="px-4 py-3 align-middle">
-                <AdminStatusBadge
-                  :label="getStatusLabel(msg.status)"
-                  :tone="getStatusTone(msg.status)"
-                />
+                <span class="gov-status-dot" :class="statusDotClass(msg.status)">
+                  {{ getStatusLabel(msg.status) }}
+                </span>
               </td>
 
               <td class="px-4 py-3 text-right align-middle">
                 <div class="flex items-center justify-end gap-1.5">
                   <button
                     type="button"
-                    class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-[#1E56D9] hover:text-[#1E56D9]"
+                    class="gov-btn-secondary"
                     @click="openDetail(msg)"
                   >
                     Xem chi tiết
@@ -115,7 +112,7 @@
                   <button
                     v-if="msg.status !== 'RESOLVED'"
                     type="button"
-                    class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg bg-[#1E56D9] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#1d4ed8]"
+                    class="gov-btn-primary"
                     @click="quickResolve(msg)"
                   >
                     Đánh dấu đã xử lý
@@ -173,10 +170,9 @@
           </div>
           <div class="md:col-span-2">
             <p class="text-xs text-slate-400">Trạng thái</p>
-            <AdminStatusBadge
-              :label="getStatusLabel(detailModal.message.status)"
-              :tone="getStatusTone(detailModal.message.status)"
-            />
+            <span class="gov-status-dot" :class="statusDotClass(detailModal.message.status)">
+              {{ getStatusLabel(detailModal.message.status) }}
+            </span>
           </div>
         </div>
 
@@ -223,10 +219,10 @@
       </div>
 
       <template #footer>
-        <button type="button" class="btn-ghost" @click="closeDetailModal">Đóng</button>
+        <button type="button" class="gov-btn-secondary" @click="closeDetailModal">Đóng</button>
         <button
           type="button"
-          class="btn-danger"
+          class="gov-btn-danger"
           :disabled="store.isSubmitting"
           @click="confirmDelete"
         >
@@ -234,7 +230,7 @@
         </button>
         <button
           type="button"
-          class="btn-primary"
+          class="gov-btn-primary"
           :disabled="store.isSubmitting"
           @click="submitDetailUpdate"
         >
@@ -257,8 +253,8 @@
         Hành động này không thể hoàn tác.
       </p>
       <template #footer>
-        <button type="button" class="btn-ghost" @click="deleteConfirm.isOpen = false">Hủy</button>
-        <button type="button" class="btn-danger" :disabled="store.isSubmitting" @click="executeDelete">
+        <button type="button" class="gov-btn-secondary" @click="deleteConfirm.isOpen = false">Hủy</button>
+        <button type="button" class="gov-btn-danger" :disabled="store.isSubmitting" @click="executeDelete">
           {{ store.isSubmitting ? 'Đang xóa...' : 'Xác nhận xóa' }}
         </button>
       </template>
@@ -269,7 +265,6 @@
 <script setup>
 import { onMounted, ref } from 'vue';
 import { useAdminContactsStore } from '@/modules/administration/stores/useAdminContactsStore';
-import AdminStatusBadge from '@/modules/administration/common/components/ui/AdminStatusBadge.vue';
 import AdminPagination from '@/modules/administration/common/components/ui/AdminPagination.vue';
 import AdminModal from '@/modules/administration/common/components/ui/AdminModal.vue';
 
@@ -291,9 +286,9 @@ function getStatusLabel(status) {
   return map[status] || status;
 }
 
-function getStatusTone(status) {
-  const map = { NEW: 'blue', IN_PROGRESS: 'amber', RESOLVED: 'green' };
-  return map[status] || 'slate';
+function statusDotClass(status) {
+  const map = { NEW: 'gov-status-pending', IN_PROGRESS: 'gov-status-pending', RESOLVED: 'gov-status-active' };
+  return map[status] || '';
 }
 
 function openDetail(msg) {

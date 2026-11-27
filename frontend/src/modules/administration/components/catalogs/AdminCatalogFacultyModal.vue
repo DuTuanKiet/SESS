@@ -2,7 +2,7 @@
   <AdminModal
     :is-open="isOpen"
     :title="isEdit ? 'Chỉnh sửa Khoa / Đơn vị' : 'Thêm Khoa / Đơn vị chuyên môn'"
-    subtitle="Đồng bộ bộ lọc Whitelist sinh viên và thông tin đề tài"
+    subtitle="Đồng bộ bộ lọc Danh sách đủ điều kiện sinh viên và thông tin đề tài"
     max-width="lg"
     is-form
     :close-disabled="isSubmitting"

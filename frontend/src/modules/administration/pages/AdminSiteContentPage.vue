@@ -3,7 +3,7 @@
     <!-- Tiêu đề trang Nội dung Cổng thông tin (CMS) -->
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div class="min-w-0">
-        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Nội dung Cổng thông tin (CMS)</h1>
+        <h1 class="text-2xl font-bold tracking-tight text-[#0B1F3A]">Nội dung Cổng thông tin (CMS)</h1>
         <p class="mt-1 text-sm text-slate-500">
           Chỉnh sửa trực quan toàn bộ nội dung hiển thị trên trang Public: Hero, Thể lệ, Về chúng tôi, Hỗ trợ,
           Tiêu chí, Liên hệ, Chân trang.
@@ -11,7 +11,7 @@
       </div>
     </div>
 
-    <div v-if="store.errorMessage" class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700" role="alert">
+    <div v-if="store.errorMessage" class="gov-panel border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700" role="alert">
       {{ store.errorMessage }}
     </div>
 
@@ -75,8 +75,8 @@
         Tất cả chỉnh sửa hiện tại sẽ bị ghi đè và không thể hoàn tác.
       </p>
       <template #footer>
-        <button type="button" class="btn-ghost" @click="resetConfirm.isOpen = false">Hủy</button>
-        <button type="button" class="btn-primary" :disabled="store.isSubmitting" @click="executeReset">
+        <button type="button" class="gov-btn-secondary" @click="resetConfirm.isOpen = false">Hủy</button>
+        <button type="button" class="gov-btn-primary" :disabled="store.isSubmitting" @click="executeReset">
           {{ store.isSubmitting ? 'Đang khôi phục...' : 'Xác nhận khôi phục' }}
         </button>
       </template>

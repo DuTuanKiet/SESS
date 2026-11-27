@@ -3,7 +3,7 @@
     <!-- Thanh tiêu đề trang quản lý dự án & thành viên -->
     <div class="flex flex-wrap items-start justify-between gap-4">
       <div class="min-w-0">
-        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Dự án &amp; Thành viên</h1>
+        <h1 class="text-2xl font-bold tracking-tight text-[#0B1F3A]">Dự án & Thành viên</h1>
         <p class="mt-1 text-xs text-slate-500">
           Theo dõi vòng đời dự án toàn trường, xét duyệt đơn xin hủy và xử lý thay đổi thành viên nhóm.
         </p>
@@ -12,7 +12,7 @@
 
     <div
       v-if="projectsStore.errorMessage"
-      class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700"
+      class="gov-panel border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700"
       role="alert"
     >
       {{ projectsStore.errorMessage }}

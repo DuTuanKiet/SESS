@@ -310,8 +310,8 @@ const whitelistCheck = computed(() => {
     return {
       kind: 'students',
       matched: false,
-      missingMessage: 'Email này chưa có trong Danh sách Sinh viên hợp lệ.',
-      checkboxLabel: 'Tự động thêm sinh viên này vào Danh sách hợp lệ khi lưu',
+      missingMessage: 'Email này chưa có trong Danh sách Sinh viên đủ điều kiện.',
+      checkboxLabel: 'Tự động thêm sinh viên này vào Danh sách đủ điều kiện khi lưu',
     };
   }
 

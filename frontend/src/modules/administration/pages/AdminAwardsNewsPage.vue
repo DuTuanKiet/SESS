@@ -3,9 +3,7 @@
     <!-- Tiêu đề trang Trao giải, Bình chọn & Tin tức -->
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div class="min-w-0">
-        <h1 class="text-2xl font-bold tracking-tight text-slate-900">
-          Trao giải, Bình chọn &amp; Tin tức
-        </h1>
+        <h1 class="text-2xl font-bold tracking-tight text-[#0B1F3A]">Trao giải, Bình chọn & Tin tức</h1>
         <p class="mt-1 text-sm text-slate-500">
           Thẩm định hồ sơ nhận giải thưởng sinh viên, giám sát bình chọn công khai và quản lý tin
           tức cuộc thi

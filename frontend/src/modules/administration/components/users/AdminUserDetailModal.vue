@@ -63,10 +63,10 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div class="rounded-xl border border-slate-200 p-3.5 text-xs">
           <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-            Đối soát Danh sách hợp lệ &amp; Chuyên môn
+            Đối soát Danh sách đủ điều kiện & Chuyên môn
           </p>
           <dl class="mt-2 space-y-1.5 text-slate-600">
             <div class="flex justify-between gap-2">
@@ -74,11 +74,11 @@
               <dd class="font-medium text-slate-800">{{ user.createdAt || '—' }}</dd>
             </div>
             <div class="flex justify-between gap-2">
-              <dt>DS Sinh viên hợp lệ:</dt>
+              <dt>DS Sinh viên đủ điều kiện:</dt>
               <dd class="font-medium text-slate-800">
                 {{
                   detailData.linkedWhitelist
-                    ? `Hợp lệ (${detailData.linkedWhitelist.className || detailData.linkedWhitelist.faculty})`
+                    ? `Đủ điều kiện (${detailData.linkedWhitelist.className || detailData.linkedWhitelist.faculty})`
                     : 'Không áp dụng'
                 }}
               </dd>

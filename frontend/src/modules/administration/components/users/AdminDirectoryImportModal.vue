@@ -327,7 +327,7 @@
                 class="h-4 w-4 accent-[#1E56D9]"
               />
               <span>
-                Tự động bổ sung Sinh viên / Giám khảo vào Danh sách hợp lệ nếu chưa có tên
+                Tự động bổ sung Sinh viên / Giám khảo vào Danh sách đủ điều kiện nếu chưa có tên
                 <strong v-if="wizard.analyzed.stats.missingWhitelistCount" class="text-[#1E56D9]">
                   ({{ wizard.analyzed.stats.missingWhitelistCount }} người)
                 </strong>
