@@ -36,6 +36,13 @@
         "cashAmount": 10000000,
         "perk": "Tiền thưởng và giấy chứng nhận",
         "_id": "6b0953b7521061e50426efb0"
+      },
+      {
+        "rank": "Giải Khuyến khích",
+        "quantity": 2,
+        "cashAmount": 3000000,
+        "perk": "Tiền thưởng và giấy chứng nhận",
+        "_id": "6b09718165ab3e03a2b5a942"
       }
     ],
     "prizes": [
@@ -73,8 +80,8 @@
     "createdBy": "6b0953b5521061e50426ef42",
     "updatedBy": "6b0953b5521061e50426ef42",
     "createdAt": "2026-11-27T09:56:07.333Z",
-    "updatedAt": "2026-11-27T09:56:07.333Z",
-    "__v": 0
+    "updatedAt": "2026-11-27T12:03:13.576Z",
+    "__v": 1
   },
   {
     "_id": "6b0953b7521061e50426efb4",

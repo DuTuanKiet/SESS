@@ -4,8 +4,6 @@
     "username": null,
     "email": "dtkietktpm2311025@student.ctuet.edu.vn",
     "phoneNumber": null,
-    "activeProjectQuotaVersion": 0,
-    "password": "$2b$10$oN9kRs/RPm2pzjGUTlK4hOcmyMWueM2nUflmJ00j1hyY9Dx.MNQ4y",
     "passwordHash": "$2b$10$oN9kRs/RPm2pzjGUTlK4hOcmyMWueM2nUflmJ00j1hyY9Dx.MNQ4y",
     "fullName": "Du Tuấn Kiệt",
     "avatarUrl": "",
@@ -28,14 +26,6 @@
     "ndaAccepted": false,
     "ndaAcceptedAt": null,
     "ndaVersion": "",
-    "refreshTokens": [
-      {
-        "tokenHash": "996868eaa24200265878eab9de52b1f6bcb43daeb16195c86e7368740ce54b12",
-        "userAgent": "node",
-        "ip": "127.0.0.1",
-        "createdAt": "2026-11-27T09:58:35.163Z"
-      }
-    ],
     "createdAt": "2026-11-27T09:56:05.631Z",
     "updatedAt": "2026-11-27T09:58:35.164Z",
     "__v": 0
@@ -45,8 +35,6 @@
     "username": null,
     "email": "admin.sess@ctuet.edu.vn",
     "phoneNumber": null,
-    "activeProjectQuotaVersion": 0,
-    "password": "$2b$10$xe4RrbbgKNjGoghZcfW9B.Gt174n/eGIZwp6VIKmVeWhB4/ooSrKO",
     "passwordHash": "$2b$10$xe4RrbbgKNjGoghZcfW9B.Gt174n/eGIZwp6VIKmVeWhB4/ooSrKO",
     "fullName": "Quản trị viên SESS CTUT",
     "avatarUrl": "",
@@ -58,7 +46,7 @@
     "status": "ACTIVE",
     "isEmailVerified": true,
     "authProvider": "LOCAL",
-    "lastLoginAt": "2026-11-27T10:47:24.220Z",
+    "lastLoginAt": "2026-11-27T11:52:50.358Z",
     "profile": {
       "fullName": "Quản trị viên SESS CTUT",
       "bio": "Quản trị viên hệ thống SESS CTUT.",
@@ -68,34 +56,8 @@
     "ndaAccepted": false,
     "ndaAcceptedAt": null,
     "ndaVersion": "",
-    "refreshTokens": [
-      {
-        "tokenHash": "538c97d8a4a363c161a3ffee6aacb0ea1f7061126b725736ad84f3ad5cc8174a",
-        "userAgent": "node",
-        "ip": "127.0.0.1",
-        "createdAt": "2026-11-27T09:58:35.413Z"
-      },
-      {
-        "tokenHash": "d158c21f019608f87cbc54c5c470dd16c389395309f3cb49661e1773eaa1632e",
-        "userAgent": "",
-        "ip": "",
-        "createdAt": "2026-11-27T09:59:03.906Z"
-      },
-      {
-        "tokenHash": "5fa3788b084cb2eaaacf92dee9ba62b22757d08c7e88ac8085452be574d0f05d",
-        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
-        "ip": "::1",
-        "createdAt": "2026-11-27T10:20:24.501Z"
-      },
-      {
-        "tokenHash": "319b92103c6d1b013644bc3adb1c67806a2c83523834c707c19da5ef86d42dfb",
-        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
-        "ip": "::1",
-        "createdAt": "2026-11-27T10:47:24.268Z"
-      }
-    ],
     "createdAt": "2026-11-27T09:56:05.792Z",
-    "updatedAt": "2026-11-27T10:47:24.270Z",
+    "updatedAt": "2026-11-27T11:52:50.362Z",
     "__v": 0
   },
   {
@@ -103,8 +65,6 @@
     "username": null,
     "email": "sv.nguyenvanan@student.ctuet.edu.vn",
     "phoneNumber": null,
-    "activeProjectQuotaVersion": 0,
-    "password": "$2b$10$FDzGCYK5lTgzgTAX0JsCUegFnZ2jeB8v63iBuzmMpki/f67T4hgJ2",
     "passwordHash": "$2b$10$FDzGCYK5lTgzgTAX0JsCUegFnZ2jeB8v63iBuzmMpki/f67T4hgJ2",
     "fullName": "Nguyễn Văn An",
     "avatarUrl": "",
@@ -127,7 +87,6 @@
     "ndaAccepted": false,
     "ndaAcceptedAt": null,
     "ndaVersion": "",
-    "refreshTokens": [],
     "createdAt": "2026-11-27T09:56:05.881Z",
     "updatedAt": "2026-11-27T09:56:05.881Z",
     "__v": 0
@@ -137,8 +96,6 @@
     "username": null,
     "email": "sv.tranthibich@student.ctuet.edu.vn",
     "phoneNumber": null,
-    "activeProjectQuotaVersion": 0,
-    "password": "$2b$10$PoWI5n.nx0lE7WgRpjaFmuiOAlxZgNqzgYAsM4iucZlTjEbP5.0Z6",
     "passwordHash": "$2b$10$PoWI5n.nx0lE7WgRpjaFmuiOAlxZgNqzgYAsM4iucZlTjEbP5.0Z6",
     "fullName": "Trần Thị Bích Ngọc",
     "avatarUrl": "",
@@ -161,7 +118,6 @@
     "ndaAccepted": false,
     "ndaAcceptedAt": null,
     "ndaVersion": "",
-    "refreshTokens": [],
     "createdAt": "2026-11-27T09:56:05.969Z",
     "updatedAt": "2026-11-27T09:56:05.969Z",
     "__v": 0
@@ -171,8 +127,6 @@
     "username": null,
     "email": "sv.leminhhoang@student.ctuet.edu.vn",
     "phoneNumber": null,
-    "activeProjectQuotaVersion": 0,
-    "password": "$2b$10$ko0iZVLRT92Rh3vbB8ohIuvfx2cdc6QGSuEiIycBtT6KwOd/0jMJm",
     "passwordHash": "$2b$10$ko0iZVLRT92Rh3vbB8ohIuvfx2cdc6QGSuEiIycBtT6KwOd/0jMJm",
     "fullName": "Lê Minh Hoàng",
     "avatarUrl": "",
@@ -195,7 +149,6 @@
     "ndaAccepted": false,
     "ndaAcceptedAt": null,
     "ndaVersion": "",
-    "refreshTokens": [],
     "createdAt": "2026-11-27T09:56:06.053Z",
     "updatedAt": "2026-11-27T09:56:06.053Z",
     "__v": 0
@@ -205,8 +158,6 @@
     "username": null,
     "email": "sv.phamthuha@student.ctuet.edu.vn",
     "phoneNumber": null,
-    "activeProjectQuotaVersion": 0,
-    "password": "$2b$10$0FJ6DZxfWRYNcnrxSRffbuQc85CexZl8mOs7mot1wza2ejg1QBCdW",
     "passwordHash": "$2b$10$0FJ6DZxfWRYNcnrxSRffbuQc85CexZl8mOs7mot1wza2ejg1QBCdW",
     "fullName": "Phạm Thu Hà",
     "avatarUrl": "",
@@ -229,7 +180,6 @@
     "ndaAccepted": false,
     "ndaAcceptedAt": null,
     "ndaVersion": "",
-    "refreshTokens": [],
     "createdAt": "2026-11-27T09:56:06.139Z",
     "updatedAt": "2026-11-27T09:56:06.139Z",
     "__v": 0
@@ -239,8 +189,6 @@
     "username": null,
     "email": "sv.dangquanghuy@student.ctuet.edu.vn",
     "phoneNumber": null,
-    "activeProjectQuotaVersion": 0,
-    "password": "$2b$10$t0q311Yuk3HpX3XkaB1SyOt7Bl376E5RUJnF9MVk9QvJBFmUvccDC",
     "passwordHash": "$2b$10$t0q311Yuk3HpX3XkaB1SyOt7Bl376E5RUJnF9MVk9QvJBFmUvccDC",
     "fullName": "Đặng Quang Huy",
     "avatarUrl": "",
@@ -263,7 +211,6 @@
     "ndaAccepted": false,
     "ndaAcceptedAt": null,
     "ndaVersion": "",
-    "refreshTokens": [],
     "createdAt": "2026-11-27T09:56:06.215Z",
     "updatedAt": "2026-11-27T09:56:06.215Z",
     "__v": 0
@@ -273,8 +220,6 @@
     "username": null,
     "email": "sv.buichinhthuan@student.ctuet.edu.vn",
     "phoneNumber": null,
-    "activeProjectQuotaVersion": 0,
-    "password": "$2b$10$UTuNjVGw6v/2xosl2PClS.hUbq7DKi70g8i9x7C7I/fszCxQNsEZ6",
     "passwordHash": "$2b$10$UTuNjVGw6v/2xosl2PClS.hUbq7DKi70g8i9x7C7I/fszCxQNsEZ6",
     "fullName": "Bùi Chính Thuận",
     "avatarUrl": "",
@@ -297,7 +242,6 @@
     "ndaAccepted": false,
     "ndaAcceptedAt": null,
     "ndaVersion": "",
-    "refreshTokens": [],
     "createdAt": "2026-11-27T09:56:06.290Z",
     "updatedAt": "2026-11-27T09:56:06.290Z",
     "__v": 0
@@ -307,8 +251,6 @@
     "username": null,
     "email": "sv.hoangmyduyen@student.ctuet.edu.vn",
     "phoneNumber": null,
-    "activeProjectQuotaVersion": 0,
-    "password": "$2b$10$ONTVD3evc6H9bkavgi4Q0OySDJhu.UDq7MIDTSGuIHG3V/b/K9xfG",
     "passwordHash": "$2b$10$ONTVD3evc6H9bkavgi4Q0OySDJhu.UDq7MIDTSGuIHG3V/b/K9xfG",
     "fullName": "Hoàng Mỹ Duyên",
     "avatarUrl": "",
@@ -331,7 +273,6 @@
     "ndaAccepted": false,
     "ndaAcceptedAt": null,
     "ndaVersion": "",
-    "refreshTokens": [],
     "createdAt": "2026-11-27T09:56:06.359Z",
     "updatedAt": "2026-11-27T09:56:06.359Z",
     "__v": 0
@@ -341,8 +282,6 @@
     "username": null,
     "email": "sv.ngotienphat@student.ctuet.edu.vn",
     "phoneNumber": null,
-    "activeProjectQuotaVersion": 0,
-    "password": "$2b$10$oaQLsalxydizE3rGneSHbOMXo9LtSJSNwgQaB4N3lc1VlO5DT8G/C",
     "passwordHash": "$2b$10$oaQLsalxydizE3rGneSHbOMXo9LtSJSNwgQaB4N3lc1VlO5DT8G/C",
     "fullName": "Ngô Tiến Phát",
     "avatarUrl": "",
@@ -365,7 +304,6 @@
     "ndaAccepted": false,
     "ndaAcceptedAt": null,
     "ndaVersion": "",
-    "refreshTokens": [],
     "createdAt": "2026-11-27T09:56:06.424Z",
     "updatedAt": "2026-11-27T09:56:06.424Z",
     "__v": 0
@@ -375,8 +313,6 @@
     "username": null,
     "email": "mentor.phamquocbao@ctuet.edu.vn",
     "phoneNumber": null,
-    "activeProjectQuotaVersion": 0,
-    "password": "$2b$10$Its8mvpsfTJcUZ7e2ytS7e7e5mijgFGlvv83pg6pGxZu947HFMDsK",
     "passwordHash": "$2b$10$Its8mvpsfTJcUZ7e2ytS7e7e5mijgFGlvv83pg6pGxZu947HFMDsK",
     "fullName": "TS. Phạm Quốc Bảo",
     "avatarUrl": "",
@@ -398,14 +334,6 @@
     "ndaAccepted": false,
     "ndaAcceptedAt": null,
     "ndaVersion": "",
-    "refreshTokens": [
-      {
-        "tokenHash": "e2f3187a579fffc7098f464f999daeb5128a19c0ec16b3f1615c27e203011a09",
-        "userAgent": "node",
-        "ip": "127.0.0.1",
-        "createdAt": "2026-11-27T09:58:35.508Z"
-      }
-    ],
     "createdAt": "2026-11-27T09:56:06.488Z",
     "updatedAt": "2026-11-27T09:58:35.508Z",
     "__v": 0
@@ -415,8 +343,6 @@
     "username": null,
     "email": "mentor.nguyenthilan@ctuet.edu.vn",
     "phoneNumber": null,
-    "activeProjectQuotaVersion": 0,
-    "password": "$2b$10$Xj6xytex7Yz1GCgDMWWrvuLyLJ9KYlsJmf0Pv10EELyJE0z501kf6",
     "passwordHash": "$2b$10$Xj6xytex7Yz1GCgDMWWrvuLyLJ9KYlsJmf0Pv10EELyJE0z501kf6",
     "fullName": "ThS. Nguyễn Thị Lan",
     "avatarUrl": "",
@@ -438,7 +364,6 @@
     "ndaAccepted": false,
     "ndaAcceptedAt": null,
     "ndaVersion": "",
-    "refreshTokens": [],
     "createdAt": "2026-11-27T09:56:06.551Z",
     "updatedAt": "2026-11-27T09:56:06.551Z",
     "__v": 0
@@ -448,8 +373,6 @@
     "username": null,
     "email": "mentor.tranvanminh@ctuet.edu.vn",
     "phoneNumber": null,
-    "activeProjectQuotaVersion": 0,
-    "password": "$2b$10$tkqjAW0NFSEU84HFl0qNVOohXAjH7INqRo7etQLSOQU4lml.XTGMG",
     "passwordHash": "$2b$10$tkqjAW0NFSEU84HFl0qNVOohXAjH7INqRo7etQLSOQU4lml.XTGMG",
     "fullName": "TS. Trần Văn Minh",
     "avatarUrl": "",
@@ -471,7 +394,6 @@
     "ndaAccepted": false,
     "ndaAcceptedAt": null,
     "ndaVersion": "",
-    "refreshTokens": [],
     "createdAt": "2026-11-27T09:56:06.616Z",
     "updatedAt": "2026-11-27T09:56:06.616Z",
     "__v": 0
@@ -481,8 +403,6 @@
     "username": null,
     "email": "mentor.ledangthuy@ctuet.edu.vn",
     "phoneNumber": null,
-    "activeProjectQuotaVersion": 0,
-    "password": "$2b$10$b6gbP7.bsSnngXHATFd/kuy2xm3kq0L995vxInzLidzmgNlx9J7Km",
     "passwordHash": "$2b$10$b6gbP7.bsSnngXHATFd/kuy2xm3kq0L995vxInzLidzmgNlx9J7Km",
     "fullName": "ThS. Lê Đăng Thủy",
     "avatarUrl": "",
@@ -504,7 +424,6 @@
     "ndaAccepted": false,
     "ndaAcceptedAt": null,
     "ndaVersion": "",
-    "refreshTokens": [],
     "createdAt": "2026-11-27T09:56:06.685Z",
     "updatedAt": "2026-11-27T09:56:06.685Z",
     "__v": 0
@@ -514,8 +433,6 @@
     "username": null,
     "email": "mentor.nguyentuananh@ctuet.edu.vn",
     "phoneNumber": null,
-    "activeProjectQuotaVersion": 0,
-    "password": "$2b$10$llMdVsT71S/0LSY8UUS2BOVuQwm.3O6wwCIRq9HwsjNi/2SwuNvtu",
     "passwordHash": "$2b$10$llMdVsT71S/0LSY8UUS2BOVuQwm.3O6wwCIRq9HwsjNi/2SwuNvtu",
     "fullName": "TS. Nguyễn Tuấn Anh",
     "avatarUrl": "",
@@ -537,7 +454,6 @@
     "ndaAccepted": false,
     "ndaAcceptedAt": null,
     "ndaVersion": "",
-    "refreshTokens": [],
     "createdAt": "2026-11-27T09:56:06.751Z",
     "updatedAt": "2026-11-27T09:56:06.751Z",
     "__v": 0
@@ -547,8 +463,6 @@
     "username": null,
     "email": "judge.huynhminhtri@ctuet.edu.vn",
     "phoneNumber": null,
-    "activeProjectQuotaVersion": 0,
-    "password": "$2b$10$71piteaKjApLrDE5iH1BgOG5ZxokSV5oRV0iyMui9ngHrYmw5kfr2",
     "passwordHash": "$2b$10$71piteaKjApLrDE5iH1BgOG5ZxokSV5oRV0iyMui9ngHrYmw5kfr2",
     "fullName": "PGS.TS. Huỳnh Minh Trí",
     "avatarUrl": "",
@@ -570,14 +484,6 @@
     "ndaAccepted": true,
     "ndaAcceptedAt": "2026-11-27T09:56:05.495Z",
     "ndaVersion": "NDA-CTUT-v1.0",
-    "refreshTokens": [
-      {
-        "tokenHash": "fae21432b1f9aac98b20c02ea21913b055ab055013c96681b051281329d92686",
-        "userAgent": "node",
-        "ip": "127.0.0.1",
-        "createdAt": "2026-11-27T09:58:35.600Z"
-      }
-    ],
     "createdAt": "2026-11-27T09:56:06.824Z",
     "updatedAt": "2026-11-27T09:58:35.600Z",
     "__v": 0
@@ -587,8 +493,6 @@
     "username": null,
     "email": "judge.vothithao@ctuet.edu.vn",
     "phoneNumber": null,
-    "activeProjectQuotaVersion": 0,
-    "password": "$2b$10$c9JxUEUQQ.npYUdky/DyIu6j2EvONRkeiXyeFqnO8llsiTwGOU/v6",
     "passwordHash": "$2b$10$c9JxUEUQQ.npYUdky/DyIu6j2EvONRkeiXyeFqnO8llsiTwGOU/v6",
     "fullName": "ThS. Võ Thị Thanh Thảo",
     "avatarUrl": "",
@@ -610,7 +514,6 @@
     "ndaAccepted": true,
     "ndaAcceptedAt": "2026-11-27T09:56:05.495Z",
     "ndaVersion": "NDA-CTUT-v1.0",
-    "refreshTokens": [],
     "createdAt": "2026-11-27T09:56:06.889Z",
     "updatedAt": "2026-11-27T09:56:06.889Z",
     "__v": 0
@@ -620,8 +523,6 @@
     "username": null,
     "email": "judge.phanvankhoa@ctuet.edu.vn",
     "phoneNumber": null,
-    "activeProjectQuotaVersion": 0,
-    "password": "$2b$10$KEHHUdkqhqW0PsT3RYEsKurmI3OsvEzR0pMCalLq0UCitdZAmUvsy",
     "passwordHash": "$2b$10$KEHHUdkqhqW0PsT3RYEsKurmI3OsvEzR0pMCalLq0UCitdZAmUvsy",
     "fullName": "TS. Phan Văn Khoa",
     "avatarUrl": "",
@@ -643,7 +544,6 @@
     "ndaAccepted": true,
     "ndaAcceptedAt": "2026-11-27T09:56:05.495Z",
     "ndaVersion": "NDA-CTUT-v1.0",
-    "refreshTokens": [],
     "createdAt": "2026-11-27T09:56:06.955Z",
     "updatedAt": "2026-11-27T09:56:06.955Z",
     "__v": 0
@@ -653,8 +553,6 @@
     "username": null,
     "email": "judge.dn.tranquoctrung@fptcantho.com.vn",
     "phoneNumber": null,
-    "activeProjectQuotaVersion": 0,
-    "password": "$2b$10$o2/DuXLL3aKjB2Kox860oeAg7SIr478C53rFw2WZACGIVvuvv0Gau",
     "passwordHash": "$2b$10$o2/DuXLL3aKjB2Kox860oeAg7SIr478C53rFw2WZACGIVvuvv0Gau",
     "fullName": "Ông Trần Quốc Trung",
     "avatarUrl": "",
@@ -676,7 +574,6 @@
     "ndaAccepted": true,
     "ndaAcceptedAt": "2026-11-27T09:56:05.495Z",
     "ndaVersion": "NDA-CTUT-v1.0",
-    "refreshTokens": [],
     "createdAt": "2026-11-27T09:56:07.019Z",
     "updatedAt": "2026-11-27T09:56:07.019Z",
     "__v": 0
@@ -686,8 +583,6 @@
     "username": null,
     "email": "judge.dn.levanphong@lscanttho.vn",
     "phoneNumber": null,
-    "activeProjectQuotaVersion": 0,
-    "password": "$2b$10$Xa9imjjl4HBTyWUniKccaeeawNKp55YYCJZWFEDwj6HZtgvTCHIx2",
     "passwordHash": "$2b$10$Xa9imjjl4HBTyWUniKccaeeawNKp55YYCJZWFEDwj6HZtgvTCHIx2",
     "fullName": "Ông Lê Văn Phong",
     "avatarUrl": "",
@@ -709,9 +604,38 @@
     "ndaAccepted": false,
     "ndaAcceptedAt": null,
     "ndaVersion": "",
-    "refreshTokens": [],
     "createdAt": "2026-11-27T09:56:07.084Z",
     "updatedAt": "2026-11-27T09:56:07.084Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b09718165ab3e03a2b5a947",
+    "username": null,
+    "email": "cvht.kpmt@ctuet.edu.vn",
+    "phoneNumber": null,
+    "passwordHash": "$2b$10$tEFO8DX4X8r5ikuyn05GSu90F0wycb1P5TzCuiKfNKIZToNSkunTa",
+    "fullName": "TS. Nguyễn Văn Cố Vấn",
+    "avatarUrl": "",
+    "className": "",
+    "faculty": "Khoa Công nghệ Thông tin",
+    "advisorEmail": "",
+    "role": "teacher",
+    "status": "ACTIVE",
+    "isEmailVerified": true,
+    "authProvider": "LOCAL",
+    "lastLoginAt": null,
+    "profile": {
+      "fullName": "TS. Nguyễn Văn Cố Vấn",
+      "bio": "Giảng viên cố vấn học tập lớp KTPM2311",
+      "field": "Công nghệ Thông tin"
+    },
+    "isJudgeApproved": false,
+    "ndaAccepted": false,
+    "ndaAcceptedAt": null,
+    "ndaVersion": "",
+    "systemRole": "teacher",
+    "createdAt": "2026-11-27T12:03:13.703Z",
+    "updatedAt": "2026-11-27T12:03:13.703Z",
     "__v": 0
   }
 ]

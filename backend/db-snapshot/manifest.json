@@ -1,9 +1,9 @@
 {
-  "exportedAt": "2026-11-27T11:03:29.235Z",
+  "exportedAt": "2026-11-27T12:06:02.986Z",
   "collections": [
     {
       "name": "User",
-      "count": 20,
+      "count": 21,
       "file": "User.json"
     },
     {
@@ -43,7 +43,7 @@
     },
     {
       "name": "Project",
-      "count": 12,
+      "count": 14,
       "file": "Project.json"
     },
     {
@@ -88,7 +88,7 @@
     },
     {
       "name": "News",
-      "count": 4,
+      "count": 6,
       "file": "News.json"
     },
     {
@@ -113,12 +113,12 @@
     },
     {
       "name": "EmailLog",
-      "count": 470,
+      "count": 484,
       "file": "EmailLog.json"
     },
     {
       "name": "AuditLog",
-      "count": 33,
+      "count": 38,
       "file": "AuditLog.json"
     },
     {

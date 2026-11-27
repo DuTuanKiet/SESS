@@ -58,5 +58,35 @@
     "createdAt": "2026-11-27T09:56:07.547Z",
     "updatedAt": "2026-11-27T09:56:07.547Z",
     "__v": 0
+  },
+  {
+    "_id": "6b09718165ab3e03a2b5a945",
+    "title": "Khai mạc vòng Chung kết Cuộc thi CTUT Startup lần III - Năm 2026",
+    "slug": "khai-mac-vong-chung-ket-2026",
+    "summary": "Lễ khai mạc vòng Chung kết dự kiến tổ chức tại Hội trường lớn Trường ĐH Kỹ thuật - Công nghệ Cần Thơ.",
+    "content": "Ban Tổ chức Cuộc thi Khởi nghiệp Đổi mới Sáng tạo Sinh viên CTUT Startup lần III - Năm 2026 trân trọng thông báo Lễ khai mạc Vòng Chung kết sẽ được tổ chức vào 8h00 ngày 20/12/2026 tại Hội trường lớn Trường Đại học Kỹ thuật - Công nghệ Cần Thơ. Tại buổi lễ, các đội thi lọt vào vòng trong sẽ trình bày phần thi Thuyết trình và Phản biện trước Hội đồng Giám khảo. Ban Tổ chức đề nghị các đội thi chuẩn bị đầy đủ hồ sơ, poster và sản phẩm demo theo đúng quy chế.",
+    "thumbnailUrl": "",
+    "category": "Sự kiện",
+    "isPublished": true,
+    "publishedAt": "2026-11-20T00:00:00.000Z",
+    "authorId": "6b0953b5521061e50426ef42",
+    "createdAt": "2026-11-27T12:03:13.679Z",
+    "updatedAt": "2026-11-27T12:03:13.679Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b09718165ab3e03a2b5a946",
+    "title": "Công bố danh sách dự án vào vòng Bán kết Poster CTUT Startup 2026",
+    "slug": "cong-bo-ban-ket-poster-2026",
+    "summary": "Danh sách các dự án xuất sắc bước vào vòng Bán kết Poster đã được Ban Tổ chức công bố chính thức.",
+    "content": "Sau khi hoàn tất vòng Sơ khảo Bài viết, Ban Tổ chức đã lựa chọn các dự án xuất sắc nhất để bước vào vòng Bán kết Poster. Danh sách chi tiết được đăng tải trên cổng thông tin chính thức của cuộc thi. Các đội thi vui lòng kiểm tra thông tin dự án và hoàn thiện poster theo Mẫu 02 - Phiếu đánh giá Poster trước thời hạn nộp bài. Mọi thắc mắc xin liên hệ Ban Tổ chức qua hộp thư liên hệ trên hệ thống.",
+    "thumbnailUrl": "",
+    "category": "Thông báo",
+    "isPublished": true,
+    "publishedAt": "2026-10-15T00:00:00.000Z",
+    "authorId": "6b0953b5521061e50426ef42",
+    "createdAt": "2026-11-27T12:03:13.692Z",
+    "updatedAt": "2026-11-27T12:03:13.692Z",
+    "__v": 0
   }
 ]
