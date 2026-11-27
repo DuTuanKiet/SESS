@@ -17,15 +17,32 @@
   --admin-bg: #EEF2F6;
   --admin-rail: #E7ECF2;
   --admin-topbar: #0B1F3A;
+
+  /* Font chữ thực tế chuẩn Cổng thông tin Bộ Giáo dục Việt Nam */
+  --font-sans: 'Roboto', 'Segoe UI', Arial, sans-serif;
 }
 
 /* ================= GOVTECH ADMIN DESIGN TOKENS ================= */
 /* Chuẩn Bộ: gọn, sắc, không phồng bo tròn kiểu AI — áp dụng cho TOÀN BỘ khu vực Quản trị */
+html,
+body,
+button,
+input,
+select,
+textarea {
+  font-family: var(--font-sans);
+  letter-spacing: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-variant-numeric: tabular-nums;
+}
+
 .gov-panel {
   background: #FFFFFF;
-  border: 1px solid #D5DDE7;
-  border-radius: 8px;
-  box-shadow: 0 1px 2px rgba(11, 31, 58, 0.05);
+  border: 1px solid #CFD8E3;
+  border-radius: 6px;
+  box-shadow: 0 1px 2px rgba(11, 37, 69, 0.06);
 }
 
 .gov-metric-strip {
@@ -79,25 +96,25 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Nút hành động chính — Navy #0B1F3A */
+/* Nút hành động chính — Navy #0B2545 */
 .gov-btn-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border-radius: 6px;
-  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  padding: 0.5rem 0.875rem 0.5rem 1rem;
   font-size: 13px;
   font-weight: 500;
   line-height: 1.25rem;
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-  background: #0B1F3A;
+  background: #0B2545;
   color: #FFFFFF;
   border: none;
 }
 .gov-btn-primary:hover:not(:disabled) {
-  background: #16345E;
+  background: #143A66;
 }
 .gov-btn-primary:active:not(:disabled) {
   transform: scale(0.98);
@@ -113,8 +130,8 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border-radius: 6px;
-  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  padding: 0.5rem 0.875rem 0.5rem 1rem;
   font-size: 13px;
   font-weight: 500;
   line-height: 1.25rem;
@@ -127,7 +144,7 @@
 .gov-btn-secondary:hover:not(:disabled) {
   background: #F8FAFC;
   border-color: #94A3B8;
-  color: #0B1F3A;
+  color: #0B2545;
 }
 .gov-btn-secondary:active:not(:disabled) {
   transform: scale(0.98);
@@ -143,8 +160,8 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border-radius: 6px;
-  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  padding: 0.5rem 0.875rem 0.5rem 1rem;
   font-size: 13px;
   font-weight: 500;
   line-height: 1.25rem;
@@ -152,7 +169,7 @@
   transition: all 0.15s ease;
   background: #FFFFFF;
   color: #B91C1C;
-  border: 1px solid #B91C1C;
+  border: 1px solid #FCA5A5;
 }
 .gov-btn-danger:hover:not(:disabled) {
   background: #FEF2F2;
@@ -165,6 +182,25 @@
 .gov-btn-danger:disabled {
   opacity: 0.55;
   cursor: not-allowed;
+}
+
+/* Trường nhập liệu chuẩn */
+.gov-input {
+  display: block;
+  width: 100%;
+  background: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  border-radius: 4px;
+  padding: 0.5rem 0.75rem;
+  font-size: 13px;
+  font-family: var(--font-sans);
+  color: #0F172A;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.gov-input:focus {
+  outline: none;
+  border-color: #0B2545;
+  box-shadow: 0 0 0 1px #0B2545, 0 0 0 3px rgba(11, 37, 69, 0.12);
 }
 
 /* Nhãn trạng thái — chấm tròn 6px + chữ đậm vừa */
@@ -205,13 +241,13 @@ table, .tabular-nums, .gov-metric-strip, .gov-table, .gov-table-head, input[type
   font-variant-numeric: tabular-nums;
 }
 
-/* Gỡ font-family phụ còn sót (Plus Jakarta Sans, Poppins, Outfit, Inter) */
+/* Gỡ font-family phụ còn sót — áp dụng duy nhất bộ chữ Roboto thực tế trên toàn ứng dụng */
 * {
-  font-family: 'IBM Plex Sans', 'Segoe UI', Roboto, Arial, sans-serif !important;
+  font-family: var(--font-sans) !important;
 }
 
 html, body {
-  font-family: 'IBM Plex Sans', 'Segoe UI', Roboto, Arial, sans-serif;
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -223,12 +259,8 @@ button, input, select, textarea {
   font-family: inherit;
 }
 
-table, .tabular-nums, .gov-metric-strip, .gov-table, .gov-table-head {
-  font-variant-numeric: tabular-nums;
-}
-
 /* ================= ADMIN AREA UTILITIES ================= */
-/* Toàn bộ khu vực quản trị kế thừa font IBM Plex Sans, nền làm việc xám lạnh --admin-bg */
+/* Toàn bộ khu vực quản trị kế thừa font Roboto, nền làm việc xám lạnh --admin-bg */
 .admin-page {
   @apply min-w-0 w-full space-y-6;
 }

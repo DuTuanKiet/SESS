@@ -67,7 +67,7 @@
               fill="#0F172A"
               font-size="10.5"
               font-weight="600"
-              font-family="IBM Plex Sans, sans-serif"
+              font-family="Roboto, 'Segoe UI', Arial, sans-serif"
             >
               {{ bar.count }}
             </text>
@@ -78,7 +78,7 @@
               fill="#64748B"
               font-size="10"
               font-weight="500"
-              font-family="IBM Plex Sans, sans-serif"
+              font-family="Roboto, 'Segoe UI', Arial, sans-serif"
             >
               {{ bar.label }}
             </text>

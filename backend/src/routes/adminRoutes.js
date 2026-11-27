@@ -17,6 +17,7 @@ const {
   resetUserPasswordBodySchema,
 } = require('../validations/userValidation');
 const {
+  adminListQuerySchema,
   listUsersQuerySchema,
   listProjectsQuerySchema,
   listAuditLogsQuerySchema,
@@ -39,6 +40,7 @@ const {
 } = require('../validations/competitionValidation');
 const votingController = require('../controllers/votingController');
 const adminContactController = require('../controllers/adminContactController');
+const newsController = require('../controllers/newsController');
 const judgingCouncilController = require('../controllers/judgingCouncilController');
 const {
   listVotingCampaignsQuerySchema,
@@ -130,6 +132,11 @@ router.patch(
   validate({ params: objectIdParamsSchema, body: mentorController.updateMentorStatusBodySchema }),
   mentorController.handleUpdateMentorStatus,
 );
+
+// ---------------------------------------------------------------------------
+// Quản lý tin tức (Admin) — danh sách toàn bộ tin tức (bao gồm nháp)
+// ---------------------------------------------------------------------------
+router.get('/news', validate({ query: adminListQuerySchema }), newsController.handleListAdminNews);
 
 // ---------------------------------------------------------------------------
 // Vinh danh mentor (Admin)

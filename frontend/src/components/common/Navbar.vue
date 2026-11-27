@@ -9,7 +9,7 @@
             <img src="@/assets/logo-CTUT.png" alt="Logo CTUT" class="relative z-[1] h-[30px] w-[30px] object-contain" />
           </span>
           <span class="min-w-0 leading-[1.05]">
-            <span class="block font-['Inter',system-ui,sans-serif] text-[15px] font-semibold tracking-[0.2em] text-slate-50">SESS</span>
+            <span class="block font-['Roboto','Segoe UI',Arial,sans-serif] text-[15px] font-semibold tracking-[0.2em] text-slate-50">SESS</span>
             <span class="mt-0.5 block whitespace-nowrap text-[9.5px] font-medium tracking-[0.07em] text-slate-300/75">Khởi tạo - Kết nối - Phát triển</span>
           </span>
         </router-link>

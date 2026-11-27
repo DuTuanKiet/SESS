@@ -5,10 +5,51 @@ const { AUDIT_ACTIONS, AUDIT_ENTITIES, AUDIT_SEVERITY } = require('../utils/cons
 
 const newsController = {
   /**
-   * GET /api/v1/news
-   * Danh sách tin tức đã xuất bản (public).
-   * Hỗ trợ phân trang + lọc category.
+   * GET /api/v1/admin/news (Admin)
+   * Danh sách toàn bộ tin tức (bao gồm nháp) để Quản trị quản lý: phân trang, tìm kiếm, lọc thể loại.
    */
+  handleListAdminNews: async (req, res, next) => {
+    try {
+      const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+      const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 20));
+      const category = req.query.category ? String(req.query.category).trim() : '';
+      const search = req.query.keyword ? String(req.query.keyword).trim() : '';
+
+      const q = {};
+      if (category) q.category = category;
+      if (search) {
+        q.$or = [
+          { title: { $regex: search, $options: 'i' } },
+          { slug: { $regex: search, $options: 'i' } },
+          { summary: { $regex: search, $options: 'i' } },
+          { content: { $regex: search, $options: 'i' } },
+        ];
+      }
+
+      const [items, total] = await Promise.all([
+        News.find(q)
+          .sort({ publishedAt: -1, createdAt: -1 })
+          .skip((page - 1) * limit)
+          .limit(limit)
+          .lean(),
+        News.countDocuments(q),
+      ]);
+
+      return res.status(200).json({
+        success: true,
+        message: 'Lấy danh sách tin tức quản trị thành công.',
+        data: items,
+        pagination: { page, limit, total, totalPages: Math.ceil(total / limit) || 1 },
+      });
+    } catch (err) {
+      return next(err);
+    }
+  },
+
+  /**
+   * GET /api/v1/news - public
+ * Danh sách tin tức đã xuất bản (public).
+ */
   getNews: async (req, res, next) => {
     try {
       const page = Math.max(1, parseInt(req.query.page, 10) || 1);

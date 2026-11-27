@@ -151,7 +151,7 @@ export const adminService = {
   updateMentorStatus: (id, payload) => request({ method: 'PATCH', url: `/admin/mentors/${id}/status`, data: payload }),
 
   // News (Admin)
-  listNews: (params = {}) => request({ method: 'GET', url: '/news', params }),
+  listNews: (params = {}) => request({ method: 'GET', url: '/admin/news', params }),
   createNews: (payload) => request({ method: 'POST', url: '/news', data: payload }),
   updateNews: (id, payload) => request({ method: 'PUT', url: `/news/${id}`, data: payload }),
   deleteNews: (id) => request({ method: 'DELETE', url: `/news/${id}` }),

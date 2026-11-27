@@ -35,7 +35,7 @@
       />
 
       <!-- Quote over image, top right -->
-      <div class="absolute right-[8%] top-[10%] z-20 text-right -rotate-[5deg]" style="font-family: 'Dancing Script', cursive, system-ui, sans-serif;">
+      <div class="absolute right-[8%] top-[10%] z-20 text-right -rotate-[5deg]" style="font-family: var(--font-sans,'Roboto','Segoe UI',Arial,sans-serif);">
         <div class="text-[22px] sm:text-[26px] xl:text-[30px] font-medium text-white drop-shadow-[0_3px_10px_rgba(10,30,80,0.5)] leading-[1.28]">
           <div>&ldquo;Khởi nghiệp</div>
           <div class="translate-x-4">Từ ý tưởng</div>

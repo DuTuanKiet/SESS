@@ -303,7 +303,7 @@ export const ADMIN_SIDEBAR_GROUPS = [
     items: [
       { key: 'competitions', label: 'Cuộc thi & Mùa giải', to: '/admin/competitions' },
       { key: 'projects', label: 'Hồ sơ dự án', to: '/admin/projects' },
-      { key: 'mentors', label: 'Phân công hội đồng', to: '/admin/mentor-assignments' },
+      { key: 'mentor-assignments', label: 'Phân công hội đồng', to: '/admin/mentor-assignments' },
       { key: 'rubrics', label: 'Bộ tiêu chí chấm điểm', to: '/admin/rubrics' },
       { key: 'catalogs', label: 'Lĩnh vực dự thi', to: '/admin/catalogs' },
     ],
@@ -338,6 +338,7 @@ export const ADMIN_NAV_CRUMBS = {
   competitions: 'Cuộc thi & Mùa giải',
   users: 'Quản lý tài khoản',
   mentors: 'Giảng viên cố vấn',
+  'mentor-assignments': 'Phân công hội đồng',
   projects: 'Hồ sơ dự án',
   catalogs: 'Lĩnh vực dự thi',
   rubrics: 'Bộ tiêu chí chấm điểm',
@@ -370,7 +371,7 @@ export function buildSvgBannerDataUri(
     <circle cx="690" cy="40" r="140" fill="${accentHex}" fill-opacity="0.22"/>
     <circle cx="740" cy="210" r="95" fill="#ffffff" fill-opacity="0.08"/>
     <circle cx="110" cy="220" r="110" fill="${accentHex}" fill-opacity="0.14"/>
-        <text x="760" y="232" text-anchor="end" fill="#ffffff" fill-opacity="0.18" font-family="IBM Plex Sans, Arial, sans-serif" font-size="34" font-weight="800" letter-spacing="3">${patternLabel}</text>
+        <text x="760" y="232" text-anchor="end" fill="#ffffff" fill-opacity="0.18" font-family="Roboto, 'Segoe UI', Arial, sans-serif" font-size="34" font-weight="800" letter-spacing="3">${patternLabel}</text>
   </svg>`;
   return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
 }

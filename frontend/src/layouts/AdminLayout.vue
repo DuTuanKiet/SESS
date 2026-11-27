@@ -218,6 +218,7 @@ const activeNavKey = computed(() => {
 
   if (path === '/admin' || path === '/admin/') return 'overview';
   if (path.startsWith('/admin/users')) return 'users';
+  if (path.startsWith('/admin/mentor-assignments')) return 'mentor-assignments';
   if (path.startsWith('/admin/mentors')) return 'mentors';
   if (path.startsWith('/admin/catalogs')) return 'catalogs';
   if (path.startsWith('/admin/awards-news')) return 'awards';

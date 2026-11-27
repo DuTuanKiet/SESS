@@ -38,7 +38,7 @@
         fill="#0F172A"
         font-size="12"
         font-weight="700"
-        font-family="IBM Plex Sans, sans-serif"
+        font-family="Roboto, 'Segoe UI', Arial, sans-serif"
       >
         {{ safePercent }}%
       </text>
