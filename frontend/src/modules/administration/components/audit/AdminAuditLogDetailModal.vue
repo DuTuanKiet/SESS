@@ -8,7 +8,7 @@
   >
     <div v-if="log" class="space-y-4">
       <div
-        class="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-[#F8FAFC] p-4 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-start lg:justify-between lg:gap-x-5 lg:gap-y-4"
+        class="grid grid-cols-1 gap-4 rounded-md border border-slate-200 bg-[#F8FAFC] p-4 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-start lg:justify-between lg:gap-x-5 lg:gap-y-4"
       >
         <div class="shrink-0">
           <p class="text-[10.5px] font-semibold uppercase leading-4 tracking-wider text-slate-400">
@@ -59,7 +59,7 @@
       </p>
 
       <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+        <div class="rounded-md border border-slate-200 bg-slate-50 p-3.5">
           <p class="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             Giá trị trước
           </p>
@@ -68,7 +68,7 @@
           }}</pre>
         </div>
 
-        <div class="rounded-xl border border-[#1E56D9]/20 bg-[#F1F7FF] p-3.5">
+        <div class="rounded-md border border-[#1E56D9]/20 bg-[#F1F7FF] p-3.5">
           <p class="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[#1E56D9]">
             Giá trị sau
           </p>

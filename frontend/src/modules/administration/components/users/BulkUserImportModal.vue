@@ -9,7 +9,7 @@
   >
     <!-- Step 1: Select Target & Download Template -->
     <div v-if="currentStep === 1" class="space-y-5">
-      <div class="rounded-xl border border-slate-200 bg-[#F8FAFC] p-4">
+      <div class="rounded-md border border-slate-200 bg-[#F8FAFC] p-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 class="text-sm font-semibold text-[#0B1F4B]">Bước 1/3: Chọn đối tượng nhập & Tải file mẫu</h3>
@@ -43,7 +43,7 @@
           />
           <div class="relative z-10 flex flex-col items-center gap-2 text-center">
             <div
-              class="w-14 h-14 rounded-xl flex items-center justify-center transition"
+              class="w-14 h-14 rounded-md flex items-center justify-center transition"
               :class="[
                 'text-2xl',
                 selectedTarget === target.key
@@ -131,7 +131,7 @@
       <!-- File Validation Error -->
       <div
         v-if="loadError"
-        class="rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-900"
+        class="rounded-md border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-900"
       >
         <p class="font-semibold">Không thể đọc tệp vừa chọn</p>
         <p class="mt-1 leading-relaxed">{{ loadError }}</p>
@@ -148,10 +148,10 @@
 
       <!-- File Selected Info & Options -->
       <div v-else-if="file && !analyzed" class="space-y-4">
-        <div class="rounded-xl border border-slate-200 bg-[#F8FAFC] p-4">
+        <div class="rounded-md border border-slate-200 bg-[#F8FAFC] p-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-[#EEF4FF] flex items-center justify-center">
+              <div class="w-10 h-10 rounded-md bg-[#EEF4FF] flex items-center justify-center">
                 <svg class="w-5 h-5 text-[#1E56D9]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
@@ -186,7 +186,7 @@
         </div>
 
         <!-- Column Mapping -->
-        <details class="rounded-xl border border-slate-200 bg-white/80 p-4">
+        <details class="rounded-md border border-slate-200 bg-white/80 p-4">
           <summary class="cursor-pointer text-sm font-semibold text-slate-700 flex items-center gap-2">
             <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
@@ -221,7 +221,7 @@
         </details>
 
         <!-- Duplicate Handling & Options -->
-        <div class="rounded-xl border border-slate-200 bg-white p-4">
+        <div class="rounded-md border border-slate-200 bg-white p-4">
           <p class="text-sm font-semibold text-slate-700">Khi gặp dòng trùng Email / Mã số đã có:</p>
           <div class="mt-2.5 flex flex-wrap gap-4">
             <label class="flex cursor-pointer items-center gap-1.5">
@@ -246,7 +246,7 @@
         </div>
 
         <!-- Role-specific Options -->
-        <div v-if="selectedTarget === 'users'" class="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+        <div v-if="selectedTarget === 'users'" class="space-y-3 rounded-md border border-slate-200 bg-white p-4">
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label class="mb-1.5 block text-xs font-semibold text-slate-700">Vai trò mặc định (khi cột Vai trò để trống)</label>
@@ -323,7 +323,7 @@
           </div>
         </div>
 
-        <div v-if="selectedTarget === 'judges'" class="rounded-xl border border-slate-200 bg-white p-4">
+        <div v-if="selectedTarget === 'judges'" class="rounded-md border border-slate-200 bg-white p-4">
           <label class="flex cursor-pointer items-center gap-2 text-xs text-slate-700">
             <input
               v-model="autoGenerateStaffCode"
@@ -356,7 +356,7 @@
 
     <!-- Step 2: Preview & Validate -->
     <div v-else-if="currentStep === 2" class="space-y-4">
-      <div class="rounded-xl border border-slate-200 bg-[#F8FAFC] p-4">
+      <div class="rounded-md border border-slate-200 bg-[#F8FAFC] p-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p class="text-sm font-semibold text-slate-900">Bước 2/3: Xem trước & Kiểm tra lỗi từng dòng</p>
@@ -380,19 +380,19 @@
 
       <!-- Summary Stats -->
       <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="rounded-xl border border-slate-200 bg-white p-3.5">
+        <div class="rounded-md border border-slate-200 bg-white p-3.5">
           <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Tổng số dòng</p>
           <p class="mt-1 text-2xl font-bold text-slate-900">{{ analyzed?.stats.total || 0 }}</p>
         </div>
-        <div class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5">
+        <div class="rounded-md border border-emerald-200 bg-emerald-50/70 p-3.5">
           <p class="text-[11px] font-medium text-emerald-700 uppercase tracking-wider">Hợp lệ (sẽ nhập)</p>
           <p class="mt-1 text-2xl font-bold text-emerald-900">{{ analyzed?.stats.valid || 0 }}</p>
         </div>
-        <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-3.5">
+        <div class="rounded-md border border-amber-200 bg-amber-50/70 p-3.5">
           <p class="text-[11px] font-medium text-amber-700 uppercase tracking-wider">Trùng lặp</p>
           <p class="mt-1 text-2xl font-bold text-amber-900">{{ analyzed?.stats.duplicate || 0 }}</p>
         </div>
-        <div class="rounded-xl border border-rose-200 bg-rose-50/70 p-3.5">
+        <div class="rounded-md border border-rose-200 bg-rose-50/70 p-3.5">
           <p class="text-[11px] font-medium text-rose-700 uppercase tracking-wider">Lỗi định dạng</p>
           <p class="mt-1 text-2xl font-bold text-rose-900">{{ analyzed?.stats.error || 0 }}</p>
         </div>
@@ -430,10 +430,10 @@
       </div>
 
       <!-- Preview Table -->
-      <div class="no-scrollbar max-h-[320px] overflow-auto rounded-xl border border-slate-200 bg-white">
+      <div class="no-scrollbar max-h-[320px] overflow-auto rounded-md border border-slate-200 bg-white">
         <table class="w-full text-xs">
           <thead class="sticky top-0 z-10">
-            <tr class="border-b border-slate-100 bg-[#F8FAFC] text-left text-[11px] uppercase tracking-wider text-slate-500">
+            <tr class="gov-table-head">
               <th class="whitespace-nowrap px-3 py-2">Dòng</th>
               <th class="whitespace-nowrap px-3 py-2">{{ previewHeaders[0] }}</th>
               <th class="whitespace-nowrap px-3 py-2">{{ previewHeaders[1] }}</th>
@@ -550,7 +550,7 @@
 
     <!-- Step 3: Confirm Import -->
     <div v-else-if="currentStep === 3" class="space-y-5">
-      <div class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4">
+      <div class="rounded-md border border-emerald-200 bg-emerald-50/70 p-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p class="text-sm font-bold text-emerald-900">Bước 3/3: Xác nhận nhập vào cơ sở dữ liệu</p>
@@ -564,7 +564,7 @@
         </div>
       </div>
 
-      <div class="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
+      <div class="rounded-md border border-slate-200 bg-white p-5 space-y-4">
         <div>
           <p class="text-sm font-semibold text-slate-900">Tóm tắt hành động sẽ thực hiện:</p>
           <ul class="mt-2 space-y-1.5 text-xs text-slate-700">
@@ -681,10 +681,10 @@
         </p>
       </div>
 
-      <div v-if="completedResult.issuedCredentials?.length" class="no-scrollbar overflow-x-auto rounded-xl border border-slate-200 bg-white">
+      <div v-if="completedResult.issuedCredentials?.length" class="no-scrollbar overflow-x-auto rounded-md border border-slate-200 bg-white">
         <table class="w-full text-xs">
           <thead>
-            <tr class="border-b border-slate-100 bg-[#F8FAFC] text-left text-[11px] uppercase tracking-wider text-slate-500">
+            <tr class="gov-table-head">
               <th class="whitespace-nowrap px-3 py-2">Họ tên</th>
               <th class="whitespace-nowrap px-3 py-2">Email đăng nhập</th>
               <th class="whitespace-nowrap px-3 py-2">Vai trò</th>

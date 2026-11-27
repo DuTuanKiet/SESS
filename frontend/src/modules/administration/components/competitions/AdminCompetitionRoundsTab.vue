@@ -22,7 +22,7 @@
     <div class="overflow-x-auto">
       <table class="w-full text-sm">
         <thead>
-          <tr class="border-b border-slate-100 bg-[#F8FAFC] text-left text-[11px] uppercase tracking-wider text-slate-500">
+          <tr class="gov-table-head">
             <th class="whitespace-nowrap px-4 py-2.5 font-semibold">Vòng thi &amp; Giai đoạn</th>
             <th class="whitespace-nowrap px-4 py-2.5 font-semibold">Thời gian nộp &amp; Chấm điểm</th>
             <th class="whitespace-nowrap px-4 py-2.5 font-semibold">Bộ tiêu chí &amp; Hồ sơ</th>

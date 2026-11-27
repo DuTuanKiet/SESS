@@ -56,7 +56,7 @@
     <div class="overflow-x-auto">
       <table class="w-full min-w-[880px] text-sm">
         <thead>
-          <tr class="border-b border-slate-100 bg-[#F8FAFC] text-left text-[10.5px] font-semibold uppercase tracking-wider text-slate-500">
+          <tr class="gov-table-head">
             <th class="px-5 py-3">Dự án</th>
             <th class="px-4 py-3">Giám khảo</th>
             <th class="px-4 py-3">Bộ tiêu chí</th>
@@ -128,13 +128,13 @@
     @close="selectedEvaluationId = ''"
   >
     <template v-if="selectedEvaluation">
-      <div class="grid gap-3 rounded-xl border border-slate-200 bg-[#F8FAFC] p-3 sm:grid-cols-2">
+      <div class="grid gap-3 rounded-md border border-slate-200 bg-[#F8FAFC] p-3 sm:grid-cols-2">
         <p class="text-xs text-slate-600"><strong>Dự án:</strong> {{ selectedEvaluation.project }}</p>
         <p class="text-xs text-slate-600"><strong>Giám khảo:</strong> {{ selectedEvaluation.judge }}</p>
         <p class="text-xs text-slate-600"><strong>Bộ tiêu chí:</strong> {{ selectedEvaluation.rubric }}</p>
         <p class="text-xs text-slate-600"><strong>Tổng điểm:</strong> {{ selectedEvaluation.score }}</p>
       </div>
-      <div class="overflow-hidden rounded-xl border border-slate-200">
+      <div class="overflow-hidden rounded-md border border-slate-200">
         <div
           v-for="criterion in selectedCriteria"
           :key="criterion.id"

@@ -227,7 +227,6 @@ const activeNavKey = computed(() => {
   if (path.startsWith('/admin/contacts')) return 'contacts';
   if (path.startsWith('/admin/competitions')) return 'competitions';
   if (path.startsWith('/admin/projects')) return 'projects';
-  if (path.startsWith('/admin/mentor-assignments')) return 'mentors';
   if (path.startsWith('/admin/rubrics')) return 'rubrics';
   if (path.startsWith('/admin/judge-assignments')) return 'judging';
   if (path.startsWith('/admin/audit-logs') || path.startsWith('/admin/reports')) return 'audit';

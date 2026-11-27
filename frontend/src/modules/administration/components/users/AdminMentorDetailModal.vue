@@ -1,7 +1,7 @@
 <template>
   <Teleport to="body">
     <div v-if="isOpen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 backdrop-blur-sm" @click.self="emit('close')">
-      <div class="w-full max-w-3xl bg-white rounded-xl shadow-xl overflow-hidden max-h-[85vh] flex flex-col">
+      <div class="w-full max-w-3xl bg-white rounded-md shadow-xl overflow-hidden max-h-[85vh] flex flex-col">
         <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4 sticky top-0 bg-white z-10">
           <h3 class="text-lg font-semibold text-slate-900">Chi tiết giảng viên cố vấn</h3>
           <div class="flex items-center gap-2">

@@ -23,7 +23,7 @@
       </div>
     </div>
 
-    <div class="rounded-xl border border-slate-200 bg-[#F8FAFC] p-3">
+    <div class="rounded-md border border-slate-200 bg-[#F8FAFC] p-3">
       <div v-if="competitions.length" class="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <label
           v-for="comp in competitions"

@@ -130,7 +130,7 @@
       </div>
 
       <div
-        class="no-scrollbar max-h-52 space-y-2 overflow-y-auto rounded-xl border border-slate-200 bg-[#F8FAFC] p-3"
+        class="no-scrollbar max-h-52 space-y-2 overflow-y-auto rounded-md border border-slate-200 bg-[#F8FAFC] p-3"
       >
         <label
           v-for="project in projectCandidates"

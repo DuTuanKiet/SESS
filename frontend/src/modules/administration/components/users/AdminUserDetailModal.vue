@@ -6,14 +6,14 @@
     max-width="3xl"
     @close="emit('close')"
   >
-    <div v-if="detailData?.isProtectedAdmin" class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
+    <div v-if="detailData?.isProtectedAdmin" class="rounded-md border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
       Tài khoản Quản trị viên được bảo vệ, không hiển thị và không chỉnh sửa từ danh sách người
       dùng.
     </div>
 
     <div v-else-if="detailData?.user" class="space-y-4">
       <div
-        class="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-[#F8FAFC] p-4 sm:grid-cols-2 lg:grid-cols-4"
+        class="grid grid-cols-1 gap-3 rounded-md border border-slate-200 bg-[#F8FAFC] p-4 sm:grid-cols-2 lg:grid-cols-4"
       >
         <div>
           <p class="text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">
@@ -64,7 +64,7 @@
       </div>
 
 <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div class="rounded-xl border border-slate-200 p-3.5 text-xs">
+        <div class="rounded-md border border-slate-200 p-3.5 text-xs">
           <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
             Đối soát Danh sách đủ điều kiện & Chuyên môn
           </p>
@@ -111,7 +111,7 @@
           </dl>
         </div>
 
-        <div class="rounded-xl border border-slate-200 p-3.5 text-xs">
+        <div class="rounded-md border border-slate-200 p-3.5 text-xs">
           <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
             Dự án liên quan ({{ detailData.relatedProjects.length }})
           </p>
@@ -136,7 +136,7 @@
         </div>
       </div>
 
-      <div class="rounded-xl border border-slate-200 p-3.5 text-xs">
+      <div class="rounded-md border border-slate-200 p-3.5 text-xs">
         <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
           Nhật ký tác động gần đây
         </p>
@@ -158,7 +158,7 @@
       </div>
 
       <div
-        class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3"
+        class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-slate-200 bg-slate-50 px-4 py-3"
       >
         <p class="text-xs text-slate-600">Thao tác quản trị trực tiếp trên tài khoản này:</p>
         <div class="flex flex-wrap gap-2">

@@ -27,7 +27,7 @@
           <button type="button" class="btn-primary text-xs" @click="addArticle">+ Thêm Điều khoản</button>
         </div>
 
-        <div v-for="(article, idx) in form.articles" :key="article.id" class="space-y-3 p-4 rounded-xl border border-slate-200 bg-white">
+        <div v-for="(article, idx) in form.articles" :key="article.id" class="space-y-3 p-4 rounded-md border border-slate-200 bg-white">
           <div class="flex items-center justify-between">
             <h4 class="text-sm font-medium text-slate-900">Điều khoản {{ idx + 1 }}</h4>
             <div class="flex items-center gap-2">

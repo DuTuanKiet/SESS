@@ -5,7 +5,7 @@
       <div v-if="!isDetailMode" key="comp-list" class="space-y-5">
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 class="text-2xl font-bold tracking-tight text-[#0B1F3A]">Quản lý cuộc thi</h1>
+          <h1 class="text-[20px] font-bold tracking-tight text-[#0B2545]">Quản lý cuộc thi</h1>
           <p class="mt-1 text-sm text-slate-500">
             Chọn một cuộc thi để xem chi tiết, chỉnh sửa thông tin, quản lý vòng thi và cơ cấu giải thưởng
           </p>

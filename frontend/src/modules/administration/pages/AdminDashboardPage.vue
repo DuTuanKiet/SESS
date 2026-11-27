@@ -3,7 +3,7 @@
     <!-- Đầu trang: tiêu đề, dòng phụ cấp nhật, nhóm hành động phải không bao giờ tràn lề -->
     <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 border-b border-slate-200/60 pb-4 mb-6 min-w-0">
       <div class="min-w-0">
-        <h1 class="text-2xl font-bold tracking-tight text-[#0B1F3A]">Tổng quan vận hành</h1>
+        <h1 class="text-[20px] font-bold tracking-tight text-[#0B2545]">Tổng quan vận hành</h1>
         <p class="mt-1 text-xs text-slate-500">
           Trường ĐH Kỹ thuật - Công nghệ Cần Thơ · Cập nhật {{ lastSyncedAt }}
         </p>
@@ -32,24 +32,24 @@
       {{ dashboardStore.errorMessage }}
     </div>
 
-    <!-- Dải chỉ số thống kê .gov-metric-strip: 4 khoang đồng nhất màu #0B1F3A -->
+    <!-- Dải chỉ số thống kê .gov-metric-strip: 4 khoang đồng nhất màu #0B2545, bấm chuyển đúng màn hình -->
     <div class="gov-metric-strip">
-      <div>
+      <div class="cursor-pointer transition hover:opacity-80" @click="handleOverviewJump('projects', 'projects-list')">
         <div class="metric-label">Tổng dự án</div>
         <div class="metric-value">{{ metrics.projectCounts.total }}<span class="text-base font-semibold text-slate-400">/{{ metrics.projectCounts.total + metrics.projectCounts.completed }}</span></div>
         <div class="metric-subtext">{{ metrics.projectCounts.completed }} hoàn tất · {{ metrics.projectCounts.completionRate }}% tiến độ</div>
       </div>
-      <div>
+      <div class="cursor-pointer transition hover:opacity-80" @click="handleOverviewJump('projects', 'projects-list')">
         <div class="metric-label">Hồ sơ chờ xử lý</div>
         <div class="metric-value">{{ metrics.pendingCounts.total }}<span class="text-base font-semibold text-slate-400">/{{ metrics.pendingCounts.activeGroups }}</span></div>
         <div class="metric-subtext">{{ metrics.pendingCounts.activeGroups }} nhóm đang chờ duyệt</div>
       </div>
-      <div>
+      <div class="cursor-pointer transition hover:opacity-80" @click="handleOverviewJump('users')">
         <div class="metric-label">Nhân sự hệ thống</div>
         <div class="metric-value">{{ metrics.userStats.total }}<span class="text-base font-semibold text-slate-400">/{{ metrics.userStats.active }}</span></div>
         <div class="metric-subtext">{{ metrics.userStats.active }} hoạt động · {{ metrics.userStats.mentors }} cố vấn</div>
       </div>
-      <div>
+      <div class="cursor-pointer transition hover:opacity-80" @click="handleOverviewJump('competitions')">
         <div class="metric-label">Cuộc thi & Bình chọn</div>
         <div class="metric-value">{{ metrics.opsStats.quickCounters.activeCompetitions }}<span class="text-base font-semibold text-slate-400">/{{ metrics.opsStats.quickCounters.pendingAwardsAndVotes }}</span></div>
         <div class="metric-subtext">{{ metrics.opsStats.quickCounters.activeCompetitions }} cuộc thi đang mở · {{ metrics.opsStats.quickCounters.pendingAwardsAndVotes }} cần xử lý</div>
@@ -160,6 +160,8 @@ const NAV_ROUTE_MAP = {
   rubrics: '/admin/rubrics',
   judging: '/admin/judge-assignments',
   awards: '/admin/awards-news',
+  news: '/admin/news',
+  contacts: '/admin/contacts',
   audit: '/admin/audit-logs',
 };
 

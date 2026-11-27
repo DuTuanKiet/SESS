@@ -48,7 +48,7 @@
           :class="recentItems.length > 0 && recentItems.length < maxRecent ? 'border-b border-slate-100' : ''"
         >
           <thead>
-            <tr class="border-b border-slate-100 bg-[#F8FAFC] text-left text-[11px] uppercase tracking-wider text-slate-500">
+            <tr class="gov-table-head">
               <th class="whitespace-nowrap px-4 py-2.5 font-semibold">Loại</th>
               <th class="whitespace-nowrap px-4 py-2.5 font-semibold">Dự án / Nội dung</th>
               <th class="whitespace-nowrap px-4 py-2.5 font-semibold">Ngày</th>

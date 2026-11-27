@@ -1,7 +1,7 @@
 <template>
   <div>
     <label class="mb-1.5 block text-xs font-semibold text-slate-700">Banner cuộc thi</label>
-    <div class="space-y-3 rounded-xl border border-slate-200 bg-[#F8FAFC] p-3">
+    <div class="space-y-3 rounded-md border border-slate-200 bg-[#F8FAFC] p-3">
       <div class="relative h-28 w-full overflow-hidden rounded-lg border border-slate-200 bg-slate-900">
         <img
           :src="resolveMediaUrl(previewUrl)"

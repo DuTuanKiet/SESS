@@ -3,7 +3,7 @@
     <!-- Tiêu đề trang Hộp thư Liên hệ -->
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div class="min-w-0">
-        <h1 class="text-2xl font-bold tracking-tight text-[#0B1F3A]">Hộp thư liên hệ</h1>
+        <h1 class="text-[20px] font-bold tracking-tight text-[#0B2545]">Hộp thư liên hệ</h1>
         <p class="mt-1 text-sm text-slate-500">
           Quản lý tin nhắn gửi từ form liên hệ trang công khai: lọc theo trạng thái, tìm kiếm, xem chi tiết, cập nhật trạng thái & ghi chú.
         </p>

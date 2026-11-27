@@ -1,7 +1,7 @@
 <template>
   <Teleport to="body">
     <div v-if="isOpen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 backdrop-blur-sm" @click.self="close">
-      <div class="w-full max-w-md bg-white rounded-xl shadow-xl overflow-hidden">
+      <div class="w-full max-w-md bg-white rounded-md shadow-xl overflow-hidden">
         <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
           <h3 class="text-lg font-semibold text-slate-900">Xác nhận thay đổi trạng thái</h3>
           <button type="button" class="text-slate-400 hover:text-slate-600 text-xl leading-none" @click="close">×</button>

@@ -7,7 +7,7 @@
     @close="emit('close')"
   >
     <div class="space-y-4">
-      <div class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 text-xs text-emerald-900">
+      <div class="rounded-md border border-emerald-200 bg-emerald-50/70 p-4 text-xs text-emerald-900">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <p>
             Hệ thống đã khởi tạo <strong>{{ issued.length }}</strong> tài khoản ở trạng thái Hoạt
@@ -32,10 +32,10 @@
         </div>
       </div>
 
-      <div class="no-scrollbar max-h-60 overflow-auto rounded-xl border border-slate-200 bg-white">
+      <div class="no-scrollbar max-h-60 overflow-auto rounded-md border border-slate-200 bg-white">
         <table class="w-full text-xs">
           <thead class="sticky top-0">
-            <tr class="border-b border-slate-100 bg-[#F8FAFC] text-left text-[11px] uppercase tracking-wider text-slate-500">
+            <tr class="gov-table-head">
               <th class="whitespace-nowrap px-3 py-2">Họ tên</th>
               <th class="whitespace-nowrap px-3 py-2">Email</th>
               <th class="whitespace-nowrap px-3 py-2">Vai trò</th>

@@ -25,7 +25,7 @@
       </div>
 
       <div class="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
-        <div class="rounded-xl border border-[#C7D7F5]/80 bg-white p-3">
+        <div class="rounded-md border border-[#C7D7F5]/80 bg-white p-3">
           <div class="flex items-center gap-2">
             <span
               class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#1E56D9] text-[11px] font-bold text-white"
@@ -41,7 +41,7 @@
           </p>
         </div>
 
-        <div class="rounded-xl border border-[#C7D7F5]/80 bg-white p-3">
+        <div class="rounded-md border border-[#C7D7F5]/80 bg-white p-3">
           <div class="flex items-center gap-2">
             <span
               class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#1E56D9] text-[11px] font-bold text-white"
@@ -56,7 +56,7 @@
           </p>
         </div>
 
-        <div class="rounded-xl border border-[#C7D7F5]/80 bg-white p-3">
+        <div class="rounded-md border border-[#C7D7F5]/80 bg-white p-3">
           <div class="flex items-center gap-2">
             <span
               class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#1E56D9] text-[11px] font-bold text-white"

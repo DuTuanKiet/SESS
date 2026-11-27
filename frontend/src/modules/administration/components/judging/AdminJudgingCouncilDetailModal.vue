@@ -7,7 +7,7 @@
     @close="emit('close')"
   >
     <div v-if="council" class="space-y-4 text-xs">
-      <div class="space-y-2 rounded-xl border border-slate-200 bg-[#F8FAFC] p-3.5">
+      <div class="space-y-2 rounded-md border border-slate-200 bg-[#F8FAFC] p-3.5">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 pb-2">
           <div>
             <span class="font-mono text-xs font-bold text-[#1E56D9]">{{ competition?.code || '—' }}</span>
@@ -26,7 +26,7 @@
       </div>
 
       <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div v-for="person in leaders" :key="person.role" class="space-y-1 rounded-xl border p-3" :class="person.role === 'CHỦ TỊCH HỘI ĐỒNG' ? 'border-blue-200 bg-[#F1F7FF]' : 'border-slate-200 bg-white'">
+        <div v-for="person in leaders" :key="person.role" class="space-y-1 rounded-md border p-3" :class="person.role === 'CHỦ TỊCH HỘI ĐỒNG' ? 'border-blue-200 bg-[#F1F7FF]' : 'border-slate-200 bg-white'">
           <div class="flex items-center justify-between gap-2">
             <span class="rounded bg-white/70 px-2 py-0.5 text-[10px] font-bold text-[#1E56D9]">{{ person.role }}</span>
             <span class="font-mono text-[11px] text-slate-400">{{ person.judge?.staffCode || '—' }}</span>
@@ -37,7 +37,7 @@
         </div>
       </div>
 
-      <div class="space-y-2 rounded-xl border border-slate-200 p-3">
+      <div class="space-y-2 rounded-md border border-slate-200 p-3">
         <h4 class="text-xs font-semibold text-slate-800">Ủy viên Hội đồng ({{ members.length }})</h4>
         <div v-if="members.length" class="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <div v-for="member in members" :key="member.email" class="flex items-center justify-between gap-2 rounded-lg border border-slate-100 bg-slate-50/70 p-2">
@@ -51,14 +51,14 @@
         <p v-else class="text-slate-400 italic">Hội đồng chưa bổ sung ủy viên ngoài Chủ tịch và Thư ký.</p>
       </div>
 
-      <div class="space-y-2 rounded-xl border border-slate-200 p-3">
+      <div class="space-y-2 rounded-md border border-slate-200 p-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h4 class="text-xs font-semibold text-slate-800">Dự án đang phân công cho Hội đồng ({{ summary.projects.length }})</h4>
           <span class="text-[11px] text-slate-500">{{ summary.submittedCount }}/{{ summary.totalCount }} phiếu đã nộp</span>
         </div>
         <div class="no-scrollbar overflow-x-auto">
           <table class="w-full min-w-[620px] text-xs">
-            <thead><tr class="border-b border-slate-100 text-left text-slate-500"><th class="px-2.5 py-2">Dự án</th><th class="px-2.5 py-2">Khoa</th><th class="px-2.5 py-2 text-center">Tiến độ nộp điểm</th><th class="px-2.5 py-2 text-right">Điểm TB</th><th class="px-2.5 py-2 text-right">Thao tác</th></tr></thead>
+            <thead><tr class="gov-table-head"><th class="px-2.5 py-2">Dự án</th><th class="px-2.5 py-2">Khoa</th><th class="px-2.5 py-2 text-center">Tiến độ nộp điểm</th><th class="px-2.5 py-2 text-right">Điểm TB</th><th class="px-2.5 py-2 text-right">Thao tác</th></tr></thead>
             <tbody>
               <tr v-for="row in summary.projects" :key="row.project?.id || row.project?.code" class="border-b border-slate-100 last:border-0">
                 <td class="px-2.5 py-2"><span class="font-mono font-bold text-[#1E56D9]">{{ row.project?.code || '—' }}</span><p class="font-medium text-slate-800">{{ row.project?.title || 'Dự án' }}</p></td>

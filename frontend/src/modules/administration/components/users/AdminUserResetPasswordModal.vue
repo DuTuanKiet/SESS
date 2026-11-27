@@ -10,7 +10,7 @@
     @submit="handleSubmit"
   >
     <div class="space-y-4">
-      <div class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+      <div class="rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
         Mật khẩu cũ sẽ bị vô hiệu hóa ngay lập tức và các phiên đăng nhập hiện tại của người dùng sẽ
         bị thu hồi.
       </div>

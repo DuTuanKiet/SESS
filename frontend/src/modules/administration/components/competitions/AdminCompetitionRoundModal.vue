@@ -133,7 +133,7 @@
       <label class="mb-1.5 block text-xs font-semibold text-slate-700">
         Minh chứng / Tài liệu yêu cầu nộp trong vòng thi
       </label>
-      <div class="rounded-xl border border-slate-200 bg-[#F8FAFC] p-3">
+      <div class="rounded-md border border-slate-200 bg-[#F8FAFC] p-3">
         <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <label
             v-for="ev in evidenceTypes"

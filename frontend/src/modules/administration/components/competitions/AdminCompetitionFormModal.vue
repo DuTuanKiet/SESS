@@ -170,7 +170,7 @@
       <label class="mb-1.5 block text-xs font-semibold text-slate-700">
         Tệp / Số văn bản thể lệ
       </label>
-      <div class="rounded-xl border border-slate-200 bg-[#F8FAFC] p-3">
+      <div class="rounded-md border border-slate-200 bg-[#F8FAFC] p-3">
         <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
           <label class="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[#1E56D9]/40 bg-white px-3 py-2 text-xs font-semibold text-[#1E56D9] transition hover:bg-[#F1F7FF]">
             <span>Tải tệp thể lệ</span>
@@ -230,7 +230,7 @@
         </div>
       </div>
 
-      <div class="rounded-xl border border-slate-200 bg-[#F8FAFC] p-3">
+      <div class="rounded-md border border-slate-200 bg-[#F8FAFC] p-3">
         <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <label
             v-for="fac in displayedFaculties"
@@ -266,7 +266,7 @@
       <label class="mb-1.5 block text-xs font-semibold text-slate-700">
         Lĩnh vực / Thể loại đề tài áp dụng
       </label>
-      <div class="rounded-xl border border-slate-200 bg-[#F8FAFC] p-3">
+      <div class="rounded-md border border-slate-200 bg-[#F8FAFC] p-3">
         <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <label
             v-for="cat in categories"

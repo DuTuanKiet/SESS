@@ -46,7 +46,7 @@
         <table class="w-full text-sm">
           <thead>
             <tr
-              class="border-b border-slate-100 bg-[#F8FAFC] text-left text-[11px] uppercase tracking-wider text-slate-500"
+              class="gov-table-head"
             >
               <th class="whitespace-nowrap px-4 py-2.5">Khoa / Đơn vị</th>
               <th class="whitespace-nowrap px-4 py-2.5">Cuộc thi liên kết</th>
@@ -178,7 +178,7 @@
         <div
           v-for="levelCode in LEVEL_ORDER"
           :key="levelCode"
-          class="rounded-xl border border-slate-200 bg-[#F8FAFC] p-3.5"
+          class="rounded-md border border-slate-200 bg-[#F8FAFC] p-3.5"
         >
           <p class="font-mono text-xs font-semibold text-[#1E56D9]">{{ levelCode }}</p>
           <p class="mt-1 text-sm font-semibold text-slate-800">

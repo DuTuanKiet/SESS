@@ -3,7 +3,7 @@
     <!-- Thanh tiêu đề trang điều phối cố vấn -->
     <div class="flex flex-wrap items-start justify-between gap-4">
       <div class="min-w-0">
-        <h1 class="text-2xl font-bold tracking-tight text-[#0B1F3A]">Điều phối cố vấn</h1>
+        <h1 class="text-[20px] font-bold tracking-tight text-[#0B2545]">Điều phối cố vấn</h1>
         <p class="mt-1 text-xs text-slate-500">
           Chọn dự án chưa có cố vấn ở cột trái và phân công cố vấn còn chỉ tiêu hướng dẫn (tối đa 2 dự án/cố vấn).
         </p>

@@ -98,7 +98,7 @@
       <!-- Đối soát tự động với Danh sách Sinh viên / Ban Giám khảo hợp lệ theo email & vai trò -->
       <div
         v-if="whitelistCheck && whitelistCheck.matched"
-        class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-xs text-emerald-800"
+        class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-xs text-emerald-800"
       >
         <span>
           <strong>{{ whitelistCheck.badgeText }}:</strong> {{ whitelistCheck.message }}
@@ -114,7 +114,7 @@
 
       <div
         v-else-if="whitelistCheck && !whitelistCheck.matched"
-        class="rounded-xl border border-amber-200 bg-amber-50/80 px-3 py-2.5 text-xs text-amber-900"
+        class="rounded-md border border-amber-200 bg-amber-50/80 px-3 py-2.5 text-xs text-amber-900"
       >
         <p>{{ whitelistCheck.missingMessage }}</p>
         <label class="mt-1.5 flex cursor-pointer items-center gap-2 font-medium">

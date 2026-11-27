@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-5">
     <div>
-      <h1 class="text-2xl font-bold tracking-tight text-[#0B1F3A]">Chấm điểm & Phúc khảo</h1>
+      <h1 class="text-[20px] font-bold tracking-tight text-[#0B2545]">Chấm điểm & Phúc khảo</h1>
       <p class="mt-1 text-sm text-slate-500">
         Quản lý hội đồng, phân công phiếu chấm, điều chuyển giám khảo và lưu lịch sử điều chỉnh điểm.
       </p>

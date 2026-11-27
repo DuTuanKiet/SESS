@@ -56,7 +56,7 @@
       <!-- Values Grid (01-04) -->
       <div class="space-y-4 pt-4 border-t border-slate-100">
         <h3 class="text-lg font-semibold text-slate-900">4 Cột Giá trị (01–04)</h3>
-        <div v-for="(val, idx) in form.values" :key="idx" class="space-y-3 p-4 rounded-xl border border-slate-100 bg-slate-50">
+        <div v-for="(val, idx) in form.values" :key="idx" class="space-y-3 p-4 rounded-md border border-slate-100 bg-slate-50">
           <div class="flex items-center justify-between">
             <h4 class="text-sm font-medium text-slate-900">Giá trị {{ idx + 1 }} ({{ ['01','02','03','04'][idx] }})</h4>
           </div>

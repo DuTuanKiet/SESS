@@ -25,7 +25,7 @@
           <button type="button" class="btn-primary text-xs" @click="addCategory">+ Thêm nhóm câu hỏi</button>
         </div>
 
-        <div v-for="(cat, cIdx) in form.categories" :key="cat.id" class="space-y-3 p-4 rounded-xl border border-slate-200 bg-white">
+        <div v-for="(cat, cIdx) in form.categories" :key="cat.id" class="space-y-3 p-4 rounded-md border border-slate-200 bg-white">
           <div class="flex items-center justify-between">
             <h4 class="text-sm font-medium text-slate-900">Nhóm {{ cIdx + 1 }}: {{ cat.category }}</h4>
             <div class="flex items-center gap-2">

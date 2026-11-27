@@ -1,12 +1,16 @@
 <template>
   <div class="space-y-5">
     <!-- Thanh tiêu đề trang quản lý dự án & thành viên -->
-    <div class="flex flex-wrap items-start justify-between gap-4">
+    <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 border-b border-slate-200/60 pb-4">
       <div class="min-w-0">
-        <h1 class="text-2xl font-bold tracking-tight text-[#0B1F3A]">Dự án & Thành viên</h1>
+        <h1 class="text-[20px] font-bold tracking-tight text-[#0B2545]">Dự án & Thành viên</h1>
         <p class="mt-1 text-xs text-slate-500">
           Theo dõi vòng đời dự án toàn trường, xét duyệt đơn xin hủy và xử lý thay đổi thành viên nhóm.
         </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <router-link to="/admin/mentor-assignments" class="gov-btn-secondary text-xs">Phân công hội đồng</router-link>
+        <router-link to="/admin/judge-assignments" class="gov-btn-secondary text-xs">Chấm điểm &amp; Phúc khảo</router-link>
       </div>
     </div>
 

@@ -40,7 +40,7 @@
         </label>
       </div>
 
-      <div class="space-y-2 rounded-xl border border-slate-200 bg-white p-3.5">
+      <div class="space-y-2 rounded-md border border-slate-200 bg-white p-3.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="font-semibold text-slate-800">Thành viên Hội đồng chấm</span>
           <span class="text-[11px] text-slate-400">Mặc định chọn cả hội đồng; có thể bỏ chọn giám khảo.</span>
@@ -54,7 +54,7 @@
         <p v-else class="rounded-lg bg-amber-50 px-3 py-2 text-amber-800">Vòng thi này chưa có hội đồng phù hợp.</p>
       </div>
 
-      <div class="space-y-2.5 rounded-xl border border-slate-200 bg-white p-3.5">
+      <div class="space-y-2.5 rounded-md border border-slate-200 bg-white p-3.5">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
           <label class="inline-flex cursor-pointer items-center gap-2 font-semibold text-slate-800">
             <input ref="masterProjectCheckbox" type="checkbox" :checked="isAllProjectsSelected" class="h-4 w-4 accent-[#1E56D9]" @change="toggleAllProjects" />

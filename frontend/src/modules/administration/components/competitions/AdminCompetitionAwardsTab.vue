@@ -25,7 +25,7 @@
     <div class="overflow-x-auto">
       <table class="w-full text-sm">
         <thead>
-          <tr class="border-b border-slate-100 bg-[#F8FAFC] text-left text-[11px] uppercase tracking-wider text-slate-500">
+          <tr class="gov-table-head">
             <th class="whitespace-nowrap px-4 py-2.5 font-semibold">Hạng giải</th>
             <th class="whitespace-nowrap px-4 py-2.5 font-semibold">Số lượng</th>
             <th class="whitespace-nowrap px-4 py-2.5 font-semibold">Giá trị / Suất</th>

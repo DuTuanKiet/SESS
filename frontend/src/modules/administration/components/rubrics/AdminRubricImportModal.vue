@@ -33,7 +33,7 @@
       </div>
 
       <!-- Hướng dẫn định dạng cột mẫu -->
-      <div class="rounded-xl border border-slate-100 bg-[#F8FAFC] p-3.5 text-xs">
+      <div class="rounded-md border border-slate-100 bg-[#F8FAFC] p-3.5 text-xs">
         <div class="flex items-center justify-between">
           <span class="font-semibold text-slate-700">Cấu trúc các cột trong file mẫu:</span>
           <button
@@ -61,7 +61,7 @@
     <template #footer>
       <button
         type="button"
-        class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
+        class="rounded-md border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
         @click="emit('close')"
       >
         Hủy

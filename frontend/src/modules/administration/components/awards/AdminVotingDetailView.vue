@@ -50,7 +50,7 @@
       </div>
 
       <div class="mt-5 grid grid-cols-2 gap-3 border-t border-slate-100 pt-5 sm:grid-cols-4">
-        <div class="rounded-xl border border-slate-100 bg-[#F8FAFC] p-3.5">
+        <div class="rounded-md border border-slate-100 bg-[#F8FAFC] p-3.5">
           <p class="text-[11px] font-medium text-slate-500">Số người đang tham gia</p>
           <p class="mt-1 text-xl font-bold tabular-nums text-slate-900">
             {{ Number(campaign.totalVoters || 0).toLocaleString('vi-VN') }} người
@@ -60,7 +60,7 @@
           </p>
         </div>
 
-        <div class="rounded-xl border border-slate-100 bg-[#F8FAFC] p-3.5">
+        <div class="rounded-md border border-slate-100 bg-[#F8FAFC] p-3.5">
           <p class="text-[11px] font-medium text-slate-500">Tổng phiếu các dự án</p>
           <p class="mt-1 text-xl font-bold tabular-nums text-[#0B1F4B]">
             {{ detail.totalVotes.toLocaleString('vi-VN') }} phiếu
@@ -70,7 +70,7 @@
           </p>
         </div>
 
-        <div class="rounded-xl border border-slate-100 bg-[#F8FAFC] p-3.5">
+        <div class="rounded-md border border-slate-100 bg-[#F8FAFC] p-3.5">
           <p class="text-[11px] font-medium text-slate-500">Thời gian bình chọn</p>
           <p class="mt-1 text-xs font-semibold leading-snug text-slate-800">
             {{ campaign.startDate }} — {{ campaign.endDate }}
@@ -80,7 +80,7 @@
           </p>
         </div>
 
-        <div class="rounded-xl border border-slate-100 bg-[#F8FAFC] p-3.5">
+        <div class="rounded-md border border-slate-100 bg-[#F8FAFC] p-3.5">
           <p class="text-[11px] font-medium text-slate-500">Giám sát gian lận / IP</p>
           <div class="mt-1.5">
             <AdminStatusBadge
@@ -130,7 +130,7 @@
         <table class="w-full text-sm">
           <thead>
             <tr
-              class="border-b border-slate-100 bg-[#F8FAFC] text-left text-[11px] uppercase tracking-wider text-slate-500"
+              class="gov-table-head"
             >
               <th class="w-16 whitespace-nowrap px-4 py-2.5 text-center">Hạng</th>
               <th class="min-w-[240px] whitespace-nowrap px-4 py-2.5">Dự án tham gia</th>
@@ -191,7 +191,7 @@
                 <AdminStatusBadge
                   :label="
                     row.isLocked
-                      ? 'Đã tạm khóa vote'
+                      ? 'Đã tạm khóa bình chọn'
                       : row.anomalyStatus === 'WATCH'
                         ? 'Cần rà soát IP'
                         : 'Hợp lệ'

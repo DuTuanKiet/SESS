@@ -9,7 +9,7 @@
     @close="emit('close')"
     @submit="handleSubmit"
   >
-    <div v-if="project" class="rounded-xl border border-slate-200 bg-[#F8FAFC] p-3 text-xs">
+    <div v-if="project" class="rounded-md border border-slate-200 bg-[#F8FAFC] p-3 text-xs">
       <p class="mb-2 font-semibold text-slate-600">Cây thi vượt cấp hiện tại</p>
       <p class="text-slate-700">{{ LEVELS.FACULTY }} — {{ project.code }}</p>
       <p

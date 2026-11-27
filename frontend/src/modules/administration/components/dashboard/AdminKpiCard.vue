@@ -1,7 +1,7 @@
 <template>
   <button
     type="button"
-    class="group flex cursor-pointer flex-col justify-between rounded-xl admin-card p-4 text-left transition duration-150 hover:border-slate-300/60 focus:outline-none focus:ring-2 focus:ring-[#1E56D9]/20"
+    class="group flex cursor-pointer flex-col justify-between rounded-md admin-card p-4 text-left transition duration-150 hover:border-slate-300/60 focus:outline-none focus:ring-2 focus:ring-[#1E56D9]/20"
     :class="borderTClass"
     @click="emit('select')"
   >

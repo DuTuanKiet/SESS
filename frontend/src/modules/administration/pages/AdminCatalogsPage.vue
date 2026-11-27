@@ -3,7 +3,7 @@
     <!-- Thanh tiêu đề trang Danh mục dữ liệu & Minh chứng -->
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div class="min-w-0">
-        <h1 class="text-2xl font-bold tracking-tight text-[#0B1F3A]">Danh mục dữ liệu & Minh chứng</h1>
+        <h1 class="text-[20px] font-bold tracking-tight text-[#0B2545]">Danh mục dữ liệu & Minh chứng</h1>
         <p class="mt-1 text-sm text-slate-500">
           Quản lý lĩnh vực đề tài, loại minh chứng nộp bài gắn theo cuộc thi và danh mục khoa chuyên
           môn toàn trường

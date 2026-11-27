@@ -59,7 +59,7 @@
     <div v-else class="overflow-x-auto">
       <table class="w-full text-sm">
         <thead>
-          <tr class="border-b border-slate-100 bg-[#F8FAFC] text-left text-[11px] uppercase tracking-wider text-slate-500">
+          <tr class="gov-table-head">
             <th class="whitespace-nowrap px-4 py-2.5">Cố vấn</th>
             <th class="whitespace-nowrap px-4 py-2.5">Chỉ tiêu</th>
             <th class="whitespace-nowrap px-4 py-2.5">Đang hướng dẫn</th>

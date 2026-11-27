@@ -10,7 +10,7 @@
       <div
         v-for="r in versions"
         :key="r.id"
-        class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-white p-4 shadow-sm transition hover:border-[#1E56D9]/40"
+        class="flex flex-wrap items-center justify-between gap-3 rounded-md border border-slate-200/80 bg-white p-4 shadow-sm transition hover:border-[#1E56D9]/40"
       >
         <div>
           <div class="flex items-center gap-2">
@@ -51,7 +51,7 @@
     <template #footer>
       <button
         type="button"
-        class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
+        class="rounded-md border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
         @click="emit('close')"
       >
         Đóng

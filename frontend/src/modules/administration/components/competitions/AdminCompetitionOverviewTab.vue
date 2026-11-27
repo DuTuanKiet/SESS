@@ -1,6 +1,6 @@
 <template>
   <div class="space-y-5 p-5">
-    <div class="rounded-xl border border-slate-200/80 bg-[#F8FAFC] p-4">
+    <div class="rounded-md border border-slate-200/80 bg-[#F8FAFC] p-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500">
           Mô tả &amp; Định hướng cuộc thi
@@ -19,14 +19,14 @@
     </div>
 
     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      <div class="rounded-xl border border-slate-200/70 bg-white p-3.5">
+      <div class="rounded-md border border-slate-200/70 bg-white p-3.5">
         <p class="text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">
           Cấp &amp; Phạm vi
         </p>
         <p class="mt-1 text-xs font-semibold text-slate-800">{{ scopeDisplay }}</p>
       </div>
 
-      <div class="rounded-xl border border-slate-200/70 bg-white p-3.5">
+      <div class="rounded-md border border-slate-200/70 bg-white p-3.5">
         <p class="text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">
           Đơn vị tổ chức
         </p>
@@ -35,7 +35,7 @@
         </p>
       </div>
 
-      <div class="rounded-xl border border-slate-200/70 bg-white p-3.5">
+      <div class="rounded-md border border-slate-200/70 bg-white p-3.5">
         <p class="text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">
           Địa điểm / Hình thức
         </p>
@@ -44,7 +44,7 @@
         </p>
       </div>
 
-      <div class="rounded-xl border border-slate-200/70 bg-white p-3.5">
+      <div class="rounded-md border border-slate-200/70 bg-white p-3.5">
         <p class="text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">
           Số thành viên tối đa / đội
         </p>
@@ -55,7 +55,7 @@
         </p>
       </div>
 
-      <div class="rounded-xl border border-slate-200/70 bg-white p-3.5">
+      <div class="rounded-md border border-slate-200/70 bg-white p-3.5">
         <p class="text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">
           Quỹ thưởng dự kiến
         </p>
@@ -64,7 +64,7 @@
         </p>
       </div>
 
-      <div class="rounded-xl border border-slate-200/70 bg-white p-3.5">
+      <div class="rounded-md border border-slate-200/70 bg-white p-3.5">
         <p class="text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">
           Văn bản / Thể lệ
         </p>
@@ -86,7 +86,7 @@
       </div>
     </div>
 
-    <div class="rounded-xl border border-slate-200/80 bg-white p-4">
+    <div class="rounded-md border border-slate-200/80 bg-white p-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2">
           <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500">
@@ -129,7 +129,7 @@
       </div>
     </div>
 
-    <div class="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200/80 bg-white p-4 text-xs">
+    <div class="flex flex-wrap items-center gap-2 rounded-md border border-slate-200/80 bg-white p-4 text-xs">
       <span class="font-semibold text-slate-600">
         Lĩnh vực / Thể loại áp dụng ({{ linkedCategories.length }}):
       </span>
@@ -143,6 +143,13 @@
       <span v-if="!linkedCategories.length" class="text-slate-400">
         Chưa gắn thể loại dự án
       </span>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2 rounded-md border border-slate-200/80 bg-white p-4 text-xs">
+      <span class="font-semibold text-slate-600">Màn hình liên quan:</span>
+      <router-link to="/admin/projects" class="gov-btn-secondary text-xs">Hồ sơ dự án</router-link>
+      <router-link to="/admin/rubrics" class="gov-btn-secondary text-xs">Bộ tiêu chí chấm điểm</router-link>
+      <router-link to="/admin/judge-assignments" class="gov-btn-secondary text-xs">Phúc khảo &amp; Giải thưởng</router-link>
     </div>
   </div>
 </template>

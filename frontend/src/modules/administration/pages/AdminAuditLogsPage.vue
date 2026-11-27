@@ -3,7 +3,7 @@
     <!-- Tiêu đề trang Nhật ký kiểm toán & thao tác xuất CSV -->
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div class="min-w-0">
-        <h1 class="text-2xl font-bold tracking-tight text-[#0B1F3A]">Nhật ký thao tác</h1>
+        <h1 class="text-[20px] font-bold tracking-tight text-[#0B2545]">Nhật ký thao tác</h1>
         <p class="mt-1 text-sm text-slate-500">
           Theo dõi lịch sử thay đổi dữ liệu trọng yếu trước và sau chỉnh sửa, người thực hiện và
           địa chỉ IP

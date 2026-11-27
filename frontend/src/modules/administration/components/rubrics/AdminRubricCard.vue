@@ -47,7 +47,7 @@
       </div>
 
       <!-- Khối Tổng trọng số -->
-      <div class="mt-4 rounded-xl border border-slate-100 bg-[#F8FAFC] p-3.5">
+      <div class="mt-4 rounded-md border border-slate-100 bg-[#F8FAFC] p-3.5">
         <div class="flex items-center justify-between text-xs">
           <span class="font-medium text-slate-600">Tổng trọng số tiêu chí</span>
           <span class="font-bold" :class="isComplete ? 'text-emerald-700' : 'text-amber-700'">
@@ -82,7 +82,7 @@
     <div class="mt-5 flex items-center gap-2 border-t border-slate-100 pt-4">
       <button
         type="button"
-        class="flex-1 justify-center rounded-xl bg-[#1E56D9] py-2 text-center text-xs font-semibold text-white shadow-sm transition hover:bg-[#1d4ed8]"
+        class="gov-btn-secondary flex-1 justify-center py-2 text-center text-xs"
         @click.stop="emit('view-detail', rubric.id)"
       >
         Xem chi tiết tiêu chí →
@@ -91,7 +91,7 @@
         type="button"
         title="Nhập tiêu chí từ Excel vào bộ này"
         :disabled="!isEditable"
-        class="rounded-xl border border-slate-200 px-2.5 py-2 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50 hover:text-emerald-800 disabled:cursor-not-allowed disabled:opacity-40"
+        class="rounded-md border border-slate-200 px-2.5 py-2 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50 hover:text-emerald-800 disabled:cursor-not-allowed disabled:opacity-40"
         @click.stop="emit('import-excel', rubric.id)"
       >
         Excel
@@ -100,7 +100,7 @@
         type="button"
         title="Sửa tên bộ tiêu chí"
         :disabled="!isEditable"
-        class="rounded-xl border border-slate-200 px-2.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+        class="rounded-md border border-slate-200 px-2.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
         @click.stop="emit('edit-rubric', rubric)"
       >
         Sửa

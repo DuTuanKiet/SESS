@@ -22,7 +22,7 @@
           type="text"
           required
           placeholder="Ví dụ: Tính mới & sáng tạo..."
-          class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs text-slate-800 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
+          class="w-full rounded-md border border-slate-200 px-3.5 py-2.5 text-xs text-slate-800 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
         />
       </label>
 
@@ -38,7 +38,7 @@
             max="100"
             required
             placeholder="0-100"
-            class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs text-slate-800 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
+            class="w-full rounded-md border border-slate-200 px-3.5 py-2.5 text-xs text-slate-800 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
           />
         </label>
 
@@ -48,7 +48,7 @@
             v-model.number="form.min"
             type="number"
             min="0"
-            class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs text-slate-800 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
+            class="w-full rounded-md border border-slate-200 px-3.5 py-2.5 text-xs text-slate-800 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
           />
         </label>
 
@@ -58,7 +58,7 @@
             v-model.number="form.max"
             type="number"
             min="1"
-            class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs text-slate-800 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
+            class="w-full rounded-md border border-slate-200 px-3.5 py-2.5 text-xs text-slate-800 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
           />
         </label>
       </div>
@@ -71,7 +71,7 @@
           v-model="form.desc"
           rows="3"
           placeholder="Mô tả chi tiết yêu cầu đạt chuẩn và căn cứ cho điểm của giám khảo..."
-          class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs text-slate-800 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
+          class="w-full rounded-md border border-slate-200 px-3.5 py-2.5 text-xs text-slate-800 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
         />
       </label>
     </div>
@@ -79,7 +79,7 @@
     <template #footer>
       <button
         type="button"
-        class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
+        class="rounded-md border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
         @click="emit('close')"
       >
         Hủy

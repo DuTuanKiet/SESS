@@ -14,7 +14,7 @@
       <div class="flex flex-wrap items-center gap-2.5">
         <button
           type="button"
-          class="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
+          class="flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
           @click="rubricsStore.downloadTemplate"
         >
           <svg class="h-3.5 w-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -30,7 +30,7 @@
 
         <button
           type="button"
-          class="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-emerald-700 shadow-sm transition hover:bg-emerald-50 hover:text-emerald-800"
+          class="flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-emerald-700 shadow-sm transition hover:bg-emerald-50 hover:text-emerald-800"
           @click="emit('import-excel', 'new')"
         >
           <svg class="h-3.5 w-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -148,7 +148,7 @@
             v-model="rubricsStore.filters.keyword"
             type="text"
             placeholder="Tìm kiếm theo tên bộ tiêu chí..."
-            class="w-full rounded-xl border border-slate-200 bg-white py-2 pl-8 pr-3 text-xs text-slate-700 shadow-sm outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
+            class="w-full rounded-md border border-slate-200 bg-white py-2 pl-8 pr-3 text-xs text-slate-700 shadow-sm outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
           />
           <svg
             class="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400"
@@ -169,7 +169,7 @@
           <span class="text-xs font-medium text-slate-500">Trạng thái:</span>
           <select
             v-model="rubricsStore.filters.status"
-            class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 shadow-sm outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
+            class="rounded-md border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 shadow-sm outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
           >
             <option value="ALL">Tất cả trạng thái</option>
             <option value="Active">Đang áp dụng</option>
@@ -208,7 +208,7 @@
         </p>
         <button
           type="button"
-          class="mt-4 rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+          class="mt-4 rounded-md border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
           @click="rubricsStore.clearFilters"
         >
           Xóa bộ lọc

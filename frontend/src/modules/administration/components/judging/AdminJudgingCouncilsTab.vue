@@ -31,7 +31,7 @@
     <div class="overflow-x-auto">
       <table class="w-full min-w-[900px] text-sm">
         <thead>
-          <tr class="border-b border-slate-100 bg-[#F8FAFC] text-left text-[10.5px] font-semibold uppercase tracking-wider text-slate-500">
+          <tr class="gov-table-head">
             <th class="px-5 py-3">Hội đồng giám khảo</th>
             <th class="px-4 py-3">Cuộc thi &amp; Vòng thi</th>
             <th class="px-4 py-3">Chủ tịch hội đồng</th>

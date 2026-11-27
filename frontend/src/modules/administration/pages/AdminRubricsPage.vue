@@ -3,7 +3,7 @@
     <!-- Tiêu đề trang Bộ tiêu chí chấm điểm -->
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div class="min-w-0">
-        <h1 class="text-2xl font-bold tracking-tight text-[#0B1F3A]">Bộ tiêu chí chấm điểm</h1>
+        <h1 class="text-[20px] font-bold tracking-tight text-[#0B2545]">Bộ tiêu chí chấm điểm</h1>
         <p class="mt-1 text-sm text-slate-500">
           Quản lý bộ tiêu chí, phiên bản, tiêu chí chi tiết và nhập từ Excel cho các vòng chấm điểm.
         </p>

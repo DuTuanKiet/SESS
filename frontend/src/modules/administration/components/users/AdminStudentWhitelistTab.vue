@@ -156,7 +156,7 @@
     <div class="overflow-x-auto">
       <table class="w-full text-sm">
         <thead>
-          <tr class="border-b border-slate-100 bg-[#F8FAFC] text-left text-[11px] uppercase tracking-wider text-slate-500">
+          <tr class="gov-table-head">
             <th class="w-10 whitespace-nowrap px-4 py-2.5">
               <input
                 type="checkbox"
@@ -217,7 +217,7 @@
               <button
                 v-if="getLinkedUser(student.email)"
                 type="button"
-                class="inline-flex cursor-pointer items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200/70 transition hover:bg-emerald-100"
+                class="inline-flex cursor-pointer items-center gap-1 rounded bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 transition hover:bg-emerald-100"
                 @click="emit('view-user', getLinkedUser(student.email).id)"
               >
                 Đã có TK

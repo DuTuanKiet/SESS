@@ -10,7 +10,7 @@
     @submit="handleSubmit"
   >
     <div v-if="claim" class="space-y-4">
-      <div class="space-y-1.5 rounded-xl border border-slate-200 bg-[#F8FAFC] p-3.5 text-xs">
+      <div class="space-y-1.5 rounded-md border border-slate-200 bg-[#F8FAFC] p-3.5 text-xs">
         <p><strong class="text-slate-700">Ngân hàng:</strong> {{ claim.bankName }}</p>
         <p>
           <strong class="text-slate-700">Số tài khoản:</strong>

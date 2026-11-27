@@ -7,7 +7,7 @@
     @close="emit('close')"
   >
     <div v-if="project" class="space-y-4">
-      <div class="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-[#F8FAFC] p-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="grid grid-cols-1 gap-3 rounded-md border border-slate-200 bg-[#F8FAFC] p-4 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <p class="text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">
             Cuộc thi &amp; Vòng
@@ -49,7 +49,7 @@
       </div>
 
       <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div class="rounded-xl border border-slate-200 p-3.5">
+        <div class="rounded-md border border-slate-200 p-3.5">
           <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
             Trưởng nhóm &amp; Thành viên ({{ members.length }})
           </p>
@@ -66,7 +66,7 @@
           </p>
         </div>
 
-        <div class="rounded-xl border border-slate-200 p-3.5">
+        <div class="rounded-md border border-slate-200 p-3.5">
           <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
             Giảng viên cố vấn
           </p>
@@ -90,7 +90,7 @@
         </div>
       </div>
 
-      <div class="rounded-xl border border-[#1E56D9]/20 bg-[#F8FAFF] p-4">
+      <div class="rounded-md border border-[#1E56D9]/20 bg-[#F8FAFF] p-4">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/70 pb-3">
           <div>
             <p class="text-xs font-bold text-[#0B1F4B]">Tài liệu thuyết minh đề tài (Thuyết minh)</p>
@@ -140,7 +140,7 @@
       </div>
 
       <div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
-        <div class="rounded-xl border border-slate-200 p-3.5">
+        <div class="rounded-md border border-slate-200 p-3.5">
           <div class="flex items-center justify-between gap-2">
             <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
               Hồ sơ sản phẩm nộp theo vòng
@@ -172,7 +172,7 @@
           </ul>
         </div>
 
-        <div class="rounded-xl border border-slate-200 p-3.5">
+        <div class="rounded-md border border-slate-200 p-3.5">
           <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
             Mốc tiến độ &amp; Minh chứng ({{ milestoneProgress }})
           </p>
@@ -206,7 +206,7 @@
 
       <div
         v-if="showOperationalActions"
-        class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3"
+        class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-slate-200 bg-slate-50 px-4 py-3"
       >
         <p class="text-xs text-slate-600">Thao tác điều hành dự án từ chi tiết hồ sơ:</p>
         <div class="flex flex-wrap gap-2">

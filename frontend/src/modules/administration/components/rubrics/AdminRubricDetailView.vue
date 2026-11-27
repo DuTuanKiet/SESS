@@ -5,7 +5,7 @@
       <div class="flex flex-wrap items-center gap-2.5">
         <button
           type="button"
-          class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition-all duration-150 hover:border-[#1E56D9] hover:bg-[#F1F7FF] hover:text-[#1E56D9]"
+          class="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition-all duration-150 hover:border-[#1E56D9] hover:bg-[#F1F7FF] hover:text-[#1E56D9]"
           @click="rubricsStore.backToGrid"
         >
           <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -24,7 +24,7 @@
       <div class="flex flex-wrap items-center gap-2">
         <button
           type="button"
-          class="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
+          class="rounded-md border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
           @click="emit('view-versions', rubric.name)"
         >
           Các phiên bản
@@ -32,7 +32,7 @@
         <button
           type="button"
           :disabled="!isEditable"
-          class="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+          class="rounded-md border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
           @click="emit('edit-rubric', rubric)"
         >
           Sửa thông tin
@@ -71,7 +71,7 @@
 
         <!-- Đồng hồ đo trọng số trực quan -->
         <div
-          class="flex flex-wrap items-center gap-4 rounded-xl border border-slate-100 bg-[#F8FAFC] px-5 py-3.5"
+          class="flex flex-wrap items-center gap-4 rounded-md border border-slate-100 bg-[#F8FAFC] px-5 py-3.5"
         >
           <div>
             <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
@@ -140,7 +140,7 @@
         </button>
         <button
           type="button"
-          class="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
+          class="flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
           @click="rubricsStore.downloadTemplate"
         >
           <svg class="h-3.5 w-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -155,7 +155,7 @@
         </button>
         <button
           type="button"
-          class="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
+          class="flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
           @click="rubricsStore.exportRubricCsv(rubric.id)"
         >
           <svg class="h-3.5 w-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -205,7 +205,7 @@
         <button
           v-if="isEditable"
           type="button"
-          class="rounded-xl border border-[#1E56D9]/30 bg-[#F1F7FF] px-3.5 py-2 text-xs font-semibold text-[#1E56D9] shadow-sm transition hover:bg-[#1E56D9]/10"
+          class="rounded-md border border-[#1E56D9]/30 bg-[#F1F7FF] px-3.5 py-2 text-xs font-semibold text-[#1E56D9] shadow-sm transition hover:bg-[#1E56D9]/10"
           @click="emit('add-criterion')"
         >
           + Thêm tiêu chí thủ công
@@ -218,7 +218,7 @@
       <div class="overflow-x-auto">
         <table class="w-full text-left text-sm">
           <thead>
-            <tr class="border-b border-slate-200 bg-slate-50/70 text-xs text-slate-600 font-semibold">
+            <tr class="gov-table-head">
               <th class="w-16 py-3 px-4 text-center">Mã</th>
               <th class="w-12 py-3 px-4 text-center">#</th>
               <th class="min-w-[260px] py-3 px-4">Tiêu chí &amp; Hướng dẫn đánh giá</th>
@@ -253,7 +253,7 @@
                 </td>
                 <td class="whitespace-nowrap py-3.5 px-4 text-center">
                   <span
-                    class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-bold"
+                    class="inline-flex items-center rounded px-2.5 py-1 text-xs font-bold"
                     :class="isComplete ? 'bg-emerald-50 text-emerald-700' : 'bg-blue-50 text-[#1E56D9]'"
                   >
                     {{ row.criterion.max ?? row.criterion.maxScore ?? 10 }} điểm
@@ -331,7 +331,7 @@
                     </button>
                     <button
                       type="button"
-                      class="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
+                      class="rounded-md border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
                       @click="emit('add-criterion')"
                     >
                       + Thêm tiêu chí

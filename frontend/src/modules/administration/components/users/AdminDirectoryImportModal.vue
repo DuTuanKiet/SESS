@@ -55,11 +55,11 @@
 
       <div
         v-if="completedResult.issuedCredentials?.length"
-        class="no-scrollbar overflow-x-auto rounded-xl border border-slate-200 bg-white"
+        class="no-scrollbar overflow-x-auto rounded-md border border-slate-200 bg-white"
       >
         <table class="w-full text-xs">
           <thead>
-            <tr class="border-b border-slate-100 bg-[#F8FAFC] text-left text-[11px] uppercase tracking-wider text-slate-500">
+            <tr class="gov-table-head">
               <th class="whitespace-nowrap px-3 py-2">Họ tên</th>
               <th class="whitespace-nowrap px-3 py-2">Email đăng nhập</th>
               <th class="whitespace-nowrap px-3 py-2">Vai trò</th>
@@ -96,7 +96,7 @@
 
     <!-- Giao diện Wizard 2 bước đọc, ghép cột và xem trước dữ liệu -->
     <div v-else class="space-y-4">
-      <div class="rounded-xl border border-slate-200 bg-[#F8FAFC] p-3.5 text-xs">
+      <div class="rounded-md border border-slate-200 bg-[#F8FAFC] p-3.5 text-xs">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="min-w-0">
             <p class="font-semibold text-[#0B1F4B]">Bước 1: Chuẩn bị file Excel đúng cột</p>
@@ -125,7 +125,7 @@
       </div>
 
       <div
-        class="rounded-xl border-2 border-dashed border-[#C7D7F5] bg-[#F8FAFF] p-5 text-center transition hover:border-[#1E56D9] hover:bg-[#F1F7FF]/80"
+        class="rounded-md border-2 border-dashed border-[#C7D7F5] bg-[#F8FAFF] p-5 text-center transition hover:border-[#1E56D9] hover:bg-[#F1F7FF]/80"
         :class="{ 'border-[#1E56D9] bg-[#EEF4FF] ring-2 ring-[#1E56D9]/20': isDragOver }"
         @dragover.prevent="isDragOver = true"
         @dragleave="isDragOver = false"
@@ -154,7 +154,7 @@
 
       <div
         v-if="wizard.loadError"
-        class="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900"
+        class="rounded-md border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900"
       >
         <p class="font-semibold">Không thể đọc tệp vừa chọn</p>
         <p class="mt-1 leading-relaxed">{{ wizard.loadError }}</p>
@@ -196,7 +196,7 @@
           </div>
         </div>
 
-        <details class="rounded-xl border border-slate-200 bg-white/80 p-3">
+        <details class="rounded-md border border-slate-200 bg-white/80 p-3">
           <summary class="cursor-pointer text-xs font-semibold text-slate-700">
             Kiểm tra &amp; chỉnh ghép cột từ Excel (hệ thống đã tự ghép sẵn)
           </summary>
@@ -229,7 +229,7 @@
         </details>
 
         <div
-          class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs"
+          class="flex flex-wrap items-center justify-between gap-3 rounded-md border border-slate-200 bg-white px-3.5 py-2.5 text-xs"
         >
           <span class="font-semibold text-slate-700">
             Khi gặp dòng trùng Email / Mã số đã có:
@@ -258,7 +258,7 @@
 
         <div
           v-if="kind === 'users'"
-          class="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-white p-3.5 sm:grid-cols-2"
+          class="grid grid-cols-1 gap-3 rounded-md border border-slate-200 bg-white p-3.5 sm:grid-cols-2"
         >
           <div>
             <label class="mb-1.5 block text-xs font-semibold text-slate-700">
@@ -346,7 +346,7 @@
 
         <div
           v-if="kind === 'judges'"
-          class="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5"
+          class="rounded-md border border-slate-200 bg-white px-3.5 py-2.5"
         >
           <label class="flex cursor-pointer items-center gap-2 text-xs text-slate-700">
             <input
@@ -390,12 +390,12 @@
           </button>
         </div>
 
-        <div class="no-scrollbar max-h-64 overflow-auto rounded-xl border border-slate-200 bg-white">
+        <div class="no-scrollbar max-h-64 overflow-auto rounded-md border border-slate-200 bg-white">
           <table class="w-full text-xs">
             <thead class="sticky top-0 z-10">
               <tr
                 v-if="kind === 'users'"
-                class="border-b border-slate-100 bg-[#F8FAFC] text-left text-[11px] uppercase tracking-wider text-slate-500"
+                class="gov-table-head"
               >
                 <th class="whitespace-nowrap px-3 py-2">Dòng</th>
                 <th class="whitespace-nowrap px-3 py-2">Họ tên &amp; Mã</th>
@@ -406,7 +406,7 @@
               </tr>
               <tr
                 v-else-if="kind === 'students'"
-                class="border-b border-slate-100 bg-[#F8FAFC] text-left text-[11px] uppercase tracking-wider text-slate-500"
+                class="gov-table-head"
               >
                 <th class="whitespace-nowrap px-3 py-2">Dòng</th>
                 <th class="whitespace-nowrap px-3 py-2">MSSV</th>
@@ -416,7 +416,7 @@
               </tr>
               <tr
                 v-else
-                class="border-b border-slate-100 bg-[#F8FAFC] text-left text-[11px] uppercase tracking-wider text-slate-500"
+                class="gov-table-head"
               >
                 <th class="whitespace-nowrap px-3 py-2">Dòng</th>
                 <th class="whitespace-nowrap px-3 py-2">Mã CB</th>

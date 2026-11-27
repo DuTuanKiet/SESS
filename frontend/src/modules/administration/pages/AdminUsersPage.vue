@@ -3,7 +3,7 @@
     <!-- Thanh tiêu đề -->
     <div class="flex flex-wrap items-start justify-between gap-4">
       <div class="min-w-0">
-        <h1 class="text-2xl font-bold tracking-tight text-[#0B1F3A]">Quản lý tài khoản & Danh sách đủ điều kiện</h1>
+        <h1 class="text-[20px] font-bold tracking-tight text-[#0B2545]">Quản lý tài khoản & Danh sách đủ điều kiện</h1>
         <p class="mt-1 text-sm text-slate-500">
           Cấp tài khoản, phân quyền và quản lý danh sách Sinh viên, Giảng viên cố vấn, Ban Giám khảo tham gia cuộc thi.
         </p>

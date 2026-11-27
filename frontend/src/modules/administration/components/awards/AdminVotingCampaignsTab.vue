@@ -41,41 +41,41 @@
 
     <!-- 4 thẻ KPI tổng quan bình chọn -->
     <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-      <div class="rounded-xl border border-slate-200/80 bg-white p-3.5 shadow-sm">
+      <div class="rounded-md border border-slate-200/80 bg-white p-3.5 shadow-sm">
         <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
           Tổng cuộc bình chọn
         </p>
-        <p class="mt-1 text-2xl font-extrabold tabular-nums text-[#0B1F4B]">
+        <p class="mt-1 text-2xl font-extrabold tabular-nums text-[#0B2545]">
           {{ kpis.totalCampaigns }}
         </p>
         <p class="mt-0.5 text-[11px] text-slate-400">Đã thiết lập trong hệ thống</p>
       </div>
 
-      <div class="rounded-xl border border-slate-200/80 bg-white p-3.5 shadow-sm">
-        <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-600">
+      <div class="rounded-md border border-slate-200/80 bg-white p-3.5 shadow-sm">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
           Đang công khai (Trang công khai)
         </p>
-        <p class="mt-1 text-2xl font-extrabold tabular-nums text-emerald-600">
+        <p class="mt-1 text-2xl font-extrabold tabular-nums text-[#0B2545]">
           {{ kpis.activeCampaigns }}
         </p>
           <p class="mt-0.5 text-[11px] text-slate-400">Sinh viên &amp; công chúng có thể bình chọn</p>
       </div>
 
-      <div class="rounded-xl border border-slate-200/80 bg-white p-3.5 shadow-sm">
-        <p class="text-[11px] font-semibold uppercase tracking-wider text-[#1E56D9]">
+      <div class="rounded-md border border-slate-200/80 bg-white p-3.5 shadow-sm">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
           Số người đang tham gia
         </p>
-        <p class="mt-1 text-2xl font-extrabold tabular-nums text-[#1E56D9]">
+        <p class="mt-1 text-2xl font-extrabold tabular-nums text-[#0B2545]">
           {{ kpis.totalVoters.toLocaleString('vi-VN') }}
         </p>
         <p class="mt-0.5 text-[11px] text-slate-400">+{{ kpis.total24h }} lượt trong 24h</p>
       </div>
 
-      <div class="rounded-xl border border-slate-200/80 bg-white p-3.5 shadow-sm">
-        <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-600">
+      <div class="rounded-md border border-slate-200/80 bg-white p-3.5 shadow-sm">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
           Cảnh báo IP cần rà soát
         </p>
-        <p class="mt-1 text-2xl font-extrabold tabular-nums text-amber-600">
+        <p class="mt-1 text-2xl font-extrabold tabular-nums text-[#0B2545]">
           {{ kpis.alertVotes }}
         </p>
         <p class="mt-0.5 text-[11px] text-slate-400">Dự án có dấu hiệu bất thường</p>
@@ -84,7 +84,7 @@
 
     <!-- Thanh lọc cuộc bình chọn -->
     <div
-      class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200/70 bg-white p-3 shadow-sm"
+      class="flex flex-wrap items-center justify-between gap-3 rounded-md border border-slate-200/70 bg-white p-3 shadow-sm"
     >
       <div class="flex flex-wrap items-center gap-2.5">
         <input
@@ -167,7 +167,7 @@
           </p>
 
           <div class="mt-auto pt-4">
-            <div class="space-y-2.5 rounded-xl border border-slate-100 bg-[#F8FAFC] p-3 text-xs">
+            <div class="space-y-2.5 rounded-md border border-slate-100 bg-[#F8FAFC] p-3 text-xs">
               <div class="text-slate-600">
                 <span class="block truncate font-medium text-slate-700">
                   {{ vc.startDate }} — {{ vc.endDate }}
