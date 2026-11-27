@@ -1,6 +1,6 @@
 const adminEvaluationService = require('../services/adminEvaluationService');
 const evaluationMigrationService = require('../services/evaluationMigrationService');
-const Evaluation = require('../models/Evaluation');
+const Evaluation = require('../models/HumanEvaluation');
 const EvaluationRubric = require('../models/EvaluationRubric');
 const Project = require('../models/Project');
 const {

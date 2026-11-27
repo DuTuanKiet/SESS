@@ -1,5 +1,5 @@
 const EvaluationRubric = require('../models/EvaluationRubric');
-const Evaluation = require('../models/Evaluation');
+const Evaluation = require('../models/HumanEvaluation');
 const {
   applyOfficialHeader,
   styleTableAndAutoFit,
