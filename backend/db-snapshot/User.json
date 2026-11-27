@@ -18,7 +18,7 @@
     "status": "ACTIVE",
     "isEmailVerified": true,
     "authProvider": "LOCAL",
-    "lastLoginAt": "2026-11-26T09:56:05.619Z",
+    "lastLoginAt": "2026-11-27T09:58:35.109Z",
     "profile": {
       "fullName": "Du Tuấn Kiệt",
       "bio": "Sinh viên lớp KTPM2311, Trưởng nhóm dự án truy xuất nguồn gốc nông sản ĐBSCL.",
@@ -28,9 +28,16 @@
     "ndaAccepted": false,
     "ndaAcceptedAt": null,
     "ndaVersion": "",
-    "refreshTokens": [],
+    "refreshTokens": [
+      {
+        "tokenHash": "996868eaa24200265878eab9de52b1f6bcb43daeb16195c86e7368740ce54b12",
+        "userAgent": "node",
+        "ip": "127.0.0.1",
+        "createdAt": "2026-11-27T09:58:35.163Z"
+      }
+    ],
     "createdAt": "2026-11-27T09:56:05.631Z",
-    "updatedAt": "2026-11-27T09:56:05.631Z",
+    "updatedAt": "2026-11-27T09:58:35.164Z",
     "__v": 0
   },
   {
@@ -51,7 +58,7 @@
     "status": "ACTIVE",
     "isEmailVerified": true,
     "authProvider": "LOCAL",
-    "lastLoginAt": "2026-11-27T05:08:05.790Z",
+    "lastLoginAt": "2026-11-27T10:05:18.064Z",
     "profile": {
       "fullName": "Quản trị viên SESS CTUT",
       "bio": "Quản trị viên hệ thống SESS CTUT.",
@@ -61,9 +68,28 @@
     "ndaAccepted": false,
     "ndaAcceptedAt": null,
     "ndaVersion": "",
-    "refreshTokens": [],
+    "refreshTokens": [
+      {
+        "tokenHash": "538c97d8a4a363c161a3ffee6aacb0ea1f7061126b725736ad84f3ad5cc8174a",
+        "userAgent": "node",
+        "ip": "127.0.0.1",
+        "createdAt": "2026-11-27T09:58:35.413Z"
+      },
+      {
+        "tokenHash": "d158c21f019608f87cbc54c5c470dd16c389395309f3cb49661e1773eaa1632e",
+        "userAgent": "",
+        "ip": "",
+        "createdAt": "2026-11-27T09:59:03.906Z"
+      },
+      {
+        "tokenHash": "5fa3788b084cb2eaaacf92dee9ba62b22757d08c7e88ac8085452be574d0f05d",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "ip": "::1",
+        "createdAt": "2026-11-27T10:20:24.501Z"
+      }
+    ],
     "createdAt": "2026-11-27T09:56:05.792Z",
-    "updatedAt": "2026-11-27T09:56:05.792Z",
+    "updatedAt": "2026-11-27T10:20:24.501Z",
     "__v": 0
   },
   {
@@ -356,7 +382,7 @@
     "status": "ACTIVE",
     "isEmailVerified": true,
     "authProvider": "LOCAL",
-    "lastLoginAt": null,
+    "lastLoginAt": "2026-11-27T09:58:35.502Z",
     "profile": {
       "fullName": "TS. Phạm Quốc Bảo",
       "bio": "",
@@ -366,9 +392,16 @@
     "ndaAccepted": false,
     "ndaAcceptedAt": null,
     "ndaVersion": "",
-    "refreshTokens": [],
+    "refreshTokens": [
+      {
+        "tokenHash": "e2f3187a579fffc7098f464f999daeb5128a19c0ec16b3f1615c27e203011a09",
+        "userAgent": "node",
+        "ip": "127.0.0.1",
+        "createdAt": "2026-11-27T09:58:35.508Z"
+      }
+    ],
     "createdAt": "2026-11-27T09:56:06.488Z",
-    "updatedAt": "2026-11-27T09:56:06.488Z",
+    "updatedAt": "2026-11-27T09:58:35.508Z",
     "__v": 0
   },
   {
@@ -521,7 +554,7 @@
     "status": "ACTIVE",
     "isEmailVerified": true,
     "authProvider": "LOCAL",
-    "lastLoginAt": "2026-11-24T03:01:51.919Z",
+    "lastLoginAt": "2026-11-27T09:58:35.597Z",
     "profile": {
       "fullName": "PGS.TS. Huỳnh Minh Trí",
       "bio": "",
@@ -531,9 +564,16 @@
     "ndaAccepted": true,
     "ndaAcceptedAt": "2026-11-27T09:56:05.495Z",
     "ndaVersion": "NDA-CTUT-v1.0",
-    "refreshTokens": [],
+    "refreshTokens": [
+      {
+        "tokenHash": "fae21432b1f9aac98b20c02ea21913b055ab055013c96681b051281329d92686",
+        "userAgent": "node",
+        "ip": "127.0.0.1",
+        "createdAt": "2026-11-27T09:58:35.600Z"
+      }
+    ],
     "createdAt": "2026-11-27T09:56:06.824Z",
-    "updatedAt": "2026-11-27T09:56:06.824Z",
+    "updatedAt": "2026-11-27T09:58:35.600Z",
     "__v": 0
   },
   {

@@ -14,7 +14,7 @@
           <div class="sess-card p-4">
             <p class="text-[11px] font-semibold uppercase tracking-[0.15em] text-[var(--sess-ink-muted)] mb-2">Danh mục</p>
             <ul class="border-t border-[var(--sess-border)]">
-              <li v-for="g in groups" :key="g.id" class="border-b border-[var(--sess-border)] py-2 text-sm text-[var(--sess-navy-900)]">{{ g.title }}</li>
+              <li v-for="g in groups" :key="g.id" @click="selectedCategory.value = g.id" :class="{ 'text-[#1E56D9] font-semibold': selectedCategory.value === g.id }" class="border-b border-[var(--sess-border)] py-2 text-sm cursor-pointer select-none hover:bg-slate-50/50 rounded-lg px-2 transition text-[var(--sess-navy-900)]">{{ g.title }}</li>
             </ul>
           </div>
 
@@ -49,7 +49,7 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useSiteContent } from '@/modules/public/composables/useSiteContent';
 import PublicPageHeader from '@/components/common/PublicPageHeader.vue';
 
@@ -57,6 +57,16 @@ const { data: content } = useSiteContent('support');
 
 const query = ref('');
 const openId = ref(null);
+const selectedCategory = ref('all');
+
+watch(
+  () => content.value,
+  () => {
+    const first = groups.value[0];
+    selectedCategory.value = first ? first.id : 'all';
+  },
+  { immediate: true }
+);
 
 const groups = computed(() =>
   (Array.isArray(content?.sections) ? content.sections : []).map((g, i) => ({
@@ -72,7 +82,8 @@ const groups = computed(() =>
 
 const filteredGroups = computed(() => {
   const q = query.value.trim().toLowerCase();
-  const list = groups.value || [];
+  const sel = selectedCategory.value;
+  const list = (groups.value || []).filter((g) => sel === 'all' || g.id === sel);
   if (!q) return list;
   return list.map((g) => ({ ...g, items: (g.items || []).filter((it) => (it.q || '').toLowerCase().includes(q) || (it.a || '').toLowerCase().includes(q)) })).filter((g) => (g.items || []).length > 0);
 });
