@@ -80,17 +80,17 @@
            @input="auditStore.setFilter('keyword', $event.target.value)"
          />
 
-         <select
-           :value="auditStore.filters.action"
-           aria-label="Lọc theo hành động"
-           class="md:col-span-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
-           @change="auditStore.setFilter('action', $event.target.value)"
-         >
-           <option value="">Nhóm hành động</option>
-           <option v-for="actionKey in AUDIT_FILTER_ACTION_KEYS" :key="actionKey" :value="actionKey">
-             {{ getActionMeta(actionKey).label }}
-           </option>
-         </select>
+<select
+            :value="auditStore.filters.action"
+            aria-label="Lọc theo hành động"
+            class="md:col-span-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
+            @change="auditStore.setFilter('action', $event.target.value)"
+          >
+            <option value="">Nhóm hành động</option>
+            <option v-for="actionKey in AUDIT_FILTER_ACTION_KEYS" :key="actionKey" :value="actionKey">
+              {{ formatAuditAction(actionKey).label }}
+            </option>
+          </select>
 
          <select
            :value="auditStore.filters.severity"
@@ -155,32 +155,34 @@
                 class="border-b border-slate-100 last:border-0 hover:bg-[#F8FAFC]"
               >
                 <td class="whitespace-nowrap px-4 py-3 align-middle font-mono text-xs text-slate-500">
-                  {{ formatTimestamp(log.timestamp) }}
+                  {{ formatAuditDateTime(log.timestamp) }}
                 </td>
 
                 <td class="px-4 py-3 align-middle">
                   <div class="flex items-center gap-2">
                     <span class="inline-flex shrink-0 items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600 border border-slate-200">
-                      {{ roleLabel(log.actorRole) }}
+                      {{ formatRole(log.actorRole) }}
                     </span>
                     <p class="text-xs font-medium text-slate-800 truncate max-w-[140px]">
                       {{ log.actorEmail || '—' }}
                     </p>
                   </div>
                   <p class="mt-0.5 whitespace-nowrap font-mono text-[11px] text-slate-400">
-                    IP {{ log.ipAddress || '—' }}
+                    IP {{ formatAuditIp(log.ipAddress) }}
                   </p>
                 </td>
 
                 <td class="px-4 py-3 align-middle">
                   <span class="gov-status-dot" :class="statusDotClass(log.action)">
-                    {{ getActionMeta(log.action).label }}
+                    {{ formatAuditAction(log.action).label }}
                   </span>
                 </td>
 
                 <td class="px-4 py-3 align-middle">
-                  <p class="font-mono text-xs font-semibold text-[#0B1F3A]">{{ log.targetId }}</p>
-                  <p class="mt-1 text-xs leading-relaxed text-slate-600">{{ log.summary }}</p>
+                  <p class="font-medium text-xs font-semibold text-[#0B1F3A]">
+                    {{ formatEntityType(log.targetEntity) }} · {{ extractReadableTargetName(log) }}
+                  </p>
+                  <p class="mt-1 text-xs leading-relaxed text-slate-600">{{ buildHumanSummary(log) }}</p>
                 </td>
 
                 <td class="px-4 py-3 text-right align-middle">
@@ -236,10 +238,12 @@
               class="w-40 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
               @change="auditStore.setFilter('action', $event.target.value)"
             >
-              <option value="">Trạng thái</option>
-              <option value="sent">Đã gửi</option>
-              <option value="failed">Thất bại</option>
-              <option value="pending">Đang chờ</option>
+            <option value="">Trạng thái</option>
+            <option value="SENT">Đã gửi</option>
+            <option value="FAILED">Thất bại</option>
+            <option value="PENDING">Đang chờ</option>
+            <option value="MOCKED">Giả lập</option>
+            <option value="SKIPPED">Bỏ qua</option>
             </select>
 
             <button
@@ -289,7 +293,7 @@
                 </td>
 
                 <td class="px-4 py-3 align-middle">
-                  <p class="text-xs font-medium text-slate-800">{{ email.recipients }}</p>
+                  <p class="text-xs font-medium text-slate-800">{{ Array.isArray(email.recipients) ? email.recipients.join(', ') : (email.recipients || '—') }}</p>
                 </td>
 
                 <td class="px-4 py-3 align-middle max-w-md">
@@ -336,13 +340,22 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, watch } from 'vue';
 import {
   AUDIT_ACTION_META,
   AUDIT_ENTITY_OPTIONS,
   AUDIT_FILTER_ACTION_KEYS,
 } from '@/modules/administration/constants/adminConstants';
 import { useAdminAuditLogsStore } from '@/modules/administration/stores/useAdminAuditLogsStore';
+import {
+  formatAuditAction,
+  formatEntityType,
+  formatAuditDateTime,
+  formatAuditIp,
+  extractReadableTargetName,
+  buildHumanSummary,
+  formatRole,
+} from '@/modules/administration/utils/auditLogFormatter';
 import AdminPagination from '@/modules/administration/common/components/ui/AdminPagination.vue';
 import AdminSubTabs from '@/modules/administration/common/components/ui/AdminSubTabs.vue';
 import AdminAuditLogDetailModal from '@/modules/administration/components/audit/AdminAuditLogDetailModal.vue';
@@ -358,66 +371,46 @@ onMounted(() => {
 
 const activeTab = ref('audit');
 
+watch(activeTab, (tab) => {
+  if (tab === 'email') {
+    void auditStore.fetchEmailLogs({ silent: true });
+  }
+});
+
 const tabs = [
   { key: 'audit', label: 'Nhật ký thao tác' },
   { key: 'email', label: 'Nhật ký Email' },
 ];
 
-function getActionMeta(actionKey) {
-  return AUDIT_ACTION_META[actionKey] || { label: actionKey || '—', tone: 'slate' };
-}
-
 function statusDotClass(actionKey) {
-  const meta = AUDIT_ACTION_META[actionKey] || {};
-  const tone = meta.tone || 'slate';
-  if (tone === 'rose' || tone === 'critical') return 'gov-status-suspended';
-  if (tone === 'amber' || tone === 'warning') return 'gov-status-pending';
+  const meta = formatAuditAction(actionKey);
+  const tone = meta.tone;
+  if (tone === 'danger') return 'gov-status-suspended';
+  if (tone === 'warning') return 'gov-status-pending';
+  if (tone === 'success') return 'gov-status-active';
   return 'gov-status-active';
 }
 
 function emailStatusLabel(status) {
   const map = {
-    sent: 'Đã gửi',
-    failed: 'Thất bại',
-    pending: 'Đang chờ',
+    SENT: 'Đã gửi',
+    FAILED: 'Thất bại',
+    PENDING: 'Đang chờ',
+    MOCKED: 'Giả lập',
+    SKIPPED: 'Bỏ qua',
   };
   return map[status] || status || '—';
 }
 
 function emailStatusToneClass(status) {
   const map = {
-    sent: 'gov-status-active',
-    failed: 'gov-status-suspended',
-    pending: 'gov-status-pending',
+    SENT: 'gov-status-active',
+    FAILED: 'gov-status-suspended',
+    PENDING: 'gov-status-pending',
+    MOCKED: 'gov-status-pending',
+    SKIPPED: 'gov-status-pending',
   };
   return map[status] || '';
-}
-
-const ROLE_LABEL_MAP = {
-  admin: 'Quản trị viên',
-  student: 'Sinh viên',
-  mentor: 'Giảng viên cố vấn',
-  teacher: 'Giảng viên cố vấn',
-  judge: 'Ban Giám khảo',
-};
-
-function roleLabel(role) {
-  if (!role) return '—';
-  return ROLE_LABEL_MAP[String(role).toLowerCase()] || String(role);
-}
-
-function formatTimestamp(raw) {
-  if (!raw) return '—';
-  const date = new Date(raw);
-  if (Number.isNaN(date.getTime())) return '—';
-  const pad2 = (n) => String(n).padStart(2, '0');
-  const day = pad2(date.getDate());
-  const month = pad2(date.getMonth() + 1);
-  const year = date.getFullYear();
-  const hour = pad2(date.getHours());
-  const minute = pad2(date.getMinutes());
-  const second = pad2(date.getSeconds());
-  return `${day}/${month}/${year} ${hour}:${minute}:${second}`;
 }
 
 function formatEmailTimestamp(raw) {
@@ -430,6 +423,7 @@ function formatEmailTimestamp(raw) {
   const year = date.getFullYear();
   const hour = pad2(date.getHours());
   const minute = pad2(date.getMinutes());
-  return `${day}/${month}/${year} ${hour}:${minute}`;
+  const second = pad2(date.getSeconds());
+  return `${day}/${month}/${year} ${hour}:${minute}:${second}`;
 }
 </script>
