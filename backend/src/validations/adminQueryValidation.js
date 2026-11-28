@@ -56,6 +56,25 @@ const listEmailLogsQuerySchema = z.object({
   sortBy: z.string().trim().optional(),
 }).passthrough();
 
+/** GET /admin/mentors */
+const listMentorsQuerySchema = z.object({
+  page: z.string().optional().default('1').transform(Number).pipe(z.number().int().min(1)),
+  limit: z.string().optional().default('20').transform(Number).pipe(z.number().int().min(1).max(500)),
+  keyword: z.string().trim().optional(),
+  status: z.string().trim().optional(),
+  faculty: z.string().trim().optional(),
+  sortBy: z.string().trim().optional(),
+}).passthrough();
+
+/** GET /admin/contact-messages */
+const listContactMessagesQuerySchema = z.object({
+  page: z.string().optional().default('1').transform(Number).pipe(z.number().int().min(1)),
+  limit: z.string().optional().default('20').transform(Number).pipe(z.number().int().min(1).max(500)),
+  search: z.string().trim().optional(),
+  status: z.string().trim().optional(),
+  sortBy: z.string().trim().optional(),
+}).passthrough();
+
 /** GET /admin/audit-logs/export */
 const exportAuditLogsQuerySchema = z.object({
   action: z.string().trim().optional(),
@@ -78,5 +97,7 @@ module.exports = {
   listAuditLogsQuerySchema,
   listMemberChangeRequestsQuerySchema,
   listEmailLogsQuerySchema,
+  listMentorsQuerySchema,
+  listContactMessagesQuerySchema,
   exportAuditLogsQuerySchema,
 };

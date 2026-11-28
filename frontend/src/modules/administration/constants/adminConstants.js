@@ -1,7 +1,7 @@
 export const ROLES = {
   student: 'Sinh viên',
-  mentor: 'Cố vấn',
-  teacher: 'Giảng viên',
+  mentor: 'Giảng viên cố vấn',
+  teacher: 'Giảng viên cố vấn',
   judge: 'Giám khảo',
   admin: 'Quản trị viên',
 };
@@ -13,12 +13,12 @@ export const ROLE_META = {
     desc: 'Tạo đề tài, nộp hồ sơ và cập nhật tiến độ cuộc thi',
   },
   mentor: {
-    label: 'Cố vấn',
+    label: 'Giảng viên cố vấn',
     tone: 'green',
     desc: 'Hướng dẫn chuyên môn và góp ý mốc tiến độ (tối đa 2 dự án)',
   },
   teacher: {
-    label: 'Giảng viên',
+    label: 'Giảng viên cố vấn',
     tone: 'slate',
     desc: 'Giảng viên nội bộ theo dõi và hỗ trợ nghiên cứu khoa học',
   },
@@ -305,7 +305,7 @@ export const ADMIN_SIDEBAR_GROUPS = [
       { key: 'projects', label: 'Hồ sơ dự án', to: '/admin/projects' },
       { key: 'mentor-assignments', label: 'Phân công cố vấn', to: '/admin/mentor-assignments' },
       { key: 'rubrics', label: 'Bộ tiêu chí chấm điểm', to: '/admin/rubrics' },
-      { key: 'catalogs', label: 'Lĩnh vực dự thi', to: '/admin/catalogs' },
+      { key: 'catalogs', label: 'Danh mục hệ thống', to: '/admin/catalogs' },
     ],
   },
   {
@@ -327,7 +327,6 @@ export const ADMIN_SIDEBAR_GROUPS = [
     title: 'QUẢN TRỊ HỆ THỐNG',
     items: [
       { key: 'users', label: 'Quản lý tài khoản', to: '/admin/users' },
-      { key: 'mentors', label: 'Giảng viên cố vấn', to: '/admin/mentors' },
       { key: 'audit', label: 'Nhật ký tác nghiệp', to: '/admin/audit-logs' },
     ],
   },
@@ -337,10 +336,9 @@ export const ADMIN_NAV_CRUMBS = {
   overview: 'Tổng quan vận hành',
   competitions: 'Cuộc thi & Mùa giải',
   users: 'Quản lý tài khoản',
-  mentors: 'Giảng viên cố vấn',
   'mentor-assignments': 'Phân công cố vấn',
   projects: 'Hồ sơ dự án',
-  catalogs: 'Lĩnh vực dự thi',
+  catalogs: 'Danh mục hệ thống',
   rubrics: 'Bộ tiêu chí chấm điểm',
   judging: 'Hội đồng & Chấm điểm',
   awards: 'Trao giải & Phúc khảo',

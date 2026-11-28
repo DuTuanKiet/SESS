@@ -211,7 +211,7 @@ const routes = [
       },
       { path: 'mentor-assignments', name: 'admin-mentor-assignments', component: () => import('@/modules/administration/pages/AdminMentorAssignmentsPage.vue') },
       { path: 'users', name: 'admin-users', component: () => import('@/modules/administration/pages/AdminUsersPage.vue') },
-      { path: 'mentors', name: 'admin-mentors', component: () => import('@/modules/administration/pages/AdminMentorsPage.vue') },
+      { path: 'mentors', redirect: { name: 'admin-users', query: { tab: 'mentors' } } },
       { path: 'audit-logs', name: 'admin-audit-logs', component: () => import('@/modules/administration/pages/AdminAuditLogsPage.vue') },
       { path: 'reports', name: 'admin-reports', component: () => import('@/modules/administration/pages/AdminAuditLogsPage.vue') },
       { path: 'site-content', name: 'admin-site-content', component: () => import('@/modules/administration/pages/AdminSiteContentPage.vue') },
@@ -310,7 +310,6 @@ router.beforeEach((to, from) => {
     'admin-site-content': 'Nội dung Cổng thông tin (CMS) | SESS - CTUT',
     'admin-contacts': 'Hộp thư Liên hệ | SESS - CTUT',
     'admin-news': 'Quản lý Tin tức & Thông báo | SESS - CTUT',
-    'admin-mentors': 'Quản lý Giảng viên cố vấn | SESS - CTUT',
     'not-found': 'Không tìm thấy trang | SESS - CTUT',
   };
   const portalTitle = to.path.startsWith('/admin') ? 'Quản trị | SESS - CTUT'

@@ -23,6 +23,8 @@ const {
   listAuditLogsQuerySchema,
   listMemberChangeRequestsQuerySchema,
   listEmailLogsQuerySchema,
+  listMentorsQuerySchema,
+  listContactMessagesQuerySchema,
   exportAuditLogsQuerySchema,
   objectIdParamsSchema,
 } = require('../validations/adminQueryValidation');
@@ -129,7 +131,7 @@ router.patch(
 // ---------------------------------------------------------------------------
 // Quản lý hồ sơ / trạng thái Mentor (Admin)
 // ---------------------------------------------------------------------------
-router.get('/mentors', mentorController.handleGetAdminMentors);
+router.get('/mentors', validate({ query: listMentorsQuerySchema }), mentorController.handleGetAdminMentors);
 router.patch(
   '/mentors/:id/status',
   validate({ params: objectIdParamsSchema, body: mentorController.updateMentorStatusBodySchema }),
@@ -240,7 +242,7 @@ router.post('/assignments/import/commit', adminExcelImportController.assignmentI
 
 // ---------------------------------------------------------------------------
 // Contact inbox (Admin)
-router.get('/contact-messages', adminContactController.listContactMessages);
+router.get('/contact-messages', validate({ query: listContactMessagesQuerySchema }), adminContactController.listContactMessages);
 router.patch('/contact-messages/:id', validate({ params: objectIdParamsSchema }), adminContactController.updateContactMessage);
 router.delete('/contact-messages/:id', validate({ params: objectIdParamsSchema }), adminContactController.deleteContactMessage);
 

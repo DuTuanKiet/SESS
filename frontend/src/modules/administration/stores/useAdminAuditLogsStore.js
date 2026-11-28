@@ -27,6 +27,7 @@ const filters = reactive({
 const pagination = reactive({
   page: 1,
   pageSize: 20,
+  total: 0,
 });
 
 const emailLogs = ref([]);
@@ -140,6 +141,7 @@ const emailLogsPaginated = computed(() =>
         dateFrom: filters.dateFrom || undefined,
         dateTo: filters.dateTo || undefined,
         severity: filters.severity || undefined,
+        search: filters.keyword || undefined,
       });
       const data = res?.data || res;
       liveLogs.value = data.items || [];

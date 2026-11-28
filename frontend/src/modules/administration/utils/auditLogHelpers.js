@@ -119,12 +119,16 @@ export function mergeAuditLogs(
     .map(({ item }) => item);
 }
 
-export function filterAuditLogs(logs = [], { keyword = '', action = '', targetEntity = '' } = {}) {
+export function filterAuditLogs(logs = [], { keyword = '', action = '', targetEntity = '', actorRole = '', dateFrom = '', dateTo = '', severity = '' } = {}) {
   const kw = String(keyword || '')
     .trim()
     .toLowerCase();
   const actionVal = String(action || '').trim();
   const entityVal = String(targetEntity || '').trim();
+  const roleVal = String(actorRole || '').trim().toLowerCase();
+  const fromDate = dateFrom ? new Date(dateFrom) : null;
+  const toDate = dateTo ? new Date(dateTo) : null;
+  const sevVal = String(severity || '').trim().toLowerCase();
 
   return (logs || []).filter((log) => {
     const matchKw =
@@ -134,7 +138,17 @@ export function filterAuditLogs(logs = [], { keyword = '', action = '', targetEn
         .includes(kw);
     const matchAction = !actionVal || log.action === actionVal;
     const matchEntity = !entityVal || log.targetEntity === entityVal;
-    return matchKw && matchAction && matchEntity;
+    const matchRole = !roleVal || String(log.actorRole || '').toLowerCase() === roleVal;
+    const matchSeverity = !sevVal || String(log.severity || '').toLowerCase() === sevVal;
+    let matchDate = true;
+    if (fromDate || toDate) {
+      const logDate = new Date(log.timestamp);
+      if (!isNaN(logDate.getTime())) {
+        if (fromDate && logDate < fromDate) matchDate = false;
+        if (toDate && logDate > toDate) matchDate = false;
+      }
+    }
+    return matchKw && matchAction && matchEntity && matchRole && matchSeverity && matchDate;
   });
 }
 
