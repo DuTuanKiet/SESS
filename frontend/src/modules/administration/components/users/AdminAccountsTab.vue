@@ -17,21 +17,7 @@
       <div class="flex flex-wrap items-center gap-2">
         <button
           type="button"
-          class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-[#1E56D9] hover:text-[#1E56D9]"
-          @click="emit('export-template')"
-        >
-          Tải file mẫu
-        </button>
-        <button
-          type="button"
-          class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-[#1E56D9] hover:text-[#1E56D9]"
-          @click="emit('export-filtered')"
-        >
-          Xuất danh sách
-        </button>
-        <button
-          type="button"
-          class="gov-btn-primary inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap text-xs"
+          class="gov-btn-secondary whitespace-nowrap"
           @click="emit('export-excel')"
         >
           <svg class="h-3.5 w-3.5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -41,14 +27,14 @@
         </button>
         <button
           type="button"
-          class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg border border-[#C7D7F5] bg-[#F1F7FF] px-3 py-1.5 text-xs font-semibold text-[#1E56D9] transition hover:border-[#1E56D9] hover:bg-[#E4EEFF]"
+          class="gov-btn-secondary whitespace-nowrap"
           @click="emit('open-import')"
         >
           Nhập từ Excel
         </button>
         <button
           type="button"
-          class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap gov-btn-primary"
+          class="gov-btn-primary whitespace-nowrap"
           @click="emit('create-user')"
         >
           + Cấp tài khoản
@@ -328,8 +314,6 @@ const emit = defineEmits([
   'view-detail',
   'create-user',
   'open-import',
-  'export-template',
-  'export-filtered',
   'export-excel',
   'update:page',
   'update:pageSize',

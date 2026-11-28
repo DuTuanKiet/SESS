@@ -16,20 +16,13 @@
         <button
           type="button"
           class="gov-btn-secondary"
-          @click="emit('export-template')"
+          @click="emit('export-excel')"
         >
-          Tải biểu mẫu Excel
+          Xuất Excel
         </button>
         <button
           type="button"
           class="gov-btn-secondary"
-          @click="emit('export-excel')"
-        >
-          Xuất bảng Excel
-        </button>
-        <button
-          type="button"
-          class="gov-btn-secondary border-[#C7D7F5] bg-[#F1F7FF] text-[#1E56D9] hover:border-[#1E56D9] hover:bg-[#E4EEFF]"
           @click="emit('open-import')"
         >
           Nhập từ Excel
@@ -305,7 +298,6 @@ const emit = defineEmits([
   'view-detail',
   'add-mentor',
   'open-import',
-  'export-template',
   'export-excel',
   'update:page',
   'update:pageSize',

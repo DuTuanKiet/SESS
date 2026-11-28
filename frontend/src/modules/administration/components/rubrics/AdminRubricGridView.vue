@@ -2,32 +2,7 @@
   <div class="space-y-6">
     <!-- Tiêu đề & Nút thao tác đầu trang -->
     <div class="flex flex-wrap items-center justify-between gap-4">
-      <div>
-        <h1 class="text-2xl font-bold tracking-tight text-slate-900">
-          Bộ tiêu chí đánh giá
-        </h1>
-        <p class="mt-1 text-xs text-slate-500">
-          Quản lý danh sách bộ tiêu chí, phân bổ trọng số và thang điểm chuẩn hóa cho các vòng thi.
-        </p>
-      </div>
-
       <div class="flex flex-wrap items-center gap-2.5">
-        <button
-          type="button"
-          class="gov-btn-secondary whitespace-nowrap"
-          @click="rubricsStore.downloadTemplate"
-        >
-          <svg class="h-3.5 w-3.5 text-slate-500 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
-            />
-          </svg>
-          Tải file mẫu (.csv)
-        </button>
-
         <button
           type="button"
           class="gov-btn-secondary whitespace-nowrap"
@@ -46,7 +21,7 @@
 
         <button
           type="button"
-          class="gov-btn-primary whitespace-nowrap"
+          class="gov-btn-secondary whitespace-nowrap"
           @click="rubricsStore.exportAllRubricsExcel"
         >
           <svg class="h-3.5 w-3.5 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">

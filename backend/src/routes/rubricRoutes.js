@@ -49,6 +49,21 @@ router.get(
   handleGetRubricVersions
 );
 
+// Xuất Excel theo chuẩn CTUT (đặt TRƯỚC /:rubricId để Express không nhầm `export-all-excel` làm :rubricId)
+router.get(
+  '/export-all-excel',
+  authMiddleware,
+  authorizeRoles(SYSTEM_ROLES.ADMIN),
+  handleExportAllRubricsExcel
+);
+router.get(
+  '/:rubricId/export-excel',
+  authMiddleware,
+  authorizeRoles(SYSTEM_ROLES.ADMIN, SYSTEM_ROLES.MENTOR),
+  validate({ params: rubricIdParamsSchema }),
+  handleExportRubricExcel
+);
+
 // Chi tiết bộ tiêu chí (Admin và Mentor)
 router.get(
   '/:rubricId',
@@ -101,21 +116,6 @@ router.delete(
   authorizeRoles(SYSTEM_ROLES.ADMIN),
   validate({ params: criterionParamsSchema }),
   handleDeleteCriterion
-);
-
-// Xuất Excel theo chuẩn CTUT
-router.get(
-  '/export-all-excel',
-  authMiddleware,
-  authorizeRoles(SYSTEM_ROLES.ADMIN),
-  handleExportAllRubricsExcel
-);
-router.get(
-  '/:rubricId/export-excel',
-  authMiddleware,
-  authorizeRoles(SYSTEM_ROLES.ADMIN, SYSTEM_ROLES.MENTOR),
-  validate({ params: rubricIdParamsSchema }),
-  handleExportRubricExcel
 );
 
 module.exports = router;

@@ -49,21 +49,30 @@ export const useAdminRubricsStore = defineStore('adminRubrics', () => {
     };
   });
 
-  // Danh sách đã lọc theo từ khóa và trạng thái
+  // Danh sách đã lọc theo từ khóa và trạng thái, sắp xếp 3 mẫu theo thứ tự vòng thi
   const filteredRubrics = computed(() => {
     const list = rubrics.value || [];
     const kw = filters.keyword.trim().toLowerCase();
     const st = filters.status;
 
-    return list.filter((r) => {
-      const matchStatus = st === 'ALL' || !st || r.status === st;
-      const matchKeyword =
-        !kw ||
-        r.name.toLowerCase().includes(kw) ||
-        String(r.version).includes(kw) ||
-        (r.description && r.description.toLowerCase().includes(kw));
-      return matchStatus && matchKeyword;
-    });
+    const formTypeRank = { ARTICLE: 0, POSTER: 1, PITCHING: 2 };
+
+    return list
+      .filter((r) => {
+        const matchStatus = st === 'ALL' || !st || r.status === st;
+        const matchKeyword =
+          !kw ||
+          r.name.toLowerCase().includes(kw) ||
+          String(r.version).includes(kw) ||
+          (r.description && r.description.toLowerCase().includes(kw));
+        return matchStatus && matchKeyword;
+      })
+      .sort((a, b) => {
+        const ra = formTypeRank[a.formType] ?? 99;
+        const rb = formTypeRank[b.formType] ?? 99;
+        if (ra !== rb) return ra - rb;
+        return String(a.code || a.name || '').localeCompare(String(b.code || b.name || ''));
+      });
   });
 
   // Bộ tiêu chí đang được chọn trong Detail View
@@ -404,7 +413,7 @@ export const useAdminRubricsStore = defineStore('adminRubrics', () => {
   async function exportRubricExcel(rubricId, filled = false) {
     try {
       isSubmitting.value = true;
-      const url = `/api/v1/admin/evaluation-rubrics/${rubricId}/export-excel${filled ? '?filled=true' : ''}`;
+      const url = `/evaluation-rubrics/${rubricId}/export-excel${filled ? '?filled=true' : ''}`;
       const res = await httpClient.get(url, { responseType: 'blob' });
       const blob = new Blob([res.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
       const link = document.createElement('a');
@@ -417,8 +426,8 @@ export const useAdminRubricsStore = defineStore('adminRubrics', () => {
       notify(filled ? 'Đã xuất phiếu chấm đã điền (.xlsx).' : 'Đã xuất phiếu chấm mẫu (.xlsx).');
     } catch (err) {
       const msg = err?.response?.data?.message || err.message || 'Xuất Excel thất bại.';
+      errorMessage.value = msg;
       notify(msg, 'error');
-      throw err;
     } finally {
       isSubmitting.value = false;
     }
@@ -428,7 +437,7 @@ export const useAdminRubricsStore = defineStore('adminRubrics', () => {
   async function exportAllRubricsExcel() {
     try {
       isSubmitting.value = true;
-      const res = await httpClient.get('/api/v1/admin/evaluation-rubrics/export-all-excel', { responseType: 'blob' });
+      const res = await httpClient.get('/evaluation-rubrics/export-all-excel', { responseType: 'blob' });
       const blob = new Blob([res.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
@@ -438,8 +447,8 @@ export const useAdminRubricsStore = defineStore('adminRubrics', () => {
       notify('Đã xuất trọn bộ 3 mẫu phiếu chấm (.xlsx).');
     } catch (err) {
       const msg = err?.response?.data?.message || err.message || 'Xuất Excel thất bại.';
+      errorMessage.value = msg;
       notify(msg, 'error');
-      throw err;
     } finally {
       isSubmitting.value = false;
     }
