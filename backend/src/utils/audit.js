@@ -1,5 +1,5 @@
 const AuditLog = require('../models/AuditLog');
-const { AUDIT_ENTITIES, AUDIT_TARGETS, AUDIT_SEVERITY } = require('../utils/constants');
+const { AUDIT_ENTITIES, AUDIT_TARGETS, AUDIT_SEVERITY, USER_ROLES } = require('../utils/constants');
 
 /**
  * Chuẩn hóa tên `targetEntity` khi ghi mới:
@@ -12,6 +12,16 @@ const normalizeTargetEntity = (targetEntity) => {
   if (AUDIT_ENTITIES[targetEntity] !== undefined) return AUDIT_ENTITIES[targetEntity];
   if (AUDIT_TARGETS[targetEntity] !== undefined) return AUDIT_TARGETS[targetEntity];
   return String(targetEntity);
+};
+
+/**
+ * Chuẩn hóa actorRole về chữ thường khớp enum Model (admin, student, mentor, judge, system, teacher).
+ */
+const normalizeActorRole = (role) => {
+  if (!role) return '';
+  const lower = String(role).toLowerCase().trim();
+  const validRoles = Object.values(USER_ROLES);
+  return validRoles.includes(lower) ? lower : '';
 };
 
 /**
@@ -58,17 +68,15 @@ const logAuditAction = async ({
 
     const actorId = actor?._id ?? actor ?? null;
     const actorEmail = actor?.email ?? '';
-    const resolvedRole = actorRole ?? actor?.role ?? actor?.systemRole ?? '';
+    const resolvedRole = normalizeActorRole(actorRole ?? actor?.role ?? actor?.systemRole ?? '');
 
-    // Dạng mảng + options: đây là cách Mongoose nhận saveOptions (session).
-    // Nếu gọi create(doc, options) với doc đơn, Mongoose will Bỏ QUA toàn bộ field trong doc.
     const [created] = await AuditLog.create(
       [
         {
           actorId,
           actorEmail,
           actorRole: resolvedRole,
-          userId: actorId, // đồng bộ alias FR05-FR08
+          userId: actorId,
           action,
           targetEntity: normalizeTargetEntity(targetEntity),
           targetId: targetId ?? null,
@@ -86,7 +94,7 @@ const logAuditAction = async ({
 
     return created;
   } catch (error) {
-    console.error(`[Audit] Không ghi được nhật ký ${action} cho ${targetEntity}: ${error.message}`);
+    console.error(`[AuditLog] Failed to write ${action} for ${targetEntity}: ${error.message}`);
   }
 };
 

@@ -51,15 +51,15 @@
             class="gov-input w-72 text-sm"
           />
 
-          <select
-            v-model="filters.status"
-            aria-label="Lọc theo trạng thái"
-            class="gov-input w-48 text-sm"
-          >
-            <option value="">Tất cả trạng thái</option>
-            <option value="ACTIVE">Đang hoạt động</option>
-            <option value="SUSPENDED">Đã khóa</option>
-          </select>
+<select
+        v-model="filters.status"
+        aria-label="Lọc theo trạng thái"
+        class="gov-input w-48 text-sm"
+      >
+        <option value="">Tất cả trạng thái</option>
+        <option value="ACTIVE">Đang hoạt động</option>
+        <option value="INACTIVE">Đã khóa</option>
+      </select>
 
           <button
             v-if="filters.search || filters.status"
@@ -180,7 +180,7 @@ const stats = ref({ totalMentors: 0, activeMentors: 0, suspendedMentors: 0, ment
 
 function normalizeList(res) {
   const data = res || {};
-  const list = Array.isArray(data.data) ? data.data : Array.isArray(data) ? data : [];
+  const list = Array.isArray(data.items) ? data.items : Array.isArray(data.data) ? data.data : Array.isArray(data) ? data : [];
   const pagination = data.pagination || {};
   return { list, page: pagination.page || 1, limit: pagination.limit || 20, total: pagination.total || list.length };
 }
@@ -192,7 +192,7 @@ async function loadMentors() {
     const res = await adminService.listMentors({
       page: page.value,
       limit: limit.value,
-      search: filters.value.search || undefined,
+      keyword: filters.value.search || undefined,
       status: filters.value.status || undefined,
     });
     const { list, page: p, limit: l, total: t } = normalizeList(res);
@@ -237,7 +237,7 @@ function setPageSize(s) {
 }
 
 function statusLabel(status) {
-  const map = { ACTIVE: 'Đang hoạt động', SUSPENDED: 'Đã khóa' };
+  const map = { ACTIVE: 'Đang hoạt động', INACTIVE: 'Đã khóa' };
   return map[status] || status;
 }
 
@@ -247,7 +247,7 @@ function statusDotClass(status) {
 
 async function toggleMentorStatus(item) {
   if (!item) return;
-  const targetStatus = item.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE';
+  const targetStatus = item.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
   isSubmitting.value = true;
   try {
     await adminService.updateMentorStatus(item._id || item.id, { status: targetStatus });

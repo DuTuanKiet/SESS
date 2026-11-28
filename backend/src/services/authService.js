@@ -6,8 +6,9 @@ const tokenService = require('./tokenService');
 const mailerService = require('./mailerService');
 const whitelistService = require('./whitelistService');
 const judgeWhitelistService = require('./judgeWhitelistService');
+const { createAuditLog } = require('./auditService');
 const ApiError = require('../utils/apiError');
-const { USER_ROLES, USER_STATUS, AUTH_PROVIDERS } = require('../utils/constants');
+const { USER_ROLES, USER_STATUS, AUTH_PROVIDERS, AUDIT_ACTIONS, AUDIT_ENTITIES, AUDIT_SEVERITY } = require('../utils/constants');
 const { sha256, generateNumericCode, safeEqual } = require('../utils/security');
 const {
   isNonEmptyString,
@@ -220,6 +221,18 @@ const verifyOtp = async ({ email, otp, portalType, sessionMeta } = {}) => {
 
   assertPortalAccess({ user, portalType });
   const tokens = await tokenService.issueTokens(user, sessionMeta);
+
+  // Audit log: đăng nhập thành công
+  createAuditLog({
+    userId: user._id,
+    action: AUDIT_ACTIONS.AUTH_LOGIN_SUCCESS,
+    targetEntity: AUDIT_ENTITIES.USERS,
+    targetId: user._id,
+    newValues: { loginMethod: 'OTP', portalType },
+    severity: AUDIT_SEVERITY.INFO,
+    req: sessionMeta,
+  }).catch(() => {});
+
   return { user, tokens };
 };
 
@@ -255,7 +268,18 @@ const login = async ({ email, identifier, emailOrStudentCode, password, portalTy
   const user = orConditions.length
     ? await User.findOne({ $or: orConditions }).select('+password')
     : null;
-  if (!user) throw ApiError.unauthorized('Email hoặc mật khẩu không chính xác', 'INVALID_CREDENTIALS');
+  if (!user) {
+    // Audit log: đăng nhập thất bại - user not found
+    createAuditLog({
+      action: AUDIT_ACTIONS.AUTH_LOGIN_FAILED,
+      targetEntity: AUDIT_ENTITIES.USERS,
+      targetId: null,
+      newValues: { email: rawId, reason: 'USER_NOT_FOUND' },
+      severity: AUDIT_SEVERITY.WARNING,
+      req: sessionMeta,
+    }).catch(() => {});
+    throw ApiError.unauthorized('Email hoặc mật khẩu không chính xác', 'INVALID_CREDENTIALS');
+  }
 
   // Cho phép đăng nhập thủ công bằng mật khẩu kể cả khi tài khoản đã liên kết Google,
   // miễn là có password (đã hash). Chỉ chặn khi là tài khoản Google thuần chưa đặt mật khẩu.
@@ -267,6 +291,16 @@ const login = async ({ email, identifier, emailOrStudentCode, password, portalTy
     );
   }
   if (!(await user.comparePassword(password))) {
+    // Audit log: đăng nhập thất bại - invalid password
+    createAuditLog({
+      userId: user._id,
+      action: AUDIT_ACTIONS.AUTH_LOGIN_FAILED,
+      targetEntity: AUDIT_ENTITIES.USERS,
+      targetId: user._id,
+      newValues: { email: user.email, reason: 'INVALID_PASSWORD' },
+      severity: AUDIT_SEVERITY.WARNING,
+      req: sessionMeta,
+    }).catch(() => {});
     throw ApiError.unauthorized('Email hoặc mật khẩu không chính xác', 'INVALID_CREDENTIALS');
   }
   // Zero-trust: chỉ tài khoản ACTIVE mới được đăng nhập.
@@ -316,6 +350,17 @@ const login = async ({ email, identifier, emailOrStudentCode, password, portalTy
   mailerService.sendLoginAlertEmail(loginInfo).catch((err) =>
     console.error(`[Auth] Không gửi được email cảnh báo đăng nhập tới ${user.email}: ${err.message}`),
   );
+
+  // Audit log: đăng nhập thành công
+  createAuditLog({
+    userId: user._id,
+    action: AUDIT_ACTIONS.AUTH_LOGIN_SUCCESS,
+    targetEntity: AUDIT_ENTITIES.USERS,
+    targetId: user._id,
+    newValues: { loginMethod: sessionMeta?.isMssvLogin ? 'MSSV' : 'PASSWORD', portalType },
+    severity: AUDIT_SEVERITY.INFO,
+    req: sessionMeta,
+  }).catch(() => {});
 
   return { user, tokens };
 };
@@ -434,6 +479,17 @@ const loginWithGoogle = async ({ idToken, portalType, sessionMeta } = {}) => {
   mailerService.sendLoginAlertEmail(loginInfo).catch((err) =>
     console.error(`[Auth] Không gửi được email cảnh báo đăng nhập tới ${user.email}: ${err.message}`),
   );
+
+  // Audit log: đăng nhập thành công
+  createAuditLog({
+    userId: user._id,
+    action: AUDIT_ACTIONS.AUTH_LOGIN_SUCCESS,
+    targetEntity: AUDIT_ENTITIES.USERS,
+    targetId: user._id,
+    newValues: { loginMethod: 'GOOGLE_OAUTH', portalType, isNewUser, isLinked },
+    severity: AUDIT_SEVERITY.INFO,
+    req: sessionMeta,
+  }).catch(() => {});
 
   return { user, tokens, isNewUser, isLinked };
 };

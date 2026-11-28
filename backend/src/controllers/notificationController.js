@@ -167,7 +167,7 @@ const notificationController = {
 
     await logAuditAction({
       actor: req.user,
-      action: AUDIT_ACTIONS.SEND_NOTIFICATION,
+      action: AUDIT_ACTIONS.NOTIFICATION_BROADCAST,
       targetEntity: AUDIT_ENTITIES.NOTIFICATIONS,
       targetId: null,
       newValues: { recipientRole: normalizedRole, title: cleanTitle, recipientCount: result.recipientCount },

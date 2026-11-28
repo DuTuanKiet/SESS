@@ -38,14 +38,21 @@ async function handleDashboardSummary(req, res, next) {
 
 async function handleAuditLogs(req, res, next) {
   try {
-    const { page = 1, limit = 20, action, targetEntity, targetId, actorId, actorRole, dateFrom, dateTo, severity } = req.query;
+    const { page = 1, limit = 20, action, targetEntity, targetId, actorId, actorRole, dateFrom, dateTo, severity, search } = req.query;
     const q = {};
     if (action) q.action = action;
     if (targetEntity) q.targetEntity = targetEntity;
     if (targetId) q.targetId = targetId;
     if (actorId) q.actorId = actorId;
-    if (actorRole) q.actorRole = actorRole;
+    if (actorRole) q.actorRole = actorRole.toLowerCase();
     if (severity) q.severity = severity;
+    if (search) {
+      q.$or = [
+        { actorEmail: { $regex: search, $options: 'i' } },
+        { reason: { $regex: search, $options: 'i' } },
+        { action: { $regex: search, $options: 'i' } },
+      ];
+    }
     if (dateFrom || dateTo) {
       q.timestamp = {};
       if (dateFrom) q.timestamp.$gte = new Date(dateFrom);
@@ -55,7 +62,21 @@ async function handleAuditLogs(req, res, next) {
       AuditLog.find(q).sort({ timestamp: -1, createdAt: -1 }).skip((page - 1) * limit).limit(limit).populate('actorId', 'fullName email role').lean(),
       AuditLog.countDocuments(q),
     ]);
-    res.json({ success: true, data: { items, pagination: buildPagination({ page, limit, total }) } });
+
+    const todayStart = new Date();
+    todayStart.setHours(0, 0, 0, 0);
+    const todayCount = await AuditLog.countDocuments({ timestamp: { $gte: todayStart } });
+    const criticalCount = await AuditLog.countDocuments({ severity: 'CRITICAL' });
+    const byRole = await AuditLog.aggregate([
+      { $match: { actorRole: { $in: ['admin', 'student', 'mentor', 'judge', 'teacher'] } } },
+      { $group: { _id: '$actorRole', count: { $sum: 1 } } },
+    ]);
+    const roleMap = { admin: 0, student: 0, mentor: 0, judge: 0 };
+    for (const r of byRole) {
+      if (roleMap.hasOwnProperty(r._id)) roleMap[r._id] = r.count;
+    }
+
+    res.json({ success: true, data: { items, pagination: buildPagination({ page, limit, total }), summary: { total, todayCount, criticalCount, byRole: roleMap } } });
   } catch (e) { next(e); }
 }
 
