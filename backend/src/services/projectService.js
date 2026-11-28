@@ -707,8 +707,17 @@ const updateProject = async ({ projectId, user, payload = {} }) => {
     throw ApiError.badRequest('KhÃ´ng cÃ³ thÃ´ng tin cáº§n cáº­p nháº­t', 'NOTHING_TO_UPDATE');
   }
 
+  const before = project.toObject ? project.toObject() : { ...project._doc };
   project.set(data);
   await project.save();
+  await auditService.createAuditLog({
+    userId: user?.id || user?._id,
+    action: 'UPDATE_PROJECT',
+    targetEntity: 'Projects',
+    targetId: project._id,
+    oldValues: before,
+    newValues: data,
+  }).catch(() => {});
   return { project };
 };
 
