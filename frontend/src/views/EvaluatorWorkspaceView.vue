@@ -208,12 +208,12 @@ watch(evaluationId, loadWorkspace);
   <div class="evaluator-workspace">
     <div class="sticky top-[72px] z-20 -mx-4 mb-6 border-b border-slate-200/60 bg-[#f8fafc]/85 px-4 py-3 backdrop-blur-xl sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
       <div class="mx-auto flex max-w-[1440px] flex-wrap items-center gap-3">
-        <button type="button" @click="router.push({ name: 'judge-evaluations' })" class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200/70 bg-white text-slate-600 shadow-sm transition hover:-translate-y-px hover:text-slate-900" title="Quay lại danh sách phiếu chấm"><ArrowLeft class="h-4 w-4" /></button>
+        <button type="button" @click="router.push({ name: 'judge-evaluations' })" class="inline-flex h-10 w-10 items-center justify-center rounded-md border border-slate-200/70 bg-white text-slate-600 shadow-sm transition hover:-translate-y-px hover:text-slate-900" title="Quay lại danh sách phiếu chấm"><ArrowLeft class="h-4 w-4" /></button>
         <div class="min-w-0 flex-1">
           <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Không gian chấm điểm</p>
           <h1 class="truncate text-base font-bold tracking-tight text-[#0f172a] sm:text-lg">{{ project?.title || project?.name || 'Đang tải thông tin dự án...' }}</h1>
         </div>
-        <span class="inline-flex items-center rounded-full px-3 py-1.5 text-[11px] font-semibold ring-1 ring-inset" :class="statusVariant(evaluation?.status)">{{ statusLabel(evaluation?.status) }}</span>
+        <span class="inline-flex items-center rounded-md px-3 py-1.5 text-[11px] font-semibold ring-1 ring-inset" :class="statusVariant(evaluation?.status)">{{ statusLabel(evaluation?.status) }}</span>
       </div>
     </div>
 

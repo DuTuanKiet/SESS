@@ -62,11 +62,11 @@
               <p class="text-xs text-slate-600 line-clamp-2">{{ item.description || '—' }}</p>
             </td>
 
-            <td class="px-4 py-3 align-middle whitespace-nowrap text-xs text-slate-500">
+            <td class="px-4 py-3 align-middle text-xs text-slate-500 truncate max-w-xs">
               {{ formatDate(item.date) }}
             </td>
 
-            <td class="px-4 py-3 align-middle whitespace-nowrap text-xs text-slate-500">
+            <td class="px-4 py-3 align-middle text-xs text-slate-500 truncate max-w-xs">
               {{ formatDate(item.createdAt) }}
             </td>
           </tr>

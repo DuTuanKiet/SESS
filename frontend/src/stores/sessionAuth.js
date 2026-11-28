@@ -18,16 +18,11 @@ function safeRemove(store, key) {
 }
 
 export function readSessionValue(key) {
-  const session = typeof sessionStorage !== 'undefined' ? safeGet(sessionStorage, key) : null;
-  if (session) return session;
-  const local = typeof localStorage !== 'undefined' ? safeGet(localStorage, key) : null;
-  if (local && typeof sessionStorage !== 'undefined') safeSet(sessionStorage, key, local); // hydrate tab
-  return local;
+  return typeof sessionStorage !== 'undefined' ? safeGet(sessionStorage, key) : null;
 }
 
 export function writeSessionValue(key, value) {
   if (typeof sessionStorage !== 'undefined') safeSet(sessionStorage, key, value);
-  if (typeof localStorage !== 'undefined') safeSet(localStorage, key, value);
 }
 
 export function clearSessionAuth() {

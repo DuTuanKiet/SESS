@@ -88,7 +88,7 @@
                 <div
                   v-for="item in mentor.activeProjects"
                   :key="`${mentor.id}-${item.projectId}`"
-                  class="flex items-center gap-2 whitespace-nowrap py-0.5"
+                  class="flex items-center gap-2 py-0.5"
                 >
                   <span
                     class="max-w-[180px] truncate font-mono text-[11px] text-slate-600"

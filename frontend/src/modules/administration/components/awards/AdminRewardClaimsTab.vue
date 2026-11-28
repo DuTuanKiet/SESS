@@ -89,7 +89,7 @@
               </p>
             </td>
 
-            <td class="px-4 py-3 align-middle font-mono text-xs text-slate-500">
+            <td class="px-4 py-3 align-middle font-mono text-xs text-slate-500 truncate max-w-xs">
               <p>CCCD: {{ claim.idCardNumber }}</p>
               <p>MST: {{ claim.taxCode || 'Chưa bổ sung' }}</p>
             </td>

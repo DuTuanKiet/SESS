@@ -13,16 +13,16 @@
         <ul class="space-y-1">
           <li v-for="item in group.items" :key="item.label">
             <template v-if="item.children">
-              <div class="flex items-center gap-3 rounded-xl px-3 py-2 text-[13px] font-semibold text-slate-700"><component :is="item.icon" class="h-4 w-4 shrink-0 text-slate-400" /><span class="whitespace-nowrap">{{ item.label }}</span></div>
+              <div class="flex items-center gap-3 rounded-md px-3 py-2 text-[13px] font-semibold text-slate-700"><component :is="item.icon" class="h-4 w-4 shrink-0 text-slate-400" /><span class="whitespace-nowrap">{{ item.label }}</span></div>
               <ul class="mt-1 space-y-1">
                 <li v-for="c in item.children" :key="c.label">
-                  <RouterLink :to="c.path" class="flex items-center whitespace-nowrap rounded-xl py-2 pl-10 pr-3 text-[12.5px] transition-all" :class="isExact(c.path) ? 'bg-indigo-50 font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-100' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'">{{ c.label }}</RouterLink>
+                  <RouterLink :to="c.path" class="flex items-center whitespace-nowrap rounded-md py-2 pl-10 pr-3 text-[12.5px] transition-all" :class="isExact(c.path) ? 'bg-[#0F2A4A] font-semibold text-white ring-1 ring-[#0F2A4A]/30' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'">{{ c.label }}</RouterLink>
                 </li>
               </ul>
             </template>
             <template v-else>
-              <RouterLink :to="item.path" class="flex items-center gap-3 whitespace-nowrap rounded-xl px-3 py-2 text-[13px] font-medium transition-all" :class="isExact(item.path) ? 'bg-indigo-50 font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-100' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'">
-                <component :is="item.icon" class="h-4 w-4 shrink-0" :class="isExact(item.path) ? 'text-indigo-600' : 'text-slate-400'" /><span class="whitespace-nowrap">{{ item.label }}</span>
+              <RouterLink :to="item.path" class="flex items-center gap-3 whitespace-nowrap rounded-md px-3 py-2 text-[13px] font-medium transition-all" :class="isExact(item.path) ? 'bg-[#0F2A4A] font-semibold text-white ring-1 ring-[#0F2A4A]/30' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'">
+                <component :is="item.icon" class="h-4 w-4 shrink-0" :class="isExact(item.path) ? 'text-white' : 'text-slate-400'" /><span class="whitespace-nowrap">{{ item.label }}</span>
               </RouterLink>
             </template>
           </li>

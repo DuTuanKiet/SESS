@@ -4,6 +4,7 @@ const EvaluationRound = require('../models/EvaluationRound');
 const EvaluationRubric = require('../models/EvaluationRubric');
 const HumanEvaluation = require('../models/HumanEvaluation');
 const Notification = require('../models/Notification');
+const JudgingCouncil = require('../models/JudgingCouncil');
 const ApiError = require('../utils/apiError');
 const { createAuditLog } = require('./auditService');
 const { AUDIT_ACTIONS, AUDIT_ENTITIES, RUBRIC_STATUS, PROJECT_STATUS } = require('../utils/constants');
@@ -254,6 +255,7 @@ const bulkAssignJudges = async ({
   projectIds = [],
   judgeIds = [],
   rubricVersionId,
+  councilId,
   req = null,
 }) => {
   ensureObjectId(evaluationRoundId, 'evaluationRoundId');
@@ -298,6 +300,32 @@ const bulkAssignJudges = async ({
       continue;
     }
     validJudges.push(evaluator);
+  }
+
+  // Nếu Admin chọn Hội đồng Giám khảo: lấy toàn bộ thành viên (chair/secretary/members)
+  // ánh xạ sang User._id có role judge và gán làm danh sách giám khảo của đợt chấm.
+  if (councilId) {
+    ensureObjectId(councilId, 'councilId');
+    const council = await JudgingCouncil.findById(councilId).lean();
+    if (!council) throw ApiError.notFound('Không tìm thấy Hội đồng Giám khảo.', 'COUNCIL_NOT_FOUND');
+    const memberEmails = [...new Set([council.chairEmail, council.secretaryEmail, ...(council.memberEmails || [])])].filter(Boolean);
+    if (memberEmails.length) {
+      const councilUsers = await User.find({
+        email: { $in: memberEmails },
+        $or: [{ role: 'judge' }, { systemRole: 'judge' }],
+      }).lean();
+      if (!councilUsers.length) {
+        throw ApiError.badRequest(
+          'Hội đồng Giám khảo chưa có thành viên nào có vai trò Giám khảo trong hệ thống.',
+          'COUNCIL_NO_JUDGES'
+        );
+      }
+      for (const councilJudge of councilUsers) {
+        if (!validJudges.some((v) => String(v._id) === String(councilJudge._id))) {
+          validJudges.push(councilJudge);
+        }
+      }
+    }
   }
 
   const assigned = [];

@@ -45,10 +45,22 @@
         >
           + Phân công vòng thi
         </button>
+        <button
+          v-if="selectedRound"
+          type="button"
+          :class="
+            'gov-btn-primary text-xs' +
+            (selectedRound.isPublished ? ' bg-slate-100 text-slate-500 border-slate-200' : '')
+          "
+          :disabled="selectedRound.isPublished"
+          @click="publishSelectedRound"
+        >
+          {{ selectedRound.isPublished ? 'Đã công bố kết quả' : 'Công bố kết quả vòng thi' }}
+        </button>
       </div>
     </div>
 
-    <div class="grid grid-cols-3 divide-x divide-slate-100 border-b border-slate-100 text-center">
+    <div class="grid grid-cols-4 divide-x divide-slate-100 border-b border-slate-100 text-center">
       <div class="py-3">
         <p class="text-lg font-bold text-slate-900">{{ store.evaluationCounts.total }}</p>
         <p class="text-[11px] text-slate-500">Phiếu đã giao</p>
@@ -60,6 +72,10 @@
       <div class="py-3">
         <p class="text-lg font-bold text-amber-700">{{ store.evaluationCounts.draft }}</p>
         <p class="text-[11px] text-slate-500">Đang chấm</p>
+      </div>
+      <div class="py-3">
+        <p class="text-lg font-bold text-indigo-700">{{ submittedAverage ?? '—' }}</p>
+        <p class="text-[11px] text-slate-500">Điểm TB đã nộp (/10)</p>
       </div>
     </div>
 
@@ -218,6 +234,26 @@ const legacyCheckLimit = ref(100);
 const selectedEvaluation = computed(() =>
   store.evaluations.find((item) => item.id === selectedEvaluationId.value) || null
 );
+
+const selectedRound = computed(() => {
+  const key = store.filters.value.assignmentsRoundKey;
+  if (!key || key === 'all') return null;
+  const [, roundNumber] = String(key).split(':');
+  return (
+    store.competitions.value
+      .flatMap((competition) => competition.rounds || [])
+      .find((round) => Number(round.roundNumber) === Number(roundNumber)) || null
+  );
+});
+
+const submittedAverage = computed(() => {
+  const items = store.evaluationPagination.items.filter(
+    (item) => item.status === 'SUBMITTED' && Number.isFinite(item.score)
+  );
+  if (!items.length) return null;
+  return (items.reduce((sum, item) => sum + item.score, 0) / items.length).toFixed(2);
+});
+
 const selectedCriteria = computed(() => {
   if (!selectedEvaluation.value) return [];
   const rubric = store.rubrics.find((item) => item.id === selectedEvaluation.value.rubricId);
@@ -228,6 +264,12 @@ function openEvaluation(evaluationId) {
   const evaluation = store.evaluations.find((item) => item.id === evaluationId);
   if (evaluation?.status !== 'SUBMITTED') return;
   selectedEvaluationId.value = evaluationId;
+}
+
+async function publishSelectedRound() {
+  if (!selectedRound.value) return;
+  const result = await store.publishRound(selectedRound.value.id);
+  if (!result.ok) return;
 }
 
 function handleLegacyCheck() {

@@ -1,9 +1,13 @@
 const EvaluationRound = require('../models/EvaluationRound');
+const HumanEvaluation = require('../models/HumanEvaluation');
+const Project = require('../models/Project');
+const Notification = require('../models/Notification');
 const { createAuditLog } = require('./auditService');
 const { AUDIT_ACTIONS, AUDIT_ENTITIES } = require('../utils/constants');
 const ApiError = require('../utils/apiError');
 
 function toDateOrNull(v) { if (!v) return null; const d = new Date(v); return Number.isNaN(d.getTime()) ? null : d; }
+function round2(n) { return Math.round((Number(n || 0) * 100)) / 100; }
 
 function validateRoundTimes({ submissionOpenAt, submissionCloseAt, scoringCloseAt }) {
   if (submissionOpenAt && submissionCloseAt && !(submissionOpenAt < submissionCloseAt)) {
@@ -96,7 +100,57 @@ async function listRounds(query = {}) {
 }
 
 async function publishRound(roundId, actor, req) {
-  return updateRound(roundId, { isPublished: true, isActive: true }, actor, req);
+  const round = await updateRound(roundId, { isPublished: true, isActive: true }, actor, req);
+
+  // Tổng hợp finalScore (thang 10) từ các phiếu SUBMITTED của từng dự án trong vòng.
+  const evaluations = await HumanEvaluation.find({ evaluationRoundId: round._id, status: 'SUBMITTED' })
+    .select('projectId totalScore')
+    .lean();
+  const byProject = new Map();
+  for (const e of evaluations) {
+    const key = String(e.projectId);
+    if (!byProject.has(key)) byProject.set(key, []);
+    byProject.get(key).push(Number(e.totalScore || 0));
+  }
+
+  const actorId = actor?.id || actor?._id || null;
+  for (const [projectId, scores] of byProject) {
+    if (!scores.length) continue;
+    const finalScore = round2(scores.reduce((sum, score) => sum + score, 0) / scores.length);
+    const project = await Project.findByIdAndUpdate(
+      projectId,
+      { $set: { finalScore } },
+      { new: true, select: 'code title ownerId' }
+    ).lean();
+    if (!project) continue;
+
+    await createAuditLog({
+      userId: actorId,
+      action: AUDIT_ACTIONS.PUBLISH_ROUND_RESULTS,
+      targetEntity: AUDIT_ENTITIES.PROJECTS,
+      targetId: projectId,
+      oldValues: null,
+      newValues: { evaluationRoundId: round._id, finalScore, submittedCount: scores.length },
+      req,
+    }).catch(() => {});
+
+    // Thông báo cho trưởng nhóm dự án (owner) với điểm thang 10.
+    if (project.ownerId) {
+      try {
+        await Notification.create({
+          recipientId: project.ownerId,
+          recipientRole: 'student',
+          title: 'Kết quả chấm điểm vòng thi đã công bố',
+          content: `Dự án ${project.code || ''} ${project.title || ''} đã có kết quả chấm điểm công bố: ${finalScore.toFixed(2)} / 10.`,
+          type: 'success',
+          link: `/student/projects/${projectId}`,
+          relatedProjectId: projectId,
+        });
+      } catch {}
+    }
+  }
+
+  return round;
 }
 
 async function closeRound(roundId, actor, req) {

@@ -9,6 +9,10 @@ export const mentorService = {
     const res = await httpClient.get(`/projects/${projectId}/milestones`);
     return res.data;
   },
+  async getProjectSubmissions(projectId) {
+    const res = await httpClient.get(`/projects/${projectId}/submissions`);
+    return res.data;
+  },
   async createMilestone(projectId, payload) {
     const res = await httpClient.post(`/projects/${projectId}/milestones`, payload);
     return res.data;

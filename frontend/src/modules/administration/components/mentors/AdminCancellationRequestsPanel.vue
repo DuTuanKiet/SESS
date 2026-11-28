@@ -61,7 +61,7 @@
               />
             </td>
 
-            <td class="px-4 py-3 align-middle whitespace-nowrap text-xs text-slate-500">
+            <td class="px-4 py-3 align-middle text-xs text-slate-500 truncate max-w-xs">
               {{ formatDate(item.createdAt) }}
             </td>
 
@@ -84,7 +84,7 @@
                   </button>
                 </div>
               </template>
-              <span v-else class="whitespace-nowrap text-xs text-slate-400">Đã xử lý</span>
+              <span v-else class="text-xs text-slate-400 truncate max-w-xs">Đã xử lý</span>
             </td>
           </tr>
 

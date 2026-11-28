@@ -78,11 +78,11 @@
               <p class="mt-0.5 text-xs text-slate-500">{{ item.summary }}</p>
             </td>
 
-            <td class="whitespace-nowrap px-4 py-3 align-middle">
+            <td class="px-4 py-3 align-middle truncate max-w-xs">
               <AdminStatusBadge :label="item.category" tone="slate" />
             </td>
 
-            <td class="whitespace-nowrap px-4 py-3 align-middle font-mono text-xs text-slate-500">
+            <td class="px-4 py-3 align-middle font-mono text-xs text-slate-500 truncate max-w-xs">
               {{ item.publishedAt }}
             </td>
 
@@ -93,8 +93,8 @@
               />
             </td>
 
-            <td class="px-4 py-3 text-right align-middle">
-              <div class="flex justify-end gap-1.5 whitespace-nowrap">
+            <td class="px-4 py-3 text-right align-middle truncate max-w-xs">
+              <div class="flex justify-end gap-1.5 truncate max-w-xs">
                 <button
                   type="button"
                   class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-[#1E56D9] hover:text-[#1E56D9]"

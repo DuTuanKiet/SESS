@@ -2,15 +2,15 @@
   <div class="space-y-6">
     <div v-if="!selectedProject">
       <div class="mb-4 flex items-center gap-2">
-        <span class="h-5 w-1 rounded-full bg-[#1e3a8a]"></span>
+        <span class="h-5 w-1 rounded-md bg-[#1e3a8a]"></span>
         <h1 class="text-lg font-semibold tracking-tight text-[#0f172a]">Đề tài & Nhóm sinh viên phụ trách</h1>
       </div>
       <div v-if="loading" class="text-sm text-slate-500">Đang tải...</div>
-      <div v-else-if="projects.length === 0" class="rounded-2xl border border-slate-200/70 bg-white py-10 text-center text-sm text-slate-500 shadow-sm">Chưa có đề tài. <button @click="fetchProjects" class="font-medium text-[#1e3a8a] underline-offset-2 hover:underline">Làm mới</button></div>
+      <div v-else-if="projects.length === 0" class="rounded-lg border border-slate-200 bg-white py-10 text-center text-sm text-slate-500 shadow-xs">Chưa có đề tài. <button @click="fetchProjects" class="font-medium text-[#1e3a8a] underline-offset-2 hover:underline">Làm mới</button></div>
       <div v-else class="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div v-for="p in projects" :key="p.id || p._id" @click="selectedProject = p" class="cursor-pointer rounded-2xl border border-slate-200/70 bg-white p-5 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.05)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#1e3a8a]/25 hover:shadow-[0_12px_28px_-12px_rgba(15,23,42,0.12)]">
+        <div v-for="p in projects" :key="p.id || p._id" @click="selectedProject = p" class="cursor-pointer rounded-lg border border-slate-200 bg-white p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#1e3a8a]/25 hover:shadow-sm">
           <p class="font-semibold tracking-tight text-[#1e3a8a]">{{ p.title || p.name }}</p>
-          <p class="mt-1 inline-block rounded-lg border border-slate-200/70 bg-slate-50 px-2 py-1 text-xs text-slate-600">{{ p.teamName || 'Nhóm' }} • {{ (p.members || []).map(m => m.email).join(', ') }}</p>
+          <p class="mt-1 inline-block rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs text-slate-600">{{ p.teamName || 'Nhóm' }} • {{ (p.members || []).map(m => m.email).join(', ') }}</p>
           <p class="mt-2 text-xs text-slate-500">{{ p.status || 'Đang triển khai' }}</p>
         </div>
       </div>
@@ -21,18 +21,24 @@
       <div class="rounded-2xl border border-slate-200/70 bg-white p-5 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.05)] sm:p-6">
         <h2 class="mb-4 text-lg font-semibold tracking-tight text-[#0f172a]">{{ selectedProject.title || selectedProject.name }}</h2>
         <div class="mb-4 flex flex-wrap gap-2">
-          <button v-for="t in tabs" :key="t" @click="activeTab = t" class="rounded-lg px-3 py-1.5 text-xs font-medium transition" :class="activeTab === t ? 'bg-[#1e3a8a] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'">{{ t }}</button>
+          <button v-for="t in tabs" :key="t" @click="activeTab = t" class="rounded-md px-3 py-1.5 text-xs font-medium transition" :class="activeTab === t ? 'bg-[#1e3a8a] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'">{{ t }}</button>
         </div>
 
         <div v-if="activeTab === 'Tổng quan'">
-          <div class="mt-4 rounded-xl border border-slate-200/70 bg-slate-50/40 p-4">
+          <div class="mt-4 rounded-lg border border-slate-200 bg-slate-50/40 p-4">
             <p class="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Nhóm trưởng</p>
-            <div class="flex flex-col gap-1 rounded-lg border border-slate-200/70 bg-white px-3 py-2.5">
+              <div class="flex flex-col gap-1 rounded-lg border border-slate-200 bg-white px-3 py-2.5">
               <p class="text-sm text-[#0f172a]"><span class="font-medium text-slate-500">Họ tên:</span> {{ selectedProject.leader?.fullName || selectedProject.leaderName || 'Chưa cập nhật' }}</p>
               <p class="text-sm text-slate-600"><span class="font-medium text-slate-500">Mã số sinh viên:</span> {{ selectedProject.leader?.studentId || selectedProject.leaderStudentId || '—' }}</p>
               <p class="text-sm text-slate-600"><span class="font-medium text-slate-500">Email:</span> {{ selectedProject.leader?.email || selectedProject.leaderEmail || '—' }}</p>
               <p class="text-sm text-slate-600"><span class="font-medium text-slate-500">Vai trò:</span> Nhóm trưởng</p>
             </div>
+          </div>
+
+          <div class="mt-5 rounded-lg border border-slate-200 bg-slate-50/40 p-4">
+            <p class="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Ý tưởng & thuyết minh dự án</p>
+            <p class="text-sm text-slate-700 whitespace-pre-line">{{ selectedProject.description || selectedProject.objectives || selectedProject.solution || 'Chưa có mô tả ý tưởng.' }}</p>
+            <p v-if="selectedProject.field || selectedProject.category" class="mt-2 text-xs text-slate-500"><span class="font-medium text-slate-500">Lĩnh vực:</span> {{ selectedProject.field || selectedProject.category }}</p>
           </div>
 
           <p class="mt-5 mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Thành viên</p>
@@ -46,28 +52,77 @@
           </ul>
         </div>
 
+        <div v-if="activeTab === 'Hồ sơ sản phẩm'" class="space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Hồ sơ sản phẩm & báo cáo theo vòng thi</span>
+            <span v-if="submissionsLoading" class="animate-pulse text-xs text-[#1e3a8a]">Đang tải…</span>
+          </div>
+
+          <div v-if="submissionsError" class="rounded-lg border border-slate-200 bg-red-50/70 p-4 text-sm text-red-700">{{ submissionsError }}</div>
+
+          <div v-else-if="!submissions || submissions.rounds.length === 0" class="rounded-lg border border-slate-200 bg-slate-50/50 p-6 text-center text-sm text-slate-500">Chưa có hồ sơ nộp bài nào cho dự án này.</div>
+
+          <div v-else class="space-y-4">
+            <div v-for="round in submissions.rounds" :key="round.roundId" class="rounded-lg border border-slate-200 bg-white p-4 shadow-xs">
+              <div class="mb-3 flex items-center justify-between gap-2">
+                <div>
+                  <p class="text-sm font-semibold text-[#0f172a]">{{ round.title || `Vòng ${round.roundNumber}` }}</p>
+                  <p class="text-xs text-slate-500">{{ formatDate(round.opensAt) }} → {{ formatDate(round.closesAt) }} <span v-if="round.isOpen" class="text-emerald-600 font-semibold">(Đang mở)</span></p>
+                </div>
+                <span class="rounded-md px-2 py-1 text-[10px] font-semibold uppercase tracking-wider ring-1 ring-inset" :class="round.isOpen ? 'bg-emerald-50 text-emerald-700 ring-emerald-200/70' : 'bg-slate-50 text-slate-700 ring-slate-200/70'">{{ round.isOpen ? 'Mở' : 'Đóng' }}</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <template v-for="(item, category) in round.items" :key="category">
+                  <div class="rounded-lg border border-slate-200 bg-white p-3">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">{{ categoryLabel(category) }}</p>
+                    <div v-if="item?.url" class="mt-2 flex items-start gap-2">
+                      <a :href="item.url" target="_blank" rel="noopener noreferrer" class="text-xs text-[#1e3a8a] hover:underline break-all">{{ item.fileName || item.url }}</a>
+                      <button @click="downloadFile(item.url, item.fileName)" class="ml-auto text-xs text-slate-500 hover:text-[#1e3a8a] underline">Tải xuống</button>
+                    </div>
+                    <div v-else class="mt-2 text-xs text-slate-400 italic">Chưa nộp</div>
+                    <p v-if="item?.updatedAt" class="mt-1 text-[10px] text-slate-400">Cập nhật {{ formatDate(item.updatedAt) }}</p>
+                  </div>
+                </template>
+              </div>
+
+              <div v-if="round.productImages?.length" class="mt-3">
+                <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Hình ảnh sản phẩm</p>
+                <div class="mt-2 flex flex-wrap gap-2">
+                  <a v-for="(img, idx) in round.productImages" :key="idx" :href="img.url" target="_blank" rel="noopener noreferrer" class="text-xs text-[#1e3a8a] hover:underline">{{ img.fileName || 'Hình sản phẩm' }}</a>
+                </div>
+              </div>
+            </div>
+
+            <div v-if="submissions.receipt" class="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-3">
+              <p class="text-xs text-slate-500"><span class="font-medium">Mã xác thực nộp:</span> {{ submissions.receipt.hash }}</p>
+              <p class="text-[10px] text-slate-400">{{ formatDate(submissions.receipt.submittedAt) }}</p>
+            </div>
+          </div>
+        </div>
+
         <div v-if="activeTab === 'Tiến độ & Cột mốc'" class="space-y-4">
           <div class="flex items-center justify-between gap-2">
-            <button @click="showMilestone = true" class="rounded-lg bg-[#1e3a8a] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#172554]">+ Giao cột mốc mới</button>
+            <button @click="showMilestone = true" class="rounded-md bg-[#1e3a8a] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#172554]">+ Giao cột mốc mới</button>
             <span v-if="milestonesLoading" class="animate-pulse text-xs text-[#1e3a8a]">Đang tải…</span>
           </div>
 
-          <div v-if="showMilestone" class="rounded-xl border border-slate-200/70 bg-slate-50/40 p-4">
-            <input v-model="msTitle" placeholder="Tên cột mốc" class="mb-2 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-[#0f172a] outline-none transition focus:border-[#1e3a8a] focus:ring-2 focus:ring-blue-500/15" />
-            <input v-model="msDue" type="date" :min="tomorrowStr" class="mb-2 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-[#0f172a] outline-none transition focus:border-[#1e3a8a] focus:ring-2 focus:ring-blue-500/15" />
+          <div v-if="showMilestone" class="rounded-lg border border-slate-200 bg-slate-50/40 p-4">
+            <input v-model="msTitle" placeholder="Tên cột mốc" class="mb-2 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-[#0f172a] outline-none transition focus:border-[#1e3a8a] focus:ring-2 focus:ring-blue-500/15" />
+            <input v-model="msDue" type="date" :min="tomorrowStr" class="mb-2 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-[#0f172a] outline-none transition focus:border-[#1e3a8a] focus:ring-2 focus:ring-blue-500/15" />
             <p v-if="msDueError" class="mb-2 text-xs text-red-600">Hạn chót phải từ ngày mai trở đi.</p>
             <button @click="createMilestone" :disabled="creating || !msTitle.trim() || !msDue || msDueError" class="rounded-lg bg-[#1e3a8a] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#172554] disabled:cursor-not-allowed disabled:opacity-60">Lưu</button>
           </div>
 
           <div v-if="milestonesError" class="rounded-lg border border-red-100 bg-red-50/70 p-4 text-sm text-red-700">{{ milestonesError }}</div>
 
-          <div v-else-if="milestones.length === 0" class="rounded-xl border border-slate-200/70 bg-slate-50/50 p-6 text-center text-sm text-slate-500">Chưa có cột mốc nào cho dự án này.</div>
+          <div v-else-if="milestones.length === 0" class="rounded-lg border border-slate-200 bg-slate-50/50 p-6 text-center text-sm text-slate-500">Chưa có cột mốc nào cho dự án này.</div>
 
           <div v-else class="space-y-3">
             <div v-for="m in milestones" :key="m._id" class="rounded-xl border border-slate-200/70 bg-white p-4 shadow-sm">
               <div class="flex items-start justify-between gap-3">
                 <div class="flex items-start gap-3">
-                  <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100">
+                  <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-slate-100">
                     <Calendar class="h-4 w-4 text-[#1e3a8a]" />
                   </div>
                   <div>
@@ -76,8 +131,52 @@
                   </div>
                 </div>
                 <div class="flex items-end gap-3">
-                  <span class="rounded-full px-2 py-1 text-[10px] font-semibold uppercase tracking-wider ring-1 ring-inset" :class="statusBadge(m.status)">{{ statusLabel(m.status) }}</span>
+                  <span class="rounded-md px-2 py-1 text-[10px] font-semibold uppercase tracking-wider ring-1 ring-inset" :class="statusBadge(m.status)">{{ statusLabel(m.status) }}</span>
                   <span class="inline-flex items-center gap-1 text-xs text-slate-500"><Calendar class="h-3 w-3" /> {{ formatDate(m.dueDate || m.deadline) }}</span>
+                </div>
+              </div>
+
+              <div class="mt-3 grid grid-cols-1 sm:grid-cols-4 gap-3">
+                <div>
+                  <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Cập nhật trạng thái</label>
+                  <select :value="milestoneEdits.value[m._id]?.status || m.status" @input="setMilestoneEdit(m._id, 'status', $event.target.value)" class="w-full rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs outline-none transition focus:border-[#1e3a8a]">
+                    <option value="Pending">Sắp tới</option>
+                    <option value="InProgress">Đang thực hiện</option>
+                    <option value="Completed">Hoàn thành</option>
+                    <option value="Overdue">Quá hạn</option>
+                    <option value="NotComplete">Không hoàn thành</option>
+                  </select>
+                </div>
+                <button
+                  v-if="milestoneEdits[m._id]?.status && milestoneEdits[m._id].status !== m.status"
+                  @click="updateMilestoneStatus(m)"
+                  :disabled="milestoneUpdating[m._id]"
+                  class="col-span-1 sm:col-span-2 rounded-md bg-[#1e3a8a] px-2.5 py-1.5 text-xs font-medium text-white transition hover:bg-[#172554] disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {{ milestoneUpdating[m._id] ? 'Đang lưu…' : 'Lưu trạng thái' }}
+                </button>
+              </div>
+
+              <div class="mt-3">
+                <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Gửi nhận xét cho cột mốc</label>
+                <div class="flex gap-2">
+                  <input :value="milestoneEdits.value[m._id]?.comment || ''" @input="setMilestoneEdit(m._id, 'comment', $event.target.value)" placeholder="Nhận xét của bạn..." class="flex-1 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs outline-none transition focus:border-[#1e3a8a]" />
+                  <button
+                    @click="addMilestoneComment(m)"
+                    :disabled="commenting[m._id] || !milestoneEdits[m._id]?.comment?.trim()"
+                    class="rounded-md bg-[#1e3a8a] px-2.5 py-1.5 text-xs font-medium text-white transition hover:bg-[#172554] disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    Gửi
+                  </button>
+                </div>
+                <span v-if="commenting[m._id]" class="text-xs text-slate-400">Đang gửi…</span>
+                <span v-else-if="commentStatus[m._id]" class="text-xs text-emerald-600">{{ commentStatus[m._id] }}</span>
+              </div>
+
+              <div v-if="m.comments?.length" class="mt-3 divide-y divide-slate-100/70">
+                <div class="mb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Nhận xét</div>
+                <div v-for="(c, ci) in m.comments" :key="ci" class="text-xs text-slate-600 whitespace-pre-line leading-relaxed">
+                  {{ c.content }}<span v-if="c.createdAt" class="text-slate-400"> — {{ formatDate(c.createdAt) }}</span>
                 </div>
               </div>
             </div>
@@ -85,9 +184,9 @@
         </div>
 
         <div v-if="activeTab === 'Góp ý & Đánh giá'" class="space-y-4">
-          <div class="rounded-xl border border-slate-200/70 bg-slate-50/40 p-5">
+          <div class="rounded-lg border border-slate-200 bg-slate-50/40 p-5">
             <h3 class="mb-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Gửi góp ý cho dự án</h3>
-            <textarea v-model="feedbackContent" rows="4" placeholder="Nhận xét của bạn về tiến độ dự án..." class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-[#0f172a] outline-none transition focus:border-[#1e3a8a] focus:ring-2 focus:ring-blue-500/15" />
+            <textarea v-model="feedbackContent" rows="4" placeholder="Nhận xét của bạn về tiến độ dự án..." class="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-[#0f172a] outline-none transition focus:border-[#1e3a8a] focus:ring-2 focus:ring-blue-500/15" />
             <div class="mt-3 flex items-center gap-2">
               <button @click="sendFeedback" :disabled="sending || !feedbackContent.trim()" class="rounded-lg bg-[#1e3a8a] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#172554] disabled:cursor-not-allowed disabled:opacity-60">Gửi nhận xét</button>
               <span v-if="sending" class="animate-pulse text-xs text-slate-500">Đang gửi…</span>
@@ -95,7 +194,7 @@
             </div>
           </div>
 
-          <div class="overflow-hidden rounded-xl border border-slate-200/70 bg-white shadow-sm">
+            <div class="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xs">
             <h3 class="border-b border-slate-200/70 px-5 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Lịch sử góp ý</h3>
             <div v-if="feedbacksLoading" class="p-5 text-center text-sm text-slate-500">Đang tải lịch sử góp ý…</div>
             <div v-else-if="feedbacksError" class="p-5 text-center text-sm text-red-700">{{ feedbacksError }}</div>
@@ -119,6 +218,17 @@
         </div>
       </div>
     </div>
+
+    <div v-if="selectedProject" class="mt-6 rounded-lg border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
+      <p class="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Đơn xin hủy phân công</p>
+      <p class="mb-3 text-sm text-slate-600">Nếu bạn không còn có thể hướng dẫn nhóm này, hãy gửi đơn xin hủy phân công để Ban Tổ chức xem xét và phân công lại.</p>
+      <textarea v-model="cancelReason" rows="3" placeholder="Lý do xin hủy phân công..." class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-[#0f172a] outline-none transition focus:border-[#1e3a8a] focus:ring-2 focus:ring-blue-500/15" />
+      <div class="mt-3 flex items-center gap-2">
+        <button @click="requestCancelAssignment" :disabled="cancelling || !cancelReason.trim()" class="rounded-md bg-rose-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60">Gửi đơn hủy phân công</button>
+        <span v-if="cancelling" class="animate-pulse text-xs text-slate-500">Đang gửi…</span>
+        <span v-else-if="cancelStatus" class="text-xs text-emerald-600">{{ cancelStatus }}</span>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -131,7 +241,7 @@ const projects = ref([])
 const loading = ref(false)
 const selectedProject = ref(null)
 const activeTab = ref("Tổng quan")
-const tabs = ["Tổng quan", "Tiến độ & Cột mốc", "Góp ý & Đánh giá"]
+const tabs = ["Tổng quan", "Hồ sơ sản phẩm", "Tiến độ & Cột mốc", "Góp ý & Đánh giá"]
 const showMilestone = ref(false)
 const msTitle = ref("")
 const msDue = ref("")
@@ -146,6 +256,17 @@ const feedbackStatus = ref("")
 const feedbacks = ref([])
 const feedbacksLoading = ref(false)
 const feedbacksError = ref("")
+
+const submissions = ref([])
+const submissionsLoading = ref(false)
+const submissionsError = ref("")
+const milestoneEdits = ref({})
+const milestoneUpdating = ref({})
+const commenting = ref({})
+const commentStatus = ref({})
+const cancelReason = ref("")
+const cancelling = ref(false)
+const cancelStatus = ref("")
 
 const projectId = computed(() => selectedProject.value ? (selectedProject.value.id || selectedProject.value._id) : null)
 
@@ -208,6 +329,22 @@ const fetchMilestones = async () => {
   }
 }
 
+const fetchSubmissions = async () => {
+  const pid = projectId.value
+  if (!pid) return
+  submissionsLoading.value = true
+  submissionsError.value = ""
+  try {
+    const res = await mentorService.getProjectSubmissions(pid)
+    submissions.value = res?.data || {}
+  } catch (e) {
+    submissionsError.value = e.response?.data?.message || "Không thể tải hồ sơ nộp bài"
+    submissions.value = {}
+  } finally {
+    submissionsLoading.value = false
+  }
+}
+
   const createMilestone = async () => {
   const pid = projectId.value
   if (!pid || creating.value || !String(msTitle.value || '').trim() || !msDue.value || msDueError.value) return
@@ -236,6 +373,55 @@ const fetchMilestones = async () => {
     milestonesError.value = e.response?.data?.message || "Tạo cột mốc thất bại"
   } finally {
     creating.value = false
+  }
+}
+
+const updateMilestoneStatus = async (m) => {
+  const pid = projectId.value
+  const nextStatus = milestoneEdits.value[m._id]?.status
+  if (!pid || !nextStatus || nextStatus === m.status || milestoneUpdating.value[m._id]) return
+  milestoneUpdating.value[m._id] = true
+  try {
+    await mentorService.updateMilestone(pid, m._id, { status: nextStatus })
+    milestoneEdits.value[m._id] = {}
+    await fetchMilestones()
+  } catch (e) {
+    milestonesError.value = e.response?.data?.message || "Cập nhật trạng thái cột mốc thất bại"
+  } finally {
+    milestoneUpdating.value[m._id] = false
+  }
+}
+
+const addMilestoneComment = async (m) => {
+  const pid = projectId.value
+  const content = String(milestoneEdits.value[m._id]?.comment || '').trim()
+  if (!pid || !content || commenting.value[m._id]) return
+  commenting.value[m._id] = true
+  try {
+    await mentorService.addMilestoneFeedback(pid, m._id, { content })
+    milestoneEdits.value[m._id] = { ...milestoneEdits.value[m._id], comment: '' }
+    commentStatus.value[m._id] = 'Đã gửi nhận xét.'
+    await fetchMilestones()
+  } catch (e) {
+    commentStatus.value[m._id] = e.response?.data?.message || "Gửi nhận xét thất bại"
+  } finally {
+    commenting.value[m._id] = false
+  }
+}
+
+const requestCancelAssignment = async () => {
+  const pid = projectId.value
+  if (!pid || cancelling.value || !cancelReason.value.trim()) return
+  cancelling.value = true
+  cancelStatus.value = ''
+  try {
+    await mentorService.requestCancelAssignment({ projectId: pid, reason: cancelReason.value.trim() })
+    cancelReason.value = ''
+    cancelStatus.value = 'Đã gửi đơn xin hủy phân công.'
+  } catch (e) {
+    cancelStatus.value = e.response?.data?.message || "Gửi đơn hủy phân công thất bại"
+  } finally {
+    cancelling.value = false
   }
 }
 
@@ -282,6 +468,29 @@ const formatDateTime = (d) => {
   try { return new Date(d).toLocaleString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) } catch { return "" }
 }
 
+const categoryLabel = (category) => {
+  const map = {
+    reportFile: 'Báo cáo',
+    pitchDeck: 'Bảng thuyết trình',
+    poster: 'Poster',
+    demoVideo: 'Video demo',
+    sourceCode: 'Mã nguồn',
+    businessModel: 'Mô hình kinh doanh',
+  }
+  return map[category] || category
+}
+
+const downloadFile = (url, fileName) => {
+  if (!url) return
+  window.location.assign(url)
+}
+
+const milestoneEditField = (id, field) => (milestoneEdits.value[id] || {})[field]
+
+const setMilestoneEdit = (id, field, value) => {
+  milestoneEdits.value[id] = { ...(milestoneEdits.value[id] || {}), [field]: value }
+}
+
 const statusLabel = (s) => {
   if (!s) return "Sắp tới"
   const map = { PENDING: "Sắp tới", IN_PROGRESS: "Đang thực hiện", COMPLETED: "Hoàn thành", OVERDUE: "Quá hạn" }
@@ -303,9 +512,11 @@ watch(projectId, (pid) => {
   if (pid) {
     fetchMilestones()
     fetchFeedbacks()
+    fetchSubmissions()
   } else {
     milestones.value = []
     feedbacks.value = []
+    submissions.value = []
   }
 })
 </script>

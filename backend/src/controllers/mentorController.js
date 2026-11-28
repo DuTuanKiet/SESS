@@ -29,11 +29,20 @@ async function handleGetMentors(req, res, next) {
     const { page, limit, field, keyword, availability } = req.query;
     const data = await mentorService.getMentors({ page, limit, field, keyword, availability });
 
+    const isAdmin = (req.user.role || req.user.systemRole || '').toUpperCase() === 'ADMIN';
+    const mentors = isAdmin
+      ? data.mentors
+      : data.mentors.map((m) => ({
+          ...m,
+          email: '',
+          phone: '',
+        }));
+
     return res.status(200).json({
       success: true,
       code: 'MENTORS_FETCHED',
       message: 'Lấy danh sách mentor thành công.',
-      data,
+      data: { mentors, pagination: data.pagination },
     });
   } catch (error) {
     next(error);

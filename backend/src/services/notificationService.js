@@ -17,6 +17,7 @@ const EVENT_NAMES = Object.freeze({
   MILESTONE_COMMENT_ADDED: 'milestone-comment-added',
   MEMBER_CHANGE_APPROVED: 'member-change-approved',
   PROJECT_CANCELLATION_APPROVED: 'project-cancellation-approved',
+  MILESTONE_CREATED: 'milestone-created',
 });
 
 const getId = (value) => {
@@ -242,6 +243,41 @@ const notifyMilestoneCommentAdded = async ({ project, milestone, comment }) =>
     });
   });
 
+/** Thông báo cho Trưởng nhóm và các thành viên đã chấp nhận khi Mentor tạo mốc tiến độ mới. */
+const notifyMilestoneCreated = async ({ project, milestone, actor }) =>
+  safelyNotify(EVENT_NAMES.MILESTONE_CREATED, async () => {
+    const memberIds = await ProjectMember.distinct('userId', {
+      projectId: project?._id,
+      status: PROJECT_MEMBER_STATUS.ACCEPTED,
+      role: { $in: [PROJECT_MEMBER_ROLES.OWNER, PROJECT_MEMBER_ROLES.MEMBER] },
+    });
+
+    const leaderId = project?.leaderInfo?.userId ?? project?.leaderId ?? project?.ownerId;
+    const recipients = [...new Set([...memberIds, leaderId].filter(Boolean))];
+
+    const dueDateText = milestone?.dueDate
+      ? ` Hạn nộp: ${new Date(milestone.dueDate).toLocaleDateString('vi-VN')}`
+      : '';
+
+    await createForRecipients({
+      eventName: EVENT_NAMES.MILESTONE_CREATED,
+      eventId: milestone?._id,
+      recipients,
+      title: '[Tiến độ] Có mốc tiến độ mới',
+      message:
+        `Giảng viên cố vấn ${safeString(actor?.fullName, actor?.email || 'Cố vấn')} đã tạo mốc tiến độ «${safeString(milestone?.title, 'Milestone')}» ` +
+        `của dự án ${describeProject(project)}.${dueDateText} Đề nghị nhóm theo dõi và chuẩn bị minh chứng nộp đúng hạn.`,
+      type: 'info',
+      actionUrl: `/student/projects/${getId(project)}`,
+      metadata: {
+        projectId: getId(project),
+        milestoneId: getId(milestone),
+        actorId: getId(actor),
+        projectCode: project?.code ?? '',
+      },
+    });
+  });
+
 /** Báo cho người gửi yêu cầu và người bị tác động khi Admin duyệt thay đổi thành viên. */
 const notifyMemberChangeApproved = async ({ project, changeRequest }) =>
   safelyNotify(EVENT_NAMES.MEMBER_CHANGE_APPROVED, () => {
@@ -345,6 +381,7 @@ module.exports = {
   notifyInvitationResponded,
   notifyProjectSubmitted,
   notifyMilestoneCommentAdded,
+  notifyMilestoneCreated,
   notifyMemberChangeApproved,
   notifyProjectCancellationApproved,
   getNotifications,

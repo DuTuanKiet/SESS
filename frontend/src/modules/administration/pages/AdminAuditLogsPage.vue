@@ -154,7 +154,7 @@
                 :key="log.id"
                 class="border-b border-slate-100 last:border-0 hover:bg-[#F8FAFC]"
               >
-                <td class="whitespace-nowrap px-4 py-3 align-middle font-mono text-xs text-slate-500">
+                <td class="px-4 py-3 align-middle font-mono text-xs text-slate-500 truncate max-w-[150px]">
                   {{ formatAuditDateTime(log.timestamp) }}
                 </td>
 
@@ -167,7 +167,7 @@
                       {{ log.actorEmail || '—' }}
                     </p>
                   </div>
-                  <p class="mt-0.5 whitespace-nowrap font-mono text-[11px] text-slate-400">
+                  <p class="mt-0.5 font-mono text-[11px] text-slate-400 truncate max-w-xs">
                     IP {{ formatAuditIp(log.ipAddress) }}
                   </p>
                 </td>
@@ -288,7 +288,7 @@
                 :key="email._id || email.id"
                 class="border-b border-slate-100 last:border-0 hover:bg-[#F8FAFC]"
               >
-                <td class="whitespace-nowrap px-4 py-3 align-middle font-mono text-xs text-slate-500">
+                <td class="px-4 py-3 align-middle font-mono text-xs text-slate-500 truncate max-w-xs">
                   {{ formatEmailTimestamp(email.createdAt) }}
                 </td>
 

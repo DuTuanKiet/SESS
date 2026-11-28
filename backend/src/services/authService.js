@@ -542,8 +542,10 @@ const changePassword = async (authenticatedUser, { currentPassword, newPassword 
   }
 
   user.password = newPassword;
+  user.mustChangePassword = false;
+  user.passwordChangedAt = new Date();
   await user.save();
-  return { changed: true };
+  return { changed: true, mustChangePassword: false };
 };
 
 /** Yêu cầu đặt lại mật khẩu: gửi email chứa token đặt lại mật khẩu */

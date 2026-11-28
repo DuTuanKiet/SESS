@@ -11,8 +11,8 @@
         </div>
 
         <nav class="hidden min-w-0 flex-1 items-center justify-center xl:flex">
-          <div class="inline-flex max-w-full items-center gap-1 whitespace-nowrap rounded-2xl border border-slate-200/60 bg-slate-100/80 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)]">
-            <button v-for="tab in tabs" :key="tab.path" type="button" :class="['inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3 py-2 text-[13px] font-semibold transition-all duration-200', activeTab === tab.path ? 'bg-white text-[#0f172a] shadow-[0_4px_14px_-8px_rgba(15,23,42,0.25)] ring-1 ring-slate-200/70' : 'text-slate-500 hover:bg-white/70 hover:text-slate-800']" @click="activeTab = tab.path">
+          <div class="inline-flex max-w-full items-center gap-1 whitespace-nowrap rounded-lg border border-slate-200/60 bg-slate-100/80 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)]">
+            <button v-for="tab in tabs" :key="tab.path" type="button" :class="['inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-md px-3 py-2 text-[13px] font-semibold transition-all duration-200', activeTab === tab.path ? 'bg-white text-[#0f172a] shadow-[0_4px_14px_-8px_rgba(15,23,42,0.25)] ring-1 ring-slate-200/70' : 'text-slate-500 hover:bg-white/70 hover:text-slate-800']" @click="activeTab = tab.path">
               <component :is="tab.icon" class="h-4 w-4 shrink-0" :class="activeTab === tab.path ? 'text-indigo-600' : ''" />
               <span class="whitespace-nowrap">{{ tab.label }}</span>
             </button>
@@ -22,14 +22,14 @@
         <div class="ml-auto flex shrink-0 items-center gap-2">
           <button type="button" class="relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600 transition-colors hover:bg-slate-200 hover:text-[#1e3a8a] focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]/20" title="Thông báo" @click="activeTab = '/judge/notifications'">
             <Bell class="h-4 w-4" />
-            <span v-if="unreadCount > 0" class="absolute -right-1 -top-1 inline-flex min-w-[18px] items-center justify-center rounded-full bg-[#1e3a8a] px-1 py-0.5 text-[10px] font-bold leading-none text-white ring-2 ring-white">{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
+            <span v-if="unreadCount > 0" class="absolute -right-1 -top-1 inline-flex min-w-[18px] items-center justify-center rounded-md bg-[#1e3a8a] px-1 py-0.5 text-[10px] font-bold leading-none text-white ring-2 ring-white">{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
           </button>
 
           <div class="hidden h-8 w-px bg-slate-200/80 md:block"></div>
 
           <div class="relative">
-            <button type="button" class="group inline-flex min-w-0 max-w-[320px] items-center gap-3 rounded-xl border border-slate-200/70 bg-white px-2.5 py-1.5 text-left transition-colors hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]/20" :aria-expanded="profileOpen ? 'true' : 'false'" aria-haspopup="menu" @click.stop="profileOpen = !profileOpen">
-              <div class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-slate-100 ring-1 ring-slate-200/70">
+            <button type="button" class="group inline-flex min-w-0 max-w-[320px] items-center gap-3 rounded-md border border-slate-200/70 bg-white px-2.5 py-1.5 text-left transition-colors hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]/20" :aria-expanded="profileOpen ? 'true' : 'false'" aria-haspopup="menu" @click.stop="profileOpen = !profileOpen">
+              <div class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-slate-100 ring-1 ring-slate-200/70">
                 <img v-if="judgeAvatar && !judgeAvatarFailed" :src="resolveMediaUrl(judgeAvatar)" alt="Avatar" referrerpolicy="no-referrer" class="h-full w-full object-cover" @error="judgeAvatarFailed = true" />
                 <User class="h-4 w-4 text-[#1e3a8a]" v-else />
               </div>
@@ -42,7 +42,7 @@
               </div>
               <ChevronDown class="hidden h-4 w-4 shrink-0 text-slate-400 transition group-hover:text-slate-600 lg:block" :class="profileOpen ? 'rotate-180' : ''" />
             </button>
-            <div v-if="profileOpen" class="absolute right-0 top-full z-50 mt-2 w-60 overflow-hidden rounded-xl border border-slate-200 bg-white p-1.5 shadow-[0_18px_40px_-20px_rgba(15,23,42,0.18)]" role="menu" @click.stop>
+            <div v-if="profileOpen" class="absolute right-0 top-full z-50 mt-2 w-60 overflow-hidden rounded-md border border-slate-200 bg-white p-1.5 shadow-[0_18px_40px_-20px_rgba(15,23,42,0.18)]" role="menu" @click.stop>
               <div class="border-b border-slate-100 px-3 py-2.5">
                 <p class="truncate text-[13px] font-semibold text-slate-900">{{ judgeName }}</p>
                 <p class="truncate text-[11px] text-slate-500">{{ judgeEmail }}</p>
@@ -60,7 +60,7 @@
           <p class="truncate text-[10px] text-slate-500">{{ judgeEmail }} • {{ judgeRoleLabel }}</p>
         </div>
         <div class="mx-auto flex max-w-[1440px] gap-2 overflow-x-auto px-3 py-2.5 no-scrollbar sm:px-5 lg:px-7">
-          <button v-for="tab in tabs" :key="tab.path" type="button" :class="['inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-[11px] font-semibold transition-all', activeTab === tab.path ? 'bg-[#0f172a] text-white shadow-[0_8px_18px_-10px_rgba(15,23,42,0.65)]' : 'bg-slate-100/80 text-slate-500 hover:bg-slate-200/70 hover:text-slate-800']" @click="activeTab = tab.path">
+          <button v-for="tab in tabs" :key="tab.path" type="button" :class="['inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-2 text-[11px] font-semibold transition-all', activeTab === tab.path ? 'bg-[#0f172a] text-white shadow-[0_8px_18px_-10px_rgba(15,23,42,0.65)]' : 'bg-slate-100/80 text-slate-500 hover:bg-slate-200/70 hover:text-slate-800']" @click="activeTab = tab.path">
             <component :is="tab.icon" class="h-3.5 w-3.5 shrink-0" />
             <span class="whitespace-nowrap">{{ tab.label }}</span>
           </button>

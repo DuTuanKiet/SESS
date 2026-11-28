@@ -70,7 +70,7 @@
               <p class="font-medium text-slate-800 line-clamp-1">{{ appeal.projectTitle }}</p>
             </td>
 
-            <td class="whitespace-nowrap px-4 py-3 align-middle">
+            <td class="px-4 py-3 align-middle truncate max-w-xs">
               <p class="font-medium text-slate-800">{{ appeal.applicantName }}</p>
               <p class="text-xs text-slate-400">{{ appeal.applicantEmail }}</p>
             </td>
@@ -83,8 +83,8 @@
               <AdminStatusBadge :label="getStatusMeta(appeal.status).label" :tone="getStatusMeta(appeal.status).tone" />
             </td>
 
-            <td class="whitespace-nowrap px-4 py-3 align-middle text-xs text-slate-500">{{ appeal.createdAt }}</td>
-            <td class="whitespace-nowrap px-4 py-3 align-middle text-xs text-slate-500">{{ appeal.updatedAt }}</td>
+            <td class="px-4 py-3 align-middle text-xs text-slate-500 truncate max-w-xs">{{ appeal.createdAt }}</td>
+            <td class="px-4 py-3 align-middle text-xs text-slate-500 truncate max-w-xs">{{ appeal.updatedAt }}</td>
           </tr>
 
           <tr v-if="!rows.length">

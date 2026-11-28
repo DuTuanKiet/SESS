@@ -9,6 +9,7 @@ const ApiError = require('../utils/apiError');
 const { AUDIT_ACTIONS, AUDIT_ENTITIES, RUBRIC_STATUS, PROJECT_STATUS } = require('../utils/constants');
 const Notification = require('../models/Notification');
 const projectStateMachine = require('../utils/projectStateMachine');
+const { assertNoJudgeConflictOfInterest } = require('./coiService');
 
 const DEVIATION_THRESHOLD = 2.5; // điểm trên thang 10 (đã quy đổi trọng số)
 
@@ -18,6 +19,37 @@ function isValidObjectId(id) {
 
 function round2(value) {
   return Math.round((Number(value) + Number.EPSILON) * 100) / 100;
+}
+
+/**
+ * Tổng điểm tối đa có thể đạt được của rubric trên thang điểm thô.
+ * Ưu tiên tổng trọng số các tiêu chí (maxScore × weight / 100), kế thẳng tổng maxScore,
+ * cuối cùng fallback maxTotalScore của rubric, rồi mặc định là 10.
+ */
+function computeRubricMaxTotal(rubric) {
+  const criteria = Array.isArray(rubric?.criteria) ? rubric.criteria : [];
+  let weightedMax = 0;
+  let rawMax = 0;
+  for (const criterion of criteria) {
+    const maxScore = Number(criterion.maxScore || 0);
+    const weight = Number(criterion.weight || 0);
+    weightedMax += (maxScore * weight) / 100;
+    rawMax += maxScore;
+  }
+  if (Number.isFinite(weightedMax) && weightedMax > 0) return round2(weightedMax);
+  if (Number.isFinite(rawMax) && rawMax > 0) return rawMax;
+  return Number(rubric?.maxTotalScore) || 10;
+}
+
+/**
+ * Quy đổi điểm thang thô sang thang 10 chuẩn (làm tròn 2 chữ số, khám saturate 0..10).
+ * Nếu rubric đang dùng thang > 10 (ví dụ maxTotal = 100) thì quy đổi theo tỉ lệ.
+ */
+function normalizeTo10Scale(rawScore, maxTotal) {
+  const score = Number(rawScore || 0);
+  if (!Number.isFinite(maxTotal) || maxTotal <= 10) return round2(score);
+  const converted = (score / maxTotal) * 10;
+  return round2(Math.min(10, Math.max(0, converted)));
 }
 
 function assertJudgeAccess(evaluation, userId, isAdmin) {
@@ -232,6 +264,25 @@ async function submitEvaluation(evaluationId, body, userId, isAdmin, req) {
   assertJudgeAccess(evaluation, userId, isAdmin);
   if (!isAdmin) await requireNdaAccepted(userId);
 
+  // Bảo mật COI: chặn nộp/lưu phiếu khi giám khảo xung đột lợi ích với dự án
+  try {
+    await assertNoJudgeConflictOfInterest({
+      projectId: evaluation.projectId,
+      judgeId: userId,
+      actor: { id: userId },
+      req,
+      logAudit: createAuditLog,
+    });
+  } catch (error) {
+    if (error.code === 'JUDGE_CONFLICT_OF_INTEREST') {
+      throw ApiError.forbidden(
+        'Xung đột lợi ích (COI): bạn không được nộp phiếu chấm điểm cho dự án này.',
+        'COI_BLOCKED'
+      );
+    }
+    throw error;
+  }
+
   if (evaluation.status === 'SUBMITTED' && !isAdmin) {
     throw ApiError.forbidden('Phiếu chấm điểm đã được nộp chính thức và không thể chỉnh sửa.', 'EVALUATION_LOCKED');
   }
@@ -259,7 +310,9 @@ async function submitEvaluation(evaluationId, body, userId, isAdmin, req) {
 
   const normalizedScores = normalizeScores(body?.scores);
   const { validated, criteriaById } = validateScoresAgainstRubric(normalizedScores, rubric, actionType);
-  const totalScore = computeWeightedTotal(validated.filter((item) => item.score != null), criteriaById);
+  const maxTotal = computeRubricMaxTotal(rubric);
+  const rawTotalScore = computeWeightedTotal(validated.filter((item) => item.score != null), criteriaById);
+  const totalScore = normalizeTo10Scale(rawTotalScore, maxTotal);
 
   const oldValues = {
     status: evaluation.status,
@@ -304,8 +357,18 @@ async function submitEvaluation(evaluationId, body, userId, isAdmin, req) {
     const roundEvaluations = await HumanEvaluation.find({
       evaluationRoundId: evaluation.evaluationRoundId,
       projectId: evaluation.projectId,
-    }).select('status').lean();
+    }).select('status totalScore').lean();
     const allSubmitted = roundEvaluations.length > 0 && roundEvaluations.every((e) => e.status === 'SUBMITTED');
+
+    // Đồng bộ project.finalScore = trung bình thang 10 của các phiếu SUBMITTED
+    // của dự án trong vòng chấm này (cập nhật mỗi khi có phiếu nộp mới).
+    const submittedScores = roundEvaluations
+      .filter((e) => e.status === 'SUBMITTED')
+      .map((e) => Number(e.totalScore || 0));
+    if (submittedScores.length > 0) {
+      const finalScore = round2(submittedScores.reduce((sum, score) => sum + score, 0) / submittedScores.length);
+      await Project.updateOne({ _id: evaluation.projectId }, { $set: { finalScore } });
+    }
     if (deviation?.hasDeviationWarning) {
       await Project.updateOne({ _id: evaluation.projectId }, { $set: { needsAdminReview: true, adminReviewReason: `Score deviation ${deviation.deviationFromAverage} (avg ${deviation.peerAverageScore}, threshold ${deviation.threshold})` } }).catch(() => {});
       await createAuditLog({

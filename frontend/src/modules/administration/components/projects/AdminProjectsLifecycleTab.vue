@@ -102,7 +102,7 @@
             :key="project.id"
             class="border-b border-slate-100 last:border-0 hover:bg-[#F8FAFC]"
           >
-            <td class="whitespace-nowrap px-4 py-3 align-middle font-mono text-xs text-slate-500">
+            <td class="px-4 py-3 align-middle font-mono text-xs text-slate-500 truncate max-w-xs">
               {{ project.code }}
             </td>
 

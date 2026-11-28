@@ -1,6 +1,8 @@
 const milestoneService = require('../services/milestoneService');
 const { logAuditAction } = require('../utils/audit');
 const { AUDIT_ACTIONS, AUDIT_ENTITIES } = require('../utils/constants');
+const { notifyMilestoneCreated } = require('../services/notificationService');
+const Project = require('../models/Project');
 
 //Tạo milestone cho dự án. Chỉ Mentor được phép.
 // @route POST /api/v1/projects/:projectId/milestones
@@ -18,6 +20,16 @@ async function handleCreateMilestone(req, res, next) {
       return res.status(400).json({ success: false, message: "Hạn chót cột mốc không được nhỏ hơn ngày hôm nay!" });
     }
     const data = await milestoneService.createMilestone({ projectId, mentorId, title, description, startDate, dueDate: deadline });
+
+    // Thông báo thật cho Trưởng nhóm và thành viên dự án sau khi tạo mốc thành công (không chặn luồng chính)
+    (async () => {
+      try {
+        const project = await Project.findById(projectId).lean();
+        await notifyMilestoneCreated({ project, milestone: data, actor: req.user });
+      } catch (e) {
+        console.error('[Notification] Gửi MILESTONE_CREATED thất bại:', e.message);
+      }
+    })();
 
     // Ghi nhật ký tạo milestone (Giảng viên cố vấn), không chặn luồng chính nếu lỗi
     (async () => {

@@ -44,7 +44,7 @@
             class="border-b border-slate-100 last:border-0 hover:bg-[#F8FAFC]"
           >
             <td class="min-w-[200px] px-4 py-3 align-middle">
-              <p class="whitespace-nowrap font-medium text-slate-800">{{ item.project }}</p>
+              <p class="font-medium text-slate-800 truncate max-w-xs" :title="item.project">{{ item.project }}</p>
               <p
                 v-if="projectTitleMap.get(item.project)"
                 class="text-xs leading-relaxed text-slate-400"
@@ -53,7 +53,7 @@
               </p>
             </td>
 
-            <td class="whitespace-nowrap px-4 py-3 align-middle text-slate-600">
+            <td class="px-4 py-3 align-middle text-slate-600 truncate max-w-xs">
               <p>{{ item.by }}</p>
               <p class="text-[11px] text-slate-400">{{ item.date || '—' }}</p>
             </td>
@@ -65,7 +65,7 @@
               </p>
             </td>
 
-            <td class="whitespace-nowrap px-4 py-3 align-middle">
+            <td class="px-4 py-3 align-middle truncate max-w-xs">
               <button
                 v-if="item.file"
                 type="button"

@@ -45,6 +45,7 @@ const bulkAssignJudges = async (req, res, next) => {
       projectIds: req.body.projectIds,
       judgeIds: req.body.judgeIds,
       rubricVersionId: req.body.rubricVersionId,
+      councilId: req.body.councilId,
       req,
     });
     return res.status(201).json({

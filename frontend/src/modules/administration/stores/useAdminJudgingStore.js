@@ -260,6 +260,7 @@ export const useAdminJudgingStore = defineStore('adminJudging', () => {
         roundNumber: Number(r.roundNumber || 1),
         roundName: String(r.roundName || `Vòng ${r.roundNumber || 1}`),
         status: r.status || 'OPEN',
+        isPublished: r.isPublished === true,
         id: String(r._id || r.id || ''),
       })),
     };
@@ -455,6 +456,7 @@ export const useAdminJudgingStore = defineStore('adminJudging', () => {
         projectIds,
         judgeIds,
         rubricVersionId: rubric.id,
+        councilId: payload.councilId || undefined,
       });
       filters.value.assignmentsRoundKey = `GLOBAL:${roundNumber}`;
       pages.value.evaluations = 1;
@@ -614,6 +616,18 @@ export const useAdminJudgingStore = defineStore('adminJudging', () => {
     }
   }
 
+  async function publishRound(roundId) {
+    if (!roundId) return { ok: false, message: 'Thiếu ID vòng thi.' };
+    try {
+      await adminService.publishRound(roundId);
+      toastStore.add({ message: 'Đã công bố kết quả vòng thi.', type: 'success' });
+      await loadJudgingData();
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, message: err?.message || 'Công bố kết quả thất bại.' };
+    }
+  }
+
   async function fetchRoundResults(roundId) {
     if (!roundId) return null;
     try {
@@ -740,6 +754,7 @@ export const useAdminJudgingStore = defineStore('adminJudging', () => {
     revokeRecord,
     loadJudgingData,
     fetchRoundResults,
+    publishRound,
     assignJudge,
     reviewAppeal,
     exportResultsExcel,

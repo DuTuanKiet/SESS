@@ -16,7 +16,6 @@ export const useEvaluatorStore = defineStore('evaluator', {
   getters: {
     isSubmitted: (state) => state.currentEvaluation?.status === 'SUBMITTED',
     totalScore: (state) => state.currentEvaluation?.totalScore || 0,
-    ndaRequired: (state) => state.ndaRequired,
   },
 
   actions: {

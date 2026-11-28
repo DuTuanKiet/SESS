@@ -1,6 +1,7 @@
 const Competition = require('../models/Competition');
 const Project = require('../models/Project');
 const ProjectVote = require('../models/ProjectVote');
+const EvaluationRound = require('../models/EvaluationRound');
 
 const round2 = (n) => Math.round((n || 0) * 100) / 100;
 
@@ -22,7 +23,8 @@ const listResults = async (req, res, next) => {
     let selected = selectedId ? competitions.find((c) => String(c._id) === String(selectedId)) : null;
     if (!selected) selected = competitions.find((c) => c.status === 'COMPLETED') || competitions[0] || null;
 
-    const published = selected && selected.status === 'COMPLETED';
+    const publishedRound = selected ? await EvaluationRound.findOne({ competitionId: String(selected._id), isPublished: true }).lean() : null;
+    const published = selected && (selected.status === 'COMPLETED' || Boolean(publishedRound));
     const projects = published && selected
       ? await Project.find({ competitionId: String(selected._id) }).lean()
       : selected ? await Project.find({ competitionId: String(selected._id) }).lean() : [];

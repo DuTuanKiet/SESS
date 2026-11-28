@@ -104,6 +104,24 @@ const authenticate = async (req, _res, next) => {
   }
 
   req.user = user;
+
+  // Bắt buộc đổi mật khẩu ở lần đăng nhập kế tiếp: chặn mọi API nghiệp vụ,
+  // CHỈ cho phép đi qua các route đổi mật khẩu / /auth/me / /auth/logout để không kẹt.
+  if (user.mustChangePassword === true) {
+    const path = String(req.path || req.originalUrl || '');
+    const isAllowed =
+      /\/auth\/change-password\/?$/i.test(path) ||
+      /\/change-password\/?$/i.test(path) ||
+      /\/auth\/me\/?$/i.test(path) ||
+      /\/auth\/logout\/?$/i.test(path);
+    if (!isAllowed) {
+      throw ApiError.forbidden(
+        'Bạn phải đổi mật khẩu trước khi tiếp tục sử dụng hệ thống.',
+        'MUST_CHANGE_PASSWORD',
+      );
+    }
+  }
+
   next();
 };
 

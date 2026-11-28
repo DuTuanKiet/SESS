@@ -101,6 +101,12 @@ const routes = [
     ],
   },
   {
+    path: '/force-change-password',
+    name: 'force-change-password',
+    component: () => import('@/modules/auth/pages/ForceChangePasswordPage.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
     path: '/admin/login',
     name: 'admin-login',
     component: AdminLoginView,
@@ -335,6 +341,11 @@ router.beforeEach((to, from) => {
     if (requiresAuth) {
       return ROUTE_PATHS.LOGIN;
     }
+  }
+
+  // Bắt buộc đổi mật khẩu ở lần đăng nhập kế tiếp -> ép về trang đổi mật khẩu
+  if (isAuthenticated && currentUser?.mustChangePassword === true && to.path !== '/force-change-password') {
+    return { path: '/force-change-password', replace: true, query: { redirect: to.fullPath } };
   }
 
   // Authenticated user on login page -> redirect to their dashboard

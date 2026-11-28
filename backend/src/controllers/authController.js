@@ -22,6 +22,10 @@ const redirectPathByRole = (role) => {
 const verifyOtp = async (req, res) => {
   const data = await authService.verifyOtp({ ...req.body, sessionMeta: getSessionMeta(req) });
 
+  if (data.user && typeof data.user === 'object') {
+    data.user.mustChangePassword = Boolean(data.user.mustChangePassword);
+  }
+
   const userRole = data.user?.role || data.user?.systemRole || '';
   data.redirectPath = redirectPathByRole(userRole);
 
@@ -30,6 +34,11 @@ const verifyOtp = async (req, res) => {
 
 const login = async (req, res) => {
   const data = await authService.login({ ...req.body, sessionMeta: getSessionMeta(req) });
+
+  // Trả rõ cờ bắt buộc đổi mật khẩu ở lần đăng nhập kế tiếp (nếu Admin cấp lại MK)
+  if (data.user && typeof data.user === 'object') {
+    data.user.mustChangePassword = Boolean(data.user.mustChangePassword);
+  }
 
   // Thêm redirectPath để frontend điều hướng tự động sau khi đăng nhập
   const userRole = data.user?.role || data.user?.systemRole || '';
@@ -75,6 +84,10 @@ const login = async (req, res) => {
 
 const loginWithGoogle = async (req, res) => {
   const data = await authService.loginWithGoogle({ ...req.body, sessionMeta: getSessionMeta(req) });
+
+  if (data.user && typeof data.user === 'object') {
+    data.user.mustChangePassword = Boolean(data.user.mustChangePassword);
+  }
 
   let message = 'Đăng nhập Google thành công.';
   if (data.isNewUser) message = 'Đã tạo tài khoản mới và đăng nhập bằng Google thành công.';
@@ -153,7 +166,11 @@ const logout = async (req, res) => {
 };
 
 const getMe = async (req, res) => {
-  res.status(200).json({ success: true, data: req.user });
+  const user = req.user;
+  if (user && typeof user === 'object') {
+    user.mustChangePassword = Boolean(user.mustChangePassword);
+  }
+  res.status(200).json({ success: true, data: user });
 };
 
 const handleChangePassword = async (req, res) => {

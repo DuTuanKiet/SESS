@@ -65,7 +65,7 @@ const roleLabel = computed(() => {
 
     <div class="grid grid-cols-1 gap-6 xl:grid-cols-12 xl:gap-8">
       <section class="xl:col-span-8">
-        <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+        <div class="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xs">
           <div class="border-b border-slate-200 bg-white">
             <div class="h-1.5 bg-[#1e3a8a]"></div>
             <div class="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-6">
@@ -123,7 +123,7 @@ const roleLabel = computed(() => {
       </section>
 
       <aside class="xl:col-span-4">
-        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] sm:p-6 xl:sticky xl:top-[96px]">
+        <div class="rounded-lg border border-slate-200 bg-white p-5 shadow-xs sm:p-6 xl:sticky xl:top-[96px]">
           <div class="mb-5 border-b border-slate-100 pb-4">
             <div class="flex items-start gap-3">
               <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-[#1e3a8a]"><Lock class="h-[18px] w-[18px]" /></div>

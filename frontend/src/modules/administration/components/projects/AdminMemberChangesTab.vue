@@ -43,7 +43,7 @@
             :key="item.id"
             class="border-b border-slate-100 last:border-0 hover:bg-[#F8FAFC]"
           >
-            <td class="whitespace-nowrap px-4 py-3 align-middle font-medium text-slate-800">
+            <td class="px-4 py-3 align-middle font-medium text-slate-800 truncate max-w-xs">
               {{ item.project }}
             </td>
 
@@ -54,7 +54,7 @@
               />
             </td>
 
-            <td class="whitespace-nowrap px-4 py-3 align-middle text-slate-600">
+            <td class="px-4 py-3 align-middle text-slate-600 truncate max-w-xs">
               <p>{{ item.student }}</p>
               <p class="text-[11px] text-slate-400">{{ item.date || '—' }}</p>
             </td>

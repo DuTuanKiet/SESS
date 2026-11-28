@@ -14,6 +14,7 @@ const bulkAssignBodySchema = z.object({
   projectIds: z.array(objectIdSchema).min(1, 'Thiếu danh sách projectIds.'),
   judgeIds: z.array(objectIdSchema).min(1, 'Thiếu danh sách judgeIds.'),
   rubricVersionId: objectIdSchema.optional(),
+  councilId: objectIdSchema.optional(),
 });
 
 const evaluationsQuerySchema = z.object({
