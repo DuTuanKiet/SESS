@@ -13,7 +13,8 @@ const VotingCampaign = require('../models/VotingCampaign');
 const ContactMessage = require('../models/ContactMessage');
 const AuditLog = require('../models/AuditLog');
 const Mentor = require('../models/Mentor');
-const { PROJECT_STATUS, USER_ROLES, USER_STATUS } = require('../utils/constants');
+const ProjectMember = require('../models/ProjectMember');
+const { PROJECT_STATUS, USER_ROLES, USER_STATUS, MILESTONE_STATUS } = require('../utils/constants');
 const { buildPagination, paged } = require('../utils/pagination');
 
 async function getSummary() {
@@ -168,7 +169,7 @@ async function listProjects(query = {}) {
   }
   const [items, total] = await Promise.all([
     Project.find(q)
-      .populate('ownerId', 'fullName email studentId role')
+      .populate('ownerId', 'fullName email studentId role className phoneNumber phone')
       .sort({ updatedAt: -1, createdAt: -1 })
       .skip(skip)
       .limit(limit)
@@ -177,10 +178,15 @@ async function listProjects(query = {}) {
   ]);
 
   const projectIds = items.map((p) => p._id);
-  const [mentorAssignments, avgRows] = await Promise.all([
-    // MentorAssignment.mentorId refs User (verified in backend/src/models/MentorAssignment.js)
+  const [
+    mentorAssignments,
+    avgRows,
+    projectMembers,
+    competitions,
+    milestoneStats,
+  ] = await Promise.all([
     MentorAssignment.find({ projectId: { $in: projectIds } })
-      .populate('mentorId', 'fullName email role')
+      .populate('mentorId', 'fullName email faculty department phoneNumber phone')
       .sort({ status: 1, updatedAt: -1, createdAt: -1 })
       .lean()
       .catch(() => []),
@@ -188,27 +194,108 @@ async function listProjects(query = {}) {
       { $match: { projectId: { $in: projectIds }, status: 'SUBMITTED' } },
       { $group: { _id: '$projectId', averageScore: { $avg: '$totalScore' }, submittedCount: { $sum: 1 } } },
     ]).catch(() => []),
+    ProjectMember.find({ projectId: { $in: projectIds }, status: 'ACCEPTED' })
+      .populate('userId', 'fullName studentId email className phoneNumber phone')
+      .lean()
+      .catch(() => []),
+    Competition.find({ _id: { $in: items.map(p => p.competitionId).filter(Boolean) } })
+      .select('code title')
+      .lean()
+      .catch(() => []),
+    ProjectMilestone.aggregate([
+      { $match: { projectId: { $in: projectIds } } },
+      { $group: { _id: '$projectId', completed: { $sum: { $cond: [{ $in: ['$status', [MILESTONE_STATUS.COMPLETED, MILESTONE_STATUS.DONE]] }, 1, 0] } }, total: { $sum: 1 } } },
+    ]).catch(() => []),
   ]);
+
   const mentorByProject = new Map();
   for (const a of mentorAssignments) {
     const k = String(a.projectId);
-    if (mentorByProject.has(k)) continue; // keep first (ASSIGNED-ish / latest due to sort)
+    if (mentorByProject.has(k)) continue;
     const user = a.mentorId && typeof a.mentorId === 'object' ? a.mentorId : null;
-    if (user) mentorByProject.set(k, { _id: user._id, fullName: user.fullName || '', email: user.email || '', role: user.role || 'MENTOR', assignmentStatus: a.status });
+    if (user) {
+      mentorByProject.set(k, {
+        _id: user._id,
+        fullName: user.fullName || '',
+        email: user.email || '',
+        department: user.faculty || user.department || '',
+        phone: user.phoneNumber || user.phone || '',
+        assignmentStatus: a.status,
+      });
+    }
   }
+
   const avgByProject = new Map(avgRows.map((r) => [String(r._id), { averageScore: r.averageScore == null ? null : Math.round(r.averageScore * 100) / 100, submittedCount: r.submittedCount }]));
+
+  const membersByProject = new Map();
+  for (const m of projectMembers) {
+    const k = String(m.projectId);
+    if (!membersByProject.has(k)) membersByProject.set(k, []);
+    const user = m.userId && typeof m.userId === 'object' ? m.userId : null;
+    if (user) {
+      membersByProject.get(k).push({
+        userId: user._id,
+        fullName: user.fullName || '',
+        studentId: user.studentId || '',
+        email: user.email || '',
+        className: user.className || '',
+        phone: user.phoneNumber || user.phone || '',
+        projectRole: m.role,
+      });
+    }
+  }
+
+  const competitionById = new Map();
+  for (const c of competitions) {
+    competitionById.set(String(c._id), { code: c.code || '', title: c.title || '' });
+  }
+
+  const milestoneStatsByProject = new Map();
+  for (const ms of milestoneStats) {
+    milestoneStatsByProject.set(String(ms._id), { completed: ms.completed || 0, total: ms.total || 0 });
+  }
 
   const mapped = items.map((p) => {
     const k = String(p._id);
     const avg = avgByProject.get(k);
+    const members = membersByProject.get(k) || [];
+    const leader = p.ownerId && typeof p.ownerId === 'object' ? p.ownerId : null;
+    const mentor = mentorByProject.get(k) || null;
+    const comp = competitionById.get(String(p.competitionId)) || { code: '', title: '' };
+    const ms = milestoneStatsByProject.get(k) || { completed: 0, total: 0 };
+
     return {
       ...p,
-      leader: p.ownerId && typeof p.ownerId === 'object' ? p.ownerId : null,
-      currentMentor: mentorByProject.get(k) || null,
-      averageScore: avg?.averageScore ?? null,
-      submittedEvaluationCount: avg?.submittedCount ?? 0,
+      leaderInfo: leader
+        ? {
+            _id: leader._id,
+            fullName: leader.fullName || '',
+            studentId: leader.studentId || '',
+            className: leader.className || '',
+            email: leader.email || '',
+            phone: leader.phoneNumber || leader.phone || '',
+          }
+        : null,
+      advisorInfo: mentor
+        ? {
+            _id: mentor._id,
+            fullName: mentor.fullName || '',
+            email: mentor.email || '',
+            department: mentor.department || '',
+            phone: mentor.phone || '',
+            assignmentStatus: mentor.assignmentStatus,
+          }
+        : null,
+      members,
+      memberCount: members.length,
+      competitionCode: comp.code,
+      competitionTitle: comp.title,
+      currentRound: p.currentRound || 1,
+      submittedAt: p.submittedAt || p.lastSubmittedAt || null,
+      milestoneStats: ms,
     };
   });
+
   return { items: mapped, pagination: buildPagination({ page, limit, total }) };
 }
 

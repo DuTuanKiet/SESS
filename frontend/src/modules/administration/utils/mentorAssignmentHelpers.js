@@ -31,21 +31,41 @@ export function extractArrayPayload(response, candidateKeys = []) {
 export function normalizeUnassignedProject(raw = {}) {
   const id = String(raw._id || raw.id || '');
   const title = raw.title || raw.name || 'Dự án chưa đặt tên';
-  const code = raw.code || (id ? `#${id.slice(-6).toUpperCase()}` : '—');
-  const category = raw.category || raw.field || '';
+  // Ưu tiên mã dự án thực (code); tránh hiển thị mã thô dạng #26EFC0 khi chưa có code.
+  const code = String(raw.code || '').trim() || '—';
+  const categoryName = String(raw.categoryName || resolveCategoryNameVn(raw) || '').trim();
   const faculty = raw.faculty || raw.field || 'Chưa phân khoa';
 
   return {
     id,
     code,
     title,
-    category,
+    category: categoryName,
+    categoryName,
     faculty,
     status: raw.status || 'SUBMITTED',
     submittedAt: raw.submittedAt || (raw.createdAt ? formatTimestamp(raw.createdAt) : '—'),
     advisorInfo: raw.advisorInfo || null,
+    ownerName: raw.ownerName || '',
   };
 }
+
+/** Từ điển dự phòng mã lĩnh vực -> tên tiếng Việt (khớp với backend). */
+const CATEGORY_VN_FALLBACK = {
+  ENV_TOUR: 'Môi trường & Du lịch',
+  IT_AI: 'CNTT & Trí tuệ nhân tạo',
+  EDU: 'Giáo dục & Đào tạo',
+  AGRI: 'Nông nghiệp thông minh',
+  ECOM: 'Thương mại điện tử',
+  FIN: 'Tài chính - Kế toán',
+};
+
+const resolveCategoryNameVn = (raw) => {
+  const value = String(raw.categoryName || raw.category || raw.field || '').trim();
+  if (!value) return '';
+  const hit = CATEGORY_VN_FALLBACK[value.toUpperCase()];
+  return hit || value;
+};
 
 // Chuẩn hóa danh sách dự án đang hướng dẫn thành object thống nhất từ API
 export function normalizeMentorActiveItem(item, projectsByCode = new Map()) {
@@ -111,7 +131,7 @@ export function normalizeMentorRecord(raw = {}, projectsByCode = new Map()) {
   };
 }
 
-const ASSIGNMENT_STATUS_LABELS = {
+export const ASSIGNMENT_STATUS_LABELS = {
   ASSIGNED: 'Đang phụ trách',
   REASSIGNED: 'Đã điều chuyển',
   COMPLETED: 'Hoàn tất',

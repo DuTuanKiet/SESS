@@ -1,5 +1,6 @@
 const StudentWhitelist = require('../models/StudentWhitelist');
 const User = require('../models/User');
+const UserProfile = require('../models/UserProfile');
 const Project = require('../models/Project');
 const ProjectMember = require('../models/ProjectMember');
 const ApiError = require('../utils/apiError');
@@ -135,6 +136,46 @@ const createStudentWhitelist = async (payload, { actor, req } = {}) => {
     advisorEmail: normalizeEmail(payload.advisorEmail ?? ''),
   });
 
+  // Đồng bộ 3 chiều: StudentWhitelist -> User & UserProfile (nếu user đã tồn tại)
+  const user = await User.findOne({ email: normalizedEmail });
+  if (user) {
+    const userUpdates = {
+      fullName: record.fullName,
+      studentId: record.studentId,
+      className: record.className,
+      faculty: record.faculty,
+      phoneNumber: record.phone,
+      advisorEmail: record.advisorEmail,
+    };
+    Object.assign(user, userUpdates);
+    await user.save();
+
+    // Đồng bộ sang UserProfile
+    let userProfile = await UserProfile.findOne({ userId: user._id });
+    if (!userProfile) {
+      userProfile = await UserProfile.create({
+        userId: user._id,
+        email: user.email,
+        fullName: record.fullName,
+        studentId: record.studentId,
+        className: record.className,
+        faculty: record.faculty,
+        advisorEmail: record.advisorEmail,
+        phone: record.phone,
+      });
+    } else {
+      Object.assign(userProfile, {
+        fullName: record.fullName,
+        studentId: record.studentId,
+        className: record.className,
+        faculty: record.faculty,
+        advisorEmail: record.advisorEmail,
+        phone: record.phone,
+      });
+      await userProfile.save();
+    }
+  }
+
   await logAuditAction({
     actor,
     action: AUDIT_ACTIONS.CREATE_STUDENT_WHITELIST,
@@ -183,6 +224,40 @@ const updateStudentWhitelist = async (studentWhitelistId, payload, { actor, req 
   if (payload.advisorEmail !== undefined) record.advisorEmail = normalizeEmail(payload.advisorEmail);
 
   await record.save();
+
+  // Đồng bộ 3 chiều: StudentWhitelist -> User & UserProfile
+  const user = await User.findOne({ email: record.email });
+  if (user) {
+    const userUpdates = {};
+    if (payload.fullName !== undefined) userUpdates.fullName = record.fullName;
+    if (payload.studentId !== undefined) userUpdates.studentId = record.studentId;
+    if (payload.className !== undefined) userUpdates.className = record.className;
+    if (payload.faculty !== undefined) userUpdates.faculty = record.faculty;
+    if (payload.phone !== undefined) userUpdates.phoneNumber = record.phone;
+    if (payload.advisorEmail !== undefined) userUpdates.advisorEmail = record.advisorEmail;
+
+    if (Object.keys(userUpdates).length) {
+      Object.assign(user, userUpdates);
+      await user.save();
+    }
+
+    // Đồng bộ sang UserProfile
+    const userProfile = await UserProfile.findOne({ userId: user._id });
+    if (userProfile) {
+      const profileUpdates = {};
+      if (payload.fullName !== undefined) profileUpdates.fullName = record.fullName;
+      if (payload.studentId !== undefined) profileUpdates.studentId = record.studentId;
+      if (payload.className !== undefined) profileUpdates.className = record.className;
+      if (payload.faculty !== undefined) profileUpdates.faculty = record.faculty;
+      if (payload.advisorEmail !== undefined) profileUpdates.advisorEmail = record.advisorEmail;
+      if (payload.phone !== undefined) profileUpdates.phone = record.phone;
+
+      if (Object.keys(profileUpdates).length) {
+        Object.assign(userProfile, profileUpdates);
+        await userProfile.save();
+      }
+    }
+  }
 
   await logAuditAction({
     actor,

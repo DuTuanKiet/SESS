@@ -348,7 +348,7 @@ export function resolveUserDetailContext({
       (p) =>
         p.leaderEmail?.toLowerCase() === lowerEmail ||
         p.advisorEmail?.toLowerCase() === lowerEmail ||
-        p.members.some((m) => m.toLowerCase().includes(user.name.toLowerCase()))
+         Array.isArray(p.members) && p.members.some((m) => m.toLowerCase().includes(user.name.toLowerCase()))
     );
   }
 

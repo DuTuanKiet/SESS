@@ -1,29 +1,68 @@
 <template>
   <div class="font-sans bg-white min-h-[70vh]">
-    <!-- 1. HEADER ĐỀ TÀI (Nền xanh dịu #F1F7FF chuẩn Website Giáo dục, không trùng lặp nút) -->
-    <section class="bg-[#F1F7FF] border-b border-[#E4ECF7] py-8 lg:py-10">
+    <!-- 1. LOADING / LỖI TẢI LẠI (không bao giờ im lặng render form rỗng) -->
+    <div v-if="isLoading" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 flex flex-col items-center justify-center min-h-[60vh]">
+      <div class="w-full max-w-md text-center space-y-4">
+        <div class="w-10 h-10 rounded-full border-4 border-[#1E56D9] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+        <h3 class="text-base font-bold text-[#0B1F4b]">Đang tải chi tiết đề tài...</h3>
+        <p class="text-xs text-[#4B5B7a]">Vui lòng chờ giây lát hệ thống đang lấy thông tin từ máy chủ.</p>
+      </div>
+    </div>
+
+    <div v-else-if="loadError" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 flex flex-col items-center justify-center min-h-[60vh]">
+      <div class="w-full max-w-md text-center space-y-4">
+        <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3">
+          <AlertCircle class="w-5 h-5" />
+        </div>
+        <h3 class="text-base font-bold text-[#0B1F4b]">Không thể tải thông tin đề tài</h3>
+        <p class="text-xs text-[#4B5B7a] leading-relaxed">{{ loadError }}</p>
+        <button
+          type="button"
+          @click="retryProjectDetails"
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold bg-[#1E56D9] text-white hover:bg-[#1d4ed8] shadow-sm"
+        >
+          <RefreshCw class="w-3.5 h-3.5" />
+          <span>Thử tải lại</span>
+        </button>
+      </div>
+    </div>
+
+    <div v-else>
+      <!-- 1. HEADER ĐỀ TÀI (chỉ hiển thị sau khi tải thành công) -->
+      <section class="bg-[#F1F7FF] border-b border-[#E4ECF7] py-8 lg:py-10">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
-        <!-- Dòng trên: Liên kết quay lại & Duy nhất 1 nút Nộp hồ sơ chính thức (khi ở trạng thái nháp/cần sửa) -->
+        <!-- Dòng trên: Liên kết quay lại & Nút Đăng ký / Hủy -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="flex items-center gap-2 text-xs text-[#4B5B7A] flex-wrap">
+          <div class="flex items-center gap-2 text-xs text-[#4B5B7a] flex-wrap">
             <router-link
               to="/student/projects"
-              class="inline-flex items-center gap-1.5 font-semibold text-[#1E56D9] hover:text-[#0B1F4B] transition-colors"
+              class="inline-flex items-center gap-1.5 font-semibold text-[#1E56D9] hover:text-[#0B1F4b] transition-colors"
             >
               <ArrowLeft class="w-4 h-4" />
               <span>Quay lại danh sách đề tài</span>
             </router-link>
             <span>/</span>
-            <span class="font-semibold text-[#0B1F4B]">{{ project.code }}</span>
+            <span class="font-semibold text-[#0B1F4b]">{{ project.code }}</span>
             <span>({{ project.level === 'UNIVERSITY' ? 'Cấp Trường' : 'Cấp Khoa' }})</span>
             <span>/</span>
-            <span class="font-semibold text-[#0B1F4B]">
+            <span class="font-semibold text-[#0B1F4b]">
               <span>{{ projectCompetition.competitionTitle }}</span>
             </span>
           </div>
 
-          <div v-if="canEditProject && (project.status === 'DRAFT' || project.status === 'NEED_REVISION') && !hasPendingCancellationRequest">
+          <div class="flex items-center gap-2">
             <button
+              v-if="isOwner && isProjectActive && !hasPendingCancellationRequest"
+              type="button"
+              @click="isCancellationModalOpen = true"
+              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition-colors cursor-pointer"
+            >
+              <Flag class="w-3.5 h-3.5" />
+              <span>Yêu cầu hủy đề tài</span>
+            </button>
+
+            <button
+              v-if="canEditProject && (project.status === 'DRAFT' || project.status === 'NEED_REVISION') && !hasPendingCancellationRequest"
               type="button"
               @click="handleOpenSubmitChecklistModal"
               :disabled="isSubmitting"
@@ -41,16 +80,16 @@
             <div class="flex items-center gap-2 flex-wrap text-xs">
               <span class="px-2.5 py-0.5 rounded-full font-bold bg-[#F1F7FF] text-[#1E56D9] border border-[#C7D7F5]">
                 Vòng {{ projectCompetition.currentRound || 1 }}: {{ projectCompetition.currentRound === 3 ? 'Chung kết' : projectCompetition.currentRound === 2 ? 'Bán kết' : 'Vòng Loại' }}
-              </span> 
+              </span>
             </div>
-            <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold text-[#0B1F4B] leading-snug">
+            <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold text-[#0B1F4b] leading-snug">
               {{ project.title }}
             </h1>
           </div>
 
-          <div class="text-xs text-[#4B5B7A] bg-white px-4 py-2.5 rounded-xl border border-[#E4ECF7] shrink-0 self-start lg:self-auto">
+          <div class="text-xs text-[#4B5B7a] bg-white px-4 py-2.5 rounded-xl border border-[#E4ECF7] shrink-0 self-start lg:self-auto">
             <span class="block text-[10px] uppercase tracking-wider text-slate-400">Lĩnh vực dự thi</span>
-            <span class="font-bold text-[#0B1F4B]">{{ project.category || 'Chưa phân loại' }}</span>
+            <span class="font-bold text-[#0B1F4b]">{{ project.categoryName || project.category || project.field || 'Chưa phân loại' }}</span>
           </div>
         </div>
       </div>
@@ -79,7 +118,7 @@
         </p>
       </div>
 
-      <!-- 2. THANH CHUYỂN MỤC 5 PHẦN CỦA ĐỀ TÀI -->
+      <!-- 2. THANH CHUYỂN MỤC -->
       <div class="flex items-center gap-6 border-b border-[#E4ECF7] overflow-x-auto no-scrollbar">
         <button
           type="button"
@@ -87,7 +126,7 @@
           class="py-3 text-sm font-semibold transition-colors relative shrink-0 cursor-pointer"
           :class="activeTab === 'PROPOSAL'
             ? 'text-[#1E56D9] border-b-2 border-[#1E56D9]'
-            : 'text-[#4B5B7A] hover:text-[#0B1F4B]'"
+            : 'text-[#4B5B7a] hover:text-[#0B1F4b]'"
         >
           <span>1. Thuyết minh ý tưởng</span>
         </button>
@@ -98,7 +137,7 @@
           class="py-3 text-sm font-semibold transition-colors relative shrink-0 cursor-pointer"
           :class="activeTab === 'MEMBERS'
             ? 'text-[#1E56D9] border-b-2 border-[#1E56D9]'
-            : 'text-[#4B5B7A] hover:text-[#0B1F4B]'"
+            : 'text-[#4B5B7a] hover:text-[#0B1F4b]'"
         >
           <span>2. Thành viên nhóm</span>
         </button>
@@ -109,7 +148,7 @@
           class="py-3 text-sm font-semibold transition-colors relative shrink-0 cursor-pointer"
           :class="activeTab === 'MILESTONES'
             ? 'text-[#1E56D9] border-b-2 border-[#1E56D9]'
-            : 'text-[#4B5B7A] hover:text-[#0B1F4B]'"
+            : 'text-[#4B5B7a] hover:text-[#0B1F4b]'"
         >
           <span>3. Tiến độ &amp; Cố vấn</span>
         </button>
@@ -120,7 +159,7 @@
           class="py-3 text-sm font-semibold transition-colors relative shrink-0 cursor-pointer"
           :class="activeTab === 'ROUNDS_SUBMISSION'
             ? 'text-[#1E56D9] border-b-2 border-[#1E56D9]'
-            : 'text-[#4B5B7A] hover:text-[#0B1F4B]'"
+            : 'text-[#4B5B7a] hover:text-[#0B1F4b]'"
         >
           <span>4. Nộp sản phẩm</span>
         </button>
@@ -131,13 +170,24 @@
           class="py-3 text-sm font-semibold transition-colors relative shrink-0 cursor-pointer"
           :class="activeTab === 'REVISIONS'
             ? 'text-[#1E56D9] border-b-2 border-[#1E56D9]'
-            : 'text-[#4B5B7A] hover:text-[#0B1F4B]'"
+            : 'text-[#4B5B7a] hover:text-[#0B1F4b]'"
         >
           <span>5. Lịch sử và biên nhận</span>
         </button>
+
+        <button
+          type="button"
+          @click="activeTab = 'RESULTS_APPEALS'"
+          class="py-3 text-sm font-semibold transition-colors relative shrink-0 cursor-pointer"
+          :class="activeTab === 'RESULTS_APPEALS'
+            ? 'text-[#1E56D9] border-b-2 border-[#1E56D9]'
+            : 'text-[#4B5B7a] hover:text-[#0B1F4b]'"
+        >
+          <span>6. Kết quả &amp; Phúc khảo</span>
+        </button>
       </div>
 
-      <!-- 5 COMPONENT TAB CON -->
+      <!-- COMPONENT TAB CON -->
       <ProjectProposalTab
         v-if="activeTab === 'PROPOSAL'"
         :projectId="projectId"
@@ -183,7 +233,17 @@
         :project="project"
         :revisions="revisions"
       />
+
+      <!-- Tab 6: KẾT QUẢ & PHÚC KHẢO -->
+      <ResultsAppealsTab
+        v-else-if="activeTab === 'RESULTS_APPEALS'"
+        :project="project"
+        :is-owner="isOwner"
+        @submit-appeal="handleSubmitAppeal"
+        @open-reward-claim="isRewardClaimOpen = true"
+      />
     </div>
+  </div>
 
     <!-- 3. MODAL KIỂM TRA TRƯỚC KHI NỘP HỒ SƠ CHÍNH THỨC -->
     <PreSubmissionChecklistModal
@@ -191,6 +251,20 @@
       :project="project"
       :is-submitting="isSubmitting"
       @confirm-submit="handleConfirmFinalSubmit"
+    />
+
+    <!-- 4. MODAL YÊU CẦU HỦY ĐỀ TÀI -->
+    <ProjectCancellationModal
+      v-model:is-open="isCancellationModalOpen"
+      :project="project"
+      @submitted="handleCancellationSubmitted"
+    />
+
+    <!-- 5. MODAL HỒ SƠ NHẬN GIẢI THƯỞNG -->
+    <RewardClaimModal
+      v-model:is-open="isRewardClaimOpen"
+      :project="project"
+      @submitted="handleRewardClaimSubmitted"
     />
   </div>
 </template>
@@ -201,7 +275,9 @@ import { useRoute, useRouter } from 'vue-router';
 import {
   ArrowLeft,
   Send,
-  Loader2,
+  AlertCircle,
+  RefreshCw,
+  Flag,
 } from 'lucide-vue-next';
 import projectService from '@/services/projectService';
 import { useToastStore } from '@/stores/toast';
@@ -215,15 +291,17 @@ import ProjectMilestonesTab from '@/modules/student/components/ProjectMilestones
 import ProjectSubmissionRoundsTab from '@/modules/student/components/ProjectSubmissionRoundsTab.vue';
 import ProjectRevisionsTab from '@/modules/student/components/ProjectRevisionsTab.vue';
 import PreSubmissionChecklistModal from '@/modules/student/components/PreSubmissionChecklistModal.vue';
+import ProjectCancellationModal from '@/modules/student/components/ProjectCancellationModal.vue';
+import ResultsAppealsTab from '@/modules/student/components/ResultsAppealsTab.vue';
+import RewardClaimModal from '@/modules/student/components/RewardClaimModal.vue';
 
 const route = useRoute();
 const router = useRouter();
 const toastStore = useToastStore();
 
 const projectId = computed(() => route.params.id);
-const activeTab = ref(route.query.tab ? String(route.query.tab).toUpperCase() : 'PROPOSAL'); // 'PROPOSAL' | 'MEMBERS' | 'MILESTONES' | 'ROUNDS_SUBMISSION' | 'REVISIONS'
+const activeTab = ref(route.query.tab ? String(route.query.tab).toUpperCase() : 'PROPOSAL');
 
-// Lấy thông tin cuộc thi và vòng thi của đề tài
 const projectCompetition = computed(() => getProjectCompetitionMeta(project.value));
 
 // Dữ liệu Đề tài
@@ -247,9 +325,21 @@ const cancellationRequestInfo = ref(null);
 const isSubmitting = ref(false);
 const isSubmitChecklistModalOpen = ref(false);
 
+// Loading / Lỗi tải chi tiết (không bao giờ im lặng render form rỗng)
+const isLoading = ref(true);
+const loadError = ref(null);
+
+// Trạng thái Modal hủy đề tài
+const isCancellationModalOpen = ref(false);
+
+// Trạng thái Modal nhận giải thưởng
+const isRewardClaimOpen = ref(false);
+
+const isProjectActive = computed(() => project.value.status !== 'COMPLETED' && project.value.status !== 'REJECTED');
+
 // --- Tải Dữ liệu ---
-function handleProjectAccessError(error) {
-  const status = error?.response?.status ?? error?.status;
+function handleProjectAccessError(error_) {
+  const status = error_?.response?.status ?? error_?.status;
   if (![403, 404].includes(status)) return false;
 
   if (!hasLostProjectAccess.value) {
@@ -264,6 +354,8 @@ function handleProjectAccessError(error) {
 }
 
 async function fetchProjectDetails() {
+  isLoading.value = true;
+  loadError.value = null;
   try {
     const res = await projectService.getProjectById(projectId.value);
     if (res?.success && res.data?.project) {
@@ -277,12 +369,20 @@ async function fetchProjectDetails() {
         hasPendingCancellationRequest.value = Boolean(res.data.cancellationRequest.hasPending);
         cancellationRequestInfo.value = res.data.cancellationRequest.requestInfo || null;
       }
+    } else {
+      throw new Error(res?.message || 'Không có dữ liệu đề tài.');
     }
-  } catch (error) {
-    if (!handleProjectAccessError(error)) {
-      toastStore.add({ message: 'Không thể tải thông tin đề tài', type: 'error' });
+  } catch (error_) {
+    if (!handleProjectAccessError(error_)) {
+      loadError.value = error_.message || 'Không thể tải thông tin đề tài.';
     }
+  } finally {
+    isLoading.value = false;
   }
+}
+
+function retryProjectDetails() {
+  fetchProjectDetails();
 }
 
 async function fetchMilestones() {
@@ -398,6 +498,35 @@ watch(activeTab, (newTab) => {
   }
 });
 
+async function handleCancellationSubmitted() {
+  toastStore.add({ message: 'Đã gửi yêu cầu hủy đề tài. Chờ Ban Quản trị xét duyệt.', type: 'success' });
+  isCancellationModalOpen.value = false;
+  await fetchProjectDetails();
+}
+
+async function handleRewardClaimSubmitted(payload) {
+  toastStore.add({ message: 'Đã lưu hồ sơ nhận giải thưởng.', type: 'success' });
+  isRewardClaimOpen.value = false;
+  await fetchProjectDetails();
+}
+
+async function handleSubmitAppeal({ reason }) {
+  if (!project.value?._id) return;
+  const trimmed = String(reason || '').trim();
+  if (trimmed.length < 10) {
+    toastStore.add({ message: 'Lý do phúc khảo phải có tối thiểu 10 ký tự.', type: 'error' });
+    return;
+  }
+  try {
+    const res = await projectService.createAppeal(project.value._id, { reason: trimmed });
+    if (res?.success) {
+      toastStore.add({ message: 'Đã gửi đơn phúc khảo thành công.', type: 'success' });
+    }
+  } catch (error) {
+    toastStore.add({ message: error?.message || 'Không thể gửi đơn phúc khảo.', type: 'error' });
+  }
+}
+
 onMounted(() => {
   fetchProjectDetails();
   fetchMilestones();
@@ -405,4 +534,3 @@ onMounted(() => {
   fetchMembers();
 });
 </script>
-

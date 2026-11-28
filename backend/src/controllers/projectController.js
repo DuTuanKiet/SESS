@@ -70,6 +70,23 @@ const getProject = async (req, res) => {
   });
 };
 
+/** GET /projects/:id/evaluation-summary - tổng hợp chấm điểm cho thành viên đề án */
+const getProjectEvaluationSummary = async (req, res, next) => {
+  try {
+    const data = await projectService.getProjectEvaluationSummary({
+      projectId: req.params.id,
+      user: req.user,
+    });
+    return res.status(200).json({
+      success: true,
+      message: 'Lấy tổng hợp chấm điểm thành công.',
+      data,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 // ===========================================================================
 // Nhánh FR05-FR08: duyệt dự án & phân công mentor (Admin)
 // ===========================================================================
@@ -244,6 +261,7 @@ module.exports = {
   // FR01-FR04
   getProjects,
   getProject,
+  getProjectEvaluationSummary,
   createProject,
   updateProject,
   submitProject,

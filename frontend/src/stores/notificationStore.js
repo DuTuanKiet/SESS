@@ -13,7 +13,8 @@ function normalizeNotification(notification) {
     message: notification.message ?? notification.content ?? '',
     content: notification.content ?? notification.message ?? '',
     type: notification.type || 'info',
-    isRead: Boolean(notification.isRead ?? notification.read ?? false),
+    // Đã đọc nếu BẤT KỲ trường nào (isRead mới / read cũ) === true.
+    isRead: notification.isRead === true || notification.read === true,
     targetUrl: notification.targetUrl ?? notification.actionUrl ?? notification.link ?? '',
   };
 }
@@ -36,7 +37,13 @@ export const useNotificationStore = defineStore('notification', () => {
   const loadedUserId = ref('');
   const hasInitialLoaded = ref(false);
 
-  const filteredNotifications = computed(() => notifications.value);
+  // Lọc an toàn phía FE: tab 'unread' chỉ trả về bản ghi chưa đọc (lọc cả 2 trường cũ-mới).
+  const filteredNotifications = computed(() => {
+    if (activeFilter.value === 'unread') {
+      return notifications.value.filter((item) => !item.isRead);
+    }
+    return notifications.value;
+  });
   const hasMore = computed(() => pagination.value.page < pagination.value.totalPages);
 
   async function fetchNotifications({ page = 1, append = false } = {}) {

@@ -195,6 +195,7 @@ const emit = defineEmits([
 
 const availabilityTabs = [
   { key: 'all', label: 'Tất cả' },
+  { key: 'assigned', label: 'Đang hướng dẫn' },
   { key: 'available', label: 'Còn chỉ tiêu' },
   { key: 'full', label: 'Đã đủ' },
 ];

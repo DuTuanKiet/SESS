@@ -13,19 +13,24 @@ const notificationController = {
    * Query params: unreadOnly (boolean), limit (number)
    */
   getNotifications: async (req, res) => {
-    const userId = req.user.id;
+    const userId = req.user.id ?? req.user._id;
     const userRole = (req.user.role || req.user.systemRole || 'judge').toLowerCase();
 
     const { unreadOnly, limit } = req.query;
 
-    const filter = {
-      recipientId: userId,
+    const userObjId = new (require('mongoose')).Types.ObjectId(userId);
+    const baseFilter = {
+      $or: [{ recipientId: userObjId }, { userId: userObjId }],
       recipientRole: userRole,
     };
 
-    if (unreadOnly === 'true') {
-      filter.isRead = false;
-    }
+    // Điều kiện "chưa đọc" tương thích cả 2 trường cũ-mới:
+    // một bản ghi là chưa đọc khi isRead !== true VÀ read !== true (bao gồm cả trường hợp thiếu field ở dữ liệu legacy).
+    const unreadCondition = { isRead: { $ne: true }, read: { $ne: true } };
+
+    const filter = unreadOnly === 'true'
+      ? { ...baseFilter, ...unreadCondition }
+      : baseFilter;
 
     const limitNum = Math.max(1, Math.min(100, parseInt(limit, 10) || 50));
 
@@ -34,11 +39,8 @@ const notificationController = {
       .limit(limitNum)
       .lean();
 
-    const unreadCount = await Notification.countDocuments({
-      recipientId: userId,
-      recipientRole: userRole,
-      isRead: false,
-    });
+    // unreadCount khớp tuyệt đối với số bản ghi chưa đọc thực tế (dùng cùng điều kiện lọc).
+    const unreadCount = await Notification.countDocuments({ ...baseFilter, ...unreadCondition });
 
     return res.status(200).json({
       success: true,
@@ -56,12 +58,13 @@ const notificationController = {
    * Đánh dấu một thông báo là đã đọc.
    */
   markAsRead: async (req, res) => {
-    const userId = req.user.id;
+    const userId = req.user.id ?? req.user._id;
     const notificationId = req.params.id;
 
+    const userObjId = new (require('mongoose')).Types.ObjectId(userId);
     const notification = await Notification.findOne({
       _id: notificationId,
-      recipientId: userId,
+      $or: [{ recipientId: userObjId }, { userId: userObjId }],
     });
 
     if (!notification) {
@@ -69,6 +72,7 @@ const notificationController = {
     }
 
     notification.isRead = true;
+    notification.read = true;
     await notification.save();
 
     return res.status(200).json({
@@ -83,12 +87,18 @@ const notificationController = {
    * Đánh dấu tất cả thông báo của người dùng là đã đọc.
    */
   markAllAsRead: async (req, res) => {
-    const userId = req.user.id;
+    const userId = req.user.id ?? req.user._id;
     const userRole = (req.user.role || req.user.systemRole || 'judge').toLowerCase();
 
+    const userObjId = new (require('mongoose')).Types.ObjectId(userId);
     await Notification.updateMany(
-      { recipientId: userId, recipientRole: userRole, isRead: false },
-      { isRead: true },
+      {
+        $or: [{ recipientId: userObjId }, { userId: userObjId }],
+        recipientRole: userRole,
+        isRead: { $ne: true },
+        read: { $ne: true },
+      },
+      { isRead: true, read: true },
     );
 
     return res.status(200).json({

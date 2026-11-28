@@ -415,6 +415,39 @@ export async function getRewardClaimApi(projectId) {
   return response.data;
 }
 
+/**
+ * 19. Phúc khảo kết quả chấm điểm
+ * GET/POST /api/v1/projects/:projectId/appeals
+ */
+export async function getProjectAppealsApi(projectId) {
+  const response = await httpClient.get(`/projects/${projectId}/appeals`);
+  return response.data;
+}
+
+export async function createAppealApi(projectId, { reason, evidenceUrls = [], evidenceFiles = [] } = {}) {
+  const trimmedReason = (reason || '').trim();
+  if (trimmedReason.length < 10) {
+    const error = new Error('Lý do phúc khảo phải có tối thiểu 10 ký tự.');
+    error.code = 'APPEAL_REASON_TOO_SHORT';
+    throw error;
+  }
+  const response = await httpClient.post(`/projects/${projectId}/appeals`, {
+    reason: trimmedReason,
+    evidenceUrls,
+    evidenceFiles,
+  });
+  return response.data;
+}
+
+/**
+ * 20. Tổng hợp chấm điểm đề án (điểm tổng kết, trung bình phiếu, nhận xét hội đồng)
+ * GET /api/v1/projects/:id/evaluation-summary
+ */
+export async function getProjectEvaluationApi(projectId) {
+  const response = await httpClient.get(`/projects/${projectId}/evaluation-summary`);
+  return response.data;
+}
+
 export const projectService = {
   getProjects: getProjectsApi,
   getProjectById: getProjectByIdApi,
@@ -441,6 +474,9 @@ export const projectService = {
   getProjectProgress: calculateProjectProgress,
   saveRewardClaim: saveRewardClaimApi,
   getRewardClaim: getRewardClaimApi,
+  getProjectAppeals: getProjectAppealsApi,
+  createAppeal: createAppealApi,
+  getProjectEvaluation: getProjectEvaluationApi,
 };
 
 export default projectService;

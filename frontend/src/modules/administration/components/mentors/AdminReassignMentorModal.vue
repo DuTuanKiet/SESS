@@ -131,8 +131,13 @@ function handleSubmit() {
   }
 
   validationError.value = '';
+  const projectId = props.project?.projectId || props.project?._id || props.project?.id;
+  if (!projectId) {
+    validationError.value = 'Không xác định được mã dự án.';
+    return;
+  }
   emit('submit', {
-    projectId: props.project.projectId,
+    projectId,
     projectCode: props.project.code || props.project.displayLabel,
     currentMentorId: props.currentMentor?.id || '',
     newMentorId: form.newMentorId,

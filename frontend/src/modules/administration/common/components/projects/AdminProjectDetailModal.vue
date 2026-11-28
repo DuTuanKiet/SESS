@@ -9,11 +9,12 @@
     <div v-if="project" class="space-y-4">
       <div class="grid grid-cols-1 gap-3 rounded-md border border-slate-200 bg-[#F8FAFC] p-4 sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <p class="text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">
-            Cuộc thi &amp; Vòng
+<p class="text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">
+            Cuộc thi & Vòng
           </p>
-          <p class="mt-1 text-xs font-semibold text-slate-800">{{ competitionCode || '—' }}</p>
-          <p class="text-[11px] text-slate-500">{{ project.currentRound || 'Chưa cập nhật' }}</p>
+          <p class="mt-1 text-xs font-semibold text-slate-800">{{ competitionCode || project.competitionCode || '—' }}</p>
+          <p class="mt-0.5 text-[11px] text-slate-500">{{ project.competitionTitle || '' }}</p>
+          <p class="text-[11px] text-slate-500">{{ formatRoundName(project.currentRound) }}</p>
         </div>
 
         <div>
@@ -48,21 +49,21 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div class="rounded-md border border-slate-200 p-3.5">
           <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-            Trưởng nhóm &amp; Thành viên ({{ members.length }})
+            Trưởng nhóm & Thành viên ({{ memberCount }})
           </p>
           <p class="mt-1.5 text-xs font-semibold text-slate-800">
-            {{ leader.name }}
-            <span class="font-mono text-slate-500">({{ leader.studentId }})</span>
+            {{ leaderName }}
+            <span class="font-mono text-slate-500">({{ leaderStudentId }})</span>
           </p>
           <p class="mt-0.5 text-[11px] text-slate-500">
-            {{ leader.className || '—' }} - {{ leader.email }} - {{ leader.phone || '—' }}
+            {{ leaderClassName || '—' }} - {{ leaderEmail }} - {{ leaderPhone || '—' }}
           </p>
           <p class="mt-2 text-[11px] leading-relaxed text-slate-600">
             <strong class="font-semibold">Thành viên:</strong>
-            {{ members.join(', ') || '—' }}
+            {{ memberNames.join(', ') || '—' }}
           </p>
         </div>
 
@@ -70,15 +71,15 @@
           <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
             Giảng viên cố vấn
           </p>
-          <template v-if="project.advisorInfo">
+          <template v-if="advisorName">
             <p class="mt-1.5 text-xs font-semibold text-slate-800">
-              {{ project.advisorInfo.name }}
+              {{ advisorName }}
             </p>
             <p class="mt-0.5 text-[11px] text-slate-500">
-              {{ project.advisorInfo.unit || '—' }} - {{ project.advisorInfo.email }}
+              {{ advisorUnit || '—' }} - {{ advisorEmail }}
             </p>
             <p class="mt-0.5 text-[11px] text-slate-500">
-              SĐT: {{ project.advisorInfo.phone || '—' }}
+              SĐT: {{ advisorPhone || '—' }}
             </p>
           </template>
           <template v-else>
@@ -308,17 +309,41 @@ const modalSubtitle = computed(() =>
   props.project ? `${props.project.title} - Trạng thái: ${statusMeta.value.label}` : ''
 );
 
-const members = computed(() => props.project?.members || []);
-const leader = computed(() => {
-  if (props.project?.leaderInfo) return props.project.leaderInfo;
-  return {
-    name: members.value[0] || '—',
-    studentId: '—',
-    email: '—',
-    phone: '—',
-    className: '—',
-  };
+const leaderInfo = computed(() => props.project?.leaderInfo);
+const advisorInfo = computed(() => props.project?.advisorInfo);
+const memberCount = computed(() => props.project?.memberCount || (props.project?.members?.length || 0));
+const memberNames = computed(() => {
+  const members = props.project?.members || [];
+  return members.map((m) => (typeof m === 'string' ? m : m.fullName || m.name || m.email || '—')).filter(Boolean);
 });
+
+const leaderName = computed(() => leaderInfo.value?.name || '—');
+const leaderStudentId = computed(() => leaderInfo.value?.studentId || '—');
+const leaderClassName = computed(() => leaderInfo.value?.className || '—');
+const leaderEmail = computed(() => leaderInfo.value?.email || '—');
+const leaderPhone = computed(() => leaderInfo.value?.phone || '—');
+
+const advisorName = computed(() => advisorInfo.value?.name);
+const advisorUnit = computed(() => advisorInfo.value?.unit);
+const advisorEmail = computed(() => advisorInfo.value?.email);
+const advisorPhone = computed(() => advisorInfo.value?.phone);
+
+function formatRoundName(round) {
+  if (!round || round === '—') return 'Chưa cập nhật';
+  const num = Number(round);
+  if (Number.isNaN(num)) return String(round);
+  if (num === 1) return 'Vòng 1: Vòng sơ tuyển';
+  if (num === 2) return 'Vòng 2: Vòng bán kết';
+  if (num >= 3) return `Vòng ${num}: Vòng chung kết`;
+  return `Vòng ${num}`;
+}
+
+function formatSubmittedAt(dateStr) {
+  if (!dateStr || dateStr === '—') return '—';
+  const date = new Date(dateStr);
+  if (Number.isNaN(date.getTime())) return dateStr;
+  return date.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
 
 const deliverableRows = computed(() => {
   const items = props.project?.submissionRounds?.items || {};
@@ -348,5 +373,5 @@ const canPromote = computed(() => {
   return p.level !== 'NATIONAL' && ['APPROVED', 'EVALUATED', 'COMPLETED'].includes(p.status);
 });
 
-const canTransferLeader = computed(() => members.value.length > 1);
+const canTransferLeader = computed(() => memberCount.value > 1);
 </script>

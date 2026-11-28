@@ -1,34 +1,27 @@
 <template>
-  <div class="font-sans bg-white min-h-[75vh]">
-    <!-- 1. HEADER TRANG THÔNG BÁO -->
-    <section class="bg-[#F1F7FF] border-b border-[#E4ECF7] py-8 lg:py-10">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div class="space-y-1.5 max-w-2xl">
-          <div class="flex items-center gap-2.5 flex-wrap">
-            <h1 class="text-2xl sm:text-3xl font-bold text-[#0B1F4B] tracking-tight">
-              Thông báo của Bạn
-            </h1>
-            <span
-              v-if="notificationStore.unreadCount > 0"
-              class="inline-flex items-center rounded-full bg-[#1E56D9] px-2.5 py-0.5 text-xs font-semibold text-white"
-            >
-              {{ notificationStore.unreadCount }} chưa đọc
-            </span>
-          </div>
-          <p class="text-sm text-[#4B5B7A] leading-relaxed">
-            Theo dõi lời mời tham gia nhóm, phản hồi từ Giảng viên Cố vấn và các cập nhật đề tài khởi nghiệp.
-          </p>
+  <div class="font-sans bg-[#F4F6F9] min-h-[75vh]">
+    <!-- 1. ĐẦU TRANG GỌN (hàng tiêu đề phẳng) -->
+    <header class="bg-white border-b border-slate-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between gap-3">
+        <div class="flex items-baseline gap-2.5 min-w-0">
+          <h1 class="text-xl font-semibold text-[#0F2A4A] truncate">Thông báo</h1>
+          <span
+            v-if="notificationStore.unreadCount > 0"
+            class="text-sm font-medium text-[#1D4E89] tabular-nums shrink-0"
+          >
+            ({{ notificationStore.unreadCount }} chưa đọc)
+          </span>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div class="flex items-center gap-2 shrink-0">
           <button
             type="button"
             :disabled="notificationStore.isLoading"
             @click="handleRefresh"
-            class="inline-flex items-center gap-1.5 rounded-full border border-[#C7D7F5] bg-white px-4 py-2 text-xs font-semibold text-[#0B1F4B] shadow-2xs transition hover:bg-slate-50 cursor-pointer disabled:opacity-60"
+            class="inline-flex items-center gap-1.5 rounded-md border border-[#CBD5E1] bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 cursor-pointer disabled:opacity-60"
           >
-            <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': notificationStore.isLoading }" />
-            <span>Tải lại</span>
+            <RefreshCw class="w-4 h-4" :class="{ 'animate-spin': notificationStore.isLoading }" />
+            <span>Làm mới</span>
           </button>
 
           <button
@@ -36,178 +29,120 @@
             type="button"
             :disabled="notificationStore.isLoading || notificationStore.isUpdating"
             @click="handleMarkAllRead"
-            class="inline-flex items-center gap-1.5 rounded-full bg-[#1E56D9] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#1d4ed8] cursor-pointer disabled:opacity-60"
+            class="inline-flex items-center gap-1.5 rounded-md bg-[#1D4E89] px-3 py-1.5 text-sm font-medium text-white transition hover:bg-[#163f70] cursor-pointer disabled:opacity-60"
           >
-            <CheckCheck class="w-3.5 h-3.5" />
+            <CheckCheck class="w-4 h-4" />
             <span>Đánh dấu tất cả đã đọc</span>
           </button>
         </div>
       </div>
-    </section>
+    </header>
 
-    <!-- 2. KHU VỰC NỘI DUNG CHÍNH: DANH SÁCH & CHI TIẾT THÔNG BÁO -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-      <!-- Cảnh báo lỗi khi tải dữ liệu -->
+    <!-- 2. KHUNG HỘP THƯ 2 CỘT -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <!-- Lỗi tải dữ liệu -->
       <div
         v-if="notificationStore.error"
         role="alert"
-        class="mb-6 flex items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+        class="mb-4 flex items-center justify-between gap-3 rounded-md border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-700"
       >
         <div class="flex items-center gap-2">
           <AlertTriangle class="w-4 h-4 shrink-0" />
           <span>{{ notificationStore.error }}</span>
         </div>
-        <button
-          type="button"
-          @click="handleRefresh"
-          class="text-xs font-semibold underline underline-offset-2 shrink-0 cursor-pointer"
-        >
+        <button type="button" @click="handleRefresh" class="text-xs font-semibold underline underline-offset-2 shrink-0 cursor-pointer">
           Thử lại
         </button>
       </div>
 
-      <!-- Loading lần đầu -->
-      <div
-        v-if="notificationStore.isLoading && notificationStore.notifications.length === 0"
-        class="grid grid-cols-1 lg:grid-cols-12 gap-6"
-      >
-        <div class="lg:col-span-5 space-y-3">
-          <div
-            v-for="i in 4"
-            :key="i"
-            class="rounded-2xl border border-[#E4ECF7] bg-white p-4 animate-pulse space-y-2.5"
-          >
-            <div class="h-3.5 bg-slate-100 rounded w-1/3"></div>
-            <div class="h-4 bg-slate-100 rounded w-3/4"></div>
-            <div class="h-3 bg-slate-50 rounded w-full"></div>
-          </div>
-        </div>
-        <div class="lg:col-span-7 rounded-2xl border border-[#E4ECF7] bg-[#F8FBFF] p-8 animate-pulse space-y-4">
-          <div class="h-5 bg-slate-100 rounded w-1/4"></div>
-          <div class="h-6 bg-slate-100 rounded w-2/3"></div>
-          <div class="h-24 bg-slate-100 rounded w-full"></div>
-        </div>
-      </div>
-
-      <!-- Bố cục Master-Detail Responsive cho Mobile, Tablet và Desktop -->
-      <div v-else class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- Cột Danh sách Thông báo (Desktop bên trái 5/12; Mobile/Tablet xếp dưới khung chi tiết khi đã chọn) -->
-        <section
-          class="lg:col-span-5 lg:order-1 rounded-2xl border border-[#E4ECF7] bg-white overflow-hidden shadow-xs"
-          :class="selectedNotification ? 'order-2' : 'order-1'"
-        >
-          <!-- Tabs Lọc -->
-          <div class="flex items-center justify-between border-b border-[#E4ECF7] bg-[#F8FBFF] px-4">
-            <div class="flex items-center gap-1">
-              <button
-                type="button"
-                @click="handleFilterChange('all')"
-                class="px-3 py-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer"
-                :class="
-                  notificationStore.activeFilter === 'all'
-                    ? 'border-[#1E56D9] text-[#1E56D9]'
-                    : 'border-transparent text-[#4B5B7A] hover:text-[#0B1F4B]'
-                "
-              >
-                Tất cả
-              </button>
-              <button
-                type="button"
-                @click="handleFilterChange('unread')"
-                class="px-3 py-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-1.5"
-                :class="
-                  notificationStore.activeFilter === 'unread'
-                    ? 'border-[#1E56D9] text-[#1E56D9]'
-                    : 'border-transparent text-[#4B5B7A] hover:text-[#0B1F4B]'
-                "
-              >
-                <span>Chưa đọc</span>
-                <span
-                  v-if="notificationStore.unreadCount > 0"
-                  class="inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white"
-                >
-                  {{ notificationStore.unreadCount }}
-                </span>
-              </button>
-            </div>
-            <span class="text-[11px] text-[#4B5B7A]">
-              {{ notificationStore.notifications.length }} thông báo
-            </span>
+      <div class="rounded-lg border border-slate-200 bg-white overflow-hidden grid grid-cols-1 lg:grid-cols-[38%_62%] divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
+        <!-- CỘT TRÁI: DANH SÁCH -->
+        <section class="flex flex-col min-h-0 lg:max-h-[calc(100vh-13rem)]">
+          <!-- Thanh tab phẳng -->
+          <div class="flex items-center gap-5 px-4 border-b border-slate-200 bg-white">
+            <button
+              type="button"
+              @click="handleFilterChange('all')"
+              class="px-0.5 py-3 text-sm border-b-2 -mb-px transition-colors cursor-pointer"
+              :class="notificationStore.activeFilter === 'all'
+                ? 'border-[#0F2A4A] text-[#0F2A4A] font-semibold'
+                : 'border-transparent text-slate-500 hover:text-slate-700'"
+            >
+              Tất cả ({{ notificationStore.notifications.length }})
+            </button>
+            <button
+              type="button"
+              @click="handleFilterChange('unread')"
+              class="px-0.5 py-3 text-sm border-b-2 -mb-px transition-colors cursor-pointer"
+              :class="notificationStore.activeFilter === 'unread'
+                ? 'border-[#0F2A4A] text-[#0F2A4A] font-semibold'
+                : 'border-transparent text-slate-500 hover:text-slate-700'"
+            >
+              Chưa đọc ({{ notificationStore.unreadCount }})
+            </button>
           </div>
 
           <!-- Trạng thái trống -->
-          <div
-            v-if="notificationStore.notifications.length === 0"
-            class="p-10 text-center"
-          >
-            <div class="w-12 h-12 rounded-2xl bg-[#F1F7FF] text-[#1E56D9] mx-auto flex items-center justify-center mb-3">
-              <Inbox class="w-6 h-6" />
+          <div v-if="visibleNotifications.length === 0" class="flex-1 flex flex-col items-center justify-center text-center px-6 py-12">
+            <div class="w-11 h-11 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
+              <Inbox class="w-5 h-5" />
             </div>
-            <h3 class="text-sm font-bold text-[#0B1F4B]">
-              {{
-                notificationStore.activeFilter === 'unread'
-                  ? 'Không có thông báo chưa đọc'
-                  : 'Chưa có thông báo nào'
-              }}
-            </h3>
-            <p class="mt-1 text-xs text-[#4B5B7A]">
-              {{
-                notificationStore.activeFilter === 'unread'
-                  ? 'Bạn đã đọc hết tất cả thông báo hiện tại.'
-                  : 'Các cập nhật về đề tài và lời mời nhóm sẽ xuất hiện tại đây.'
-              }}
+            <p class="text-sm text-slate-600">
+              {{ notificationStore.activeFilter === 'unread' ? 'Bạn đã xem hết tất cả thông báo.' : 'Chưa có thông báo nào.' }}
             </p>
+            <button
+              v-if="notificationStore.activeFilter === 'unread'"
+              type="button"
+              @click="handleFilterChange('all')"
+              class="mt-2 text-xs font-medium text-[#1D4E89] hover:underline cursor-pointer"
+            >
+              Xem tất cả thông báo
+            </button>
           </div>
 
-          <!-- Danh sách các mục thông báo -->
-          <div v-else class="divide-y divide-[#E4ECF7] max-h-[600px] overflow-y-auto">
+          <!-- Danh sách dòng phẳng -->
+          <div v-else class="flex-1 overflow-y-auto">
             <button
-              v-for="item in notificationStore.notifications"
+              v-for="item in visibleNotifications"
               :key="item.id"
               type="button"
               @click="handleSelectNotification(item)"
-              class="notif-card w-full text-left p-4 flex items-start gap-3 relative"
+              class="w-full text-left px-4 py-3 border-b border-slate-100 flex items-start gap-3 transition-colors cursor-pointer relative"
               :class="[
-                getVariantClass(item.type),
-                {
-                  'notif-card--unread': !item.isRead,
-                  'ring-1 ring-inset ring-[#0B2545]/15': selectedNotification?.id === item.id,
-                },
+                item.id === selectedNotification?.id
+                  ? 'bg-slate-100/90 border-l-2 border-l-[#1D4E89] pl-[14px]'
+                  : item.isRead
+                    ? 'bg-white hover:bg-slate-50'
+                    : 'bg-[#F0F6FF] hover:bg-[#e7f0ff]',
               ]"
             >
-              <div class="flex-1 min-w-0 pr-3">
-                <div class="flex items-center justify-between gap-2 mb-1">
-                  <span class="notif-type-tag" :class="getTagClass(item.type)">
-                    {{ getClassificationLabel(item.type) }}
-                  </span>
-                  <span class="text-[11px] text-[#4B5B7A] shrink-0 tabular-nums">
-                    {{ formatRelativeTime(item.createdAt) }}
-                  </span>
-                </div>
+              <div class="flex-1 min-w-0">
                 <h4
-                  class="text-xs sm:text-sm text-[#0B1F4B] truncate"
-                  :class="item.isRead ? 'font-medium' : 'font-bold'"
+                  class="text-sm leading-snug line-clamp-2"
+                  :class="item.isRead ? 'font-medium text-slate-700' : 'font-semibold text-slate-900'"
                 >
                   {{ item.title }}
                 </h4>
-                <p class="mt-0.5 text-xs text-[#4B5B7A] line-clamp-2 leading-relaxed">
+                <p class="mt-0.5 text-xs text-slate-500 line-clamp-1">
                   {{ item.message || item.content }}
                 </p>
+                <p class="mt-1 text-[11px] text-slate-400 truncate">
+                  {{ getGroupLabel(item.type) }} · {{ formatRelativeTime(item.createdAt) }}
+                </p>
               </div>
-
               <span
                 v-if="!item.isRead"
-                class="notif-unread-dot absolute right-3.5 top-4.5"
+                class="mt-1.5 w-2 h-2 rounded-full bg-[#1D4E89] shrink-0"
                 title="Chưa đọc"
               ></span>
             </button>
 
-            <div v-if="notificationStore.hasMore" class="p-3 text-center bg-slate-50/60">
+            <div v-if="notificationStore.hasMore" class="p-3 text-center">
               <button
                 type="button"
                 :disabled="notificationStore.isLoading"
                 @click="notificationStore.loadMore()"
-                class="text-xs font-semibold text-[#1E56D9] hover:underline cursor-pointer disabled:text-slate-400"
+                class="text-xs font-medium text-[#1D4E89] hover:underline cursor-pointer disabled:text-slate-400"
               >
                 {{ notificationStore.isLoading ? 'Đang tải...' : 'Tải thêm thông báo' }}
               </button>
@@ -215,87 +150,61 @@
           </div>
         </section>
 
-        <!-- Cột Khung Chi tiết Thông báo (Desktop bên phải 7/12; Mobile/Tablet hiện trước để đọc ngay) -->
-        <section
-          class="lg:col-span-7 lg:order-2 rounded-2xl border border-[#E4ECF7] bg-white p-6 sm:p-8 shadow-xs min-h-[340px] flex flex-col"
-          :class="selectedNotification ? 'order-1' : 'order-2'"
-        >
+        <!-- CỘT PHẢI: KHUNG ĐỌC CHI TIẾT -->
+        <section class="flex flex-col min-h-[320px] lg:max-h-[calc(100vh-13rem)] lg:overflow-y-auto">
           <template v-if="selectedNotification">
-            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E4ECF7]">
-              <div class="flex items-center gap-2.5">
-                <span class="notif-type-tag" :class="getTagClass(selectedNotification.type)">
-                  {{ getClassificationLabel(selectedNotification.type) }}
-                </span>
-                <span
-                  class="inline-flex items-center rounded px-2.5 py-0.5 text-[11px] font-semibold"
-                  :class="selectedNotification.isRead ? 'bg-slate-100 text-slate-600' : 'bg-[#F4F7FB] text-[#0B2545] border border-[#CFD8E3]'"
-                >
-                  {{ selectedNotification.isRead ? 'Đã đọc' : 'Chưa đọc' }}
-                </span>
-              </div>
-              <span class="text-xs text-[#4B5B7A] tabular-nums">{{ formatDateTime(selectedNotification.createdAt) }}</span>
-            </div>
-
-            <!-- Khung văn bản thông báo chính thức -->
-            <article class="py-6 flex-1">
-              <div class="mx-auto max-w-xl rounded-sm border border-[#E2E8F0] bg-white p-6 sm:p-8 shadow-sm">
-                <p class="text-center text-[11px] font-bold uppercase tracking-wide text-[#0B2545]">
-                  TRƯỜNG ĐẠI HỌC KỸ THUẬT - CÔNG NGHỆ CẦN THƠ
-                </p>
-                <p class="text-center text-[11px] text-slate-600">Ban Tổ chức Cuộc thi SESS-CTUT</p>
-                <div class="my-4 border-t border-[#E2E8F0]"></div>
-                <div class="flex items-center justify-between gap-2">
-                  <span class="notif-type-tag" :class="getTagClass(selectedNotification.type)">
+            <!-- Phần đầu thư -->
+            <div class="px-6 pt-6 pb-4 border-b border-slate-200">
+              <h2 class="text-lg font-semibold text-[#0F2A4A] leading-snug">
+                {{ selectedNotification.title }}
+              </h2>
+              <div class="mt-3 flex flex-wrap items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <p class="text-sm font-medium text-slate-700">Ban Tổ chức SESS-CTUT</p>
+                  <p class="text-xs text-slate-400">Trường ĐH Kỹ thuật - Công nghệ Cần Thơ</p>
+                </div>
+                <div class="text-right shrink-0">
+                  <p class="text-xs text-slate-500 tabular-nums">{{ formatVnTime(selectedNotification.createdAt) }}</p>
+                  <span class="mt-1 inline-block rounded bg-slate-100 px-2 py-0.5 text-[11px] text-slate-500">
                     {{ getClassificationLabel(selectedNotification.type) }}
                   </span>
-                  <span class="text-[11px] text-slate-500 tabular-nums">{{ formatDateTime(selectedNotification.createdAt) }}</span>
                 </div>
-                <h2 class="mt-3 text-lg font-bold text-[#0B2545] leading-snug">
-                  {{ selectedNotification.title }}
-                </h2>
-                <p class="mt-4 whitespace-pre-line text-sm text-[#334155] leading-relaxed">
-                  {{ selectedNotification.content || selectedNotification.message || 'Không có nội dung chi tiết.' }}
-                </p>
               </div>
+            </div>
+
+            <!-- Thân thư -->
+            <article class="px-6 py-6 flex-1">
+              <p class="whitespace-pre-line text-[14.5px] leading-7 text-slate-700">
+                {{ selectedNotification.content || selectedNotification.message || 'Không có nội dung chi tiết.' }}
+              </p>
             </article>
 
-            <div class="pt-4 border-t border-[#E4ECF7] flex flex-wrap items-center justify-between gap-3">
+            <!-- Chân thư -->
+            <div class="px-6 py-3 border-t border-slate-200 flex items-center justify-end">
               <button
                 v-if="!selectedNotification.isRead"
                 type="button"
                 :disabled="notificationStore.isUpdating"
                 @click="handleMarkSingleRead(selectedNotification.id)"
-                class="gov-btn-secondary text-xs"
+                class="inline-flex items-center gap-1.5 rounded-md border border-[#CBD5E1] bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 cursor-pointer disabled:opacity-60"
               >
-                <CheckCheck class="w-3.5 h-3.5" />
+                <CheckCheck class="w-4 h-4" />
                 <span>Đánh dấu đã đọc</span>
               </button>
-              <span v-else class="text-xs text-[#4B5B7A]">
-                Bạn đã xem thông báo này.
+              <span v-else class="text-xs text-slate-400">
+                {{ selectedNotification.readAt ? `Đã xem lúc ${formatVnTime(selectedNotification.readAt)}` : 'Đã đọc' }}
               </span>
-
-              <button
-                v-if="hasValidTargetUrl(selectedNotification.targetUrl)"
-                type="button"
-                @click="handleGoToTarget(selectedNotification.targetUrl)"
-                class="gov-btn-primary text-xs ml-auto"
-              >
-                <span>Đi tới nội dung liên quan</span>
-                <ArrowRight class="w-4 h-4" />
-              </button>
             </div>
           </template>
 
           <template v-else>
-            <div class="flex-1 flex flex-col items-center justify-center text-center py-12">
-              <div class="w-14 h-14 rounded-2xl bg-[#F1F7FF] text-[#1E56D9] flex items-center justify-center mb-4">
-                <Bell class="w-6 h-6" />
+            <div class="flex-1 flex flex-col items-center justify-center text-center px-6 py-12">
+              <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
+                <Bell class="w-5 h-5" />
               </div>
-              <h3 class="text-base font-bold text-[#0B1F4B]">
-                Chọn một thông báo để xem chi tiết
-              </h3>
-              <p class="mt-1.5 max-w-sm text-xs sm:text-sm text-[#4B5B7A] leading-relaxed">
-                Nhấn vào bất kỳ thông báo nào ở danh sách bên cạnh để đọc toàn bộ nội dung và mở liên kết đề tài tương ứng.
+              <p class="text-sm font-medium text-slate-600">Chọn một thông báo để xem chi tiết</p>
+              <p class="mt-1 text-xs text-slate-400 max-w-xs">
+                Nhấn vào một dòng ở danh sách bên trái để đọc toàn bộ nội dung.
               </p>
             </div>
           </template>
@@ -308,13 +217,12 @@
 <script setup>
 /**
  * Trang Thông báo dành cho Sinh viên (/student/notifications).
- * Hỗ trợ đọc chi tiết thông báo khi điều hướng từ chuông Navbar (?id=...) và lọc trạng thái đã đọc/chưa đọc.
+ * Hộp thư 2 cột theo phong cách cổng thông tin điện tử; hỗ trợ lọc đã đọc/chưa đọc.
  */
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import {
   AlertTriangle,
-  ArrowRight,
   Bell,
   CheckCheck,
   Inbox,
@@ -329,27 +237,24 @@ const notificationStore = useNotificationStore();
 const toastStore = useToastStore();
 
 const selectedId = ref(String(route.query.id || ''));
-// Lưu lại thông báo vừa xem để không bị mất khỏi khung chi tiết khi đang bật bộ lọc 'unread'
-const cachedSelectedItem = ref(null);
 
+// Danh sách hiển thị theo tab hiện tại (đã lọc an toàn ở store).
+const visibleNotifications = computed(() => notificationStore.filteredNotifications);
+
+// Chi tiết chỉ bám theo danh sách đang hiển thị -> không treo nội dung cũ khi tab rỗng.
 const selectedNotification = computed(() => {
-  const list = notificationStore.notifications;
+  const list = visibleNotifications.value;
+  if (list.length === 0) return null;
   if (selectedId.value) {
     const matched = list.find((item) => item.id === selectedId.value);
     if (matched) return matched;
-    if (cachedSelectedItem.value?.id === selectedId.value) return cachedSelectedItem.value;
   }
   return list[0] || null;
 });
 
-function hasValidTargetUrl(targetUrl) {
-  return Boolean(targetUrl && targetUrl.startsWith('/') && !targetUrl.startsWith('//'));
-}
-
 async function handleSelectNotification(item) {
   if (!item?.id) return;
   selectedId.value = item.id;
-  cachedSelectedItem.value = { ...item, isRead: true };
   router.replace({ name: 'student-notifications', query: { id: item.id } });
   if (!item.isRead) {
     await notificationStore.markAsRead(item.id);
@@ -358,9 +263,6 @@ async function handleSelectNotification(item) {
 
 async function handleMarkSingleRead(id) {
   if (!id) return;
-  if (cachedSelectedItem.value?.id === id) {
-    cachedSelectedItem.value = { ...cachedSelectedItem.value, isRead: true };
-  }
   await notificationStore.markAsRead(id);
 }
 
@@ -375,9 +277,6 @@ async function handleRefresh() {
 async function handleMarkAllRead() {
   const isSuccess = await notificationStore.markAllAsRead();
   if (isSuccess) {
-    if (cachedSelectedItem.value) {
-      cachedSelectedItem.value = { ...cachedSelectedItem.value, isRead: true };
-    }
     toastStore.add({
       message: 'Đã đánh dấu tất cả thông báo là đã đọc.',
       type: 'success',
@@ -386,51 +285,18 @@ async function handleMarkAllRead() {
   }
 }
 
-function handleGoToTarget(targetUrl) {
-  if (!hasValidTargetUrl(targetUrl)) return;
-  router.push(targetUrl);
-}
-
-function getVariant(type) {
-  switch (type) {
-    case 'deadline':
-    case 'warning':
-    case 'cancellation':
-      return 'deadline';
-    case 'error':
-      return 'urgent';
-    case 'success':
-    case 'review':
-    case 'project':
-    case 'competition':
-      return 'success';
-    case 'info':
-    case 'system':
-    default:
-      return 'system';
-  }
-}
-
-function getVariantClass(type) {
-  return `notif-card--${getVariant(type)}`;
-}
-
-function getTagClass(type) {
-  return `notif-type-tag--${getVariant(type)}`;
-}
-
 function getClassificationLabel(type) {
   switch (type) {
     case 'deadline':
-      return 'Lịch trình & Thời hạn';
+      return 'Lịch trình & thời hạn';
     case 'warning':
     case 'cancellation':
-      return 'Nhắc hạn & Cảnh báo';
+      return 'Nhắc hạn';
     case 'error':
-      return 'Khẩn & Yêu cầu bổ sung';
+      return 'Khẩn & bổ sung';
     case 'success':
     case 'review':
-      return 'Phê duyệt & Hoàn tất';
+      return 'Phê duyệt';
     case 'project':
       return 'Cập nhật đề tài';
     case 'competition':
@@ -446,17 +312,37 @@ function getClassificationLabel(type) {
   }
 }
 
-function formatDateTime(dateString) {
+// Nhãn nhóm ngắn gọn hiển thị ở dòng phụ.
+function getGroupLabel(type) {
+  switch (type) {
+    case 'deadline':
+    case 'warning':
+    case 'cancellation':
+      return 'Nhắc hạn';
+    case 'success':
+    case 'review':
+      return 'Phê duyệt';
+    case 'invitation':
+      return 'Lời mời';
+    case 'feedback':
+      return 'Phản hồi';
+    case 'project':
+      return 'Đề tài';
+    case 'competition':
+      return 'Cuộc thi';
+    default:
+      return 'Hệ thống';
+  }
+}
+
+// Định dạng giờ VN: "01:19 · 29/11/2026".
+function formatVnTime(dateString) {
   if (!dateString) return '—';
   const d = new Date(dateString);
   if (Number.isNaN(d.getTime())) return '—';
-  return d.toLocaleString('vi-VN', {
-    hour: '2-digit',
-    minute: '2-digit',
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  });
+  const time = d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+  const date = d.toLocaleDateString('vi-VN');
+  return `${time} · ${date}`;
 }
 
 function formatRelativeTime(dateString) {
@@ -478,7 +364,7 @@ function formatRelativeTime(dateString) {
 async function syncNotificationSelection(queryId) {
   if (queryId) {
     selectedId.value = String(queryId);
-    // Nếu thông báo vừa click từ chuông không có trong tab 'unread', chuyển về 'all' để luôn hiển thị chi tiết
+    // Nếu tab 'unread' không chứa tin vừa click, chuyển về 'all' để luôn hiển thị chi tiết.
     if (notificationStore.activeFilter === 'unread') {
       await notificationStore.setFilter('all');
     }
@@ -487,20 +373,15 @@ async function syncNotificationSelection(queryId) {
     await notificationStore.fetchNotifications({ page: 1 });
   }
   const target = notificationStore.notifications.find((item) => item.id === selectedId.value);
-  if (target) {
-    cachedSelectedItem.value = target;
-    if (!target.isRead) {
-      await notificationStore.markAsRead(target.id);
-    }
+  if (target && !target.isRead) {
+    await notificationStore.markAsRead(target.id);
   }
 }
 
 watch(
   () => route.query.id,
   (newId) => {
-    if (newId) {
-      syncNotificationSelection(newId);
-    }
+    if (newId) syncNotificationSelection(newId);
   },
 );
 

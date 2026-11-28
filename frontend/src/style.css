@@ -4,9 +4,9 @@
   --sess-navy-950: #0A1628;
   --sess-navy-900: #132238;
   --sess-navy-800: #1E2D45;
-  --sess-accent: #1D4ED8;
+  --sess-accent: #1D4E89;
   --sess-gold-500: #C69B3C;
-  --sess-bg-page: #EEF2F7;
+  --sess-bg-page: #F4F6F9;
   --sess-surface: #FFFFFF;
   --sess-surface-muted: #F4F7FA;
   --sess-ink: #0F172A;
@@ -20,7 +20,9 @@
   --admin-topbar: #0B1F3A;
 
   /* Font chữ thực tế chuẩn Cổng thông tin Bộ Giáo dục Việt Nam */
-  --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font-synthesis: none;

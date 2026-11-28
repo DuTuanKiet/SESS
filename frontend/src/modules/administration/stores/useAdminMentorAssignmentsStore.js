@@ -11,7 +11,7 @@ import {
   normalizeUnassignedProject,
 } from '@/modules/administration/utils/mentorAssignmentHelpers';
 
-const VALID_AVAILABILITY = new Set(['all', 'available', 'full']);
+const VALID_AVAILABILITY = new Set(['all', 'assigned', 'available', 'full']);
 const ELIGIBLE_STATUS_SET = new Set(UNASSIGNED_ELIGIBLE_STATUSES);
 
 function createEmptyMentorAssignmentsState() {
@@ -54,6 +54,15 @@ export const useAdminMentorAssignmentsStore = defineStore('adminMentorAssignment
     pageSize: 5,
   });
 
+  const assignedFilters = reactive({
+    keyword: '',
+  });
+
+  const assignedPagination = reactive({
+    page: 1,
+    pageSize: 10,
+  });
+
   const mentorsPagination = reactive({
     page: 1,
     pageSize: 5,
@@ -71,6 +80,7 @@ export const useAdminMentorAssignmentsStore = defineStore('adminMentorAssignment
 
   const unassignedProjects = ref([]);
   const mentors = ref([]);
+  const assignedProjects = ref([]);
 
   const projectsByCode = computed(() => {
     const map = new Map();
@@ -80,6 +90,8 @@ export const useAdminMentorAssignmentsStore = defineStore('adminMentorAssignment
   const hasUnassignedFilters = computed(() =>
     Boolean(unassignedFilters.keyword.trim() || unassignedFilters.field.trim())
   );
+
+  const hasAssignedFilters = computed(() => Boolean(assignedFilters.keyword.trim()));
 
   const filteredUnassignedProjects = computed(() => {
     const keyword = unassignedFilters.keyword.trim().toLowerCase();
@@ -101,6 +113,27 @@ export const useAdminMentorAssignmentsStore = defineStore('adminMentorAssignment
     )
   );
 
+  const filteredAssignedProjects = computed(() => {
+    const keyword = assignedFilters.keyword.trim().toLowerCase();
+    return assignedProjects.value.filter((row) => {
+      if (!keyword) return true;
+      const project = row.project || {};
+      const mentor = row.mentor || {};
+      const projectCode = String(project.code || '').toLowerCase();
+      const projectTitle = String(project.title || project.name || '').toLowerCase();
+      const mentorName = String(mentor.fullName || '').toLowerCase();
+      return projectCode.includes(keyword) || projectTitle.includes(keyword) || mentorName.includes(keyword);
+    });
+  });
+
+  const paginatedAssignedProjects = computed(() =>
+    sliceByPage(
+      filteredAssignedProjects.value,
+      assignedPagination.page,
+      assignedPagination.pageSize
+    )
+  );
+
   const selectedProject = computed(() => {
     if (!selectedProjectId.value) return null;
     return unassignedProjects.value.find((p) => p.id === selectedProjectId.value) || null;
@@ -114,6 +147,9 @@ export const useAdminMentorAssignmentsStore = defineStore('adminMentorAssignment
     }
     if (availability.value === 'full') {
       return mentors.value.filter((m) => m.activeProjects.length >= m.maxProjects);
+    }
+    if (availability.value === 'assigned') {
+      return mentors.value.filter((m) => m.activeProjects.length > 0);
     }
     return mentors.value;
   });
@@ -192,6 +228,26 @@ export const useAdminMentorAssignmentsStore = defineStore('adminMentorAssignment
     unassignedPagination.page = 1;
   }
 
+  function setAssignedFilter(key, value) {
+    if (!(key in assignedFilters)) return;
+    assignedFilters[key] = String(value ?? '');
+    assignedPagination.page = 1;
+  }
+
+  function resetAssignedFilters() {
+    assignedFilters.keyword = '';
+    assignedPagination.page = 1;
+  }
+
+  function setAssignedPage(nextPage) {
+    assignedPagination.page = Math.max(1, Number(nextPage) || 1);
+  }
+
+  function setAssignedPageSize(nextSize) {
+    assignedPagination.pageSize = Math.max(1, Number(nextSize) || 10);
+    assignedPagination.page = 1;
+  }
+
   function setAvailability(nextAvailability) {
     if (!VALID_AVAILABILITY.has(nextAvailability)) return;
     availability.value = nextAvailability;
@@ -248,9 +304,10 @@ export const useAdminMentorAssignmentsStore = defineStore('adminMentorAssignment
   }
 
   async function fetchLiveMentorAssignments() {
-    const [unassignedRes, mentorsRes] = await Promise.all([
+    const [unassignedRes, mentorsRes, assignedRes] = await Promise.all([
       adminService.listUnassignedMentorProjects({ page: 1, limit: 100 }),
       adminService.listMentors({ page: 1, limit: 100, availability: 'all' }),
+      adminService.listMentorAssignments({ status: 'ASSIGNED', page: 1, limit: 100 }),
     ]);
 
     unassignedProjects.value = extractArrayPayload(unassignedRes, ['projects']).map(
@@ -259,6 +316,12 @@ export const useAdminMentorAssignmentsStore = defineStore('adminMentorAssignment
     mentors.value = extractArrayPayload(mentorsRes, ['mentors']).map((m) =>
       normalizeMentorRecord(m)
     );
+    assignedProjects.value = extractArrayPayload(assignedRes, ['items']).map((row) => ({
+      ...row,
+      project: row.project || null,
+      mentor: row.mentor || null,
+      categoryName: row.categoryName || '',
+    }));
   }
 
   async function loadMentorAssignments({ silent = false } = {}) {
@@ -515,6 +578,12 @@ export const useAdminMentorAssignmentsStore = defineStore('adminMentorAssignment
     mentors,
     filteredMentors,
     paginatedMentors,
+    assignedProjects,
+    assignedFilters,
+    hasAssignedFilters,
+    assignedPagination,
+    filteredAssignedProjects,
+    paginatedAssignedProjects,
     setUnassignedFilter,
     resetUnassignedFilters,
     setUnassignedPage,
@@ -522,6 +591,10 @@ export const useAdminMentorAssignmentsStore = defineStore('adminMentorAssignment
     setAvailability,
     setMentorsPage,
     setMentorsPageSize,
+    setAssignedFilter,
+    resetAssignedFilters,
+    setAssignedPage,
+    setAssignedPageSize,
     setCancellationPage,
     setCancellationPageSize,
     setHonorPage,

@@ -7,6 +7,7 @@ const Project = require('../models/Project');
 const ProjectMember = require('../models/ProjectMember');
 const MentorAssignment = require('../models/MentorAssignment');
 const HumanEvaluation = require('../models/HumanEvaluation');
+const JudgingCouncil = require('../models/JudgingCouncil');
 const tokenService = require('./tokenService');
 const whitelistService = require('./whitelistService');
 const judgeWhitelistService = require('./judgeWhitelistService');
@@ -256,32 +257,35 @@ const createUser = async ({ payload = {}, actor, req }) => {
  * - Nếu có password -> ghi trực tiếp rồi thu hồi phiên.
  * - Nếu sendResetEmail -> sinh token reset, gửi mail, thu hồi phiên.
  */
-const resetUserPassword = async ({ targetUserId, actor, req, password, sendResetEmail = false, reason = '' }) => {
+const resetUserPassword = async ({ targetUserId, actor, req, newPassword, mustChangePassword = false, sendEmail = false, reason = '' }) => {
   const user = await User.findById(targetUserId);
   if (!user) throw ApiError.notFound('Không tìm thấy người dùng cần đặt lại mật khẩu', 'USER_NOT_FOUND');
 
   let resetLink = null;
-  if (password) {
-    user.password = password;
+  if (newPassword) {
+    user.password = newPassword;
+    user.mustChangePassword = Boolean(mustChangePassword);
+    user.passwordChangedAt = new Date();
     user.authProvider = AUTH_PROVIDERS.LOCAL;
     await user.save();
-  } else if (sendResetEmail) {
+  } else if (sendEmail) {
     const resetToken = tokenService.signPasswordResetToken(user._id);
     const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
     resetLink = `${frontendUrl}/auth/reset-password?token=${resetToken}`;
   }
 
-  // Thu hồi toàn bộ phiên đăng nhập sau khi thay đổi mật khẩu
   await tokenService.revokeAllSessions(user._id);
 
-  if (resetLink) {
-    await mailerService.sendResetPasswordEmail(
-      user.email,
-      { fullName: user.fullName },
-      resetLink,
-      env.otp.expiresInMinutes,
-      user._id,
-    );
+  if (sendEmail) {
+    try {
+      await mailerService.sendResetPasswordEmail(
+        user.email,
+        { fullName: user.fullName },
+        resetLink,
+        env.otp.expiresInMinutes,
+        user._id,
+      );
+    } catch (e) { /* ignore smtp errors */ }
   }
 
   await logAuditAction({
@@ -290,18 +294,8 @@ const resetUserPassword = async ({ targetUserId, actor, req, password, sendReset
     targetEntity: AUDIT_TARGETS.USER,
     targetId: user._id,
     oldValues: {},
-    newValues: { passwordChanged: Boolean(password), sendResetEmail, reason },
+    newValues: { passwordChanged: Boolean(newPassword), mustChangePassword: Boolean(mustChangePassword), sendEmail, reason },
     req,
-  });
-
-  await notificationService.createForRecipients({
-    eventName: AUDIT_ACTIONS.RESET_USER_PASSWORD,
-    eventId: `${user._id}:${Date.now()}`,
-    recipients: [user._id],
-    title: '[Bảo mật tài khoản] Mật khẩu đã được đặt lại',
-    message: `Mật khẩu của tài khoản ${user.email} đã được Quản trị viên đặt lại. Toàn bộ phiên đăng nhập hiện tại đã bị thu hồi. Đề nghị đăng nhập và đổi mật khẩu mới để bảo đảm an toàn.`,
-    type: 'warning',
-    metadata: { userId: user._id, reason },
   });
 
   return { user, resetLink };
@@ -345,16 +339,29 @@ const getUserDetail = async (targetUserId) => {
         }
       }
 
-      return projects.map((p) => ({
-        _id: p._id,
-        code: p.code,
-        title: p.title,
-        status: p.status,
-        level: p.level,
-        roleInProject: p.ownerId && String(p.ownerId) === String(user._id)
-          ? 'Trưởng nhóm'
-          : (mentorAssignments.some((m) => String(m.projectId) === String(p._id)) ? 'Cố vấn' : 'Thành viên'),
-      }));
+       const judgeCouncils = await JudgingCouncil.find({
+         $or: [{ chairEmail: user.email }, { secretaryEmail: user.email }, { memberEmails: user.email }],
+       }).lean();
+       const judgeEvals = await HumanEvaluation.find({ evaluatorId: user._id }).select('projectId').lean();
+       const judgeProjectIds = judgeEvals.map((e) => String(e.projectId));
+       for (const pid of judgeProjectIds) {
+         if (!projects.some((p) => String(p._id) === pid)) {
+           const p = await Project.findById(pid).select('_id code title status level').lean();
+           if (p) projects.push(p);
+         }
+       }
+
+       return projects.map((p) => ({
+         _id: p._id,
+         code: p.code,
+         title: p.title,
+         status: p.status,
+         level: p.level,
+         roleInProject: p.ownerId && String(p.ownerId) === String(user._id)
+           ? 'Trưởng nhóm'
+           : (mentorAssignments.some((m) => String(m.projectId) === String(p._id)) ? 'Giảng viên cố vấn'
+             : (judgeProjectIds.includes(String(p._id)) ? 'Ban Giám khảo' : 'Thành viên')),
+       }));
     })(),
   ]);
 

@@ -15,6 +15,7 @@ const {
   updateUserRoleBodySchema,
   updateUserStatusBodySchema,
   resetUserPasswordBodySchema,
+  updateUserBodySchema,
 } = require('../validations/userValidation');
 const {
   adminListQuerySchema,
@@ -113,6 +114,11 @@ router.post(
   '/users/:id/reset-password',
   validate({ params: objectIdParamsSchema, body: resetUserPasswordBodySchema }),
   userController.resetUserPassword,
+);
+router.patch(
+  '/users/:id',
+  validate({ params: objectIdParamsSchema, body: updateUserBodySchema }),
+  userController.updateUser,
 );
 
 // ---------------------------------------------------------------------------

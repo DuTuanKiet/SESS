@@ -5,6 +5,7 @@ const EvaluationRound = require('../models/EvaluationRound');
 const ProjectMember = require('../models/ProjectMember');
 const ProjectMilestone = require('../models/ProjectMilestone');
 const ProjectCancellationRequest = require('../models/ProjectCancellationRequest');
+const CatalogItem = require('../models/CatalogItem');
 const ProjectMemberChangeRequest = require('../models/ProjectMemberChangeRequest');
 const HumanEvaluation = require('../models/HumanEvaluation');
 const User = require('../models/User');
@@ -98,15 +99,21 @@ async function getUnassignedProjects({ page = 1, limit = 10, field, keyword } = 
 
   const skip = (pageNum - 1) * limitNum;
   const total = await Project.countDocuments(query);
+  const catalog = await loadCategoryCatalog();
   const projects = await Project.find(query)
-    .select('name field status createdAt')
+    .select('code title name category field status createdAt ownerId')
+    .populate('ownerId', 'fullName')
     .sort({ createdAt: -1 })
     .skip(skip)
     .limit(limitNum)
     .lean();
 
   return {
-    projects,
+    projects: projects.map((project) => ({
+      ...project,
+      categoryName: resolveCategoryName(project, catalog),
+      ownerName: project.ownerId && typeof project.ownerId === 'object' ? project.ownerId.fullName : '',
+    })),
     pagination: {
       currentPage: pageNum,
       totalPages: Math.ceil(total / limitNum),
@@ -878,7 +885,19 @@ const enrichProjectsForUser = async ({ projects = [], userId }) => {
   if (!projects.length) return [];
 
   const projectIds = projects.map((project) => project._id ?? project.id);
-  const [memberships, actualMilestones, pendingCancellations, pendingLeaveRequests] = await Promise.all([
+  const competitionIds = [...new Set(projects.map((p) => p.competitionId).filter(Boolean))];
+  const now = new Date();
+
+  const [
+    memberships,
+    actualMilestones,
+    pendingCancellations,
+    pendingLeaveRequests,
+    catalog,
+    activeAssignments,
+    memberRows,
+    openRounds,
+  ] = await Promise.all([
     ProjectMember.find({ projectId: { $in: projectIds }, userId, status: PROJECT_MEMBER_STATUS.ACCEPTED })
       .select('projectId role')
       .lean(),
@@ -894,6 +913,21 @@ const enrichProjectsForUser = async ({ projects = [], userId }) => {
       type: MEMBER_CHANGE_REQUEST_TYPE.REMOVE,
       status: MEMBER_CHANGE_REQUEST_STATUS.PENDING,
     }).sort({ createdAt: -1 }).lean(),
+    loadCategoryCatalog(),
+    MentorAssignment.find({ projectId: { $in: projectIds }, status: ASSIGNMENT_STATUS.ASSIGNED })
+      .populate('mentorId', 'fullName email faculty')
+      .lean(),
+    ProjectMember.find({ projectId: { $in: projectIds }, status: PROJECT_MEMBER_STATUS.ACCEPTED })
+      .select('projectId')
+      .lean(),
+    competitionIds.length
+      ? EvaluationRound.find({
+        competitionId: { $in: competitionIds },
+        status: 'OPEN',
+        isActive: true,
+        $or: [{ submissionCloseAt: { $gt: now } }, { submissionCloseAt: null }],
+      }).sort({ roundNumber: 1, submissionCloseAt: 1 }).lean()
+      : [],
   ]);
 
   const membershipByProject = new Map(memberships.map((membership) => [String(membership.projectId), membership]));
@@ -914,6 +948,30 @@ const enrichProjectsForUser = async ({ projects = [], userId }) => {
     if (!leaveRequestByProject.has(key)) leaveRequestByProject.set(key, request);
   }
 
+  const mentorByProject = new Map();
+  for (const assignment of activeAssignments) {
+    const key = String(assignment.projectId);
+    if (!mentorByProject.has(key) && assignment.mentorId && typeof assignment.mentorId === 'object') {
+      mentorByProject.set(key, {
+        fullName: assignment.mentorId.fullName || '',
+        email: assignment.mentorId.email || '',
+        faculty: assignment.mentorId.faculty || '',
+      });
+    }
+  }
+
+  const memberCountByProject = new Map();
+  for (const row of memberRows) {
+    const key = String(row.projectId);
+    memberCountByProject.set(key, (memberCountByProject.get(key) || 0) + 1);
+  }
+
+  const openRoundByCompetition = new Map();
+  for (const round of openRounds) {
+    const key = String(round.competitionId);
+    if (!openRoundByCompetition.has(key)) openRoundByCompetition.set(key, round);
+  }
+
   return projects.map((project) => {
     const key = String(project._id ?? project.id);
     const membership = membershipByProject.get(key);
@@ -925,9 +983,17 @@ const enrichProjectsForUser = async ({ projects = [], userId }) => {
     const total = milestones.length;
     const cancellationRequest = cancellationByProject.get(key) ?? null;
     const leaveRequest = leaveRequestByProject.get(key) ?? null;
+    const competitionId = project.competitionId ? String(project.competitionId) : '';
+    const openRound = openRoundByCompetition.get(competitionId);
 
     return {
       ...project,
+      categoryName: resolveCategoryName(project, catalog),
+      mentor: mentorByProject.get(key) || null,
+      memberCount: memberCountByProject.get(key) || 0,
+      openRound: openRound
+        ? { name: openRound.roundName || 'Vòng thi đang mở', closesAt: openRound.submissionCloseAt || null, isOpen: true }
+        : { name: 'Vòng thi đang mở', closesAt: null, isOpen: false },
       userRole: membership?.role ?? (String(project.ownerId) === String(userId) ? PROJECT_MEMBER_ROLES.OWNER : PROJECT_MEMBER_ROLES.MEMBER),
       progress: {
         percent: total ? Math.round((completed / total) * 100) : 0,
@@ -942,6 +1008,40 @@ const enrichProjectsForUser = async ({ projects = [], userId }) => {
       leaveRequestInfo: leaveRequest ? { reason: leaveRequest.reason, createdAt: leaveRequest.createdAt } : null,
     };
   });
+};
+
+/** Lấy tên lĩnh vực tiếng Việt từ Catalog (map theo category/field của dự án). */
+const loadCategoryCatalog = async () => {
+  const items = await CatalogItem.find({ type: 'PROJECT_CATEGORY', isActive: true }).select('code name').lean();
+  const byName = new Map();
+  const byCode = new Map();
+  for (const item of items) {
+    if (item.name) byName.set(String(item.name).trim().toLowerCase(), item.name);
+    if (item.code) byCode.set(String(item.code).trim().toUpperCase(), item.name);
+  }
+  return { byName, byCode };
+};
+
+/** Từ điển dự phòng mã lĩnh vực -> tên tiếng Việt khi Catalog chưa có mã đó. */
+const CATEGORY_VN_FALLBACK = {
+  ENV_TOUR: 'Môi trường & Du lịch',
+  IT_AI: 'CNTT & Trí tuệ nhân tạo',
+  EDU: 'Giáo dục & Đào tạo',
+  AGRI: 'Nông nghiệp thông minh',
+  ECOM: 'Thương mại điện tử',
+  FIN: 'Tài chính - Kế toán',
+};
+
+const resolveCategoryName = (project, catalog) => {
+  const value = String(project.category || project.field || '').trim();
+  if (!value) return '';
+  const byNameHit = catalog.byName.get(value.toLowerCase());
+  if (byNameHit) return byNameHit;
+  const byCodeHit = catalog.byCode.get(value.toUpperCase());
+  if (byCodeHit) return byCodeHit;
+  const fallbackHit = CATEGORY_VN_FALLBACK[value.toUpperCase()];
+  if (fallbackHit) return fallbackHit;
+  return value;
 };
 
 /** Láº¥y danh sÃ¡ch dá»± Ã¡n cá»§a user (phÃ¢n trang, lá»c status vÃ  quota gá»‘c). */
@@ -1078,6 +1178,35 @@ const getProject = async ({ projectId, user }) => {
 };
 
 
+/** Tổng hợp chấm điểm dự án để thành viên (sinh viên) xem: điểm tổng kết, trung bình phiếu, nhận xét hội đồng. */
+const getProjectEvaluationSummary = async ({ projectId, user }) => {
+  const project = await getProjectById(projectId);
+  await assertProjectReadAccess(project, user);
+
+  const evaluations = await HumanEvaluation.find({ projectId: project._id })
+    .select('totalScore generalFeedback status submittedAt evaluatorId')
+    .lean();
+  const submitted = evaluations.filter((e) => e.status === 'SUBMITTED');
+  const finalScore = Number(project.finalScore || 0);
+  const averageScore = submitted.length
+    ? Math.round((submitted.reduce((sum, e) => sum + Number(e.totalScore || 0), 0) / submitted.length) * 100) / 100
+    : 0;
+  const generalFeedback = submitted.map((e) => e.generalFeedback || '').filter(Boolean).join('; ');
+  const published = [PROJECT_STATUS.EVALUATED, PROJECT_STATUS.COMPLETED, PROJECT_STATUS.APPROVED].includes(project.status);
+
+  return {
+    projectId: project._id,
+    code: project.code,
+    title: project.title ?? project.name ?? '',
+    status: project.status,
+    finalScore,
+    averageScore,
+    evaluationsCount: submitted.length,
+    generalFeedback,
+    published,
+  };
+};
+
 async function setProjectAward(projectId, payload, actor, req) {
   const project = await Project.findById(projectId);
   if (!project) throw ApiError.notFound('KhÃ´ng tÃ¬m tháº¥y dá»± Ã¡n', 'PROJECT_NOT_FOUND');
@@ -1144,5 +1273,6 @@ module.exports = {
   // DÃ¹ng láº¡i cho luá»“ng thi vÆ°á»£t cáº¥p (táº¡o dá»± Ã¡n con cÃ³ mÃ£ tá»± sinh)
   createProjectWithGeneratedCode: createWithGeneratedCode,
   setProjectAward,
+  getProjectEvaluationSummary,
 };
 

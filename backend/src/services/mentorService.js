@@ -109,6 +109,8 @@ async function getMentors({ page = 1, limit = 10, field, keyword, availability =
             $project: {
               _id: 0,
               projectId: '$project._id',
+              code: '$project.code',
+              title: { $ifNull: ['$project.title', '$project.name'] },
               projectName: '$project.name',
               projectField: '$project.field',
               status: '$project.status',
@@ -420,13 +422,18 @@ async function assignMentorToProject({ projectId, mentorId, adminId, note }) {
  * Đóng assignment cũ, tạo assignment mới trong 1 Transaction.
  * Ghi đầy đủ vết oldValues/newValues vào AuditLog để truy vết.*/
 async function reassignMentorToProject({ projectId, newMentorId, adminId, reason }) {
-  // kiểm tra dự án tồn tại và phải đang trong giai đoạn cố vấn (UnderMentorship)
   const project = await projectService.getProjectById(projectId);
-  if (project.status !== PROJECT_STATUS.UNDER_MENTORSHIP) {
+  // Cho phép đổi cố vấn cho dự án đang ở trạng thái UNDER_MENTORSHIP, SUBMITTED, NEED_REVISION (đã được gán cố vấn trước đó)
+  const REASSIGN_ELIGIBLE_STATUSES = [
+    PROJECT_STATUS.UNDER_MENTORSHIP,
+    PROJECT_STATUS.SUBMITTED,
+    PROJECT_STATUS.NEED_REVISION,
+  ];
+  if (!REASSIGN_ELIGIBLE_STATUSES.includes(project.status)) {
     throw createError(
-      'Chỉ có thể phân công lại mentor khi dự án đang trong giai đoạn cố vấn (UnderMentorship).',
+      `Chỉ có thể phân công lại mentor khi dự án đang ở trạng thái: ${REASSIGN_ELIGIBLE_STATUSES.join(', ')}. Trạng thái hiện tại: ${project.status}.`,
       400,
-      'PROJECT_NOT_UNDER_MENTORSHIP'
+      'PROJECT_NOT_ELIGIBLE_FOR_REASSIGNMENT'
     );
   }
 
@@ -610,6 +617,23 @@ const ensureMentorProfile = async (user) => {
 const findMentorByUserId = (userId) => Mentor.findOne({ userId });
 
 
+/** Từ điển dự phòng mã lĩnh vực -> tên tiếng Việt (khớp với projectService). */
+const CATEGORY_VN_FALLBACK = {
+  ENV_TOUR: 'Môi trường & Du lịch',
+  IT_AI: 'CNTT & Trí tuệ nhân tạo',
+  EDU: 'Giáo dục & Đào tạo',
+  AGRI: 'Nông nghiệp thông minh',
+  ECOM: 'Thương mại điện tử',
+  FIN: 'Tài chính - Kế toán',
+};
+
+const resolveProjectCategoryName = (project) => {
+  if (!project) return '';
+  const value = String(project.category || project.field || '').trim();
+  if (!value) return '';
+  return CATEGORY_VN_FALLBACK[value.toUpperCase()] || value;
+};
+
 async function listMentorAssignments(query = {}) {
   const page = Math.max(1, Number(query.page) || 1);
   const limit = Math.min(100, Math.max(1, Number(query.limit) || 20));
@@ -620,8 +644,12 @@ async function listMentorAssignments(query = {}) {
   if (query.projectId) q.projectId = query.projectId;
   const [items, total] = await Promise.all([
     MentorAssignment.find(q)
-      .populate({ path: 'projectId', select: 'title name code status field faculty ownerId leaderInfo', populate: { path: 'ownerId', select: 'fullName email studentId role' } })
-      .populate('mentorId', 'fullName email role department avatarUrl')
+      .populate({
+        path: 'projectId',
+        select: 'code title name category field status ownerId leaderInfo studentId',
+        populate: { path: 'ownerId', select: 'fullName email studentId role' },
+      })
+      .populate('mentorId', 'fullName email faculty role avatarUrl')
       .populate('assignedBy', 'fullName email role')
       .sort({ updatedAt: -1, createdAt: -1 })
       .skip(skip)
@@ -629,11 +657,16 @@ async function listMentorAssignments(query = {}) {
       .lean(),
     MentorAssignment.countDocuments(q),
   ]);
-  const mapped = items.map((a) => ({
-    ...a,
-    project: a.projectId && typeof a.projectId === 'object' ? a.projectId : null,
-    mentor: a.mentorId && typeof a.mentorId === 'object' ? a.mentorId : null,
-  }));
+  const mapped = items.map((a) => {
+    const project = a.projectId && typeof a.projectId === 'object' ? a.projectId : null;
+    const mentor = a.mentorId && typeof a.mentorId === 'object' ? a.mentorId : null;
+    return {
+      ...a,
+      project,
+      mentor,
+      categoryName: resolveProjectCategoryName(project),
+    };
+  });
   return { items: mapped, pagination: buildPagination({ page, limit, total }) };
 }
 
@@ -750,23 +783,119 @@ async function reviewAssignmentCancellationRequest({ cancellationId, status, rev
 /** Danh sách hồ sơ Mentor kèm thông tin tài khoản (Admin) */
 async function getAdminMentors(query = {}) {
   const page = Math.max(1, Number(query.page) || 1);
-  const limit = Math.min(100, Math.max(1, Number(query.limit) || 20));
+  const limit = Math.min(500, Math.max(1, Number(query.limit) || 20));
   const skip = (page - 1) * limit;
   const match = {};
   if (query.status) match.status = String(query.status);
+  if (query.faculty) {
+    match.faculty = { $regex: escapeRegex(String(query.faculty).trim()), $options: 'i' };
+  }
   if (query.keyword) {
     const re = new RegExp(escapeRegex(String(query.keyword).trim()), 'i');
     match.$or = [{ fullName: re }, { email: re }];
   }
-  const [items, total] = await Promise.all([
-    Mentor.find(match)
-      .sort({ createdAt: -1 })
-      .skip(skip)
-      .limit(limit)
-      .lean(),
-    Mentor.countDocuments(match),
-  ]);
-  return { items, pagination: buildPagination({ page, limit, total }) };
+
+  // Aggregation từ bảng Mentor, khớp mentorId với User._id (userId) và phòng.trường
+  // dữ liệu legacy gán mentorId = Mentor._id (tránh lệch ID giữa hai bảng).
+  const pipeline = [
+    { $match: match },
+    {
+      $lookup: {
+        from: 'users',
+        localField: 'userId',
+        foreignField: '_id',
+        as: 'user',
+      },
+    },
+    { $unwind: { path: '$user', preserveNullAndEmptyArrays: true } },
+    {
+      $lookup: {
+        from: 'mentorassignments',
+        let: { mentorUserId: '$userId', mentorProfileId: '$_id' },
+        pipeline: [
+          {
+            $match: {
+              $expr: { $in: ['$mentorId', ['$$mentorUserId', '$$mentorProfileId']] },
+              status: ASSIGNMENT_STATUS.ASSIGNED,
+            },
+          },
+          {
+            $lookup: {
+              from: 'projects',
+              localField: 'projectId',
+              foreignField: '_id',
+              as: 'project',
+            },
+          },
+          { $unwind: { path: '$project', preserveNullAndEmptyArrays: true } },
+          { $match: { 'project.status': PROJECT_STATUS.UNDER_MENTORSHIP } },
+          {
+            $project: {
+              _id: 0,
+              projectId: '$project._id',
+              code: '$project.code',
+              title: { $ifNull: ['$project.title', '$project.name'] },
+              status: '$project.status',
+            },
+          },
+        ],
+        as: 'activeAssignments',
+      },
+    },
+    {
+      $addFields: {
+        activeProjectsCount: { $size: '$activeAssignments' },
+        maxProjects: MAX_PROJECTS_PER_MENTOR,
+        canAcceptMore: {
+          $and: [
+            { $eq: ['$status', MENTOR_STATUS.ACTIVE] },
+            { $lt: [{ $size: '$activeAssignments' }, MAX_PROJECTS_PER_MENTOR] },
+          ],
+        },
+        activeProjects: '$activeAssignments',
+      },
+    },
+    {
+      $project: {
+        _id: '$userId',
+        mentorProfileId: '$_id',
+        userId: '$userId',
+        email: { $ifNull: ['$user.email', '$email'] },
+        fullName: { $ifNull: ['$user.fullName', '$fullName'] },
+        avatarUrl: { $ifNull: ['$user.avatarUrl', ''] },
+        role: { $ifNull: ['$user.role', USER_ROLES.MENTOR] },
+        systemRole: { $ifNull: ['$user.systemRole', SYSTEM_ROLES.MENTOR] },
+        status: 1,
+        expertise: 1,
+        fields: 1,
+        faculty: 1,
+        bio: 1,
+        activeProjectsCount: 1,
+        maxProjects: 1,
+        canAcceptMore: 1,
+        activeProjects: 1,
+        createdAt: 1,
+      },
+    },
+  ];
+
+  // Bộ lọc pill: Tất cả / Đang hướng dẫn / Còn chỉ tiêu / Đã đủ
+  if (query.availability === 'available') {
+    pipeline.push({ $match: { canAcceptMore: true } });
+  } else if (query.availability === 'full') {
+    pipeline.push({ $match: { canAcceptMore: false, status: MENTOR_STATUS.ACTIVE } });
+  } else if (query.availability === 'assigned' || query.availability === 'has-projects') {
+    pipeline.push({ $match: { activeProjectsCount: { $gt: 0 } } });
+  }
+
+  const countPipeline = [...pipeline, { $count: 'total' }];
+  const [countResult] = await Mentor.aggregate(countPipeline);
+  const total = countResult?.total ?? 0;
+
+  pipeline.push({ $sort: { activeProjectsCount: -1, fullName: 1 } }, { $skip: skip }, { $limit: limit });
+  const items = await Mentor.aggregate(pipeline);
+
+  return { items: items ?? [], pagination: buildPagination({ page, limit, total }) };
 }
 
 /** Cập nhật trạng thái hồ sơ Mentor (ACTIVE/INACTIVE) */

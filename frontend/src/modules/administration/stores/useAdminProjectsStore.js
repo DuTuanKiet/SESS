@@ -55,6 +55,10 @@ function extractItems(response, ...keys) {
 }
 
 function normalizeProjectFromApi(p = {}) {
+  const ms = p.milestoneStats || { completed: 0, total: 0 };
+  const members = Array.isArray(p.members) ? p.members : [];
+  const leader = p.leaderInfo || (p.ownerId && typeof p.ownerId === 'object' ? p.ownerId : null);
+  const advisor = p.advisorInfo || p.currentMentor || null;
   return {
     id: String(p._id || p.id || ''),
     competitionId: String(p.competitionId?._id || p.competitionId || ''),
@@ -66,18 +70,33 @@ function normalizeProjectFromApi(p = {}) {
     status: p.status || 'DRAFT',
     currentRound: p.currentRound || '—',
     submittedAt: p.submittedAt || '—',
-    ms: [
-      (p.milestones || []).filter((m) => m.status === 'COMPLETED').length,
-      (p.milestones || []).length,
-    ],
-    leaderInfo: p.leaderInfo || null,
-    advisorInfo: p.advisorInfo || p.currentMentor || null,
-    members: Array.isArray(p.members) ? p.members : [],
+    ms: [ms.completed || 0, ms.total || 0],
+    leaderInfo: leader
+      ? {
+          name: leader.fullName || leader.name || '—',
+          studentId: leader.studentId || '—',
+          className: leader.className || '—',
+          email: leader.email || '—',
+          phone: leader.phone || leader.phoneNumber || '—',
+        }
+      : null,
+    advisorInfo: advisor
+      ? {
+          name: advisor.fullName || advisor.name || '—',
+          email: advisor.email || '—',
+          unit: advisor.department || advisor.unit || '—',
+          phone: advisor.phone || advisor.phoneNumber || '—',
+        }
+      : null,
+    members: members.map((m) => (typeof m === 'string' ? m : m.fullName || m.name || m.email || '—')).filter(Boolean),
+    memberCount: p.memberCount || members.length,
     award: p.award || null,
     objectives: p.objectives || '',
     abstract: p.abstract || '',
     attachmentUrl: p.attachmentUrl || null,
     milestones: p.milestones || [],
+    competitionCode: p.competitionCode || '',
+    competitionTitle: p.competitionTitle || '',
   };
 }
 
@@ -371,10 +390,11 @@ export const useAdminProjectsStore = defineStore('adminProjects', () => {
     errorMessage.value = '';
     isLoading.value = true;
     try {
-      const [projRes, cancelRes, changeRes] = await Promise.allSettled([
+      const [projRes, cancelRes, changeRes, compRes] = await Promise.allSettled([
         adminService.listAdminProjects({ limit: 100 }),
         adminService.listProjectCancellationRequests({ limit: 100 }),
         adminService.listAdminMemberChangeRequests({ limit: 100 }),
+        adminService.listCompetitions({ limit: 100 }),
       ]);
 
       if (projRes.status === 'rejected') throw projRes.reason;
@@ -382,6 +402,12 @@ export const useAdminProjectsStore = defineStore('adminProjects', () => {
       const apiProjects = extractItems(projRes.value);
       if (apiProjects.length > 0) {
         projects.value = apiProjects.map(normalizeProjectFromApi);
+      }
+      if (compRes.status === 'fulfilled') {
+        const comps = extractItems(compRes.value);
+        if (comps.length > 0) {
+          await competitionsStore.loadCompetitions({ silent: true });
+        }
       }
       if (cancelRes.status === 'fulfilled') {
         cancellations.value = extractItems(cancelRes.value).map(normalizeCancellationFromApi);

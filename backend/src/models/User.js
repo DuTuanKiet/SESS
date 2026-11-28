@@ -52,7 +52,8 @@ const userSchema = new mongoose.Schema(
     },
     // `passwordHash` là cách gọi của FR05-FR08 - giữ lại để các projection cũ (passwordHash: 0) vẫn hợp lệ
     passwordHash: { type: String, default: null },
-
+    mustChangePassword: { type: Boolean, default: false },
+    passwordChangedAt: { type: Date, default: null },
     // --- Hồ sơ ---
     fullName: { type: String, trim: true, default: '' },
     avatarUrl: { type: String, trim: true, default: '' },

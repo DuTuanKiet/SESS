@@ -84,8 +84,9 @@ const resetUserPassword = async (req, res) => {
   idParamsSchema.parse(req.params);
   const { user, resetLink } = await userService.resetUserPassword({
     targetUserId: req.params.id,
-    password: req.body?.password,
-    sendResetEmail: req.body?.sendResetEmail,
+    newPassword: req.body?.newPassword,
+    mustChangePassword: req.body?.mustChangePassword,
+    sendEmail: req.body?.sendEmail,
     reason: req.body?.reason,
     actor: req.user,
     req,
@@ -121,6 +122,23 @@ const acceptNda = async (req, res) => {
 const getMyProfileDetail = async (req, res) => {
   const data = await userService.getMyProfileDetail(req.user);
   res.status(200).json({ success: true, message: 'Lấy hồ sơ cá nhân thành công.', data });
+};
+
+/** PATCH /admin/users/:id - cập nhật thông tin tài khoản (fullName, studentId, className, faculty, phoneNumber, advisorEmail) */
+const updateUser = async (req, res) => {
+  idParamsSchema.parse(req.params);
+  const { user, synced } = await userService.updateUserProfile({
+    targetUserId: req.params.id,
+    payload: req.body,
+    actor: req.user,
+    req,
+  });
+
+  res.status(200).json({
+    success: true,
+    message: `Đã cập nhật thông tin tài khoản${synced ? ' và đồng bộ sang Danh sách trắng & Hồ sơ' : ''}.`,
+    data: { user, synced },
+  });
 };
 
 /** POST /admin/users/import - import tài khoản hàng loạt từ Excel/CSV (chỉ Admin) */
@@ -218,4 +236,5 @@ module.exports = {
   importUsersExcel,
   previewUsersImport,
   downloadUsersImportTemplate,
+  updateUser,
 };

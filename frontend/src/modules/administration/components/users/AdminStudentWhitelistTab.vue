@@ -140,10 +140,10 @@
     </div>
 
     <div class="overflow-x-auto">
-      <table class="w-full text-sm">
+      <table class="w-full text-[13px]">
         <thead>
           <tr class="gov-table-head">
-            <th class="w-10 whitespace-nowrap px-4 py-2.5">
+            <th class="w-10 px-3 py-2.5">
               <input
                 type="checkbox"
                 aria-label="Chọn tất cả sinh viên trên trang"
@@ -153,13 +153,11 @@
                 @change="emit('toggle-select-all', $event.target.checked)"
               />
             </th>
-            <th class="whitespace-nowrap px-4 py-2.5">MSSV</th>
-            <th class="whitespace-nowrap px-4 py-2.5">Sinh viên</th>
-            <th class="whitespace-nowrap px-4 py-2.5">Lớp / Khoa</th>
-            <th class="whitespace-nowrap px-4 py-2.5">Liên hệ &amp; Cố vấn học tập</th>
-            <th class="whitespace-nowrap px-4 py-2.5">Tài khoản</th>
-            <th class="whitespace-nowrap px-4 py-2.5">Nguồn</th>
-            <th class="whitespace-nowrap px-4 py-2.5 text-right">Thao tác</th>
+            <th class="px-3 py-2.5">Sinh viên</th>
+            <th class="px-3 py-2.5">Lớp / Khoa</th>
+            <th class="px-3 py-2.5">Liên hệ &amp; CVHT</th>
+            <th class="px-3 py-2.5">Tài khoản &amp; Nguồn</th>
+            <th class="sticky right-0 bg-[#F1F5F9] px-3 py-2.5 text-right">Thao tác</th>
           </tr>
         </thead>
         <tbody>
@@ -169,7 +167,7 @@
             class="border-b border-slate-100 last:border-0 hover:bg-[#F8FAFC]"
             :class="{ 'bg-[#F1F7FF]/60': selectedSet.has(student.id) }"
           >
-            <td class="w-10 px-4 py-3 align-middle">
+            <td class="w-10 px-3 py-2.5 align-middle">
               <input
                 type="checkbox"
                 :checked="selectedSet.has(student.id)"
@@ -178,64 +176,58 @@
                 @change="emit('toggle-select-row', { id: student.id, checked: $event.target.checked })"
               />
             </td>
-            <td class="whitespace-nowrap px-4 py-3 align-middle font-mono text-xs font-semibold text-slate-700">
-              {{ student.studentId }}
+            <td class="px-3 py-2.5 align-middle">
+              <div class="flex items-center gap-2">
+                <span class="font-semibold text-slate-900">{{ student.fullName }}</span>
+                <span class="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-slate-700">{{ student.studentId }}</span>
+              </div>
+              <p class="truncate text-xs text-slate-500" :title="student.email">{{ student.email }}</p>
             </td>
-            <td class="px-4 py-3 align-middle">
-              <p class="whitespace-nowrap font-semibold text-slate-900">{{ student.fullName }}</p>
-              <p class="whitespace-nowrap text-xs text-slate-500">{{ student.email }}</p>
+            <td class="px-3 py-2.5 align-middle">
+              <p class="text-xs font-medium text-slate-800">{{ student.className || 'Chưa xếp lớp' }}</p>
+              <p class="truncate text-[11px] text-slate-400">{{ student.faculty || 'Chưa cập nhật' }}</p>
             </td>
-            <td class="px-4 py-3 align-middle">
-              <p class="whitespace-nowrap text-xs font-medium text-slate-800">
-                {{ student.className || 'Chưa xếp lớp' }}
-              </p>
-              <p class="whitespace-nowrap text-xs text-slate-400">
-                {{ student.faculty || 'Chưa cập nhật' }}
-              </p>
+            <td class="px-3 py-2.5 align-middle text-xs">
+              <p class="text-slate-700">{{ student.phone || 'Chưa có SĐT' }}</p>
+              <p class="truncate text-[11px] text-slate-400" :title="student.advisorEmail || 'Chưa gắn'">CVHT: {{ student.advisorEmail || 'Chưa gắn' }}</p>
             </td>
-            <td class="px-4 py-3 align-middle text-xs">
-              <p class="whitespace-nowrap text-slate-700">{{ student.phone || 'Chưa có SĐT' }}</p>
-              <p class="whitespace-nowrap text-[11px] text-slate-400">
-                CVHT: {{ student.advisorEmail || 'Chưa gắn' }}
-              </p>
+            <td class="px-3 py-2.5 align-middle">
+              <div class="flex flex-col gap-1">
+                <button
+                  v-if="getLinkedUser(student.email)"
+                  type="button"
+                  class="inline-flex w-fit cursor-pointer items-center gap-1 rounded bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 transition hover:bg-emerald-100"
+                  @click="emit('view-user', getLinkedUser(student.email).id)"
+                >
+                  Đã có TK
+                </button>
+                <AdminStatusBadge v-else label="Chưa cấp TK" tone="slate" />
+                <AdminStatusBadge
+                  :label="student.isImported ? 'Nhập Excel' : 'Thủ công'"
+                  :tone="student.isImported ? 'blue' : 'slate'"
+                />
+              </div>
             </td>
-            <td class="whitespace-nowrap px-4 py-3 align-middle">
-              <button
-                v-if="getLinkedUser(student.email)"
-                type="button"
-                class="inline-flex cursor-pointer items-center gap-1 rounded bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 transition hover:bg-emerald-100"
-                @click="emit('view-user', getLinkedUser(student.email).id)"
-              >
-                Đã có TK
-              </button>
-              <AdminStatusBadge v-else label="Chưa cấp TK" tone="slate" />
-            </td>
-            <td class="whitespace-nowrap px-4 py-3 align-middle">
-              <AdminStatusBadge
-                :label="student.isImported ? 'Nhập Excel' : 'Thủ công'"
-                :tone="student.isImported ? 'blue' : 'slate'"
-              />
-            </td>
-            <td class="whitespace-nowrap px-4 py-3 text-right align-middle">
-              <div class="inline-flex items-center justify-end gap-1.5 whitespace-nowrap">
+            <td class="sticky right-0 bg-white px-3 py-2.5 text-right align-middle">
+              <div class="inline-flex items-center justify-end gap-1.5">
                 <button
                   v-if="!getLinkedUser(student.email)"
                   type="button"
-                  class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg border border-[#C7D7F5] bg-[#F1F7FF] px-2.5 py-1.5 text-xs font-semibold text-[#1E56D9] transition hover:border-[#1E56D9] hover:bg-[#E4EEFF]"
+                  class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded border border-[#C7D7F5] bg-[#F1F7FF] px-2.5 py-1 text-xs font-semibold text-[#1E56D9] transition hover:border-[#1E56D9] hover:bg-[#E4EEFF]"
                   @click="emit('quick-provision', student.id)"
                 >
                   + Cấp TK
                 </button>
                 <button
                   type="button"
-                  class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:border-[#1E56D9] hover:text-[#1E56D9]"
+                  class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:border-[#1E56D9] hover:text-[#1E56D9]"
                   @click="emit('edit-student', student.id)"
                 >
                   Sửa
                 </button>
                 <button
                   type="button"
-                  class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg border border-rose-200 bg-white px-2.5 py-1.5 text-xs font-medium text-rose-700 transition hover:bg-rose-50"
+                  class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded border border-rose-200 bg-white px-2.5 py-1 text-xs font-medium text-rose-700 transition hover:bg-rose-50"
                   @click="emit('delete-student', student.id)"
                 >
                   Xóa
@@ -245,7 +237,7 @@
           </tr>
 
           <tr v-if="!rows.length">
-            <td colspan="8" class="px-4 py-10 text-center text-sm text-slate-400">
+            <td colspan="6" class="px-3 py-10 text-center text-sm text-slate-400">
               Không tìm thấy sinh viên phù hợp trong danh sách.
               <button
                 v-if="hasFilters"

@@ -48,12 +48,26 @@ const updateUserStatusBodySchema = z.object({
   force: z.boolean().optional().default(false),
 }).strict();
 
+const passwordStrength = z.string().min(8).refine((v) =>
+  /[A-Z]/.test(v) && /[a-z]/.test(v) && /[0-9]/.test(v) && /[^A-Za-z0-9]/.test(v), 'Mật khẩu phải có chữ hoa, chữ thường, số và ký tự đặc biệt.');
+
 /** POST /admin/users/:id/reset-password - admin đặt lại mật khẩu */
 const resetUserPasswordBodySchema = z.object({
-  password: z.string().min(8, '"password" phải có tối thiểu 8 ký tự').optional(),
-  sendResetEmail: z.boolean().optional().default(false),
+  newPassword: passwordStrength.optional(),
+  password: passwordStrength.optional(),
+  mustChangePassword: z.boolean().optional().default(false),
+  mustChangeOnNextLogin: z.boolean().optional(),
+  sendEmail: z.boolean().optional().default(false),
+  sendResetEmail: z.boolean().optional(),
+  notifyEmail: z.boolean().optional(),
   reason: z.string().trim().optional().default(''),
-}).strict();
+}).strict().transform((data) => {
+  if (data.password && !data.newPassword) data.newPassword = data.password;
+  if (data.mustChangeOnNextLogin !== undefined) data.mustChangePassword = data.mustChangeOnNextLogin;
+  if (data.notifyEmail !== undefined) data.sendEmail = data.notifyEmail;
+  if (data.sendResetEmail !== undefined) data.sendEmail = data.sendResetEmail;
+  return data;
+});
 
 /** PATCH /admin/users/:id - admin cập nhật thông tin tài khoản (fullName, studentId, className, faculty, phoneNumber, advisorEmail) */
 const updateUserBodySchema = z.object({

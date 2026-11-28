@@ -103,7 +103,7 @@
               <dd class="font-medium text-slate-800">
                 {{
                   detailData.mentorProfile
-                    ? `${detailData.mentorProfile.active.length}/2 dự án • ${detailData.mentorProfile.fields.join(', ')}`
+                    ? `${(detailData.mentorProfile?.activeProjects || []).length}/2 dự án • ${detailData.mentorProfile.fields?.join(', ')}`
                     : 'Không'
                 }}
               </dd>
@@ -113,7 +113,7 @@
 
         <div class="rounded-md border border-slate-200 p-3.5 text-xs">
           <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-            Dự án liên quan ({{ detailData.relatedProjects.length }})
+            Dự án liên quan ({{ (detailData.relatedProjects || []).length }})
           </p>
           <ul class="mt-2 space-y-2">
             <li
@@ -129,7 +129,7 @@
                 :tone="PROJECT_STATUS[rp.status]?.tone || 'slate'"
               />
             </li>
-            <li v-if="!detailData.relatedProjects.length" class="text-slate-400">
+            <li v-if="!(detailData.relatedProjects || []).length" class="text-slate-400">
               Chưa gắn với dự án nào
             </li>
           </ul>
@@ -151,7 +151,7 @@
               {{ log.timestamp }}
             </span>
           </li>
-          <li v-if="!detailData.userLogs.length" class="py-2 text-slate-400">
+          <li v-if="!(detailData.userLogs || []).length" class="py-2 text-slate-400">
             Chưa có nhật ký kiểm toán liên quan trực tiếp
           </li>
         </ul>

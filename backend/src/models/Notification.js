@@ -90,7 +90,7 @@ notificationSchema.pre('validate', function (next) {
   if (!this.userId && this.recipientId) this.userId = this.recipientId;
   if (typeof this.isRead !== 'boolean' && typeof this.read === 'boolean') this.isRead = this.read;
   if (typeof this.read !== 'boolean' && typeof this.isRead === 'boolean') this.read = this.isRead;
-  next();
+  if (typeof next === 'function') next();
 });
 
 /** Index để truy vấn thông báo nhanh */

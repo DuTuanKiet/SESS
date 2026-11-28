@@ -89,6 +89,11 @@ router.put(
 router.post('/:id/submit', validate({ params: projectParamsSchema }), projectController.submitProject);
 router.get('/:id/revisions', validate({ params: projectParamsSchema }), projectController.getProjectRevisions);
 router.get(
+  '/:id/evaluation-summary',
+  validate({ params: projectParamsSchema }),
+  projectController.getProjectEvaluationSummary,
+);
+router.get(
   '/:id/submissions',
   validate({ params: projectSubmissionParamsSchema }),
   projectSubmissionController.getProjectSubmissions,

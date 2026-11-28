@@ -106,6 +106,24 @@
       />
     </div>
 
+    <div v-else-if="activeTab === 'assigned'">
+      <AdminAssignedProjectsPanel
+        :rows="mentorStore.paginatedAssignedProjects"
+        :filtered-count="mentorStore.filteredAssignedProjects.length"
+        :filters="mentorStore.assignedFilters"
+        :has-filters="mentorStore.hasAssignedFilters"
+        :is-loading="mentorStore.isLoading"
+        :page="mentorStore.assignedPagination.page"
+        :page-size="mentorStore.assignedPagination.pageSize"
+        @update-filter="setAssignedFilter"
+        @reset-filters="mentorStore.resetAssignedFilters()"
+        @update:page="mentorStore.setAssignedPage"
+        @update:page-size="mentorStore.setAssignedPageSize"
+        @view-project="openProjectDetail"
+        @reassign="openReassignModal"
+      />
+    </div>
+
     <AdminAssignMentorModal
       :is-open="assignModal.isOpen"
       :project="mentorStore.selectedProject"
@@ -156,6 +174,7 @@ import { useToastStore } from '@/stores/toast';
 import { useAdminMentorAssignmentsStore } from '@/modules/administration/stores/useAdminMentorAssignmentsStore';
 import AdminSubTabs from '@/modules/administration/common/components/ui/AdminSubTabs.vue';
 import AdminUnassignedProjectsPanel from '@/modules/administration/components/mentors/AdminUnassignedProjectsPanel.vue';
+import AdminAssignedProjectsPanel from '@/modules/administration/components/mentors/AdminAssignedProjectsPanel.vue';
 import AdminMentorsQuotaTable from '@/modules/administration/components/mentors/AdminMentorsQuotaTable.vue';
 import AdminAssignMentorModal from '@/modules/administration/components/mentors/AdminAssignMentorModal.vue';
 import AdminReassignMentorModal from '@/modules/administration/components/mentors/AdminReassignMentorModal.vue';
@@ -174,6 +193,7 @@ const activeTab = ref('assignments');
 
 const tabs = [
   { key: 'assignments', label: 'Phân công cố vấn' },
+  { key: 'assigned', label: 'Dự án đã phân công' },
   { key: 'cancellation', label: 'Đơn xin hủy phân công' },
   { key: 'honor', label: 'Lịch sử vinh danh' },
 ];
@@ -182,6 +202,8 @@ const exportButtonLabel = computed(() => {
   switch (activeTab.value) {
     case 'assignments':
       return 'Phân công cố vấn';
+    case 'assigned':
+      return 'Dự án đã phân công';
     case 'cancellation':
       return 'Đơn xin hủy phân công';
     case 'honor':
@@ -217,14 +239,23 @@ async function onImportCommitted() {
 
 async function exportExcel() {
   try {
-    const params = {
-      keyword: mentorStore.unassignedFilters?.keyword || undefined,
-      faculty: mentorStore.unassignedFilters?.faculty || undefined,
-      status: mentorStore.unassignedFilters?.status || undefined,
-    };
-    await downloadAdminExcel(() => adminService.exportMentorsExcel(params), `Phan_cong_co_van_${new Date().toISOString().slice(0, 10)}.xlsx`);
+    const params =
+      activeTab.value === 'assigned'
+        ? {
+            keyword: mentorStore.assignedFilters?.keyword || undefined,
+            tab: 'assigned',
+          }
+        : {
+            keyword: mentorStore.unassignedFilters?.keyword || undefined,
+            faculty: mentorStore.unassignedFilters?.faculty || undefined,
+            status: mentorStore.unassignedFilters?.status || undefined,
+          };
+    await downloadAdminExcel(
+      () => adminService.exportMentorsExcel(params),
+      `Phan_cong_co_van_${new Date().toISOString().slice(0, 10)}.xlsx`
+    );
   } catch (err) {
-    toastStore.add({ message: err?.response?.data?.message || err.message || 'Xuất phân công cố vấn ra Excel thất bại.', type: 'error' });
+    toastStore.add({ message: err?.response?.data?.message || err.message || 'Xuất ra Excel thất bại.', type: 'error' });
   }
 }
 
@@ -238,6 +269,10 @@ function handleRefresh() {
 
 function handleUnassignedFilterUpdate({ key, value }) {
   mentorStore.setUnassignedFilter(key, value);
+}
+
+function setAssignedFilter({ key, value }) {
+  mentorStore.setAssignedFilter(key, value);
 }
 
 function openAssignModal(mentor) {
@@ -290,6 +325,16 @@ function closeHistoryModal() {
   historyModal.isOpen = false;
   historyModal.project = null;
   historyModal.entries = [];
+}
+
+function openProjectDetail(project) {
+  if (!project) return;
+  const code = project?.code || project?.id || '';
+  const title = project?.title || project?.name || 'Dự án';
+  toastStore.add({
+    message: `Xem chi tiết dự án ${code} — ${title}`,
+    type: 'info',
+  });
 }
 
 async function loadCancellationRequests() {
