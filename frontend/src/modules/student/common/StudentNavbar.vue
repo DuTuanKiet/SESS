@@ -436,6 +436,11 @@ onMounted(() => {
   } catch {
     // ignore
   }
+  try {
+    notificationStore.fetchNotifications();
+  } catch {
+    // ignore
+  }
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
   document.addEventListener('click', handleDocumentClick);

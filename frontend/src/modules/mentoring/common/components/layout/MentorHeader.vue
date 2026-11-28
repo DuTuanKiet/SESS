@@ -6,8 +6,9 @@
         <span class="hidden shrink-0 whitespace-nowrap rounded-full bg-indigo-50 px-2.5 py-1 text-[11px] font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-200/70 md:inline-flex">Đợt thi SESS 2026</span>
       </div>
       <div class="flex shrink-0 items-center gap-2">
-        <RouterLink to="/advisor/notifications" class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-slate-100 text-slate-600 transition-colors hover:bg-slate-200 hover:text-[#1e3a8a] focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]/20" title="Thông báo">
+        <RouterLink to="/advisor/notifications" class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-slate-100 text-slate-600 transition-colors hover:bg-slate-200 hover:text-[#1e3a8a] focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]/20 relative" title="Thông báo">
           <Bell class="h-4 w-4" />
+          <span v-if="unreadCount > 0" class="absolute -right-1 -top-1 inline-flex min-w-[18px] items-center justify-center rounded-full bg-[#1e3a8a] px-1 py-0.5 text-[10px] font-bold leading-none text-white ring-2 ring-white">{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
         </RouterLink>
         <div class="hidden h-8 w-px bg-slate-200/80 sm:block"></div>
         <div class="relative">
@@ -38,19 +39,43 @@
 import { computed, onMounted, onBeforeUnmount, ref } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/authStore';
+import { useNotificationStore } from '@/stores/notificationStore';
 import { Bell, LogOut, User, ChevronDown } from 'lucide-vue-next';
 
 const router = useRouter();
 const authStore = useAuthStore();
+const notificationStore = useNotificationStore();
 const profileOpen = ref(false);
+const unreadCount = ref(0);
 const displayName = computed(() => authStore.user?.fullName || authStore.user?.name || (authStore.user?.email ? authStore.user.email.split('@')[0] : 'Giảng viên'));
 const displayEmail = computed(() => authStore.user?.email || 'Chưa có email');
+
+async function loadUnreadCount() {
+  try {
+    const res = await notificationStore.fetchNotifications();
+    const payload = res?.data || res || {};
+    unreadCount.value = Number((payload?.unreadCount ?? notificationStore.unreadCount) || 0);
+  } catch {
+    unreadCount.value = 0;
+  }
+}
+
 function handleLogout() {
   try { authStore.logout(); } catch (e) {}
   try { localStorage.removeItem('accessToken'); localStorage.removeItem('refreshToken'); localStorage.removeItem('user'); sessionStorage.clear(); } catch (e) {}
   router.replace('/');
 }
 function closeProfile() { profileOpen.value = false; }
-onMounted(() => document.addEventListener('click', closeProfile));
-onBeforeUnmount(() => document.removeEventListener('click', closeProfile));
+
+let notifyTimer = null;
+onMounted(() => {
+  loadUnreadCount();
+  notifyTimer = setInterval(loadUnreadCount, 60000);
+  document.addEventListener('click', closeProfile);
+});
+
+onBeforeUnmount(() => {
+  if (notifyTimer) clearInterval(notifyTimer);
+  document.removeEventListener('click', closeProfile);
+});
 </script>

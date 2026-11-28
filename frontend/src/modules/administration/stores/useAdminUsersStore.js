@@ -1641,7 +1641,7 @@ isSubmitting.value = true;
   async function exportUsersExcelBackend() {
     try {
       isSubmitting.value = true;
-      const res = await httpClient.get('/api/v1/admin/users/export', { responseType: 'blob' });
+      const res = await httpClient.get('/admin/users/export', { responseType: 'blob' });
       const blob = new Blob([res.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
@@ -1662,7 +1662,7 @@ isSubmitting.value = true;
   async function exportStudentsExcelBackend() {
     try {
       isSubmitting.value = true;
-      const res = await httpClient.get('/api/v1/admin/users/export?role=STUDENT', { responseType: 'blob' });
+      const res = await httpClient.get('/admin/users/export?role=STUDENT', { responseType: 'blob' });
       const blob = new Blob([res.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
@@ -1683,7 +1683,7 @@ isSubmitting.value = true;
   async function exportJudgesExcelBackend() {
     try {
       isSubmitting.value = true;
-      const res = await httpClient.get('/api/v1/admin/users/export?role=JUDGE', { responseType: 'blob' });
+      const res = await httpClient.get('/admin/users/export?role=JUDGE', { responseType: 'blob' });
       const blob = new Blob([res.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
@@ -1704,7 +1704,7 @@ isSubmitting.value = true;
   async function exportMentorsExcelBackend() {
     try {
       isSubmitting.value = true;
-      const res = await httpClient.get('/api/v1/admin/users/export?role=MENTOR', { responseType: 'blob' });
+      const res = await httpClient.get('/admin/users/export?role=MENTOR', { responseType: 'blob' });
       const blob = new Blob([res.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
@@ -1725,7 +1725,7 @@ isSubmitting.value = true;
   async function downloadImportTemplateExcel(role = 'STUDENT') {
     try {
       isSubmitting.value = true;
-      const res = await httpClient.get(`/api/v1/admin/users/import-template?role=${role}`, { responseType: 'blob' });
+      const res = await httpClient.get(`/admin/users/import-template?role=${role}`, { responseType: 'blob' });
       const blob = new Blob([res.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
@@ -1735,6 +1735,80 @@ isSubmitting.value = true;
       notify('Đã tải file mẫu nhập tài khoản (.xlsx).');
     } catch (err) {
       const msg = err?.response?.data?.message || err.message || 'Tải mẫu thất bại.';
+      notify(msg, 'error');
+      throw err;
+    } finally {
+      isSubmitting.value = false;
+    }
+  }
+
+  // Tải file mẫu nhập danh sách trắng Sinh viên
+  async function downloadStudentWhitelistImportTemplate() {
+    try {
+      isSubmitting.value = true;
+      const res = await adminService.importTemplateStudentWhitelist();
+      const blob = new Blob([res], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `Mau_nhap_danh_sach_trang_sinh_vien_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+      notify('Đã tải file mẫu nhập danh sách trắng sinh viên (.xlsx).');
+    } catch (err) {
+      const msg = err?.response?.data?.message || err.message || 'Tải mẫu thất bại.';
+      notify(msg, 'error');
+      throw err;
+    } finally {
+      isSubmitting.value = false;
+    }
+  }
+
+  // Xem trước nhập danh sách trắng Sinh viên
+  async function previewStudentWhitelistImport(rows) {
+    try {
+      isSubmitting.value = true;
+      const result = await adminService.importPreviewStudentWhitelist(rows);
+      notify(`Xem trước: ${result.data?.summary?.valid || 0} hợp lệ, ${result.data?.summary?.invalid || 0} cần bỏ qua.`, 'success');
+      return result.data;
+    } catch (err) {
+      const msg = err?.response?.data?.message || err.message || 'Xem trước thất bại.';
+      notify(msg, 'error');
+      throw err;
+    } finally {
+      isSubmitting.value = false;
+    }
+  }
+
+  // Tải file mẫu nhập danh sách trắng Ban Giám khảo
+  async function downloadJudgeWhitelistImportTemplate() {
+    try {
+      isSubmitting.value = true;
+      const res = await adminService.importTemplateJudgeWhitelist();
+      const blob = new Blob([res], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `Mau_nhap_danh_sach_trang_giam_khao_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+      notify('Đã tải file mẫu nhập danh sách trắng Ban Giám khảo (.xlsx).');
+    } catch (err) {
+      const msg = err?.response?.data?.message || err.message || 'Tải mẫu thất bại.';
+      notify(msg, 'error');
+      throw err;
+    } finally {
+      isSubmitting.value = false;
+    }
+  }
+
+  // Xem trước nhập danh sách trắng Ban Giám khảo
+  async function previewJudgeWhitelistImport(rows) {
+    try {
+      isSubmitting.value = true;
+      const result = await adminService.importPreviewJudgeWhitelist(rows);
+      notify(`Xem trước: ${result.data?.summary?.valid || 0} hợp lệ, ${result.data?.summary?.invalid || 0} cần bỏ qua.`, 'success');
+      return result.data;
+    } catch (err) {
+      const msg = err?.response?.data?.message || err.message || 'Xem trước thất bại.';
       notify(msg, 'error');
       throw err;
     } finally {
@@ -1816,6 +1890,10 @@ isSubmitting.value = true;
     exportJudgesExcelBackend,
     exportMentorsExcelBackend,
     downloadImportTemplateExcel,
+    downloadStudentWhitelistImportTemplate,
+    previewStudentWhitelistImport,
+    downloadJudgeWhitelistImportTemplate,
+    previewJudgeWhitelistImport,
     syncFacultyRename,
   };
 });

@@ -52,6 +52,7 @@ export const useAdminJudgingStore = defineStore('adminJudging', () => {
   const isLoading = ref(false);
   const apiError = ref(null);
   const roundResults = ref(null);
+  const toastStore = useToastStore();
 
   const filters = ref({
     councilCompetitionId: '',
@@ -638,6 +639,48 @@ export const useAdminJudgingStore = defineStore('adminJudging', () => {
     }
   }
 
+  // Xuất Excel báo cáo tổng hợp điểm
+  async function exportResultsExcel(competitionId = '') {
+    try {
+      isLoading.value = true;
+      const res = await adminService.exportResultsExcel({ competitionId });
+      const blob = new Blob([res.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `Bang_tong_hop_diem_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+      toastStore.add({ message: 'Đã xuất bảng tổng hợp điểm ra Excel chuẩn CTUT.', type: 'success' });
+    } catch (err) {
+      const msg = err?.response?.data?.message || err.message || 'Xuất Excel thất bại.';
+      toastStore.add({ message: msg, type: 'error' });
+      throw err;
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  // Xuất Excel danh sách phúc khảo
+  async function exportAppealsExcel() {
+    try {
+      isLoading.value = true;
+      const res = await adminService.exportAppealsExcel();
+      const blob = new Blob([res.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `Danh_sach_phuc_khao_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+      toastStore.add({ message: 'Đã xuất danh sách phúc khảo ra Excel chuẩn CTUT.', type: 'success' });
+    } catch (err) {
+      const msg = err?.response?.data?.message || err.message || 'Xuất Excel thất bại.';
+      toastStore.add({ message: msg, type: 'error' });
+      throw err;
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
   function runLegacyCheck(limit) {
     const count = Number(limit);
     if (!Number.isInteger(count) || count < 0 || count > 5000) {
@@ -699,6 +742,8 @@ export const useAdminJudgingStore = defineStore('adminJudging', () => {
     fetchRoundResults,
     assignJudge,
     reviewAppeal,
+    exportResultsExcel,
+    exportAppealsExcel,
     runLegacyCheck,
   };
 });

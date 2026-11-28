@@ -104,7 +104,7 @@ async function getSummary() {
     : null;
 
   return {
-    totals: { users: userCount, projects: projectCount, rounds: roundCount },
+    totals: { users: userCount, projects: projectCount, rounds: roundCount, activeUsers: activeUserCount },
     projectsByStatus: byStatus,
     pending: {
       memberChangeRequests: pendingMemberChanges,

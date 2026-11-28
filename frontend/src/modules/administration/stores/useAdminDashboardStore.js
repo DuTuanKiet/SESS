@@ -294,7 +294,7 @@ function computeDashboardMetrics(rawState, backendSummary = null) {
   const usedSlots = mentors.reduce((sum, m) => sum + (m.active?.length || 0), 0);
   const mentorRate = maxSlots ? Math.round((usedSlots / maxSlots) * 100) : 0;
 
-  const activeComps = competitions.filter((c) => c.status === 'ACTIVE').length;
+  const activeComps = competitions.filter((c) => c.status === 'OPEN').length;
   const openRounds = competitions.reduce(
     (sum, c) => sum + (c.rounds || []).filter((r) => r.status === 'OPEN').length,
     0
@@ -344,7 +344,7 @@ function computeDashboardMetrics(rawState, backendSummary = null) {
     },
     userStats: {
       total: backendSummary?.totals?.users ?? manageableUsers.length,
-      active: activeUsers,
+      active: backendSummary?.totals?.activeUsers ?? activeUsers,
       mentors: mentors.length,
     },
     chartGroupsByMode: {

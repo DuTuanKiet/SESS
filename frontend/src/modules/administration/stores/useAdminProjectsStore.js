@@ -705,7 +705,7 @@ export const useAdminProjectsStore = defineStore('adminProjects', () => {
   async function exportProjectsExcelBackend() {
     try {
       isSubmitting.value = true;
-      const res = await httpClient.get('/api/v1/admin/projects/export-excel', { responseType: 'blob' });
+      const res = await httpClient.get('/admin/projects/export-excel', { responseType: 'blob' });
       const blob = new Blob([res.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);

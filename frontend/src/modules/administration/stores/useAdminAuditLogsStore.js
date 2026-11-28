@@ -199,7 +199,7 @@ const emailLogsPaginated = computed(() =>
   async function exportAuditLogsExcelBackend() {
     isExporting.value = true;
     try {
-      const res = await httpClient.get('/api/v1/admin/audit-logs/export-excel', { responseType: 'blob' });
+      const res = await httpClient.get('/admin/audit-logs/export-excel', { responseType: 'blob' });
       const blob = new Blob([res.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);

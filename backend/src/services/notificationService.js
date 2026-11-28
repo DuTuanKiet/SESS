@@ -70,7 +70,7 @@ const resolveRecipientRoles = async (recipientIds) => {
     .select('_id role systemRole')
     .lean();
   const roleById = new Map(
-    users.map((u) => [String(u._id), u.systemRole || u.role || 'student']),
+    users.map((u) => [String(u._id), String(u.systemRole || u.role || 'student').toLowerCase()]),
   );
   return roleById;
 };
@@ -137,7 +137,11 @@ const broadcastToRole = async ({ recipientRole = 'ALL', title, message, type = '
   const roleMap = { STUDENT: USER_ROLES.STUDENT, MENTOR: USER_ROLES.MENTOR, JUDGE: USER_ROLES.JUDGE };
   const normalizedRole = String(recipientRole || 'ALL').toUpperCase();
   const filter = { status: USER_STATUS.ACTIVE };
-  if (roleMap[normalizedRole]) filter.role = roleMap[normalizedRole];
+  if (normalizedRole === 'ALL') {
+    filter.role = { $in: [USER_ROLES.STUDENT, USER_ROLES.MENTOR, USER_ROLES.JUDGE] };
+  } else if (roleMap[normalizedRole]) {
+    filter.role = roleMap[normalizedRole];
+  }
 
   const users = await User.find(filter).select('_id').lean();
   const recipients = users.map((u) => u._id);

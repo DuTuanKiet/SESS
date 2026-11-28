@@ -14,7 +14,7 @@ const notificationController = {
    */
   getNotifications: async (req, res) => {
     const userId = req.user.id;
-    const userRole = req.user.role || req.user.systemRole || 'judge';
+    const userRole = (req.user.role || req.user.systemRole || 'judge').toLowerCase();
 
     const { unreadOnly, limit } = req.query;
 
@@ -84,7 +84,7 @@ const notificationController = {
    */
   markAllAsRead: async (req, res) => {
     const userId = req.user.id;
-    const userRole = req.user.role || req.user.systemRole || 'judge';
+    const userRole = (req.user.role || req.user.systemRole || 'judge').toLowerCase();
 
     await Notification.updateMany(
       { recipientId: userId, recipientRole: userRole, isRead: false },

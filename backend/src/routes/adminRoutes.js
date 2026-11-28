@@ -214,7 +214,6 @@ router.patch('/voting-campaigns/:id/projects/:projectId/lock', votingController.
 // ---------------------------------------------------------------------------
 // Xuất Excel chuẩn CTUT cho các danh mục quản trị
 // ---------------------------------------------------------------------------
-router.get('/users/export', adminDashboardController.handleExportUsersExcel);
 router.get('/projects/export-excel', adminDashboardController.handleExportProjectsExcel);
 router.get('/audit-logs/export-excel', adminDashboardController.handleExportAuditLogsExcel);
 router.get('/mentors/export-excel', adminDashboardController.handleExportMentorsExcel);
