@@ -219,11 +219,11 @@ onBeforeUnmount(() => {
             <button
               v-else-if="isVoted"
               type="button"
-              class="sess-btn-secondary text-xs sm:text-sm flex items-center gap-1.5"
-              title="Nhấn để rút lại phiếu bình chọn"
-              @click="emit('vote', project.id)"
+              disabled
+              class="rounded-xl border border-[var(--sess-border)] bg-emerald-50 px-5 py-2.5 text-xs sm:text-sm font-semibold text-emerald-700 flex items-center gap-1.5 cursor-not-allowed"
             >
-              <span>Đã bình chọn (Hủy)</span>
+              <span class="text-emerald-600">✓</span>
+              <span>Đã bình chọn</span>
             </button>
 
             <button

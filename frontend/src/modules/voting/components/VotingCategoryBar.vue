@@ -4,7 +4,7 @@
  * Sticky dùng top-16 (64px) để khớp chính xác chiều cao cố định của Navbar/StudentNavbar.
  */
 import { ref } from 'vue';
-import { ChevronLeft, ChevronRight } from 'lucide-vue-next';
+import { ChevronLeft, ChevronRight, RotateCcw } from 'lucide-vue-next';
 
 defineProps({
   categories: {
@@ -15,9 +15,34 @@ defineProps({
     type: String,
     required: true,
   },
+  allLabel: {
+    type: String,
+    default: 'Tất cả',
+  },
+  searchQuery: {
+    type: String,
+    default: '',
+  },
 });
 
-const emit = defineEmits(['select']);
+// Map category codes to Vietnamese display names
+const CATEGORY_LABEL_MAP = {
+  AGRI: 'Nông nghiệp',
+  ECOM: 'Thương mại điện tử',
+  IT_AI: 'Công nghệ thông tin & AI',
+  EDU: 'Giáo dục',
+  ENV_TOUR: 'Môi trường & Du lịch',
+  FIN: 'Tài chính',
+  HEALTH: 'Y tế & Sức khỏe',
+  ENERGY: 'Năng lượng',
+  OTHER: 'Khác',
+};
+
+function getCategoryLabel(code) {
+  return CATEGORY_LABEL_MAP[code] || code;
+}
+
+const emit = defineEmits(['select', 'reset']);
 
 const categoryContainerRef = ref(null);
 
@@ -31,6 +56,10 @@ function handleScrollCategories(offset) {
 
 function handleSelectCategory(category) {
   emit('select', category);
+}
+
+function handleReset() {
+  emit('reset');
 }
 </script>
 
@@ -54,6 +83,20 @@ function handleSelectCategory(category) {
         ref="categoryContainerRef"
         class="flex-1 flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth py-1"
       >
+        <!-- "Tất cả" pill đứng đầu -->
+        <button
+          type="button"
+          class="whitespace-nowrap py-1.5 px-3 text-xs sm:text-sm font-medium rounded-full transition cursor-pointer shrink-0"
+          :class="
+            selectedCategory === allLabel
+              ? 'bg-[var(--sess-navy-900)] text-white shadow-sm'
+              : 'bg-white text-[var(--sess-ink)] border border-[var(--sess-border)] hover:bg-[var(--sess-surface-muted)] hover:border-[var(--sess-navy-900)]/30'
+          "
+          @click="handleSelectCategory(allLabel)"
+        >
+          {{ allLabel }}
+        </button>
+
         <button
           v-for="category in categories"
           :key="category"
@@ -66,7 +109,19 @@ function handleSelectCategory(category) {
           "
           @click="handleSelectCategory(category)"
         >
-          {{ category }}
+          {{ getCategoryLabel(category) }}
+        </button>
+
+        <!-- Nút Đặt lại -->
+        <button
+          v-if="selectedCategory !== allLabel || searchQuery"
+          type="button"
+          class="whitespace-nowrap py-1.5 px-3 text-xs sm:text-sm font-medium rounded-full transition cursor-pointer shrink-0 bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 hover:border-amber-300 flex items-center gap-1.5"
+          @click="handleReset"
+          title="Đặt lại bộ lọc"
+        >
+          <RotateCcw class="w-3.5 h-3.5" />
+          <span>Đặt lại</span>
         </button>
       </div>
 

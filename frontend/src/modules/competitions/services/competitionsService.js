@@ -17,4 +17,12 @@ export const competitionsService = {
     const res = await httpClient.get('/public/search', { params: { q } });
     return res.data;
   },
+  async getOpenCompetitions() {
+    const res = await httpClient.get('/competitions', { params: { status: 'OPEN' } });
+    const data = res.data;
+    if (Array.isArray(data)) return data;
+    if (Array.isArray(data?.data)) return data.data;
+    if (Array.isArray(data?.items)) return data.items;
+    return [];
+  },
 };

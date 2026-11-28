@@ -144,6 +144,83 @@
       </div>
     </div>
   </section>
+
+  <!-- Open Competitions Section -->
+  <section class="py-14 md:py-20 bg-[var(--sess-bg-page)]">
+    <div class="sess-container">
+      <div class="mb-8">
+        <div class="text-xs uppercase tracking-[0.2em] text-[var(--sess-accent)] font-semibold mb-1.5">
+          — CUỘC THI ĐANG MỞ
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-bold text-[var(--sess-navy-900)]">
+          Các cuộc thi khởi nghiệp đang nhận hồ sơ
+        </h2>
+        <div class="mt-2.5 w-14 h-[3px] bg-[var(--sess-navy-900)]"></div>
+      </div>
+
+      <div v-if="competitionsLoading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div v-for="i in 3" :key="i" class="bg-white rounded-2xl border border-[var(--sess-border)] p-6 animate-pulse">
+          <div class="h-4 bg-slate-200 rounded w-3/4 mb-3"></div>
+          <div class="h-4 bg-slate-200 rounded w-1/2 mb-2"></div>
+          <div class="h-3 bg-slate-200 rounded w-full mb-2"></div>
+          <div class="h-3 bg-slate-200 rounded w-2/3"></div>
+        </div>
+      </div>
+
+      <div v-else-if="openCompetitions.length === 0" class="flex flex-col items-center justify-center py-12 rounded-2xl border-2 border-dashed border-[var(--sess-border)] bg-white text-center">
+        <p class="text-sm font-semibold text-[var(--sess-navy-900)] mb-1">Hiện chưa có cuộc thi nào đang mở nhận hồ sơ</p>
+        <p class="text-xs text-[var(--sess-ink-muted)]">Vui lòng quay lại sau để xem các đợt đánh giá mới được công bố.</p>
+      </div>
+
+      <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <article
+          v-for="comp in openCompetitions"
+          :key="comp._id || comp.id"
+          class="bg-white rounded-2xl border border-[var(--sess-border)] p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group h-full"
+        >
+          <div class="flex-1 flex flex-col">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="px-3 py-1 rounded-full text-[11px] font-semibold bg-[var(--sess-accent)/10] text-[var(--sess-accent)] border border-[var(--sess-accent)]/30">
+                {{ comp.level === 'university' ? 'Cấp Trường' : comp.level === 'ministry' ? 'Cấp Bộ' : 'Cấp Khoa' }}
+              </span>
+              <span class="text-xs font-medium text-emerald-600 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                Đang nhận hồ sơ
+              </span>
+            </div>
+
+            <h3 class="text-base font-bold text-[var(--sess-navy-900)] group-hover:text-[var(--sess-accent)] transition-colors leading-snug line-clamp-2 min-h-[2.75rem] mb-2">
+              {{ comp.title }}
+            </h3>
+            <p class="text-xs sm:text-sm text-[var(--sess-ink-muted)] leading-relaxed line-clamp-2 min-h-[2.5rem] mb-5">
+              {{ comp.description }}
+            </p>
+
+            <div class="grid grid-cols-2 gap-3 p-3.5 rounded-xl bg-[var(--sess-surface-muted)] border border-[var(--sess-border)] text-xs mb-5 mt-auto">
+              <div>
+                <span class="text-[11px] text-[var(--sess-ink-muted)] block">Quỹ giải thưởng:</span>
+                <span class="font-bold text-[var(--sess-navy-900)] mt-0.5 block">{{ comp.prizePool }} Triệu VNĐ</span>
+              </div>
+              <div>
+                <span class="text-[11px] text-[var(--sess-ink-muted)] block">Hạn nhận hồ sơ:</span>
+                <span class="font-bold text-[var(--sess-accent)] mt-0.5 block">{{ comp.milestones?.proposal || '30/10/2026' }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-[var(--sess-border)] mt-auto">
+            <router-link
+              :to="{ name: 'competition-detail', params: { id: comp._id || comp.id } }"
+              class="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--sess-accent)] hover:text-[var(--sess-navy-900)] transition-colors"
+            >
+              <span>Xem thông tin chi tiết</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </router-link>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
 </template>
 
 <script setup>
@@ -152,12 +229,16 @@ import { newsService } from '@/services/newsService';
 import { resolveMediaUrl } from '@/utils/media';
 import { useSiteContent } from '@/modules/public/composables/useSiteContent';
 import HomeShowcaseCarousel from '@/modules/public/components/HomeShowcaseCarousel.vue';
+import { competitionsService } from '@/modules/competitions/services/competitionsService';
 
 const { data: site } = useSiteContent('home');
 
 const newsList = ref([]);
 const newsLoading = ref(true);
 const newsLoadError = ref(false);
+
+const openCompetitions = ref([]);
+const competitionsLoading = ref(false);
 
 const dayOf = (date) => {
   if (!date) return '';
@@ -200,6 +281,17 @@ onMounted(async () => {
     newsLoadError.value = true;
   } finally {
     newsLoading.value = false;
+  }
+
+  // Load open competitions for public display
+  competitionsLoading.value = true;
+  try {
+    const list = await competitionsService.getOpenCompetitions();
+    openCompetitions.value = list.slice(0, 3);
+  } catch {
+    openCompetitions.value = [];
+  } finally {
+    competitionsLoading.value = false;
   }
 });
 </script>

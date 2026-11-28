@@ -375,7 +375,7 @@
         <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           <article
             v-for="comp in activeCompetitions"
-            :key="comp.id"
+            :key="comp._id || comp.id"
             class="bg-white rounded-2xl border border-[#E4ECF7] p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group h-full"
           >
             <div class="flex-1 flex flex-col">
@@ -414,7 +414,7 @@
             <!-- Liên kết xem chi tiết -->
             <div class="pt-3 border-t border-[#E4ECF7] mt-auto">
               <router-link
-                :to="{ name: 'competition-detail', params: { id: comp.id } }"
+                :to="{ name: 'competition-detail', params: { id: comp._id || comp.id } }"
                 class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E56D9] hover:text-[#0B1F4B] transition-colors"
               >
                 <span>Xem thông tin chi tiết</span>
@@ -504,18 +504,11 @@ onMounted(async () => {
   // 3. Tải danh sách cuộc thi đang mở
   isLoadingCompetitions.value = true;
   try {
-    const res = await competitionsService.list({ status: 'ongoing' });
-    let list = [];
-    if (Array.isArray(res)) {
-      list = res;
-    } else if (Array.isArray(res?.data)) {
-      list = res.data;
-    }
+    const list = await competitionsService.getOpenCompetitions();
     if (list.length > 0) {
       activeCompetitions.value = list.slice(0, 3);
     }
   } catch {
-    // Fail-safe: Sử dụng danh sách mặc định nếu service chưa có Backend thực
     activeCompetitions.value = [];
   } finally {
     isLoadingCompetitions.value = false;

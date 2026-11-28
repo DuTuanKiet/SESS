@@ -3,102 +3,13 @@
     <!-- MASTER CONTAINER: HỢP NHẤT BIỂU NGỮ CỬA SỔ NỘP + COUNTDOWN VÀ DANH MỤC 4 SẢN PHẨM -->
     <div class="bg-white rounded-2xl border border-[#E4ECF7] shadow-sm overflow-hidden">
       
-      <!-- PHẦN A: HEADER CỦA CONTAINER - BIỂU NGỮ CỬA SỔ NỘP & ĐỒNG HỒ ĐẾM NGƯỢC -->
-      
-      <!-- Trạng thái 1: CỔNG NỘP ĐANG MỞ (Kèm Countdown Timer trực quan) -->
-      <div
-        v-if="windowStatus === 'OPEN'"
-        class="border-b p-5 sm:p-6 transition-all duration-300"
-        :class="isEmergencyUrgent
-          ? 'bg-rose-50 border-rose-200 text-rose-950'
-          : isWarningUrgent
-            ? 'bg-amber-50 border-amber-200 text-amber-950'
-            : 'bg-[#F1F7FF] border-[#C7D7F5] text-[#0B1F4B]'"
-      >
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div class="space-y-1.5">
-            <h3 class="text-base sm:text-lg font-bold">
-              {{ isEmergencyUrgent
-                ? 'Khẩn cấp: Sắp kết thúc thời hạn nộp bài!'
-                : isWarningUrgent
-                  ? 'Lưu ý: Chỉ còn chưa đầy 48 giờ để hoàn tất nộp bài!'
-                  : 'Cổng nộp bài đang mở — Nhóm có thể tải lên và cập nhật tài liệu' }}
-            </h3>
-            <p class="text-xs opacity-90 max-w-2xl leading-relaxed">
-              Trong thời gian nộp bài này, sinh viên được phép sửa đổi và thay thế các tài liệu.
-            </p>
-          </div>
-
-          <!-- Live Countdown Timer -->
-          <div class="flex items-center gap-2 sm:gap-3 shrink-0 self-center lg:self-auto">
-            <div class="flex flex-col items-center bg-white px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl border border-black/10 shadow-xs min-w-[56px] sm:min-w-[64px]">
-              <span class="text-lg sm:text-2xl font-black text-[#0B1F4B]">{{ countdown.days }}</span>
-              <span class="text-[10px] font-bold uppercase text-slate-500">Ngày</span>
-            </div>
-            <span class="text-xl font-bold text-slate-400">:</span>
-            <div class="flex flex-col items-center bg-white px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl border border-black/10 shadow-xs min-w-[56px] sm:min-w-[64px]">
-              <span class="text-lg sm:text-2xl font-black text-[#0B1F4B]">{{ countdown.hours }}</span>
-              <span class="text-[10px] font-bold uppercase text-slate-500">Giờ</span>
-            </div>
-            <span class="text-xl font-bold text-slate-400">:</span>
-            <div class="flex flex-col items-center bg-white px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl border border-black/10 shadow-xs min-w-[56px] sm:min-w-[64px]">
-              <span class="text-lg sm:text-2xl font-black text-[#0B1F4B]">{{ countdown.minutes }}</span>
-              <span class="text-[10px] font-bold uppercase text-slate-500">Phút</span>
-            </div>
-            <span class="text-xl font-bold text-slate-400">:</span>
-            <div class="flex flex-col items-center bg-white px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl border border-black/10 shadow-xs min-w-[56px] sm:min-w-[64px]">
-              <span class="text-lg sm:text-2xl font-black text-[#1E56D9]">{{ countdown.seconds }}</span>
-              <span class="text-[10px] font-bold uppercase text-slate-500">Giây</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Trạng thái 2: THỜI GIAN NỘP ĐÃ KẾT THÚC (Khóa chỉnh sửa) -->
-      <div
-        v-else-if="windowStatus === 'CLOSED'"
-        class="border-b border-slate-200 bg-slate-100 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-slate-800"
-      >
-        <div class="space-y-1">
-          <div class="flex items-center gap-2">
-            <Lock class="w-4 h-4 text-slate-600" />
-            <h3 class="text-base sm:text-lg font-bold text-[#0B1F4B]">
-              Thời gian nộp bài đã kết thúc
-            </h3>
-          </div>
-          <p class="text-xs text-slate-600 leading-relaxed max-w-2xl">
-            Cổng nộp bài {{ currentRound.code }} đã chính thức đóng.
-          </p>
-        </div>
-
-        <div class="bg-white px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 shrink-0 self-start sm:self-auto flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
-          <span>Hội đồng đang tiến hành chấm điểm</span>
-        </div>
-      </div>
-
-      <!-- Trạng thái 3: ĐÃ QUA VÒNG -->
-      <div
-        v-else-if="windowStatus === 'PASSED'"
-        class="border-b border-emerald-200 bg-emerald-50/80 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-emerald-950"
-      >
-        <div class="space-y-1">
-          <div class="flex items-center gap-2">
-            <Trophy class="w-5 h-5 text-emerald-700" />
-            <h3 class="text-base sm:text-lg font-bold text-emerald-900">
-              Chúc mừng! Nhóm đã xuất sắc vượt qua {{ currentRound.title }}
-            </h3>
-          </div>
-          <p class="text-xs text-emerald-800 leading-relaxed max-w-2xl">
-            Hồ sơ đã được mở khóa. Nhóm có thể tiếp tục chỉnh sửa, nâng cấp và hoàn thiện các tài liệu bên dưới theo nhận xét và góp ý của Hội đồng để sẵn sàng cho vòng thi tiếp theo.
-          </p>
-        </div>
-
-        <div class="bg-emerald-100/80 px-4 py-2 rounded-xl border border-emerald-300 text-xs font-bold text-emerald-800 flex items-center gap-2 shrink-0">
-          <CheckCircle2 class="w-4 h-4 text-emerald-700" />
-          <span>Hồ sơ đã mở khóa để nâng cấp</span>
-        </div>
-      </div>
+      <!-- PHẦN A: HEADER - Sử dụng component SubmissionWindowBanner tái sử dụng -->
+      <SubmissionWindowBanner
+        :window-status="windowStatus"
+        :current-round="currentRound"
+        :closes-at="openRound?.closesAt"
+        @window-expired="windowStatus = 'CLOSED'"
+      />
 
       <!-- PHẦN B: BODY - DANH MỤC 4 HẠNG MỤC SẢN PHẨM QUY CHUẨN ĐA NGÀNH -->
       <div class="p-6 sm:p-8 space-y-8">
@@ -449,9 +360,6 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
 import {
-  Trophy,
-  CheckCircle2,
-  Lock,
   FileText,
   UploadCloud,
   Trash2,
@@ -465,6 +373,7 @@ import { useAuthStore } from '@/stores/authStore';
 import projectService from '@/services/projectService';
 import cloudUploadService from '@/services/cloudUploadService';
 import { resolveMediaUrl } from '@/utils/media';
+import SubmissionWindowBanner from '@/modules/student/components/SubmissionWindowBanner.vue';
 
 const props = defineProps({
   project: {
@@ -490,15 +399,21 @@ const emit = defineEmits(['refresh-project', 'submission-updated']);
 const toastStore = useToastStore();
 const authStore = useAuthStore();
 
-// Trạng thái cửa sổ nộp bài: 'OPEN' (Đang mở nộp), 'CLOSED' (Thời gian nộp bài đã kết thúc), 'PASSED' (Đã qua vòng)
+/** Trạng thái cửa sổ nộp bài: 'OPEN' (Đang mở nộp), 'CLOSED' (Thời gian nộp bài đã kết thúc), 'PASSED' (Đã qua vòng) */
 const windowStatus = ref('OPEN');
 const isSaving = ref(false);
-const openRoundId = ref('round-1');
+const openRoundId = ref(null);
 
-/** Vòng thi hiện tại áp dụng cho hồ sơ sản phẩm (Mặc định Vòng 1 Sơ khảo) */
+/** Vòng thi hiện tại từ API */
+const openRound = ref(null);
+
+/** Tất cả các vòng thi từ API */
+const allRounds = ref([]);
+
+/** Vòng thi hiện tại để hiển thị (được cập nhật từ API) */
 const currentRound = ref({
   id: 1,
-  code: 'Vòng 1',
+  code: 'round-1',
   title: 'Vòng 1: Vòng Loại (Sơ khảo)',
   stage: 'Sơ khảo',
 });
@@ -513,36 +428,9 @@ const isEditable = computed(() => {
 
 /** Dữ liệu hồ sơ sản phẩm duy nhất của dự án */
 const submissionForm = ref({
-  // 1. Cuốn báo cáo dự án (Tối đa 10MB)
-  reportFile: {
-    name: '',
-    size: '',
-    sizeBytes: 0,
-    uploadedAt: '',
-    url: '',
-    objectKey: '',
-  },
-  // 2. Poster giới thiệu dự án (Tối đa 15MB)
-  posterFile: {
-    name: '',
-    size: '',
-    sizeBytes: 0,
-    uploadedAt: '',
-    previewUrl: '',
-    url: '',
-    objectKey: '',
-  },
-  // 3. Video Demo dự án tải từ máy tính (Giới hạn 1 video < 500MB)
-  videoFile: {
-    name: '',
-    size: '',
-    sizeBytes: 0,
-    uploadedAt: '',
-    previewUrl: '',
-    url: '',
-    objectKey: '',
-  },
-  // 4. Hình ảnh sản phẩm thực tế (Tối đa 5 ảnh, tổng dung lượng 25 - 50MB)
+  reportFile: { name: '', size: '', sizeBytes: 0, uploadedAt: '', url: '', objectKey: '' },
+  posterFile: { name: '', size: '', sizeBytes: 0, uploadedAt: '', previewUrl: '', url: '', objectKey: '' },
+  videoFile: { name: '', size: '', sizeBytes: 0, uploadedAt: '', previewUrl: '', url: '', objectKey: '' },
   productImages: [],
 });
 
@@ -553,18 +441,12 @@ const totalProductImagesSizeText = computed(() => {
 });
 
 /** Biên nhận số điện tử của lượt nộp */
-const submissionReceipt = ref({
-  hash: '',
-  timestamp: '',
-  submittedBy: '',
-});
+const submissionReceipt = ref({ hash: '', timestamp: '', submittedBy: '' });
 
-// Đồng hồ đếm ngược (Countdown Timer) 2 ngày 14 giờ 25 phút 33 giây
-const remainingSeconds = ref(2 * 86400 + 14 * 3600 + 25 * 60 + 33);
-let timerInterval = null;
-
+/** Đồng hồ đếm ngược - tính từ openRound.closesAt thực tế */
 const countdown = computed(() => {
-  const total = Math.max(0, remainingSeconds.value);
+  if (!openRound.value?.closesAt) return { days: '00', hours: '00', minutes: '00', seconds: '00' };
+  const total = Math.max(0, Math.floor((new Date(openRound.value.closesAt).getTime() - Date.now()) / 1000));
   const days = String(Math.floor(total / 86400)).padStart(2, '0');
   const hours = String(Math.floor((total % 86400) / 3600)).padStart(2, '0');
   const minutes = String(Math.floor((total % 3600) / 60)).padStart(2, '0');
@@ -572,15 +454,25 @@ const countdown = computed(() => {
   return { days, hours, minutes, seconds };
 });
 
-const isWarningUrgent = computed(() => remainingSeconds.value <= 48 * 3600 && remainingSeconds.value > 24 * 3600);
-const isEmergencyUrgent = computed(() => remainingSeconds.value <= 24 * 3600);
+const isWarningUrgent = computed(() => {
+  if (!openRound.value?.closesAt) return false;
+  const remaining = Math.max(0, Math.floor((new Date(openRound.value.closesAt).getTime() - Date.now()) / 1000));
+  return remaining <= 48 * 3600 && remaining > 24 * 3600;
+});
+const isEmergencyUrgent = computed(() => {
+  if (!openRound.value?.closesAt) return false;
+  const remaining = Math.max(0, Math.floor((new Date(openRound.value.closesAt).getTime() - Date.now()) / 1000));
+  return remaining <= 24 * 3600;
+});
 
-function startTimer() {
+let timerInterval = null;
+
+function startCountdownTimer() {
   if (timerInterval) clearInterval(timerInterval);
+  if (!openRound.value?.closesAt) return;
   timerInterval = setInterval(() => {
-    if (remainingSeconds.value > 0) {
-      remainingSeconds.value -= 1;
-    } else {
+    const remaining = Math.max(0, Math.floor((new Date(openRound.value.closesAt).getTime() - Date.now()) / 1000));
+    if (remaining === 0) {
       windowStatus.value = 'CLOSED';
       clearInterval(timerInterval);
     }
@@ -597,18 +489,49 @@ async function loadSubmissionData() {
       const data = JSON.parse(saved);
       if (data.form) submissionForm.value = { ...submissionForm.value, ...data.form };
       if (data.receipt) submissionReceipt.value = data.receipt;
-      if (data.currentRound) currentRound.value = data.currentRound;
     }
   } catch {
     // Không để lỗi đọc local chặn tiếp tục
   }
 
-  // 2. Tải thêm từ Backend API
+  // 2. Tải từ Backend API
   try {
     const response = await projectService.getProjectSubmissions(props.projectId);
     const data = response?.data;
     if (data) {
-      if (data.openRound?.roundId) openRoundId.value = data.openRound.roundId;
+      // Cập nhật thông tin vòng thi
+      allRounds.value = data.rounds || [];
+      openRound.value = data.openRound || null;
+      openRoundId.value = data.openRound?.roundId || null;
+
+      // Xác định windowStatus dựa trên openRound thực tế
+      if (openRound.value?.isOpen) {
+        windowStatus.value = 'OPEN';
+      } else if (data.rounds?.some(r => r.status === 'PASSED' || (r.submittedAt && !r.isOpen))) {
+        windowStatus.value = 'PASSED';
+      } else {
+        windowStatus.value = 'CLOSED';
+      }
+
+      // Cập nhật currentRound để hiển thị
+      if (openRound.value) {
+        currentRound.value = {
+          id: openRound.value.roundNumber || 1,
+          code: openRound.value.roundId || 'round-1',
+          title: openRound.value.title || `Vòng ${openRound.value.roundNumber || 1}`,
+          stage: openRound.value.title || 'Sơ khảo',
+        };
+      } else if (data.rounds?.length) {
+        const lastRound = data.rounds[data.rounds.length - 1];
+        currentRound.value = {
+          id: lastRound.roundNumber || 1,
+          code: lastRound.roundId || 'round-1',
+          title: lastRound.title || `Vòng ${lastRound.roundNumber || 1}`,
+          stage: lastRound.title || 'Sơ khảo',
+        };
+      }
+
+      // Load submission items from current open round (or last round)
       const items = data.items || {};
       if (items.reportFile?.url || items.pitchDeck?.url) {
         const rep = items.reportFile || items.pitchDeck;
@@ -949,8 +872,11 @@ watch(() => props.projectId, () => {
   loadSubmissionData();
 });
 
+watch(() => openRound.value?.closesAt, (newVal) => {
+  if (newVal) startCountdownTimer();
+});
+
 onMounted(() => {
-  startTimer();
   loadSubmissionData();
 });
 

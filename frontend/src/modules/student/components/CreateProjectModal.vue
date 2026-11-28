@@ -40,16 +40,19 @@
             <select
               v-model="selectedCompetitionId"
               required
-              class="w-full px-3.5 py-2.5 text-xs font-semibold rounded-xl bg-white border border-[#C7D7F5] focus:outline-hidden focus:border-[#1E56D9] cursor-pointer text-[#0B1F4B]"
+              :disabled="competitionsLoading"
+              class="w-full px-3.5 py-2.5 text-xs font-semibold rounded-xl bg-white border border-[#C7D7F5] focus:outline-hidden focus:border-[#1E56D9] cursor-pointer text-[#0B1F4B] disabled:opacity-60"
             >
               <option value="" disabled>-- Vui lòng chọn cuộc thi khởi nghiệp --</option>
               <option
                 v-for="c in availableCompetitions"
-                :key="c.id"
-                :value="c.id"
+                :key="c._id"
+                :value="c._id"
               >
                 {{ c.title }} ({{ c.level }} - {{ c.currentRound }})
               </option>
+              <option v-if="competitionsLoading" value="" disabled>Đang tải danh sách cuộc thi...</option>
+              <option v-else-if="availableCompetitions.length === 0" value="" disabled>Không có cuộc thi nào đang mở</option>
             </select>
           </div>
 
@@ -92,7 +95,7 @@
             />
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label class="block text-xs font-semibold text-[#0B1F4B] mb-1">
                 Lĩnh vực dự thi <span class="text-rose-500">*</span>
@@ -100,14 +103,15 @@
               <select
                 v-model="newProjectForm.category"
                 required
-                class="w-full px-3.5 py-2 text-xs rounded-xl bg-[#F8FBFF] border border-[#E4ECF7] focus:bg-white focus:outline-hidden focus:border-[#1E56D9] cursor-pointer"
+                :disabled="categoriesLoading"
+                class="w-full px-3.5 py-2 text-xs rounded-xl bg-[#F8FBFF] border border-[#E4ECF7] focus:bg-white focus:outline-hidden focus:border-[#1E56D9] cursor-pointer disabled:opacity-60"
               >
                 <option value="">Chọn lĩnh vực phù hợp</option>
-                <option value="Công nghệ thông tin">Công nghệ thông tin &amp; AI</option>
-                <option value="Nông nghiệp công nghệ cao">Nông nghiệp công nghệ cao</option>
-                <option value="Tự động hóa & IoT">Tự động hóa &amp; IoT</option>
-                <option value="Năng lượng & Môi trường">Năng lượng &amp; Môi trường</option>
-                <option value="Y tế & Đời sống">Y tế &amp; Chăm sóc sức khỏe</option>
+                <option v-for="cat in projectCategories" :key="cat" :value="cat">
+                  {{ cat }}
+                </option>
+                <option v-if="categoriesLoading" value="" disabled>Đang tải danh mục...</option>
+                <option v-else-if="projectCategories.length === 0" value="" disabled>Không có danh mục nào</option>
               </select>
             </div>
 
@@ -200,7 +204,7 @@
 </template>
 
 <script setup>
-import { ref, computed, watch } from 'vue';
+import { ref, computed, watch, onMounted } from 'vue';
 import { X, Loader2, Trophy } from 'lucide-vue-next';
 import { useAuthStore } from '@/stores/authStore';
 import projectService from '@/services/projectService';
@@ -208,6 +212,8 @@ import userService from '@/services/userService';
 import { useToastStore } from '@/stores/toast';
 import ProposalAdvisorLeaderSection from '@/modules/student/components/ProposalAdvisorLeaderSection.vue';
 import { saveProjectCompetitionMeta } from '@/modules/student/utils/studentProjectHelpers';
+import { competitionsService } from '@/modules/competitions/services/competitionsService';
+import httpClient from '@/services/http/httpClient';
 
 const props = defineProps({
   isOpen: {
@@ -230,46 +236,77 @@ const authStore = useAuthStore();
 const toastStore = useToastStore();
 
 const isSubmitting = ref(false);
+const competitionsLoading = ref(false);
+const categoriesLoading = ref(false);
 
-/** Danh sách các cuộc thi đang phát động dành cho sinh viên */
-const availableCompetitions = [
-  {
-    id: 1,
-    title: 'Cuộc thi Khởi nghiệp Sinh viên CTUT 2026',
-    level: 'Cấp Trường',
-    description: 'Cuộc thi khởi nghiệp chính thức của trường với 3 vòng thi: Vòng Loại, Bán kết và Chung kết.',
-    currentRound: 'Vòng 1: Vòng Loại (Sơ khảo)',
-    status: 'ongoing',
-  },
-  {
-    id: 2,
-    title: 'Thử thách Đổi mới Sáng tạo Khoa CNTT',
-    level: 'Cấp Khoa',
-    description: 'Sân chơi sáng tạo và giải pháp công nghệ đa ngành do Khoa CNTT phát động.',
-    currentRound: 'Vòng 1: Vòng Loại (Sơ khảo)',
-    status: 'ongoing',
-  },
-  {
-    id: 3,
-    title: 'Giải thưởng Ý tưởng Khởi nghiệp Đổi mới Sáng tạo Trẻ',
-    level: 'Cấp Trường',
-    description: 'Ươm mầm các sáng kiến khởi nghiệp tiêu biểu đại diện trường tham gia các cấp cao hơn.',
-    currentRound: 'Vòng 1: Vòng Loại (Sơ khảo)',
-    status: 'ongoing',
-  },
-];
+/** Danh sách các cuộc thi đang mở nhận hồ sơ (tải từ Backend) */
+const availableCompetitions = ref([]);
 
-const selectedCompetitionId = ref(1);
+/** Danh sách lĩnh vực dự thi từ Catalog API (PROJECT_CATEGORY) */
+const projectCategories = ref([]);
+
+/** Tải danh sách cuộc thi đang mở */
+async function loadOpenCompetitions() {
+  competitionsLoading.value = true;
+  try {
+    const list = await competitionsService.getOpenCompetitions();
+    availableCompetitions.value = list.map(c => ({
+      _id: c._id || c.id,
+      id: c._id || c.id,
+      title: c.title,
+      level: c.level,
+      description: c.description,
+      currentRound: c.currentRound || c.milestones?.proposal ? `Hạn nộp: ${c.milestones.proposal}` : 'Vòng 1: Sơ khảo',
+      status: c.status,
+    }));
+    // Auto-select first competition if none selected
+    if (availableCompetitions.value.length > 0 && !selectedCompetitionId.value) {
+      selectedCompetitionId.value = availableCompetitions.value[0]._id;
+    }
+  } catch (error) {
+    console.warn('Failed to load open competitions:', error);
+    availableCompetitions.value = [];
+  } finally {
+    competitionsLoading.value = false;
+  }
+}
+
+/** Tải danh sách lĩnh vực dự thi từ Catalog công khai */
+async function loadProjectCategories() {
+  categoriesLoading.value = true;
+  try {
+    const res = await httpClient.get('/public/catalogs/project-categories', { params: { isActive: true, limit: 50 } });
+    let items = [];
+    if (Array.isArray(res.data)) items = res.data;
+    else if (Array.isArray(res.data?.data)) items = res.data.data;
+    else if (Array.isArray(res.data?.items)) items = res.data.items;
+    projectCategories.value = items.map(cat => cat.code || cat.name).filter(Boolean);
+  } catch (error) {
+    console.warn('Failed to load project categories:', error);
+    // Fallback categories
+    projectCategories.value = [
+      'Công nghệ thông tin & AI',
+      'Nông nghiệp công nghệ cao',
+      'Tự động hóa & IoT',
+      'Năng lượng & Môi trường',
+      'Y tế & Chăm sóc sức khỏe',
+    ];
+  } finally {
+    categoriesLoading.value = false;
+  }
+}
+
+const selectedCompetitionId = ref(null);
 
 const selectedCompetition = computed(() => {
-  return availableCompetitions.find((c) => String(c.id) === String(selectedCompetitionId.value)) || null;
+  return availableCompetitions.value.find((c) => String(c._id) === String(selectedCompetitionId.value) || String(c.id) === String(selectedCompetitionId.value)) || null;
 });
 
 const newProjectForm = ref({
   title: '',
   category: '',
   faculty: '',
-  competitionId: 1,
+  competitionId: null,
   competitionTitle: '',
   advisorInfo: {
     hasAdvisor: true,
@@ -295,6 +332,14 @@ const newProjectForm = ref({
  * Khởi tạo dữ liệu mặc định từ thông tin tài khoản và hồ sơ UserProfile của sinh viên
  */
 async function initializeForm() {
+  // Ensure competitions and categories are loaded
+  if (availableCompetitions.value.length === 0) {
+    await loadOpenCompetitions();
+  }
+  if (projectCategories.value.length === 0) {
+    await loadProjectCategories();
+  }
+
   const user = authStore.user || {};
   let latestPhone = user.phoneNumber || user.phone || '';
 
@@ -311,8 +356,8 @@ async function initializeForm() {
 
   if (props.preselectedCompetitionId) {
     selectedCompetitionId.value = props.preselectedCompetitionId;
-  } else if (!selectedCompetitionId.value) {
-    selectedCompetitionId.value = 1;
+  } else if (!selectedCompetitionId.value && availableCompetitions.value.length > 0) {
+    selectedCompetitionId.value = availableCompetitions.value[0]._id;
   }
 
   newProjectForm.value = {
@@ -320,7 +365,7 @@ async function initializeForm() {
     category: '',
     faculty: user.faculty || '',
     competitionId: selectedCompetitionId.value,
-    competitionTitle: selectedCompetition.value?.title || 'Cuộc thi Khởi nghiệp Sinh viên CTUT 2026',
+    competitionTitle: selectedCompetition.value?.title || '',
     advisorInfo: {
       hasAdvisor: true,
       fullName: '',
@@ -342,7 +387,7 @@ async function initializeForm() {
   };
 }
 
-// Đồng bộ dữ liệu người dùng khi mở modal
+// Load data when modal opens
 watch(
   () => props.isOpen,
   (val) => {
@@ -352,6 +397,13 @@ watch(
   },
   { immediate: true }
 );
+
+// Also load on mount in case modal is already open
+onMounted(() => {
+  if (props.isOpen) {
+    initializeForm();
+  }
+});
 
 /**
  * Đóng modal an toàn (chặn đóng khi đang gửi request)

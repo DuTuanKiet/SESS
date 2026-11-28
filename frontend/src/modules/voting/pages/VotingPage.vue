@@ -18,6 +18,23 @@ import VotingProjectCard from '@/modules/voting/components/VotingProjectCard.vue
 import VotingProjectModal from '@/modules/voting/components/VotingProjectModal.vue';
 import PublicPageHeader from '@/components/common/PublicPageHeader.vue';
 
+// Map category codes to Vietnamese display names
+const CATEGORY_LABEL_MAP = {
+  AGRI: 'Nông nghiệp',
+  ECOM: 'Thương mại điện tử',
+  IT_AI: 'Công nghệ thông tin & AI',
+  EDU: 'Giáo dục',
+  ENV_TOUR: 'Môi trường & Du lịch',
+  FIN: 'Tài chính',
+  HEALTH: 'Y tế & Sức khỏe',
+  ENERGY: 'Năng lượng',
+  OTHER: 'Khác',
+};
+
+function getCategoryLabel(code) {
+  return CATEGORY_LABEL_MAP[code] || code;
+}
+
 const route = useRoute();
 const router = useRouter();
 const authStore = useAuthStore();
@@ -338,7 +355,10 @@ async function handleVoteAction(projectId) {
         <VotingCategoryBar
           :categories="campaign.categories"
           :selected-category="selectedCategory"
+          :all-label="ALL_CATEGORY_LABEL"
+          :search-query="searchQuery"
           @select="handleSelectCategory"
+          @reset="handleResetFilters"
         />
 
         <!-- Lưới đề tài bình chọn 4 cột -->
@@ -364,15 +384,8 @@ async function handleVoteAction(projectId) {
           >
             <div class="text-base font-bold text-[var(--sess-navy-900)] mb-2">Không tìm thấy đề tài phù hợp</div>
             <p class="mt-1 text-xs sm:text-sm text-[var(--sess-ink-muted)]">
-              Vui lòng thử tìm với từ khóa khác hoặc chuyển sang danh mục "{{ ALL_CATEGORY_LABEL }}".
+              Vui lòng thử tìm với từ khóa khác hoặc chọn "{{ ALL_CATEGORY_LABEL }}" trên thanh lọc.
             </p>
-            <button
-              type="button"
-              class="mt-4 sess-btn-primary"
-              @click="handleResetFilters"
-            >
-              Xem tất cả đề tài
-            </button>
           </div>
         </div>
 
