@@ -224,6 +224,8 @@ router.get('/votes/export-excel', adminExtraExportController.handleExportVotingE
 router.get('/contact-messages/export-excel', adminExtraExportController.handleExportContactsExcel);
 router.get('/appeals/export-excel', adminExtraExportController.handleExportAppealsExcel);
 router.get('/results/export-excel', adminExtraExportController.handleExportResultsExcel);
+router.get('/judge-assignments/export-excel', adminExtraExportController.handleExportJudgeAssignmentsExcel);
+router.get('/news/export-excel', adminExtraExportController.handleExportNewsExcel);
 
 // ---------------------------------------------------------------------------
 // Nhập nhanh từ Excel (template + preview + commit) — catalog / rubrics / assignments

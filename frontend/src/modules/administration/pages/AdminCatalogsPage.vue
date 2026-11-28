@@ -11,7 +11,7 @@
       </div>
       <div class="flex items-center gap-2">
         <button type="button" class="gov-btn-secondary" @click="openImportModal">Nhập từ Excel</button>
-        <button type="button" class="gov-btn-secondary" @click="exportExcel">Xuất bảng Excel</button>
+        <button type="button" class="gov-btn-secondary" @click="exportExcel">Xuất Excel {{ exportButtonLabel }}</button>
       </div>
     </div>
 
@@ -167,7 +167,7 @@ import { useRoute } from 'vue-router';
 import { useToastStore } from '@/stores/toast';
 import { useAdminCatalogsStore } from '@/modules/administration/stores/useAdminCatalogsStore';
 import AdminExcelImportModal from '@/modules/administration/common/components/AdminExcelImportModal.vue';
-import { adminService } from '@/modules/administration/services/adminService';
+import { downloadAdminExcel, adminService } from '@/modules/administration/composables/useAdminExcelExport';
 import AdminSubTabs from '@/modules/administration/common/components/ui/AdminSubTabs.vue';
 import AdminSmoothTabTransition from '@/modules/administration/common/components/ui/AdminSmoothTabTransition.vue';
 import AdminCatalogCategoriesTab from '@/modules/administration/components/catalogs/AdminCatalogCategoriesTab.vue';
@@ -211,6 +211,19 @@ const catalogTypeForImport = computed(() => {
   return 'FACULTY';
 });
 
+const exportButtonLabel = computed(() => {
+  switch (catalogsStore.activeTab) {
+    case 'catalog-categories':
+      return 'Thể loại đề tài';
+    case 'catalog-evidences':
+      return 'Loại minh chứng';
+    case 'catalog-faculties':
+      return 'Khoa chuyên môn';
+    default:
+      return 'Danh mục';
+  }
+});
+
 function openImportModal() {
   importModal.isOpen = true;
 }
@@ -222,13 +235,12 @@ async function onImportCommitted() {
 
 async function exportExcel() {
   try {
-    const res = await adminService.exportCatalogExcel(catalogTypeForImport.value);
-    const blob = new Blob([res], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = `Danh_muc_${catalogTypeForImport.value}_${new Date().toISOString().slice(0, 10)}.xlsx`;
-    link.click();
-    URL.revokeObjectURL(link.href);
+    const params = {
+      type: catalogTypeForImport.value,
+      keyword: catalogsStore.categoryFilters?.keyword || catalogsStore.evidenceFilters?.keyword || catalogsStore.facultyFilters?.keyword || undefined,
+      status: catalogsStore.categoryFilters?.status || catalogsStore.evidenceFilters?.status || undefined,
+    };
+    await downloadAdminExcel(() => adminService.exportCatalogExcel(params), `Danh_muc_${catalogTypeForImport.value}_${new Date().toISOString().slice(0, 10)}.xlsx`);
   } catch (err) {
     toastStore.add({ message: err?.response?.data?.message || err.message || 'Xuất danh mục ra Excel thất bại.', type: 'error' });
   }

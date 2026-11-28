@@ -11,7 +11,7 @@
 
       <div class="flex items-center gap-2">
         <button type="button" class="gov-btn-secondary" @click="importModal.isOpen = true">Nhập từ Excel</button>
-        <button type="button" class="gov-btn-secondary" @click="exportExcel">Xuất bảng Excel</button>
+        <button type="button" class="gov-btn-secondary" @click="exportExcel">Xuất Excel {{ exportButtonLabel }}</button>
         <button
           type="button"
           :disabled="mentorStore.isLoading"
@@ -163,7 +163,7 @@ import AdminMentorHistoryModal from '@/modules/administration/components/mentors
 import AdminCancellationRequestsPanel from '@/modules/administration/components/mentors/AdminCancellationRequestsPanel.vue';
 import AdminHonorHistoriesPanel from '@/modules/administration/components/mentors/AdminHonorHistoriesPanel.vue';
 import AdminExcelImportModal from '@/modules/administration/common/components/AdminExcelImportModal.vue';
-import { adminService } from '@/modules/administration/services/adminService';
+import { downloadAdminExcel, adminService } from '@/modules/administration/composables/useAdminExcelExport';
 
 // Trang điều phối cố vấn chuyển đổi từ StaticFE, điều phối dữ liệu qua Pinia store sẵn sàng cho Live API
 const route = useRoute();
@@ -177,6 +177,19 @@ const tabs = [
   { key: 'cancellation', label: 'Đơn xin hủy phân công' },
   { key: 'honor', label: 'Lịch sử vinh danh' },
 ];
+
+const exportButtonLabel = computed(() => {
+  switch (activeTab.value) {
+    case 'assignments':
+      return 'Phân công cố vấn';
+    case 'cancellation':
+      return 'Đơn xin hủy phân công';
+    case 'honor':
+      return 'Lịch sử vinh danh';
+    default:
+      return '';
+  }
+});
 
 const assignModal = reactive({
   isOpen: false,
@@ -204,13 +217,12 @@ async function onImportCommitted() {
 
 async function exportExcel() {
   try {
-    const res = await adminService.exportMentorsExcel();
-    const blob = new Blob([res], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = `Phan_cong_co_van_${new Date().toISOString().slice(0, 10)}.xlsx`;
-    link.click();
-    URL.revokeObjectURL(link.href);
+    const params = {
+      keyword: mentorStore.unassignedFilters?.keyword || undefined,
+      faculty: mentorStore.unassignedFilters?.faculty || undefined,
+      status: mentorStore.unassignedFilters?.status || undefined,
+    };
+    await downloadAdminExcel(() => adminService.exportMentorsExcel(params), `Phan_cong_co_van_${new Date().toISOString().slice(0, 10)}.xlsx`);
   } catch (err) {
     toastStore.add({ message: err?.response?.data?.message || err.message || 'Xuất phân công cố vấn ra Excel thất bại.', type: 'error' });
   }

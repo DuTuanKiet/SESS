@@ -90,6 +90,52 @@ function localize(value, dict) {
   return dict[value] || dict[String(value).toUpperCase()] || value;
 }
 
+/** Xây dựng chuỗi phụ đề mô tả phạm vi lọc đang áp dụng. */
+function buildFilterSubtitle(filters = {}, total = 0) {
+  const parts = [];
+  if (filters.role && filters.role !== 'ALL') parts.push(`Vai trò: ${localize(filters.role, ROLE_LABELS)}`);
+  if (filters.faculty) parts.push(`Khoa: ${filters.faculty}`);
+  if (filters.status && filters.status !== 'ALL') parts.push(`Trạng thái: ${localize(filters.status, USER_STATUS_LABELS) || localize(filters.status, PROJECT_STATUS_LABELS) || localize(filters.status, COMPETITION_STATUS_LABELS) || localize(filters.status, CONTACT_STATUS_LABELS) || localize(filters.status, APPEAL_STATUS_LABELS) || filters.status}`);
+  if (filters.keyword || filters.search) parts.push(`Từ khóa: ${filters.keyword || filters.search}`);
+  if (filters.competitionId) parts.push(`Cuộc thi: ${filters.competitionId}`);
+  if (filters.category) parts.push(`Thể loại: ${filters.category}`);
+  if (filters.level) parts.push(`Cấp độ: ${filters.level}`);
+  if (filters.action) parts.push(`Hành động: ${filters.action}`);
+  if (filters.severity) parts.push(`Mức độ: ${localize(filters.severity, SEVERITY_LABELS)}`);
+  if (filters.dateFrom || filters.fromDate) parts.push(`Từ ngày: ${filters.dateFrom || filters.fromDate}`);
+  if (filters.dateTo || filters.toDate) parts.push(`Đến ngày: ${filters.dateTo || filters.toDate}`);
+  if (filters.type) parts.push(`Loại: ${filters.type}`);
+  if (filters.campaignId) parts.push(`Chiến dịch: ${filters.campaignId}`);
+  const scope = parts.length ? parts.join(' · ') : 'Toàn bộ danh sách';
+  return `Phạm vi lọc: ${scope} · Tổng: ${total} bản ghi`;
+}
+
+/** Xây dựng tên file xuất Excel chuẩn ASCII không dấu, có ngữ cảnh + ngày xuất (YYYYMMDD). */
+function buildExportFilename(prefix, suffix = '') {
+  const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+  const parts = ['SESS', prefix.toUpperCase()];
+  if (suffix) parts.push(suffix.toUpperCase());
+  parts.push(dateStr);
+  return `${parts.join('_')}.xlsx`;
+}
+
+/** Loại bỏ dấu tiếng Việt để dùng trong header ASCII. */
+function toAscii(str) {
+  return str
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .replace(/[^A-Za-z0-9_]/g, '_')
+    .replace(/_+/g, '_')
+    .replace(/^_|_$/g, '');
+}
+
+function thinBorder() {
+  const side = { style: 'thin', color: { argb: BORDER } };
+  return { top: side, bottom: side, left: side, right: side };
+}
+
 /** DD/MM/YYYY */
 function fmtDate(value) {
   if (!value) return '';
@@ -276,6 +322,7 @@ function buildReportWorkbook({ sheetName = 'Báo cáo', title = '', meta, column
 /** Ghi workbook ra response với header tải file chuẩn. */
 function sendWorkbook(res, workbook, filename) {
   res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  res.setHeader('Access-Control-Expose-Headers', 'Content-Disposition');
   const encodedFilename = encodeURIComponent(filename);
   res.setHeader('Content-Disposition', `attachment; filename*=UTF-8''${encodedFilename}`);
   return workbook.xlsx.write(res);
@@ -287,6 +334,9 @@ module.exports = {
   localize,
   fmtDate,
   fmtDateTime,
+  buildFilterSubtitle,
+  buildExportFilename,
+  toAscii,
   ROLE_LABELS,
   USER_STATUS_LABELS,
   PROJECT_STATUS_LABELS,

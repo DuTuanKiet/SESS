@@ -1,10 +1,22 @@
 <template>
   <div class="space-y-5">
-    <div>
-      <h1 class="text-[20px] font-bold tracking-tight text-[#0B2545]">Chấm điểm & Phúc khảo</h1>
-      <p class="mt-1 text-sm text-slate-500">
-        Quản lý hội đồng, phân công phiếu chấm, điều chuyển giám khảo và lưu lịch sử điều chỉnh điểm.
-      </p>
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div class="min-w-0">
+        <h1 class="text-[20px] font-bold tracking-tight text-[#0B2545]">Chấm điểm & Phúc khảo</h1>
+        <p class="mt-1 text-sm text-slate-500">
+          Quản lý hội đồng, phân công phiếu chấm, điều chuyển giám khảo và lưu lịch sử điều chỉnh điểm.
+        </p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          class="gov-btn-secondary"
+          @click="exportExcel"
+        >
+          <svg class="h-3.5 w-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18M3 18h18M7 10v8M11 10v8M15 10v8"/></svg>
+          Xuất Excel {{ exportButtonLabel }}
+        </button>
+      </div>
     </div>
 
     <AdminSubTabs
@@ -97,6 +109,7 @@ import AdminJudgingOverrideModal from '@/modules/administration/components/judgi
 import AdminJudgingOverridesTab from '@/modules/administration/components/judging/AdminJudgingOverridesTab.vue';
 import AdminJudgingRevokeModal from '@/modules/administration/components/judging/AdminJudgingRevokeModal.vue';
 import { useAdminJudgingStore } from '@/modules/administration/stores/useAdminJudgingStore';
+import { downloadAdminExcel, adminService } from '@/modules/administration/composables/useAdminExcelExport';
 
 const route = useRoute();
 const router = useRouter();
@@ -111,6 +124,22 @@ const tabs = [
 ];
 const defaultTab = 'judging-councils';
 const activeTab = ref(defaultTab);
+
+const exportButtonLabel = computed(() => {
+  switch (activeTab.value) {
+    case 'judging-councils':
+      return 'Hội đồng giám khảo';
+    case 'judging-assign':
+      return 'Phân công chấm';
+    case 'judging-emergency':
+      return 'Điều chuyển khẩn cấp';
+    case 'judging-override':
+      return 'Điều chỉnh điểm';
+    default:
+      return 'Phân công giám khảo';
+  }
+});
+
 const modal = ref({ key: '', payload: {} });
 const lastCouncilDetailId = ref('');
 
@@ -140,20 +169,52 @@ watch(
 );
 
 // Tải dữ liệu thật khi vào trang và lắng nghe lỗi từ BE để hiển thị cảnh báo rõ ràng.
-onMounted(() => {
-  judgingStore.loadJudgingData();
-});
+  onMounted(() => {
+    judgingStore.loadJudgingData();
+  });
 
-watch(
-  () => judgingStore.apiError,
-  (err) => {
-    if (err) {
-      toastStore.add({ type: 'error', message: err.message || 'Lỗi tải dữ liệu từ máy chủ.' });
+  watch(
+    () => judgingStore.apiError,
+    (err) => {
+      if (err) {
+        toastStore.add({ type: 'error', message: err.message || 'Lỗi tải dữ liệu từ máy chủ.' });
+      }
+    }
+  );
+
+  async function exportExcel() {
+    try {
+      const params = {};
+      
+      switch (activeTab.value) {
+        case 'judging-councils':
+          params.keyword = judgingStore.councilFilters?.keyword || undefined;
+          params.status = judgingStore.councilFilters?.status || undefined;
+          break;
+        case 'judging-assign':
+          params.councilId = judgingStore.assignmentFilters?.councilId || undefined;
+          params.roundId = judgingStore.assignmentFilters?.roundId || undefined;
+          params.keyword = judgingStore.assignmentFilters?.keyword || undefined;
+          break;
+        case 'judging-emergency':
+          params.councilId = judgingStore.emergencyFilters?.councilId || undefined;
+          params.keyword = judgingStore.emergencyFilters?.keyword || undefined;
+          params.status = judgingStore.emergencyFilters?.status || undefined;
+          break;
+        case 'judging-override':
+          params.councilId = judgingStore.overrideFilters?.councilId || undefined;
+          params.keyword = judgingStore.overrideFilters?.keyword || undefined;
+          params.status = judgingStore.overrideFilters?.status || undefined;
+          break;
+      }
+      
+      await downloadAdminExcel(() => adminService.exportJudgeAssignmentsExcel(params), `Phan_cong_giam_khao_${new Date().toISOString().slice(0, 10)}.xlsx`);
+    } catch (err) {
+      toastStore.add({ message: err?.response?.data?.message || err.message || 'Xuất phân công giám khảo ra Excel thất bại.', type: 'error' });
     }
   }
-);
 
-function openModal(key, payload = {}) {
+  function openModal(key, payload = {}) {
   if (key === 'council-detail') {
     lastCouncilDetailId.value = payload.councilId || '';
   }

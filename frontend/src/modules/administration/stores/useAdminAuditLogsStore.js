@@ -6,6 +6,28 @@ import { filterAuditLogs } from '@/modules/administration/utils/auditLogHelpers'
 import { slicePaginatedItems } from '@/modules/administration/utils/projectManagementHelpers';
 
 /**
+ * Extract filename from Content-Disposition header.
+ * @param {string} headerValue
+ * @returns {string|null}
+ */
+function extractFilenameFromHeader(headerValue) {
+  if (!headerValue) return null;
+  const rfc5987Match = headerValue.match(/filename\*=UTF-8''([^;]+)/i);
+  if (rfc5987Match) {
+    try {
+      return decodeURIComponent(rfc5987Match[1]);
+    } catch {
+      // fallback
+    }
+  }
+  const standardMatch = headerValue.match(/filename=("?)(.*?)\1(?:;|$)/i);
+  if (standardMatch) {
+    return standardMatch[2].replace(/^"|"$/g, '');
+  }
+  return null;
+}
+
+/**
  * Pinia store quản lý Nhật ký kiểm toán (khởi tạo rỗng, chỉ đọc từ BE).
  */
 export const useAdminAuditLogsStore = defineStore('adminAuditLogs', () => {
@@ -229,10 +251,12 @@ const emailLogsPaginated = computed(() =>
         dateTo: filters.dateTo || undefined,
         severity: filters.severity || undefined,
       });
-      const blob = new Blob([res], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const contentDisposition = res.headers?.['content-disposition'];
+      const filename = extractFilenameFromHeader(contentDisposition) || `Nhat_ky_kiem_toan_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      const blob = new Blob([res.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
-      link.download = `Nhat_ky_kiem_toan_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      link.download = filename;
       link.click();
       URL.revokeObjectURL(link.href);
       toastStore.add({ type: 'success', message: 'Đã xuất nhật ký kiểm toán ra Excel chuẩn CTUT.' });

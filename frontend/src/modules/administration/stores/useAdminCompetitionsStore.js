@@ -22,6 +22,28 @@ function createEmptyCompetitionsState() {
 
 const VALID_DETAIL_TABS = new Set(['overview', 'rounds', 'awards', 'projects']);
 
+/**
+ * Extract filename from Content-Disposition header.
+ * @param {string} headerValue
+ * @returns {string|null}
+ */
+function extractFilenameFromHeader(headerValue) {
+  if (!headerValue) return null;
+  const rfc5987Match = headerValue.match(/filename\*=UTF-8''([^;]+)/i);
+  if (rfc5987Match) {
+    try {
+      return decodeURIComponent(rfc5987Match[1]);
+    } catch {
+      // fallback
+    }
+  }
+  const standardMatch = headerValue.match(/filename=("?)(.*?)\1(?:;|$)/i);
+  if (standardMatch) {
+    return standardMatch[2].replace(/^"|"$/g, '');
+  }
+  return null;
+}
+
 export function ddmmyyyyToIso(raw) {
   const str = String(raw || '').trim();
   if (/^\d{4}-\d{2}-\d{2}/.test(str)) return str.slice(0, 10);
@@ -986,11 +1008,18 @@ export const useAdminCompetitionsStore = defineStore('adminCompetitions', () => 
   async function exportCompetitionsExcelBackend() {
     try {
       isSubmitting.value = true;
-      const res = await httpClient.get('/admin/competitions/export-excel', { responseType: 'blob' });
+      const params = {
+        keyword: filters.keyword || undefined,
+        status: filters.status || undefined,
+        faculty: filters.faculty || undefined,
+      };
+      const res = await adminService.exportCompetitionsExcel(params);
+      const contentDisposition = res.headers?.['content-disposition'];
+      const filename = extractFilenameFromHeader(contentDisposition) || `Danh_sach_cuoc_thi_${new Date().toISOString().slice(0, 10)}.xlsx`;
       const blob = new Blob([res.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
-      link.download = `Danh_sach_cuoc_thi_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      link.download = filename;
       link.click();
       URL.revokeObjectURL(link.href);
       toastStore.add({ type: 'success', message: 'Đã xuất danh sách cuộc thi ra Excel chuẩn CTUT.' });

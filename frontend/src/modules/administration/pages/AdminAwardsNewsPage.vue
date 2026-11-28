@@ -10,15 +10,13 @@
         </p>
       </div>
       <div class="flex items-center gap-2">
-        <button type="button" class="gov-btn-secondary" @click="exportVotingExcel">Xuất bảng Excel</button>
-<button
-          v-if="awardsStore.activeTab === 'awards-appeals'"
+        <button
           type="button"
-          class="gov-btn-primary"
-          @click="exportAppealsExcel"
+          class="gov-btn-secondary"
+          @click="exportExcel"
         >
-          <svg class="h-3.5 w-3.5 shrink-0 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18M3 18h18M7 10v8M11 10v8M15 10v8"/></svg>
-          Xuất danh sách phúc khảo
+          <svg class="h-3.5 w-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18M3 18h18M7 10v8M11 10v8M15 10v8"/></svg>
+          Xuất Excel {{ exportButtonLabel }}
         </button>
       </div>
     </div>
@@ -168,21 +166,12 @@ import AdminVotingCampaignModal from '@/modules/administration/components/awards
 import AdminAppealsTab from '@/modules/administration/components/awards/AdminAppealsTab.vue';
 import AdminNewsTab from '@/modules/administration/components/awards/AdminNewsTab.vue';
 import AdminNewsFormModal from '@/modules/administration/components/awards/AdminNewsFormModal.vue';
+import { downloadAdminExcel, adminService } from '@/modules/administration/composables/useAdminExcelExport';
 
-// Trang Trao giải, Bình chọn & Tin tức chuyển đổi từ StaticFE, điều phối 3 subtabs và modal qua Pinia store
-const route = useRoute();
-const router = useRouter();
 const toastStore = useToastStore();
 const awardsStore = useAdminAwardsNewsStore();
-
-async function exportVotingExcel() {
-  try {
-    const { downloadAdminExcel, adminService } = await import('@/modules/administration/composables/useAdminExcelExport');
-    await downloadAdminExcel(() => adminService.exportVotingExcel(), `Thong_ke_binh_chon_${new Date().toISOString().slice(0, 10)}.xlsx`);
-  } catch (err) {
-    toastStore.add({ message: err?.response?.data?.message || err.message || 'Xuất Excel thống kê bình chọn thất bại.', type: 'error' });
-  }
-}
+const route = useRoute();
+const router = useRouter();
 
 const DEFAULT_TAB = 'awards-claims';
 const subTabs = [
@@ -192,11 +181,64 @@ const subTabs = [
   { key: 'awards-news', label: 'Tin tức & Thông báo' },
 ];
 
-async function exportAppealsExcel() {
+const exportButtonLabel = computed(() => {
+  switch (awardsStore.activeTab) {
+    case 'awards-claims':
+      return 'Hồ sơ nhận giải';
+    case 'awards-votes':
+      return 'Bình chọn công khai';
+    case 'awards-appeals':
+      return 'Phúc khảo';
+    case 'awards-news':
+      return 'Tin tức';
+    default:
+      return '';
+  }
+});
+
+async function exportExcel() {
   try {
-    await awardsStore.exportAppealsExcel();
+    let apiFn;
+    let fallbackName;
+    const params = {};
+    
+    switch (awardsStore.activeTab) {
+      case 'awards-claims':
+        params.keyword = awardsStore.rewardFilters?.keyword || undefined;
+        params.competitionId = awardsStore.rewardFilters?.competitionId || undefined;
+        params.status = awardsStore.rewardFilters?.status || undefined;
+        apiFn = () => adminService.exportResultsExcel(params);
+        fallbackName = `Ho_so_nhan_giai_${new Date().toISOString().slice(0, 10)}.xlsx`;
+        break;
+      case 'awards-votes':
+        params.campaignId = awardsStore.voteFilters?.campaignId || undefined;
+        params.keyword = awardsStore.voteFilters?.keyword || undefined;
+        params.status = awardsStore.voteFilters?.status || undefined;
+        apiFn = () => adminService.exportVotingExcel(params);
+        fallbackName = `Thong_ke_binh_chon_${new Date().toISOString().slice(0, 10)}.xlsx`;
+        break;
+      case 'awards-appeals':
+        params.status = awardsStore.appealFilters?.status || undefined;
+        params.keyword = awardsStore.appealFilters?.keyword || undefined;
+        params.competitionId = awardsStore.appealFilters?.competitionId || undefined;
+        params.campaignId = awardsStore.appealFilters?.campaignId || undefined;
+        apiFn = () => adminService.exportAppealsExcel(params);
+        fallbackName = `Danh_sach_phuc_khao_${new Date().toISOString().slice(0, 10)}.xlsx`;
+        break;
+      case 'awards-news':
+        params.keyword = awardsStore.newsFilters?.keyword || undefined;
+        params.category = awardsStore.newsFilters?.category || undefined;
+        params.status = awardsStore.newsFilters?.status || undefined;
+        apiFn = () => adminService.exportNewsExcel(params);
+        fallbackName = `Tin_tuc_Thong_bao_${new Date().toISOString().slice(0, 10)}.xlsx`;
+        break;
+      default:
+        return;
+    }
+    
+    await downloadAdminExcel(apiFn, fallbackName);
   } catch (err) {
-    // Error already handled in store
+    toastStore.add({ message: err?.response?.data?.message || err.message || 'Xuất Excel thất bại.', type: 'error' });
   }
 }
 

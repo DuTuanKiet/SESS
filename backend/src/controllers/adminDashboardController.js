@@ -14,6 +14,8 @@ const {
   localize,
   fmtDate,
   fmtDateTime,
+  buildFilterSubtitle,
+  buildExportFilename,
   ROLE_LABELS,
   USER_STATUS_LABELS,
   PROJECT_STATUS_LABELS,
@@ -226,9 +228,9 @@ async function handleExportUsersExcel(req, res, next) {
   try {
     const { role, status, faculty, keyword } = req.query;
     const q = {};
-    if (role) q.role = role;
-    if (status) q.status = status;
-    if (faculty) q.faculty = faculty;
+    if (role && role !== 'ALL') q.role = role;
+    if (status && status !== 'ALL') q.status = status;
+    if (faculty && faculty !== 'ALL') q.faculty = faculty;
     if (keyword) q.$or = [
       { fullName: { $regex: keyword, $options: 'i' } },
       { email: { $regex: keyword, $options: 'i' } },
@@ -258,21 +260,24 @@ async function handleExportUsersExcel(req, res, next) {
     }));
 
     let title = 'DANH SÁCH TÀI KHOẢN HỆ THỐNG';
-    let filename = `Danh_sach_tai_khoan_${new Date().toISOString().slice(0, 10)}.xlsx`;
+    let prefix = 'Tai_khoan';
     if (role === 'JUDGE') {
       title = 'DANH SÁCH BAN GIÁM KHẢO';
-      filename = `Danh_sach_ban_giam_khao_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      prefix = 'Ban_giam_khao';
     } else if (role === 'STUDENT') {
       title = 'DANH SÁCH SINH VIÊN';
-      filename = `Danh_sach_sinh_vien_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      prefix = 'Sinh_vien';
     } else if (role === 'MENTOR') {
       title = 'DANH SÁCH GIẢNG VIÊN CỐ VẤN';
-      filename = `Danh_sach_giang_vien_co_van_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      prefix = 'Giang_vien_co_van';
     }
+    const filename = buildExportFilename(prefix);
+    const subtitle = buildFilterSubtitle(req.query, users.length);
 
     const workbook = buildReportWorkbook({
       sheetName: 'Danh sách tài khoản',
       title,
+      meta: subtitle,
       columns,
       rows,
     });
@@ -283,15 +288,17 @@ async function handleExportUsersExcel(req, res, next) {
 
 async function handleExportProjectsExcel(req, res, next) {
   try {
-    const { status, competitionId, keyword, page = 1, limit = 10000 } = req.query;
+    const { status, competitionId, keyword, category, level, page = 1, limit = 10000 } = req.query;
     const q = {};
-    if (status) q.status = status;
+    if (status && status !== 'ALL') q.status = status;
     if (competitionId) q.competitionId = competitionId;
     if (keyword) q.$or = [
       { code: { $regex: keyword, $options: 'i' } },
       { title: { $regex: keyword, $options: 'i' } },
       { name: { $regex: keyword, $options: 'i' } },
     ];
+    if (category && category !== 'ALL') q.category = category;
+    if (level && level !== 'ALL') q.level = level;
     const projects = await Project.find(q)
       .populate('ownerId', 'fullName email studentId')
       .populate('competitionId', 'name code')
@@ -326,21 +333,25 @@ async function handleExportProjectsExcel(req, res, next) {
       createdAt: fmtDate(p.createdAt),
     }));
 
+    const title = 'DANH SÁCH HỒ SƠ DỰ ÁN KHỞI NGHIỆP SINH VIÊN';
+    const filename = buildExportFilename('Ho_so_du_an');
+    const subtitle = buildFilterSubtitle(req.query, projects.length);
+
     const workbook = buildReportWorkbook({
       sheetName: 'Danh sách hồ sơ dự án',
-      title: 'DANH SÁCH HỒ SƠ DỰ ÁN KHỞI NGHIỆP SINH VIÊN',
+      title,
+      meta: subtitle,
       columns,
       rows,
     });
 
-    const filename = `Danh_sach_ho_so_du_an_${new Date().toISOString().slice(0, 10)}.xlsx`;
     return sendWorkbook(res, workbook, filename);
   } catch (e) { next(e); }
 }
 
 async function handleExportAuditLogsExcel(req, res, next) {
   try {
-    const { action, targetEntity, actorId, actorRole, dateFrom, dateTo, severity } = req.query;
+    const { action, targetEntity, actorId, actorRole, dateFrom, dateTo, severity, fromDate, toDate } = req.query;
     const q = {};
     if (action) q.action = action;
     if (targetEntity) q.targetEntity = targetEntity;
@@ -348,10 +359,12 @@ async function handleExportAuditLogsExcel(req, res, next) {
     const role = String(actorRole || '').trim().toLowerCase();
     if (role && role !== 'all') q.actorRole = role;
     if (severity) q.severity = severity;
-    if (dateFrom || dateTo) {
+    const df = dateFrom || fromDate;
+    const dt = dateTo || toDate;
+    if (df || dt) {
       q.timestamp = {};
-      if (dateFrom) q.timestamp.$gte = new Date(dateFrom);
-      if (dateTo) q.timestamp.$lte = new Date(dateTo);
+      if (df) q.timestamp.$gte = new Date(df);
+      if (dt) q.timestamp.$lte = new Date(dt);
     }
     const items = await AuditLog.find(q).sort({ timestamp: -1, createdAt: -1 }).populate('actorId', 'fullName email role').lean();
 
@@ -382,14 +395,18 @@ async function handleExportAuditLogsExcel(req, res, next) {
       ip: it.ipAddress || '',
     }));
 
+    const title = 'NHẬT KÝ KIỂM TOÁN HỆ THỐNG';
+    const filename = buildExportFilename('Nhat_ky_kiem_toan');
+    const subtitle = buildFilterSubtitle(req.query, items.length);
+
     const workbook = buildReportWorkbook({
       sheetName: 'Nhật ký kiểm toán',
-      title: 'NHẬT KÝ KIỂM TOÁN HỆ THỐNG',
+      title,
+      meta: subtitle,
       columns,
       rows,
     });
 
-    const filename = `Nhat_ky_kiem_toan_${new Date().toISOString().slice(0, 10)}.xlsx`;
     return sendWorkbook(res, workbook, filename);
   } catch (e) { next(e); }
 }
@@ -398,8 +415,8 @@ async function handleExportMentorsExcel(req, res, next) {
   try {
     const { status, faculty, keyword } = req.query;
     const q = { role: 'MENTOR' };
-    if (status) q.status = status;
-    if (faculty) q.faculty = faculty;
+    if (status && status !== 'ALL') q.status = status;
+    if (faculty && faculty !== 'ALL') q.faculty = faculty;
     if (keyword) q.$or = [
       { fullName: { $regex: keyword, $options: 'i' } },
       { email: { $regex: keyword, $options: 'i' } },
@@ -428,14 +445,18 @@ async function handleExportMentorsExcel(req, res, next) {
       createdAt: fmtDate(m.createdAt),
     }));
 
+    const title = 'DANH SÁCH GIẢNG VIÊN CỐ VẤN';
+    const filename = buildExportFilename('Giang_vien_co_van');
+    const subtitle = buildFilterSubtitle(req.query, mentors.length);
+
     const workbook = buildReportWorkbook({
       sheetName: 'Danh sách giảng viên cố vấn',
-      title: 'DANH SÁCH GIẢNG VIÊN CỐ VẤN',
+      title,
+      meta: subtitle,
       columns,
       rows,
     });
 
-    const filename = `Danh_sach_giang_vien_co_van_${new Date().toISOString().slice(0, 10)}.xlsx`;
     return sendWorkbook(res, workbook, filename);
   } catch (e) { next(e); }
 }

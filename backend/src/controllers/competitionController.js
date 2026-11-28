@@ -12,6 +12,8 @@ const {
   sendWorkbook,
   localize,
   fmtDate,
+  buildFilterSubtitle,
+  buildExportFilename,
   COMPETITION_STATUS_LABELS,
 } = require('../utils/excelFormatter');
 
@@ -274,12 +276,12 @@ const competitionController = {
     try {
       const { status, keyword, faculty } = req.query;
       const q = {};
-      if (status) q.status = status;
+      if (status && status !== 'ALL') q.status = status;
       if (keyword) q.$or = [
         { name: { $regex: keyword, $options: 'i' } },
         { code: { $regex: keyword, $options: 'i' } },
       ];
-      if (faculty) q.faculties = faculty;
+      if (faculty && faculty !== 'ALL') q.faculties = faculty;
 
       const competitions = await Competition.find(q).sort({ createdAt: -1 }).lean();
 
@@ -313,14 +315,18 @@ const competitionController = {
         };
       });
 
+      const title = 'DANH SÁCH CUỘC THI KHỞI NGHIỆP SINH VIÊN';
+      const filename = buildExportFilename('Danh_sach_cuoc_thi');
+      const subtitle = buildFilterSubtitle(req.query, competitions.length);
+
       const workbook = buildReportWorkbook({
         sheetName: 'Danh sách cuộc thi',
-        title: 'DANH SÁCH CUỘC THI KHỞI NGHIỆP SINH VIÊN',
+        title,
+        meta: subtitle,
         columns,
         rows,
       });
 
-      const filename = `Danh_sach_cuoc_thi_${new Date().toISOString().slice(0, 10)}.xlsx`;
       return sendWorkbook(res, workbook, filename);
     } catch (e) { next(e); }
   },

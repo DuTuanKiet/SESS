@@ -216,5 +216,7 @@ export const adminService = {
   exportAuditLogsExcel: (params = {}) => request({ method: 'GET', url: '/admin/audit-logs/export-excel', params, responseType: 'blob' }),
   exportMentorsExcel: (params = {}) => request({ method: 'GET', url: '/admin/mentors/export-excel', params, responseType: 'blob' }),
   exportCompetitionsExcel: (params = {}) => request({ method: 'GET', url: '/admin/competitions/export-excel', params, responseType: 'blob' }),
+  exportJudgeAssignmentsExcel: (params = {}) => request({ method: 'GET', url: '/admin/judge-assignments/export-excel', params, responseType: 'blob' }),
+  exportNewsExcel: (params = {}) => request({ method: 'GET', url: '/admin/news/export-excel', params, responseType: 'blob' }),
 };
 export default adminService;

@@ -51,6 +51,30 @@ import {
 
 const VALID_USER_TABS = new Set(['users-accounts', 'users-students', 'users-mentors', 'users-judges']);
 
+/**
+ * Extract filename from Content-Disposition header.
+ * @param {string} headerValue
+ * @returns {string|null}
+ */
+function extractFilenameFromHeader(headerValue) {
+  if (!headerValue) return null;
+  // Try RFC 5987 format: filename*=UTF-8''encodedFilename
+  const rfc5987Match = headerValue.match(/filename\*=UTF-8''([^;]+)/i);
+  if (rfc5987Match) {
+    try {
+      return decodeURIComponent(rfc5987Match[1]);
+    } catch {
+      // fallback
+    }
+  }
+  // Try standard format: filename="filename.xlsx"
+  const standardMatch = headerValue.match(/filename=("?)(.*?)\1(?:;|$)/i);
+  if (standardMatch) {
+    return standardMatch[2].replace(/^"|"$/g, '');
+  }
+  return null;
+}
+
 // Pinia store quản lý Tài khoản & Danh sách duyệt (khởi tạo rỗng, luôn tải từ API thật)
 export const useAdminUsersStore = defineStore('admin-users', () => {
   const authStore = useAuthStore();
@@ -1641,11 +1665,19 @@ isSubmitting.value = true;
   async function exportUsersExcelBackend() {
     try {
       isSubmitting.value = true;
-      const res = await httpClient.get('/admin/users/export', { responseType: 'blob' });
+      const params = {
+        role: accountFilters.role || undefined,
+        status: accountFilters.status || undefined,
+        faculty: accountFilters.unit || undefined,
+        keyword: accountFilters.keyword || undefined,
+      };
+      const res = await adminService.exportUsersExcel(params);
+      const contentDisposition = res.headers?.['content-disposition'];
+      const filename = extractFilenameFromHeader(contentDisposition) || `Danh_sach_tai_khoan_${new Date().toISOString().slice(0, 10)}.xlsx`;
       const blob = new Blob([res.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
-      link.download = `Danh_sach_tai_khoan_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      link.download = filename;
       link.click();
       URL.revokeObjectURL(link.href);
       notify('Đã xuất danh sách tài khoản ra Excel chuẩn CTUT.');
@@ -1662,11 +1694,19 @@ isSubmitting.value = true;
   async function exportStudentsExcelBackend() {
     try {
       isSubmitting.value = true;
-      const res = await httpClient.get('/admin/users/export?role=STUDENT', { responseType: 'blob' });
+      const params = {
+        role: 'STUDENT',
+        keyword: studentFilters.keyword || undefined,
+        faculty: studentFilters.faculty || undefined,
+        status: studentFilters.account || undefined,
+      };
+      const res = await adminService.exportUsersExcel(params);
+      const contentDisposition = res.headers?.['content-disposition'];
+      const filename = extractFilenameFromHeader(contentDisposition) || `Danh_sach_sinh_vien_${new Date().toISOString().slice(0, 10)}.xlsx`;
       const blob = new Blob([res.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
-      link.download = `Danh_sach_sinh_vien_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      link.download = filename;
       link.click();
       URL.revokeObjectURL(link.href);
       notify('Đã xuất danh sách sinh viên ra Excel chuẩn CTUT.');
@@ -1683,11 +1723,19 @@ isSubmitting.value = true;
   async function exportJudgesExcelBackend() {
     try {
       isSubmitting.value = true;
-      const res = await httpClient.get('/admin/users/export?role=JUDGE', { responseType: 'blob' });
+      const params = {
+        role: 'JUDGE',
+        keyword: judgeFilters.keyword || undefined,
+        faculty: judgeFilters.unit || undefined,
+        status: judgeFilters.account || undefined,
+      };
+      const res = await adminService.exportUsersExcel(params);
+      const contentDisposition = res.headers?.['content-disposition'];
+      const filename = extractFilenameFromHeader(contentDisposition) || `Danh_sach_giam_khao_${new Date().toISOString().slice(0, 10)}.xlsx`;
       const blob = new Blob([res.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
-      link.download = `Danh_sach_giam_khao_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      link.download = filename;
       link.click();
       URL.revokeObjectURL(link.href);
       notify('Đã xuất danh sách giám khảo ra Excel chuẩn CTUT.');
@@ -1704,11 +1752,18 @@ isSubmitting.value = true;
   async function exportMentorsExcelBackend() {
     try {
       isSubmitting.value = true;
-      const res = await httpClient.get('/admin/users/export?role=MENTOR', { responseType: 'blob' });
+      const params = {
+        keyword: mentorFilters.keyword || undefined,
+        faculty: mentorFilters.faculty || undefined,
+        status: mentorFilters.status || undefined,
+      };
+      const res = await adminService.exportMentorsExcel(params);
+      const contentDisposition = res.headers?.['content-disposition'];
+      const filename = extractFilenameFromHeader(contentDisposition) || `Danh_sach_giang_vien_co_van_${new Date().toISOString().slice(0, 10)}.xlsx`;
       const blob = new Blob([res.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
-      link.download = `Danh_sach_giang_vien_co_van_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      link.download = filename;
       link.click();
       URL.revokeObjectURL(link.href);
       notify('Đã xuất danh sách giảng viên cố vấn ra Excel chuẩn CTUT.');

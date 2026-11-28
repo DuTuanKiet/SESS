@@ -22,6 +22,28 @@ import {
 const VALID_PROJECT_TABS = new Set(['projects-list', 'projects-cancel', 'projects-change']);
 const VALID_REQUEST_STATUS = new Set(['', 'PENDING', 'APPROVED', 'REJECTED']);
 
+/**
+ * Extract filename from Content-Disposition header.
+ * @param {string} headerValue
+ * @returns {string|null}
+ */
+function extractFilenameFromHeader(headerValue) {
+  if (!headerValue) return null;
+  const rfc5987Match = headerValue.match(/filename\*=UTF-8''([^;]+)/i);
+  if (rfc5987Match) {
+    try {
+      return decodeURIComponent(rfc5987Match[1]);
+    } catch {
+      // fallback
+    }
+  }
+  const standardMatch = headerValue.match(/filename=("?)(.*?)\1(?:;|$)/i);
+  if (standardMatch) {
+    return standardMatch[2].replace(/^"|"$/g, '');
+  }
+  return null;
+}
+
 function extractItems(response, ...keys) {
   const payload = response?.data;
   if (Array.isArray(payload)) return payload;
@@ -705,11 +727,20 @@ export const useAdminProjectsStore = defineStore('adminProjects', () => {
   async function exportProjectsExcelBackend() {
     try {
       isSubmitting.value = true;
-      const res = await httpClient.get('/admin/projects/export-excel', { responseType: 'blob' });
+      const params = {
+        keyword: projectFilters.keyword || undefined,
+        competitionId: projectFilters.competitionId || undefined,
+        category: projectFilters.category || undefined,
+        status: projectFilters.status || undefined,
+        level: projectFilters.level || undefined,
+      };
+      const res = await adminService.exportProjectsExcel(params);
+      const contentDisposition = res.headers?.['content-disposition'];
+      const filename = extractFilenameFromHeader(contentDisposition) || `Danh_sach_ho_so_du_an_${new Date().toISOString().slice(0, 10)}.xlsx`;
       const blob = new Blob([res.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
-      link.download = `Danh_sach_ho_so_du_an_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      link.download = filename;
       link.click();
       URL.revokeObjectURL(link.href);
       notify('Đã xuất danh sách hồ sơ dự án ra Excel chuẩn CTUT.');

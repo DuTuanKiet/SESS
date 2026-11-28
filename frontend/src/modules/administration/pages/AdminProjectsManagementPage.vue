@@ -8,10 +8,10 @@
           Theo dõi vòng đời dự án toàn trường, xét duyệt đơn xin hủy và xử lý thay đổi thành viên nhóm.
         </p>
       </div>
-      <div class="flex flex-wrap items-center gap-2 shrink-0">
-        <button type="button" class="gov-btn-secondary text-xs" @click="exportExcel">Xuất bảng Excel</button>
+<div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button type="button" class="gov-btn-secondary text-xs" @click="exportExcel">Xuất Excel {{ exportButtonLabel }}</button>
         <router-link to="/admin/mentor-assignments" class="gov-btn-secondary text-xs">Phân công hội đồng</router-link>
-        <router-link to="/admin/judge-assignments" class="gov-btn-secondary text-xs">Chấm điểm &amp; Phúc khảo</router-link>
+        <router-link to="/admin/judge-assignments" class="gov-btn-secondary text-xs">Chấm điểm & Phúc khảo</router-link>
       </div>
     </div>
 
@@ -166,7 +166,14 @@ const projectsStore = useAdminProjectsStore();
 async function exportExcel() {
   try {
     const { downloadAdminExcel, adminService } = await import('@/modules/administration/composables/useAdminExcelExport');
-    await downloadAdminExcel(() => adminService.exportProjectsExcel(), `Ho_so_du_an_${new Date().toISOString().slice(0, 10)}.xlsx`);
+    const params = {
+      keyword: projectsStore.projectFilters?.keyword || undefined,
+      competitionId: projectsStore.projectFilters?.competitionId || undefined,
+      category: projectsStore.projectFilters?.category || undefined,
+      status: projectsStore.projectFilters?.status || undefined,
+      faculty: projectsStore.projectFilters?.faculty || undefined,
+    };
+    await downloadAdminExcel(() => adminService.exportProjectsExcel(params), `Ho_so_du_an_${new Date().toISOString().slice(0, 10)}.xlsx`);
   } catch (err) {
     toastStore.add({ message: err?.response?.data?.message || err.message || 'Xuất hồ sơ dự án ra Excel thất bại.', type: 'error' });
   }
@@ -195,6 +202,19 @@ const subTabs = computed(() => [
     label: 'Thay đổi thành viên'
   },
 ]);
+
+const exportButtonLabel = computed(() => {
+  switch (projectsStore.activeTab) {
+    case 'projects-list':
+      return 'Hồ sơ dự án';
+    case 'projects-cancel':
+      return 'Đơn xin hủy';
+    case 'projects-change':
+      return 'Thay đổi thành viên';
+    default:
+      return '';
+  }
+});
 
 const viewingProject = computed(() =>
   projectsStore.findProjectByIdOrCode(viewingProjectId.value)

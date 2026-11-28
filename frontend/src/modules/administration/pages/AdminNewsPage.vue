@@ -25,6 +25,17 @@
       >
         {{ loading ? 'Đang tải...' : 'Làm mới' }}
       </button>
+      <button
+        type="button"
+        :disabled="loading"
+        class="gov-btn-secondary"
+        @click="exportExcel"
+      >
+        <svg class="h-3.5 w-3.5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18M3 18h18M7 10v8M11 10v8M15 10v8" />
+        </svg>
+        Xuất Excel
+      </button>
     </div>
 
     <div v-if="errorMessage" class="gov-panel border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700" role="alert">
@@ -296,6 +307,7 @@ import { adminService } from '@/modules/administration/services/adminService';
 import { NEWS_CATEGORIES } from '@/modules/administration/constants/adminConstants';
 import AdminPagination from '@/modules/administration/common/components/ui/AdminPagination.vue';
 import AdminModal from '@/modules/administration/common/components/ui/AdminModal.vue';
+import { downloadAdminExcel } from '@/modules/administration/composables/useAdminExcelExport';
 
 const toastStore = useToastStore();
 
@@ -467,4 +479,17 @@ async function executeDelete() {
 onMounted(() => {
   loadNews();
 });
+
+async function exportExcel() {
+  try {
+    const params = {
+      keyword: filters.value.search || undefined,
+      category: filters.value.category || undefined,
+      status: filters.value.status || undefined,
+    };
+    await downloadAdminExcel(() => adminService.exportNewsExcel(params), `Tin_tuc_Thong_bao_${new Date().toISOString().slice(0, 10)}.xlsx`);
+  } catch (err) {
+    toastStore.add({ message: err?.response?.data?.message || err.message || 'Xuất tin tức ra Excel thất bại.', type: 'error' });
+  }
+}
 </script>

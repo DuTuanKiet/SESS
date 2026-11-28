@@ -10,7 +10,7 @@
       </div>
 
       <div class="flex items-center gap-2">
-        <button type="button" class="gov-btn-secondary" @click="exportExcel">Xuất bảng Excel</button>
+        <button type="button" class="gov-btn-secondary" @click="exportExcel">Xuất Excel Hộp thư</button>
         <button
           type="button"
           :disabled="store.isLoading"
@@ -278,7 +278,11 @@ const toastStore = useToastStore();
 
 async function exportExcel() {
   try {
-    await downloadAdminExcel(() => adminService.exportContactsExcel(), `Hop_thu_lien_he_${new Date().toISOString().slice(0, 10)}.xlsx`);
+    const params = {
+      keyword: store.filters.search || undefined,
+      status: store.filters.status || undefined,
+    };
+    await downloadAdminExcel(() => adminService.exportContactsExcel(params), `Hop_thu_lien_he_${new Date().toISOString().slice(0, 10)}.xlsx`);
   } catch (err) {
     toastStore.add({ message: err?.response?.data?.message || err.message || 'Xuất hộp thư liên hệ ra Excel thất bại.', type: 'error' });
   }
