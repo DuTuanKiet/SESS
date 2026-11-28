@@ -4,6 +4,7 @@ const UserProfile = require('../models/UserProfile');
 const StudentWhitelist = require('../models/StudentWhitelist');
 const JudgeWhitelist = require('../models/JudgeWhitelist');
 const Project = require('../models/Project');
+const ProjectMember = require('../models/ProjectMember');
 const MentorAssignment = require('../models/MentorAssignment');
 const HumanEvaluation = require('../models/HumanEvaluation');
 const tokenService = require('./tokenService');
@@ -311,23 +312,62 @@ const getUserDetail = async (targetUserId) => {
   const user = await User.findById(targetUserId).select('-password -passwordHash -refreshTokens').lean();
   if (!user) throw ApiError.notFound('Không tìm thấy người dùng', 'USER_NOT_FOUND');
 
-  const [studentWhitelist, judgeWhitelist, projectCount, assignmentCount, evaluationCount] = await Promise.all([
+  const [studentWhitelist, judgeWhitelist, relatedProjects] = await Promise.all([
     StudentWhitelist.findOne({ email: user.email }).lean(),
     JudgeWhitelist.findOne({ email: user.email }).lean(),
-    Project.countDocuments({ $or: [{ ownerId: user._id }, { 'members.userId': user._id }] }),
-    MentorAssignment.countDocuments({ mentorId: user._id }),
-    HumanEvaluation.countDocuments({ evaluatorId: user._id }),
+    (async () => {
+      const projects = await Project.find({
+        $or: [
+          { ownerId: user._id },
+          { 'members.userId': user._id },
+        ],
+      }).select('_id code title status level').lean();
+
+      const memberProjects = await ProjectMember.find({ userId: user._id, status: 'ACCEPTED' })
+        .select('projectId')
+        .lean();
+      const memberProjectIds = memberProjects.map((m) => String(m.projectId));
+      for (const pid of memberProjectIds) {
+        if (!projects.some((p) => String(p._id) === pid)) {
+          const p = await Project.findById(pid).select('_id code title status level').lean();
+          if (p) projects.push(p);
+        }
+      }
+
+      const mentorAssignments = await MentorAssignment.find({ mentorId: user._id, status: 'Assigned' })
+        .select('projectId')
+        .lean();
+      const mentorProjectIds = mentorAssignments.map((m) => String(m.projectId));
+      for (const pid of mentorProjectIds) {
+        if (!projects.some((p) => String(p._id) === pid)) {
+          const p = await Project.findById(pid).select('_id code title status level').lean();
+          if (p) projects.push(p);
+        }
+      }
+
+      return projects.map((p) => ({
+        _id: p._id,
+        code: p.code,
+        title: p.title,
+        status: p.status,
+        level: p.level,
+        roleInProject: p.ownerId && String(p.ownerId) === String(user._id)
+          ? 'Trưởng nhóm'
+          : (mentorAssignments.some((m) => String(m.projectId) === String(p._id)) ? 'Cố vấn' : 'Thành viên'),
+      }));
+    })(),
   ]);
 
   return {
     user,
     studentWhitelist,
     judgeWhitelist,
+    relatedProjects,
     stats: {
-      projectCount,
-      assignmentCount,
-      evaluationCount,
-      totalRelated: projectCount + assignmentCount + evaluationCount,
+      projectCount: relatedProjects.length,
+      assignmentCount: relatedProjects.filter((p) => p.roleInProject === 'Cố vấn').length,
+      evaluationCount: 0,
+      totalRelated: relatedProjects.length,
     },
   };
 };
@@ -412,17 +452,20 @@ const assertSocialLinks = (value) => {
 
 /**
  * Lấy hồ sơ cá nhân, tự khởi tạo ở lần truy cập đầu tiên (FR02).
- * Nhóm trường chính thức luôn được đồng bộ từ StudentWhitelist của nhà trường.
+ * Nhóm trường chính thức luôn được đồng bộ từ User (master) trước, rồi mới fallback sang StudentWhitelist.
  */
 const ensureProfile = async (user) => {
   const whitelistStudent = await whitelistService.findStudentByEmail(user.email);
+  // Ưu tiên giá trị không rỗng: User (master) -> StudentWhitelist -> rỗng
+  const pickNonEmpty = (...values) => values.find((v) => v && String(v).trim() !== '') ?? '';
   const officialData = {
     email: user.email,
-    fullName: whitelistStudent?.fullName || user.fullName || '',
-    studentId: whitelistStudent?.studentId || user.studentId || '',
-    className: whitelistStudent?.className || user.className || '',
-    faculty: whitelistStudent?.faculty ?? '',
-    advisorEmail: whitelistStudent?.advisorEmail || user.advisorEmail || '',
+    fullName: pickNonEmpty(user.fullName, whitelistStudent?.fullName),
+    studentId: pickNonEmpty(user.studentId, whitelistStudent?.studentId),
+    className: pickNonEmpty(user.className, whitelistStudent?.className),
+    faculty: pickNonEmpty(user.faculty, whitelistStudent?.faculty),
+    advisorEmail: pickNonEmpty(user.advisorEmail, whitelistStudent?.advisorEmail),
+    phone: pickNonEmpty(user.phoneNumber, whitelistStudent?.phone),
   };
 
   const existingProfile = await UserProfile.findOne({ userId: user._id });
@@ -472,6 +515,84 @@ const updateMyProfileDetail = async (user, payload = {}) => {
   profile.set(data);
   await profile.save();
   return { profile };
+};
+
+/**
+ * Admin cập nhật thông tin tài khoản sinh viên (fullName, studentId, className, faculty, phoneNumber, advisorEmail)
+ * và đồng bộ 3 chiều: User (master) → UserProfile + StudentWhitelist
+ */
+const updateUserProfile = async ({ targetUserId, payload = {}, actor, req }) => {
+  const user = await User.findById(targetUserId);
+  if (!user) throw ApiError.notFound('Không tìm thấy người dùng', 'USER_NOT_FOUND');
+
+  // Chỉ cho phép cập nhật các trường quản lý bởi nhà trường
+  const allowedFields = ['fullName', 'studentId', 'className', 'faculty', 'phoneNumber', 'advisorEmail'];
+  const updates = {};
+  for (const field of allowedFields) {
+    if (payload[field] !== undefined) {
+      updates[field] = typeof payload[field] === 'string' ? payload[field].trim() : payload[field];
+    }
+  }
+
+  if (!Object.keys(updates).length) {
+    throw ApiError.badRequest('Không có thông tin nào để cập nhật', 'NOTHING_TO_UPDATE');
+  }
+
+  // Kiểm tra trùng studentId
+  if (updates.studentId) {
+    const existing = await User.findOne({ studentId: updates.studentId, _id: { $ne: user._id } });
+    if (existing) throw ApiError.conflict('Mã số sinh viên đã được sử dụng', 'STUDENT_ID_EXISTS');
+  }
+
+  // Lưu thay đổi vào User (master)
+  Object.assign(user, updates);
+  await user.save();
+
+  // Đồng bộ sang StudentWhitelist (theo email, case-insensitive)
+  const whitelistStudent = await StudentWhitelist.findOne({ email: user.email });
+  if (whitelistStudent) {
+    const whitelistUpdates = {};
+    if (updates.fullName !== undefined) whitelistUpdates.fullName = updates.fullName;
+    if (updates.studentId !== undefined) whitelistUpdates.studentId = updates.studentId;
+    if (updates.className !== undefined) whitelistUpdates.className = updates.className;
+    if (updates.faculty !== undefined) whitelistUpdates.faculty = updates.faculty;
+    if (updates.phoneNumber !== undefined) whitelistUpdates.phone = updates.phoneNumber;
+    if (updates.advisorEmail !== undefined) whitelistUpdates.advisorEmail = updates.advisorEmail.toLowerCase();
+
+    if (Object.keys(whitelistUpdates).length) {
+      Object.assign(whitelistStudent, whitelistUpdates);
+      await whitelistStudent.save();
+    }
+  }
+
+  // Đồng bộ sang UserProfile (upsert: true theo userId)
+  const profileUpdates = {};
+  if (updates.fullName !== undefined) profileUpdates.fullName = updates.fullName;
+  if (updates.studentId !== undefined) profileUpdates.studentId = updates.studentId;
+  if (updates.className !== undefined) profileUpdates.className = updates.className;
+  if (updates.faculty !== undefined) profileUpdates.faculty = updates.faculty;
+  if (updates.advisorEmail !== undefined) profileUpdates.advisorEmail = updates.advisorEmail.toLowerCase();
+  if (updates.phoneNumber !== undefined) profileUpdates.phone = updates.phoneNumber;
+
+  if (Object.keys(profileUpdates).length) {
+    await UserProfile.findOneAndUpdate(
+      { userId: user._id },
+      { $set: profileUpdates },
+      { upsert: true, new: true, setDefaultsOnInsert: true }
+    );
+  }
+
+  // Ghi audit log
+  await logAuditAction({
+    actor,
+    action: AUDIT_ACTIONS.UPDATE_USER_PROFILE,
+    targetEntity: AUDIT_TARGETS.USER,
+    targetId: user._id,
+    newValues: updates,
+    req,
+  });
+
+  return { user, synced: true };
 };
 
 /** Chấp nhận Cam kết Bảo mật Thông tin (Digital NDA) cho tài khoản BGK */
@@ -667,4 +788,5 @@ module.exports = {
   updateMyProfileDetail,
   acceptNda,
   getUserDetail,
+  updateUserProfile,
 };

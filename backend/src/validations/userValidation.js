@@ -55,10 +55,27 @@ const resetUserPasswordBodySchema = z.object({
   reason: z.string().trim().optional().default(''),
 }).strict();
 
+/** PATCH /admin/users/:id - admin cập nhật thông tin tài khoản (fullName, studentId, className, faculty, phoneNumber, advisorEmail) */
+const updateUserBodySchema = z.object({
+  fullName: z.string().trim().max(200).optional(),
+  studentId: z.string().trim().max(50).optional(),
+  className: z.string().trim().max(100).optional(),
+  faculty: z.string().trim().max(200).optional(),
+  phoneNumber: z.string().trim().max(40).optional(),
+  advisorEmail: z.string().trim().toLowerCase().email('Email cố vấn không hợp lệ.').optional().or(z.literal('')),
+  code: z.string().trim().max(50).optional(),
+  phone: z.string().trim().max(40).optional(),
+}).strict().transform((data) => {
+  if (data.code && !data.studentId) data.studentId = data.code;
+  if (data.phone && !data.phoneNumber) data.phoneNumber = data.phone;
+  return data;
+});
+
 module.exports = {
   updateMyProfileBodySchema,
   createUserBodySchema,
   updateUserRoleBodySchema,
   updateUserStatusBodySchema,
   resetUserPasswordBodySchema,
+  updateUserBodySchema,
 };

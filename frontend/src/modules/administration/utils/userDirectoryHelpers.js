@@ -324,6 +324,7 @@ export function resolveUserDetailContext({
   mentors = [],
   projects = [],
   auditLogs = [],
+  relatedProjects = [],
 }) {
   const rawTarget = findDirectoryUser(users, userId);
   if (rawTarget && isProtectedAdminUser(rawTarget, currentAdminUserId)) {
@@ -336,15 +337,20 @@ export function resolveUserDetailContext({
   const linkedWhitelist = studentWhitelist.find((s) => s.email.toLowerCase() === lowerEmail);
   const linkedJudge = judges.find((j) => j.email.toLowerCase() === lowerEmail);
   const mentorProfile = mentors.find((m) => m.email.toLowerCase() === lowerEmail);
-  const relatedProjects = projects.filter(
-    (p) =>
-      p.leaderEmail?.toLowerCase() === lowerEmail ||
-      p.advisorEmail?.toLowerCase() === lowerEmail ||
-      p.members.some((m) => m.toLowerCase().includes(user.name.toLowerCase()))
-  );
   const userLogs = auditLogs
     .filter((l) => l.targetId === user.email || l.summary.includes(user.name))
     .slice(0, 4);
+
+  // Use real relatedProjects from backend if available, otherwise fallback to local filtering
+  let finalRelatedProjects = relatedProjects;
+  if (!finalRelatedProjects.length && projects.length) {
+    finalRelatedProjects = projects.filter(
+      (p) =>
+        p.leaderEmail?.toLowerCase() === lowerEmail ||
+        p.advisorEmail?.toLowerCase() === lowerEmail ||
+        p.members.some((m) => m.toLowerCase().includes(user.name.toLowerCase()))
+    );
+  }
 
   return {
     user,
@@ -352,7 +358,7 @@ export function resolveUserDetailContext({
     linkedWhitelist,
     linkedJudge,
     mentorProfile,
-    relatedProjects,
+    relatedProjects: finalRelatedProjects,
     userLogs,
   };
 }

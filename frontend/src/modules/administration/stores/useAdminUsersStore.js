@@ -466,18 +466,57 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
     return isProtectedAdminUser(user, currentAdminUserId.value);
   }
 
-  function getUserDetailContext(userId) {
-    return resolveUserDetailContext({
-      userId,
-      users: users.value,
-      manageableUsers: manageableUsers.value,
-      currentAdminUserId: currentAdminUserId.value,
-      studentWhitelist: studentWhitelist.value,
-      judges: judges.value,
-      mentors: mentors.value,
-      projects: projects.value,
-      auditLogs: auditLogs.value,
-    });
+  async function getUserDetailContext(userId) {
+    try {
+      const res = await adminService.getUserDetail(userId);
+      const data = res?.data || res;
+      if (!data?.user) return null;
+
+      // Normalize the user data to match local format
+      const user = normalizeUserFromApi(data.user);
+      const lowerEmail = user.email.toLowerCase();
+
+      const linkedWhitelist = studentWhitelist.value.find((s) => s.email.toLowerCase() === lowerEmail);
+      const linkedJudge = judges.value.find((j) => j.email.toLowerCase() === lowerEmail);
+      const mentorProfile = mentors.value.find((m) => m.email.toLowerCase() === lowerEmail);
+
+      const userLogs = auditLogs.value
+        .filter((l) => l.targetId === user.email || l.summary.includes(user.name))
+        .slice(0, 4);
+
+      // Use real relatedProjects from backend
+      const relatedProjects = (data.relatedProjects || []).map((p) => ({
+        id: p._id,
+        code: p.code,
+        title: p.title,
+        status: p.status,
+        level: p.level,
+        roleInProject: p.roleInProject,
+      }));
+
+      return {
+        user,
+        isProtectedAdmin: false,
+        linkedWhitelist,
+        linkedJudge,
+        mentorProfile,
+        relatedProjects,
+        userLogs,
+      };
+    } catch (error) {
+      // Fallback to local data if API fails
+      return resolveUserDetailContext({
+        userId,
+        users: users.value,
+        manageableUsers: manageableUsers.value,
+        currentAdminUserId: currentAdminUserId.value,
+        studentWhitelist: studentWhitelist.value,
+        judges: judges.value,
+        mentors: mentors.value,
+        projects: projects.value,
+        auditLogs: auditLogs.value,
+      });
+    }
   }
 
   function getQuickProvisionPrefill(kind, id) {
@@ -702,14 +741,12 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
       if (oldRole !== nextRole) {
         await adminService.updateUserRole(target.id, nextRole.toUpperCase());
       }
-      await adminService
-        .updateUser(target.id, {
-          fullName,
-          code: code || target.code,
-          faculty: unit,
-          phoneNumber: phoneCheck.value,
-        })
-        .catch(() => null);
+      await adminService.updateUser(target.id, {
+        fullName,
+        studentId: code || target.code,
+        faculty: unit,
+        phoneNumber: phoneCheck.value,
+      });
 
       target.name = fullName;
       target.code = code || target.code;

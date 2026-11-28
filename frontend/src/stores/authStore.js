@@ -105,6 +105,19 @@ export const useAuthStore = defineStore('auth', {
       }
     },
 
+    async refreshCurrentUser() {
+      if (!this.accessToken) return null;
+      try {
+        const res = await authApi.getMe();
+        const user = res.data?.data || res.data?.user || null;
+        this._applyUser(user, { resetIfChanged: true });
+        return user;
+      } catch (e) {
+        // Don't clear auth on refresh failure, just return null
+        return null;
+      }
+    },
+
     initAuth() {
       if (hasSessionConflict()) {
         this.sessionConflict = true;

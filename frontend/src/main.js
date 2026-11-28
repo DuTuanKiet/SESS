@@ -14,6 +14,11 @@ app.use(router);
 const authStore = useAuthStore();
 authStore.initAuth();
 
+// Auto-refresh current user from GET /auth/me on app initialization (page reload)
+if (authStore.accessToken) {
+  authStore.refreshCurrentUser().catch(() => {});
+}
+
 // BR02/BR03: if another tab changes the shared auth identity, keep this tab isolated;
 // only react when this tab has no valid session.
 window.addEventListener('storage', (e) => {

@@ -132,6 +132,20 @@ onMounted(async () => {
         // Ưu tiên avatarUrl trong hồ sơ, fallback về avatarUrl của tài khoản đăng nhập (User)
         avatarUrl: profileRes.data.profile.avatarUrl || authStore.user?.avatarUrl || '',
       };
+
+      // Đồng bộ ngược các trường định danh mới nhất vào authStore.user (và localStorage)
+      // để thanh Navbar cập nhật ngay lập tức
+      if (authStore.user) {
+        authStore._applyUser({
+          ...authStore.user,
+          fullName: profileRes.data.profile.fullName || authStore.user.fullName,
+          studentId: profileRes.data.profile.studentId || authStore.user.studentId,
+          className: profileRes.data.profile.className || authStore.user.className,
+          faculty: profileRes.data.profile.faculty || authStore.user.faculty,
+          phoneNumber: profileRes.data.profile.phone || authStore.user.phoneNumber,
+          avatarUrl: profileRes.data.profile.avatarUrl || authStore.user.avatarUrl,
+        });
+      }
     } else {
       profileError.value = 'Hệ thống chưa trả về dữ liệu hồ sơ sinh viên.';
     }

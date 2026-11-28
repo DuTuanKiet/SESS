@@ -393,9 +393,7 @@ const bulkCredentialsModal = reactive({
   issued: [],
 });
 
-const detailModalContext = computed(() =>
-  viewingUserId.value ? usersStore.getUserDetailContext(viewingUserId.value) : null
-);
+const detailModalContext = ref(null);
 
 const viewingMentorDetail = computed(() =>
   viewingMentorId.value ? usersStore.getMentorDetailContext(viewingMentorId.value) : null
@@ -709,6 +707,17 @@ watch(
   () => route.query?.tab,
   (nextTab) => {
     syncTabFromQuery(nextTab);
+  }
+);
+
+watch(
+  () => viewingUserId.value,
+  async (newUserId) => {
+    if (newUserId) {
+      detailModalContext.value = await usersStore.getUserDetailContext(newUserId);
+    } else {
+      detailModalContext.value = null;
+    }
   }
 );
 

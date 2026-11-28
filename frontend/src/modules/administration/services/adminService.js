@@ -52,6 +52,7 @@ export const adminService = {
   listUsers: (params = {}) => request({ method: 'GET', url: '/admin/users', params }),
   createUser: (payload) => request({ method: 'POST', url: '/admin/users', data: payload }),
   updateUser: (id, payload) => request({ method: 'PATCH', url: `/admin/users/${id}`, data: payload }),
+  getUserDetail: (id) => request({ method: 'GET', url: `/admin/users/${id}` }),
   updateUserRole: (id, role) => request({ method: 'PATCH', url: `/admin/users/${id}/role`, data: { role } }),
   updateUserStatus: (id, status, payload = {}) => request({ method: 'PATCH', url: `/admin/users/${id}/status`, data: { status, ...payload } }),
   resetUserPassword: (id, payload) => request({ method: 'POST', url: `/admin/users/${id}/reset-password`, data: payload }),
