@@ -15,6 +15,7 @@
     "seed:judge": "node scripts/seed-user.js --role=judge --email=tunkitdu76@gmail.com --password=Tuankiet@7676 --fullName='Tuấn Kiệt'",
     "seed:whitelist": "node scripts/seed-whitelist.js",
     "seed:notifications": "node scripts/seed-notification-fixtures.js",
+    "db:seed:demo": "node src/scripts/seedDemoData.js",
     "cleanup": "node scripts/cleanup.js",
     "test:integration": "node scripts/test-integration.js",
     "test:mail": "node scripts/test-mail.js",
