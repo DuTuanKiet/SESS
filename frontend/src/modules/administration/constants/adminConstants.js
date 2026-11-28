@@ -37,7 +37,6 @@ export const ROLE_META = {
 export const ASSIGNABLE_ROLES = {
   student: ROLES.student,
   mentor: ROLES.mentor,
-  teacher: ROLES.teacher,
   judge: ROLES.judge,
 };
 

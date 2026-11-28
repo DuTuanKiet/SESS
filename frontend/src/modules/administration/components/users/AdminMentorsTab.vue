@@ -18,7 +18,7 @@
           class="gov-btn-secondary"
           @click="emit('export-excel')"
         >
-          Xuất Excel
+          Xuất Excel Giảng viên cố vấn
         </button>
         <button
           type="button"

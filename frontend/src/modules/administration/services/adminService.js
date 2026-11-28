@@ -13,6 +13,12 @@ function normalize(error) {
 async function request(config) {
   try {
     const res = await httpClient(config);
+    // For blob responses (Excel export/import templates) return the FULL Axios
+    // response so callers can read both `data` (Blob) and `headers`
+    // (Content-Disposition for dynamic filename). JSON APIs keep unwrapping.
+    if (config.responseType === 'blob') {
+      return res;
+    }
     return res.data;
   } catch (error) {
     // For blob responses, error.response.data might be a Blob
@@ -209,7 +215,7 @@ export const adminService = {
   exportUsersExcel: (params = {}) => request({ method: 'GET', url: '/admin/users/export', params, responseType: 'blob' }),
   exportProjectsExcel: (params = {}) => request({ method: 'GET', url: '/admin/projects/export-excel', params, responseType: 'blob' }),
   exportResultsExcel: (params = {}) => request({ method: 'GET', url: '/admin/results/export-excel', params, responseType: 'blob' }),
-  exportCatalogExcel: (type = 'FACULTY') => request({ method: 'GET', url: '/admin/catalog/export-excel', params: { type }, responseType: 'blob' }),
+  exportCatalogExcel: (params = {}) => request({ method: 'GET', url: '/admin/catalog/export-excel', params, responseType: 'blob' }),
   exportVotingExcel: (params = {}) => request({ method: 'GET', url: '/admin/votes/export-excel', params, responseType: 'blob' }),
   exportContactsExcel: (params = {}) => request({ method: 'GET', url: '/admin/contact-messages/export-excel', params, responseType: 'blob' }),
   exportAppealsExcel: (params = {}) => request({ method: 'GET', url: '/admin/appeals/export-excel', params, responseType: 'blob' }),

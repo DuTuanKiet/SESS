@@ -8,16 +8,6 @@
           Cấp tài khoản, phân quyền và quản lý danh sách Sinh viên, Giảng viên cố vấn, Ban Giám khảo tham gia cuộc thi.
         </p>
       </div>
-      <div class="flex items-center gap-2">
-        <button
-          type="button"
-          class="gov-btn-secondary"
-          @click="exportExcel"
-        >
-          <svg class="h-3.5 w-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18M3 18h18M7 10v8M11 10v8M15 10v8"/></svg>
-          Xuất Excel {{ exportButtonLabel }}
-        </button>
-      </div>
     </div>
 
     <div
@@ -333,21 +323,6 @@ const subTabs = [
   { key: 'users-judges', label: 'Ban Giám khảo' },
 ];
 
-const exportButtonLabel = computed(() => {
-  switch (usersStore.activeTab) {
-    case 'users-accounts':
-      return 'Tài khoản';
-    case 'users-students':
-      return 'Sinh viên';
-    case 'users-mentors':
-      return 'GV cố vấn';
-    case 'users-judges':
-      return 'Giám khảo';
-    default:
-      return '';
-  }
-});
-
 const importMode = computed(() => {
   switch (usersStore.activeTab) {
     case 'users-students':
@@ -362,27 +337,6 @@ const importMode = computed(() => {
 });
 
 const kpi = computed(() => usersStore.kpiStats);
-
-async function exportExcel() {
-  try {
-    switch (usersStore.activeTab) {
-      case 'users-accounts':
-        await usersStore.exportUsersExcelBackend();
-        break;
-      case 'users-students':
-        await usersStore.exportStudentsExcelBackend();
-        break;
-      case 'users-mentors':
-        await usersStore.exportMentorsExcelBackend();
-        break;
-      case 'users-judges':
-        await usersStore.exportJudgesExcelBackend();
-        break;
-    }
-  } catch (err) {
-    // Error already handled in store
-  }
-}
 
 const userFormModal = reactive({
   isOpen: false,

@@ -36,6 +36,7 @@ app.use((req, res, next) => {
 // Middlewares cơ bản
 const corsOptions = {
   credentials: true,
+  exposedHeaders: ['Content-Disposition'],
 };
 if (env.corsOrigin && env.corsOrigin !== '*') {
   corsOptions.origin = env.corsOrigin.split(',');

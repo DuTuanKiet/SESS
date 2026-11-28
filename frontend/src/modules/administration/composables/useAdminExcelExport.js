@@ -30,14 +30,23 @@ function extractFilenameFromHeader(headerValue) {
  * @param {string} fallbackName tên tệp mặc định (nếu server không trả Content-Disposition)
  */
 export async function downloadAdminExcel(apiFn, fallbackName) {
-  const res = await apiFn();
-  // Response is a blob from axios with responseType: 'blob'
-  // The actual response headers are in res.headers (lowercase)
-  const contentDisposition = res.headers?.['content-disposition'];
-  const filename = extractFilenameFromHeader(contentDisposition) || fallbackName || `Bao_cao_${new Date().toISOString().slice(0, 10)}.xlsx`;
-  const blob = new Blob([res.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  const payload = await apiFn();
+  // `request()` returns the full Axios response for blob requests, but stay
+  // defensive: accept either a raw Blob or an object carrying `data`/`headers`.
+  const blob = payload instanceof Blob ? payload : payload?.data;
+  if (!(blob instanceof Blob)) {
+    throw new Error('Xuất Excel thất bại: phản hồi từ máy chủ không phải tệp hợp lệ.');
+  }
+  const contentDisposition = payload?.headers?.['content-disposition'];
+  const filename =
+    extractFilenameFromHeader(contentDisposition) ||
+    fallbackName ||
+    `Bao_cao_${new Date().toISOString().slice(0, 10)}.xlsx`;
+  const safeBlob = new Blob([blob], {
+    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  });
   const link = document.createElement('a');
-  link.href = URL.createObjectURL(blob);
+  link.href = URL.createObjectURL(safeBlob);
   link.download = filename;
   link.click();
   URL.revokeObjectURL(link.href);
