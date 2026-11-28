@@ -20,14 +20,6 @@
           <svg class="h-3.5 w-3.5 shrink-0 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18M3 18h18M7 10v8M11 10v8M15 10v8"/></svg>
           Xuất bảng Excel
         </button>
-        <button
-          type="button"
-          :disabled="auditStore.isExporting"
-          class="gov-btn-secondary"
-          @click="auditStore.downloadAuditCsv()"
-        >
-          {{ auditStore.isExporting ? 'Đang xuất...' : 'Xuất CSV nhật ký' }}
-        </button>
       </div>
     </div>
 
@@ -63,90 +55,81 @@
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/60 px-5 py-3.5">
           <h2 class="text-[14px] font-semibold tracking-tight text-[#0B1F3A]">Lịch sử thao tác hệ thống</h2>
 
-          <div class="flex flex-wrap items-center gap-2">
-            <input
-              :value="auditStore.filters.keyword"
-              type="text"
-              placeholder="Tìm email, đối tượng, mô tả..."
-              aria-label="Tìm email, đối tượng, mô tả nhật ký"
-              class="w-64 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
-              @input="auditStore.setFilter('keyword', $event.target.value)"
-            />
+        <!-- Thanh phân loại nhanh theo vai trò -->
+       <div class="flex flex-wrap items-center gap-2 border-b border-slate-200/60 px-5 py-3">
+         <button
+           v-for="r in rolePills"
+           :key="r.value"
+           type="button"
+           class="rounded-full px-3 py-1 text-xs font-medium transition"
+           :class="auditStore.filters.actorRole === r.value ? 'bg-[#1E56D9] text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'"
+           @click="auditStore.setFilter('actorRole', r.value)"
+         >
+           {{ r.label }} ({{ r.count }})
+         </button>
+       </div>
 
-            <select
-              :value="auditStore.filters.actorRole"
-              aria-label="Lọc theo vai trò"
-              class="w-44 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
-              @change="auditStore.setFilter('actorRole', $event.target.value)"
-            >
-              <option value="">Tất cả vai trò</option>
-              <option value="admin">Quản trị viên</option>
-              <option value="student">Sinh viên</option>
-              <option value="mentor">Giảng viên cố vấn</option>
-              <option value="judge">Ban Giám khảo</option>
-            </select>
+       <!-- Lưới bộ lọc 1 hàng -->
+       <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center border-b border-slate-200/60 px-5 py-3.5">
+         <input
+           :value="auditStore.filters.keyword"
+           type="text"
+           placeholder="Tìm email, đối tượng, mô tả..."
+           aria-label="Tìm email, đối tượng, mô tả nhật ký"
+           class="md:col-span-4 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
+           @input="auditStore.setFilter('keyword', $event.target.value)"
+         />
 
-            <select
-              :value="auditStore.filters.action"
-              aria-label="Lọc theo hành động"
-              class="w-48 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
-              @change="auditStore.setFilter('action', $event.target.value)"
-            >
-              <option value="">Tất cả hành động</option>
-              <option v-for="actionKey in AUDIT_FILTER_ACTION_KEYS" :key="actionKey" :value="actionKey">
-                {{ getActionMeta(actionKey).label }}
-              </option>
-            </select>
+         <select
+           :value="auditStore.filters.action"
+           aria-label="Lọc theo hành động"
+           class="md:col-span-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
+           @change="auditStore.setFilter('action', $event.target.value)"
+         >
+           <option value="">Nhóm hành động</option>
+           <option v-for="actionKey in AUDIT_FILTER_ACTION_KEYS" :key="actionKey" :value="actionKey">
+             {{ getActionMeta(actionKey).label }}
+           </option>
+         </select>
 
-            <select
-              :value="auditStore.filters.targetEntity"
-              aria-label="Lọc theo đối tượng"
-              class="w-44 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
-              @change="auditStore.setFilter('targetEntity', $event.target.value)"
-            >
-              <option value="">Tất cả đối tượng</option>
-              <option v-for="entity in AUDIT_ENTITY_OPTIONS" :key="entity" :value="entity">
-                {{ entity }}
-              </option>
-            </select>
+         <select
+           :value="auditStore.filters.severity"
+           aria-label="Lọc theo mức độ"
+           class="md:col-span-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
+           @change="auditStore.setFilter('severity', $event.target.value)"
+         >
+           <option value="">Mức độ</option>
+           <option value="info">Thông thường</option>
+           <option value="warning">Quan trọng / Cảnh báo</option>
+           <option value="critical">Khẩn cấp / Nhạy cảm</option>
+         </select>
 
-            <select
-              :value="auditStore.filters.severity"
-              aria-label="Lọc theo mức độ nghiêm trọng"
-              class="w-40 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
-              @change="auditStore.setFilter('severity', $event.target.value)"
-            >
-              <option value="">Mức độ</option>
-              <option value="info">Thông tin</option>
-              <option value="warning">Cảnh báo</option>
-              <option value="critical">Nghiêm trọng</option>
-            </select>
+         <input
+           :value="auditStore.filters.dateFrom"
+           type="date"
+           aria-label="Từ ngày"
+           class="md:col-span-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
+           @change="auditStore.setFilter('dateFrom', $event.target.value)"
+         />
 
-            <input
-              :value="auditStore.filters.dateFrom"
-              type="date"
-              aria-label="Từ ngày"
-              class="w-36 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
-              @change="auditStore.setFilter('dateFrom', $event.target.value)"
-            />
-
-            <input
-              :value="auditStore.filters.dateTo"
-              type="date"
-              aria-label="Đến ngày"
-              class="w-36 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
-              @change="auditStore.setFilter('dateTo', $event.target.value)"
-            />
-
-            <button
-              v-if="auditStore.hasFilters"
-              type="button"
-              class="gov-btn-secondary"
-              @click="auditStore.resetFilters()"
-            >
-              Đặt lại
-            </button>
-          </div>
+         <div class="md:col-span-2 flex items-center gap-2">
+           <input
+             :value="auditStore.filters.dateTo"
+             type="date"
+             aria-label="Đến ngày"
+             class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
+             @change="auditStore.setFilter('dateTo', $event.target.value)"
+           />
+           <button
+             v-if="auditStore.hasFilters"
+             type="button"
+             class="shrink-0 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-600 hover:border-[#1E56D9] hover:text-[#1E56D9]"
+             @click="auditStore.resetFilters()"
+           >
+             Xóa lọc
+           </button>
+         </div>
+       </div>
         </div>
 
         <div v-if="auditStore.isLoading" class="px-5 py-10 text-center text-xs text-slate-400">
@@ -353,7 +336,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import {
   AUDIT_ACTION_META,
   AUDIT_ENTITY_OPTIONS,
@@ -367,6 +350,22 @@ import AdminAuditLogDetailModal from '@/modules/administration/components/audit/
 // Trang Nhật ký thao tác vận hành qua Pinia store và gộp read-only các thao tác phát sinh trong phiên
 const auditStore = useAdminAuditLogsStore();
 const selectedLog = ref(null);
+const rolePills = computed(() => {
+  const logs = auditStore.filteredLogs || auditStore.logs || [];
+  const counts = { '': logs.length, admin: 0, student: 0, mentor: 0, judge: 0 };
+  logs.forEach((l) => {
+    const r = String(l.actorRole || '').toLowerCase();
+    if (counts[r] !== undefined) counts[r]++;
+  });
+  return [
+    { value: '', label: 'Tất cả', count: counts[''] },
+    { value: 'admin', label: 'Quản trị viên', count: counts.admin },
+    { value: 'student', label: 'Sinh viên', count: counts.student },
+    { value: 'mentor', label: 'Giảng viên cố vấn', count: counts.mentor },
+    { value: 'judge', label: 'Ban Giám khảo', count: counts.judge },
+  ];
+});
+
 const activeTab = ref('audit');
 
 const tabs = [
@@ -427,7 +426,8 @@ function formatTimestamp(raw) {
   const year = date.getFullYear();
   const hour = pad2(date.getHours());
   const minute = pad2(date.getMinutes());
-  return `${day}/${month}/${year} ${hour}:${minute}`;
+  const second = pad2(date.getSeconds());
+  return `${day}/${month}/${year} ${hour}:${minute}:${second}`;
 }
 
 function formatEmailTimestamp(raw) {
