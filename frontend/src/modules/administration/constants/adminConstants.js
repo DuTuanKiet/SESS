@@ -303,7 +303,7 @@ export const ADMIN_SIDEBAR_GROUPS = [
     items: [
       { key: 'competitions', label: 'Cuộc thi & Mùa giải', to: '/admin/competitions' },
       { key: 'projects', label: 'Hồ sơ dự án', to: '/admin/projects' },
-      { key: 'mentor-assignments', label: 'Phân công hội đồng', to: '/admin/mentor-assignments' },
+      { key: 'mentor-assignments', label: 'Phân công cố vấn', to: '/admin/mentor-assignments' },
       { key: 'rubrics', label: 'Bộ tiêu chí chấm điểm', to: '/admin/rubrics' },
       { key: 'catalogs', label: 'Lĩnh vực dự thi', to: '/admin/catalogs' },
     ],
@@ -311,8 +311,8 @@ export const ADMIN_SIDEBAR_GROUPS = [
   {
     title: 'BÌNH CHỌN & KẾT QUẢ',
     items: [
-      { key: 'awards', label: 'Bình chọn cộng đồng', to: '/admin/awards-news' },
-      { key: 'judging', label: 'Phúc khảo & Giải thưởng', to: '/admin/judge-assignments' },
+      { key: 'awards', label: 'Trao giải & Phúc khảo', to: '/admin/awards-news' },
+      { key: 'judging', label: 'Hội đồng & Chấm điểm', to: '/admin/judge-assignments' },
     ],
   },
   {
@@ -338,12 +338,12 @@ export const ADMIN_NAV_CRUMBS = {
   competitions: 'Cuộc thi & Mùa giải',
   users: 'Quản lý tài khoản',
   mentors: 'Giảng viên cố vấn',
-  'mentor-assignments': 'Phân công hội đồng',
+  'mentor-assignments': 'Phân công cố vấn',
   projects: 'Hồ sơ dự án',
   catalogs: 'Lĩnh vực dự thi',
   rubrics: 'Bộ tiêu chí chấm điểm',
-  judging: 'Phúc khảo & Giải thưởng',
-  awards: 'Bình chọn cộng đồng',
+  judging: 'Hội đồng & Chấm điểm',
+  awards: 'Trao giải & Phúc khảo',
   'site-content': 'Biên tập nội dung cổng',
   news: 'Tin tức & Thông báo',
   contacts: 'Hộp thư liên hệ',

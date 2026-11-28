@@ -234,14 +234,26 @@ async function handleExportUsersExcel(req, res, next) {
       createdAt: fmtDate(u.createdAt),
     }));
 
+    let title = 'DANH SÁCH TÀI KHOẢN HỆ THỐNG';
+    let filename = `Danh_sach_tai_khoan_${new Date().toISOString().slice(0, 10)}.xlsx`;
+    if (role === 'JUDGE') {
+      title = 'DANH SÁCH BAN GIÁM KHẢO';
+      filename = `Danh_sach_ban_giam_khao_${new Date().toISOString().slice(0, 10)}.xlsx`;
+    } else if (role === 'STUDENT') {
+      title = 'DANH SÁCH SINH VIÊN';
+      filename = `Danh_sach_sinh_vien_${new Date().toISOString().slice(0, 10)}.xlsx`;
+    } else if (role === 'MENTOR') {
+      title = 'DANH SÁCH GIẢNG VIÊN CỐ VẤN';
+      filename = `Danh_sach_giang_vien_co_van_${new Date().toISOString().slice(0, 10)}.xlsx`;
+    }
+
     const workbook = buildReportWorkbook({
       sheetName: 'Danh sách tài khoản',
-      title: 'DANH SÁCH TÀI KHOẢN HỆ THỐNG',
+      title,
       columns,
       rows,
     });
 
-    const filename = `Danh_sach_tai_khoan_${new Date().toISOString().slice(0, 10)}.xlsx`;
     return sendWorkbook(res, workbook, filename);
   } catch (e) { next(e); }
 }

@@ -64,6 +64,14 @@ router.delete(
   validate({ params: studentWhitelistIdParamsSchema }),
   studentWhitelistController.removeStudentWhitelist,
 );
+router.get(
+  '/import-template',
+  studentWhitelistController.downloadStudentWhitelistImportTemplate,
+);
+router.post(
+  '/import/preview',
+  studentWhitelistController.previewStudentWhitelistImport,
+);
 router.post(
   '/import',
   whitelistImportLimiter,

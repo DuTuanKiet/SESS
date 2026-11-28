@@ -240,9 +240,35 @@ function buildReportWorkbook({ sheetName = 'Báo cáo', title = '', meta, column
   });
 
   // Auto filter + auto-fit
-  const lastRow = 5 + rows.length;
-  sheet.autoFilter = { from: { row: 5, column: 1 }, to: { row: lastRow, column: totalCols } };
+  const lastDataRow = 5 + rows.length;
+  sheet.autoFilter = { from: { row: 5, column: 1 }, to: { row: lastDataRow, column: totalCols } };
   autoFitColumns(sheet, columns, rows);
+
+  // Footer signature block
+  const footerStartRow = lastDataRow + 2;
+  const today = new Date();
+  const dateStr = `Cần Thơ, ngày ${today.getDate()} tháng ${today.getMonth() + 1} năm ${today.getFullYear()}`;
+
+  sheet.mergeCells(footerStartRow, 1, footerStartRow, totalCols);
+  const dateCell = sheet.getCell(footerStartRow, 1);
+  dateCell.value = dateStr;
+  dateCell.font = { name: FONT, size: 10, italic: true, color: { argb: MUTED } };
+  dateCell.alignment = { horizontal: 'center', vertical: 'middle' };
+
+  const signRow = footerStartRow + 1;
+  const signColStart = Math.floor(totalCols * 0.6) + 1;
+  sheet.mergeCells(signRow, signColStart, signRow, totalCols);
+  const signerCell = sheet.getCell(signRow, signColStart);
+  signerCell.value = 'Người lập biểu';
+  signerCell.font = { name: FONT, size: 10, bold: true, color: { argb: INK } };
+  signerCell.alignment = { horizontal: 'center', vertical: 'middle' };
+
+  const confirmRow = signRow + 2;
+  sheet.mergeCells(confirmRow, signColStart, confirmRow, totalCols);
+  const confirmCell = sheet.getCell(confirmRow, signColStart);
+  confirmCell.value = 'Xác nhận của Ban Tổ chức';
+  confirmCell.font = { name: FONT, size: 10, bold: true, color: { argb: INK } };
+  confirmCell.alignment = { horizontal: 'center', vertical: 'middle' };
 
   return workbook;
 }

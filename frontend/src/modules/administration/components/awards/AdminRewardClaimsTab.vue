@@ -44,17 +44,17 @@
     </div>
 
     <div class="overflow-x-auto">
-      <table class="w-full text-sm">
+<table class="w-full text-sm table-fixed">
         <thead>
           <tr
             class="gov-table-head"
           >
-            <th class="whitespace-nowrap px-4 py-2.5">Dự án &amp; Hạng giải</th>
-            <th class="whitespace-nowrap px-4 py-2.5">Người nhận thưởng</th>
-            <th class="whitespace-nowrap px-4 py-2.5">Ngân hàng &amp; Số tài khoản</th>
-            <th class="whitespace-nowrap px-4 py-2.5">CCCD / MST</th>
-            <th class="whitespace-nowrap px-4 py-2.5">Trạng thái</th>
-            <th class="whitespace-nowrap px-4 py-2.5 text-right">Thao tác</th>
+            <th class="whitespace-nowrap px-4 py-2.5 w-[220px]">Dự án & Hạng giải</th>
+            <th class="whitespace-nowrap px-4 py-2.5 w-[180px]">Người nhận thưởng</th>
+            <th class="whitespace-nowrap px-4 py-2.5 w-[200px]">Ngân hàng & Số tài khoản</th>
+            <th class="whitespace-nowrap px-4 py-2.5 w-[140px]">CCCD / MST</th>
+            <th class="whitespace-nowrap px-4 py-2.5 w-[130px]">Trạng thái</th>
+            <th class="whitespace-nowrap px-4 py-2.5 w-[100px] text-right">Thao tác</th>
           </tr>
         </thead>
 
@@ -64,26 +64,32 @@
             :key="claim.id"
             class="border-b border-slate-100 last:border-0 hover:bg-[#F8FAFC]"
           >
-            <td class="min-w-[200px] px-4 py-3 align-middle">
+            <td class="px-4 py-3 align-middle">
               <p class="font-mono text-xs font-semibold text-[#1E56D9]">{{ claim.projectCode }}</p>
               <p class="mt-0.5 text-xs font-medium text-slate-800">
-                {{ claim.awardRank }} - {{ claim.prizeAmount }}
+                {{ claim.awardRank }}{{ claim.prizeName ? ' — ' + claim.prizeName : '' }}
+              </p>
+              <p class="mt-0.5 text-xs text-[#1E56D9] font-medium" v-if="claim.cashAmount">
+                {{ claim.cashAmount.toLocaleString('vi-VN') }} ₫
+              </p>
+              <p class="mt-0.5 text-[10px] text-slate-400" v-if="claim.decisionNumber">
+                QĐ: {{ claim.decisionNumber }}
               </p>
             </td>
 
-            <td class="whitespace-nowrap px-4 py-3 align-middle">
+            <td class="px-4 py-3 align-middle">
               <p class="font-medium text-slate-800">{{ claim.submittedBy }}</p>
               <p class="text-xs text-slate-400">Nộp {{ claim.submittedAt }}</p>
             </td>
 
-            <td class="whitespace-nowrap px-4 py-3 align-middle text-xs text-slate-600">
+            <td class="px-4 py-3 align-middle text-xs text-slate-600">
               <p class="font-medium text-slate-800">{{ claim.bankName }}</p>
               <p class="font-mono text-[11px] text-slate-500">
                 {{ claim.accountNumber }} - {{ claim.accountHolder }}
               </p>
             </td>
 
-            <td class="whitespace-nowrap px-4 py-3 align-middle font-mono text-xs text-slate-500">
+            <td class="px-4 py-3 align-middle font-mono text-xs text-slate-500">
               <p>CCCD: {{ claim.idCardNumber }}</p>
               <p>MST: {{ claim.taxCode || 'Chưa bổ sung' }}</p>
             </td>

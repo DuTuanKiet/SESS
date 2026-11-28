@@ -502,7 +502,7 @@ export function normalizeStatusCell(raw) {
 
 export function analyzeImportRows(
   { kind, rawRows = [], mapping = {}, defaultRole = 'student', autoGenerateStaffCode = true },
-  { existingUsers = [], studentWhitelist = [], judgeWhitelist = [] }
+  { existingUsers = [], studentWhitelist = [], judgeWhitelist = [], mentorWhitelist = [] }
 ) {
   const getVal = (cols, key) => {
     const idx = mapping[key];
@@ -517,6 +517,7 @@ export function analyzeImportRows(
   const existingJudgeCodes = new Set(
     judgeWhitelist.map((j) => String(j.staffCode || '').toUpperCase()).filter(Boolean)
   );
+  const existingMentorEmails = new Set(mentorWhitelist.map((m) => m.email.toLowerCase()));
 
   const seenEmails = new Set();
   const seenCodes = new Set();
@@ -583,10 +584,11 @@ export function analyzeImportRows(
           : safeDefaultRole;
       const needsStudentWl = resolvedRole === 'student' && !existingStudentEmails.has(email);
       const needsJudgeWl = resolvedRole === 'judge' && !existingJudgeEmails.has(email);
-      if (status === 'valid' && (needsStudentWl || needsJudgeWl)) {
+      const needsMentorWl = resolvedRole === 'mentor' && !existingMentorEmails.has(email);
+      if (status === 'valid' && (needsStudentWl || needsJudgeWl || needsMentorWl)) {
         missingWhitelistCount += 1;
         warnings.push(
-          needsStudentWl ? 'Chưa có trong DS Sinh viên' : 'Chưa có trong DS Giám khảo'
+          needsStudentWl ? 'Chưa có trong DS Sinh viên' : needsJudgeWl ? 'Chưa có trong DS Giám khảo' : 'Chưa có trong DS Cố vấn'
         );
       }
 
@@ -603,6 +605,7 @@ export function analyzeImportRows(
         password,
         needsStudentWl,
         needsJudgeWl,
+        needsMentorWl,
         warnings,
         status,
         note,

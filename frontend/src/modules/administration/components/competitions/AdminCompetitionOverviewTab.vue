@@ -1,18 +1,9 @@
 <template>
   <div class="space-y-5 p-5">
     <div class="rounded-md border border-slate-200/80 bg-[#F8FAFC] p-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500">
-          Mô tả &amp; Định hướng cuộc thi
-        </h3>
-        <button
-          type="button"
-          class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-[#1E56D9] hover:text-[#1E56D9]"
-          @click="emit('edit')"
-        >
-          Sửa thông tin cuộc thi
-        </button>
-      </div>
+      <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500">
+        Mô tả & Định hướng cuộc thi
+      </h3>
       <p class="mt-2 text-xs leading-relaxed text-slate-600">
         {{ competition.description || 'Chưa có mô tả chi tiết cho cuộc thi này.' }}
       </p>
@@ -21,7 +12,7 @@
     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
       <div class="rounded-md border border-slate-200/70 bg-white p-3.5">
         <p class="text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">
-          Cấp &amp; Phạm vi
+          Cấp & Phạm vi
         </p>
         <p class="mt-1 text-xs font-semibold text-slate-800">{{ scopeDisplay }}</p>
       </div>
@@ -149,7 +140,7 @@
       <span class="font-semibold text-slate-600">Màn hình liên quan:</span>
       <router-link to="/admin/projects" class="gov-btn-secondary text-xs">Hồ sơ dự án</router-link>
       <router-link to="/admin/rubrics" class="gov-btn-secondary text-xs">Bộ tiêu chí chấm điểm</router-link>
-      <router-link to="/admin/judge-assignments" class="gov-btn-secondary text-xs">Phúc khảo &amp; Giải thưởng</router-link>
+      <router-link to="/admin/judge-assignments" class="gov-btn-secondary text-xs">Phúc khảo & Giải thưởng</router-link>
     </div>
   </div>
 </template>

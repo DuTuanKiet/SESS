@@ -196,6 +196,11 @@ export const adminService = {
 
   // Excel fast-import (template + preview + commit)
   importTemplateUsers: (type = 'ALL_USERS') => request({ method: 'GET', url: '/admin/users/import-template', params: { type }, responseType: 'blob' }),
+  importPreviewUsers: (rows) => request({ method: 'POST', url: '/admin/users/import/preview', data: { rows } }),
+  importTemplateStudentWhitelist: () => request({ method: 'GET', url: '/admin/student-whitelist/import-template', responseType: 'blob' }),
+  importPreviewStudentWhitelist: (rows) => request({ method: 'POST', url: '/admin/student-whitelist/import/preview', data: { rows } }),
+  importTemplateJudgeWhitelist: () => request({ method: 'GET', url: '/admin/judge-whitelist/import-template', responseType: 'blob' }),
+  importPreviewJudgeWhitelist: (rows) => request({ method: 'POST', url: '/admin/judge-whitelist/import/preview', data: { rows } }),
   importTemplateCatalog: (type = 'FACULTY') => request({ method: 'GET', url: '/admin/catalog/import-template', params: { type }, responseType: 'blob' }),
   importTemplateRubrics: () => request({ method: 'GET', url: '/admin/rubrics/import-template', responseType: 'blob' }),
   importTemplateAssignments: () => request({ method: 'GET', url: '/admin/assignments/import-template', responseType: 'blob' }),

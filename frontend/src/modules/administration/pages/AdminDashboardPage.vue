@@ -12,13 +12,6 @@
       <div class="flex flex-col sm:flex-row items-center gap-2 shrink-0 min-w-[180px]">
         <button
           type="button"
-          class="gov-btn-primary"
-          @click="handleImportUsers"
-        >
-          Nhập tài khoản
-        </button>
-        <button
-          type="button"
           :disabled="dashboardStore.isLoading"
           class="gov-btn-secondary"
           @click="handleRefresh"
@@ -214,10 +207,6 @@ function statusDotClass(actionKey) {
 
 function handleRefresh() {
   dashboardStore.loadDashboard({ silent: false });
-}
-
-async function handleImportUsers() {
-  router.push({ path: '/admin/users', query: { tab: 'import' } });
 }
 
 function scrollToSection(sectionId) {

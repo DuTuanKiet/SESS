@@ -31,7 +31,6 @@
       </div>
     </div>
 
-    <!-- Giữ tỷ lệ khung cố định aspect-[540/214] để chuyển giữa các tab không bị giật chiều cao -->
     <div class="flex flex-1 items-center px-5 py-4">
       <div class="relative aspect-[540/214] w-full">
         <Transition name="chart-tab-fade" mode="out-in">
@@ -53,6 +52,16 @@
           >
             <g v-for="tick in gridTicks" :key="tick.value">
               <line
+                v-if="activeMode !== 'faculty'"
+                :x1="tick.x"
+                :y1="PLOT_TOP"
+                :x2="tick.x"
+                :y2="PLOT_BOTTOM"
+                :stroke="tick.value === 0 ? '#CBD5E1' : '#F1F5F9'"
+                stroke-width="1"
+              />
+              <line
+                v-else
                 :x1="PLOT_LEFT"
                 :y1="tick.y"
                 :x2="PLOT_RIGHT"
@@ -61,11 +70,24 @@
                 stroke-width="1"
               />
               <text
+                v-if="activeMode !== 'faculty'"
+                :x="tick.x"
+                :y="PLOT_BOTTOM + 14"
+                text-anchor="middle"
+                fill="#94A3B8"
+                font-size="10"
+                font-family="Roboto, 'Segoe UI', Arial, sans-serif"
+              >
+                {{ tick.shortLabel }}
+              </text>
+              <text
+                v-else
                 :x="PLOT_LEFT - 8"
                 :y="tick.y + 3"
                 text-anchor="end"
-                fill="#94A3B8"
+                fill="#475569"
                 font-size="10"
+                font-weight="500"
                 font-family="Roboto, 'Segoe UI', Arial, sans-serif"
               >
                 {{ tick.value }}
@@ -80,7 +102,7 @@
             >
               <title>{{ bar.titleTooltip }}</title>
               <rect
-                v-if="bar.barHeight > 0"
+                v-if="activeMode !== 'faculty' && bar.barHeight > 0"
                 :x="bar.barX"
                 :y="bar.barY"
                 :width="barWidth"
@@ -88,7 +110,17 @@
                 rx="5"
                 :fill="bar.color"
               />
+              <rect
+                v-else-if="activeMode === 'faculty' && bar.barWidth > 0"
+                :x="PLOT_LEFT"
+                :y="bar.barY"
+                :width="bar.barWidth"
+                :height="barHeightFaculty"
+                rx="5"
+                :fill="bar.color"
+              />
               <text
+                v-if="activeMode !== 'faculty'"
                 :x="bar.cx"
                 :y="bar.valueY"
                 text-anchor="middle"
@@ -100,6 +132,19 @@
                 {{ bar.valueLabel }}
               </text>
               <text
+                v-else
+                :x="PLOT_LEFT + bar.barWidth + 8"
+                :y="bar.valueY"
+                text-anchor="start"
+                fill="#0F172A"
+                font-size="11"
+                font-weight="600"
+                font-family="Roboto, 'Segoe UI', Arial, sans-serif"
+              >
+                {{ bar.valueLabel }}
+              </text>
+              <text
+                v-if="activeMode !== 'faculty'"
                 :x="bar.cx"
                 y="198"
                 text-anchor="middle"
@@ -109,6 +154,18 @@
                 font-family="Roboto, 'Segoe UI', Arial, sans-serif"
               >
                 {{ bar.shortLabel }}
+              </text>
+              <text
+                v-else
+                :x="PLOT_LEFT - 8"
+                :y="bar.valueY"
+                text-anchor="end"
+                fill="#475569"
+                font-size="11"
+                font-weight="500"
+                font-family="Roboto, 'Segoe UI', Arial, sans-serif"
+              >
+                {{ bar.longLabel }}
               </text>
             </g>
           </svg>
@@ -129,6 +186,7 @@ const PLOT_TOP = 34;
 const PLOT_BOTTOM = 178;
 const PLOT_HEIGHT = PLOT_BOTTOM - PLOT_TOP;
 const PLOT_WIDTH = PLOT_RIGHT - PLOT_LEFT;
+const BAR_HEIGHT_FACULTY = 22;
 
 const props = defineProps({
   activeMode: {
@@ -153,18 +211,32 @@ const tabs = [
   { key: 'faculty', label: 'Khoa' },
 ];
 
+const barHeightFaculty = BAR_HEIGHT_FACULTY;
+
 const yScaleMax = computed(() => {
   const maxCount = Math.max(...props.groups.map((g) => Number(g.count) || 0), 1);
   return Math.max(maxCount, 2);
 });
 
 const gridTicks = computed(() => {
-  const maxVal = yScaleMax.value;
-  const uniqueValues = [...new Set([0, Math.ceil(maxVal / 2), maxVal])];
-  return uniqueValues.map((value) => ({
-    value,
-    y: Math.round(PLOT_BOTTOM - (value / maxVal) * PLOT_HEIGHT),
-  }));
+  if (props.activeMode === 'faculty') {
+    const maxVal = yScaleMax.value;
+    const uniqueValues = [...new Set([0, Math.ceil(maxVal / 2), maxVal])];
+    return uniqueValues.map((value) => ({
+      value,
+      y: Math.round(PLOT_BOTTOM - (value / maxVal) * PLOT_HEIGHT),
+    }));
+  }
+  const len = props.groups.length || 1;
+  const slotW = PLOT_WIDTH / len;
+  return props.groups.map((g, idx) => {
+    const cx = Math.round(PLOT_LEFT + slotW * idx + slotW / 2);
+    return {
+      value: idx,
+      x: cx,
+      shortLabel: g.shortLabel || g.label,
+    };
+  });
 });
 
 const slotWidth = computed(() => {
@@ -172,10 +244,35 @@ const slotWidth = computed(() => {
   return PLOT_WIDTH / len;
 });
 
-const barWidth = computed(() => Math.min(44, Math.max(26, Math.round(slotWidth.value * 0.42))));
+const barWidth = computed(() => {
+  if (props.activeMode === 'faculty') return 0;
+  return Math.min(44, Math.max(26, Math.round(slotWidth.value * 0.42)));
+});
 
 const bars = computed(() => {
   const total = props.totalProjects || 1;
+  if (props.activeMode === 'faculty') {
+    const maxCount = Math.max(...props.groups.map((g) => Number(g.count) || 0), 1);
+    return props.groups.map((g, idx) => {
+      const count = Number(g.count) || 0;
+      const barWidthVal = count ? Math.max(6, Math.round((count / maxCount) * PLOT_WIDTH)) : 0;
+      const barY = Math.round(PLOT_TOP + idx * (BAR_HEIGHT_FACULTY + 8) + 4);
+      const pct = Math.round((count / total) * 100);
+      return {
+        key: g.key || g.label || idx,
+        barX: PLOT_LEFT,
+        barY,
+        barWidth: barWidthVal,
+        valueY: barY + BAR_HEIGHT_FACULTY / 2 + 4,
+        color: g.color,
+        longLabel: g.label,
+        shortLabel: g.shortLabel || g.label,
+        valueLabel: `${count} (${pct}%)`,
+        titleTooltip: `${g.label}: ${count} dự án (${pct}%)`,
+        raw: g,
+      };
+    });
+  }
   return props.groups.map((g, idx) => {
     const count = Number(g.count) || 0;
     const cx = Math.round(PLOT_LEFT + slotWidth.value * idx + slotWidth.value / 2);

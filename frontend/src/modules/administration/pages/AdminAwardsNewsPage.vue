@@ -11,14 +11,23 @@
       </div>
       <div class="flex items-center gap-2">
         <button type="button" class="gov-btn-secondary" @click="exportVotingExcel">Xuất bảng Excel</button>
+<button
+          v-if="awardsStore.activeTab === 'awards-appeals'"
+          type="button"
+          class="gov-btn-primary"
+          @click="exportAppealsExcel"
+        >
+          <svg class="h-3.5 w-3.5 shrink-0 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18M3 18h18M7 10v8M11 10v8M15 10v8"/></svg>
+          Xuất danh sách phúc khảo
+        </button>
       </div>
     </div>
 
-    <!-- Thanh chuyển 3 phân mục không kèm badge đếm số -->
+    <!-- Thanh chuyển 4 phân mục không kèm badge đếm số -->
     <AdminSubTabs
       :tabs="subTabs"
       :active-key="awardsStore.activeTab"
-      aria-label="Phân mục Trao giải, Bình chọn và Tin tức"
+      aria-label="Phân mục Trao giải, Bình chọn, Phúc khảo và Tin tức"
       @update:active-key="handleTabChange"
     />
 
@@ -70,6 +79,21 @@
         @update:project-keyword="awardsStore.setVoteProjectKeyword"
         @update:project-page="(p) => awardsStore.setPage('campaignProjects', p)"
         @update:project-page-size="(s) => awardsStore.setPageSize('campaignProjects', s)"
+      />
+
+      <AdminAppealsTab
+        v-else-if="awardsStore.activeTab === 'awards-appeals'"
+        key="awards-appeals"
+        :rows="awardsStore.paginatedAppeals"
+        :filtered-count="awardsStore.filteredAppeals.length"
+        :filters="awardsStore.appealFilters"
+        :has-filters="awardsStore.hasAppealFilters"
+        :page="awardsStore.pagination.appeals.page"
+        :page-size="awardsStore.pagination.appeals.pageSize"
+        @update-filter="({ key, value }) => awardsStore.setAppealFilter(key, value)"
+        @reset-filters="awardsStore.resetAppealFilters()"
+        @update:page="(p) => awardsStore.setPage('appeals', p)"
+        @update:page-size="(s) => awardsStore.setPageSize('appeals', s)"
       />
 
       <AdminNewsTab
@@ -141,6 +165,7 @@ import AdminRewardClaimsTab from '@/modules/administration/components/awards/Adm
 import AdminRewardClaimReviewModal from '@/modules/administration/components/awards/AdminRewardClaimReviewModal.vue';
 import AdminVotingCampaignsTab from '@/modules/administration/components/awards/AdminVotingCampaignsTab.vue';
 import AdminVotingCampaignModal from '@/modules/administration/components/awards/AdminVotingCampaignModal.vue';
+import AdminAppealsTab from '@/modules/administration/components/awards/AdminAppealsTab.vue';
 import AdminNewsTab from '@/modules/administration/components/awards/AdminNewsTab.vue';
 import AdminNewsFormModal from '@/modules/administration/components/awards/AdminNewsFormModal.vue';
 
@@ -163,8 +188,17 @@ const DEFAULT_TAB = 'awards-claims';
 const subTabs = [
   { key: 'awards-claims', label: 'Hồ sơ nhận giải' },
   { key: 'awards-votes', label: 'Bình chọn công khai' },
+  { key: 'awards-appeals', label: 'Phúc khảo' },
   { key: 'awards-news', label: 'Tin tức & Thông báo' },
 ];
+
+async function exportAppealsExcel() {
+  try {
+    await awardsStore.exportAppealsExcel();
+  } catch (err) {
+    // Error already handled in store
+  }
+}
 
 const rewardModal = reactive({
   isOpen: false,
@@ -214,6 +248,8 @@ onMounted(() => {
     awardsStore.loadRewardClaims({ silent: true });
   } else if (awardsStore.activeTab === 'awards-votes') {
     awardsStore.loadVotingCampaigns({ silent: true });
+  } else if (awardsStore.activeTab === 'awards-appeals') {
+    awardsStore.loadAppeals({ silent: true });
   } else {
     awardsStore.loadNews({ silent: true });
   }
@@ -224,6 +260,7 @@ watch(
   (tab) => {
     if (tab === 'awards-claims') awardsStore.loadRewardClaims({ silent: true });
     else if (tab === 'awards-votes') awardsStore.loadVotingCampaigns({ silent: true });
+    else if (tab === 'awards-appeals') awardsStore.loadAppeals({ silent: true });
     else if (tab === 'awards-news') awardsStore.loadNews({ silent: true });
   }
 );

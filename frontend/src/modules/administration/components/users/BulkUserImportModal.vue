@@ -818,6 +818,14 @@ const props = defineProps({
     type: Array,
     default: () => [],
   },
+  mentorWhitelist: {
+    type: Array,
+    default: () => [],
+  },
+  importMode: {
+    type: String,
+    default: 'ALL_USERS',
+  },
   isSubmitting: {
     type: Boolean,
     default: false,
@@ -1005,6 +1013,27 @@ watch(
 );
 
 watch(
+  () => props.importMode,
+  (mode) => {
+    if (props.isOpen) {
+      // Pre-select target based on importMode
+      if (mode === 'STUDENT_WHITELIST') {
+        selectedTarget.value = 'students';
+      } else if (mode === 'JUDGE_WHITELIST') {
+        selectedTarget.value = 'judges';
+      } else if (mode === 'MENTOR') {
+        selectedTarget.value = 'users';
+        wizard.defaultRole = 'mentor';
+      } else {
+        selectedTarget.value = 'users';
+        wizard.defaultRole = 'student';
+      }
+    }
+  },
+  { immediate: true }
+);
+
+watch(
   () => props.completedResult,
   (val) => {
     if (val) {
@@ -1080,6 +1109,7 @@ function reanalyzeRows() {
       existingUsers: props.existingUsers,
       studentWhitelist: props.studentWhitelist,
       judgeWhitelist: props.judgeWhitelist,
+      mentorWhitelist: props.mentorWhitelist,
     }
   );
 }
@@ -1101,7 +1131,16 @@ function getRowStatusTone(row) {
 }
 
 function downloadTemplate(format) {
-  emit('export-template', format);
+  const mode = props.importMode;
+  if (mode === 'STUDENT_WHITELIST') {
+    emit('export-template', { format, type: 'students' });
+  } else if (mode === 'JUDGE_WHITELIST') {
+    emit('export-template', { format, type: 'judges' });
+  } else if (mode === 'MENTOR') {
+    emit('export-template', { format, type: 'mentor' });
+  } else {
+    emit('export-template', { format, type: 'users' });
+  }
 }
 
 function downloadErrors() {

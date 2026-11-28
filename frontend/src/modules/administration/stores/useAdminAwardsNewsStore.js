@@ -16,13 +16,14 @@ import {
   slicePaginatedItems,
 } from '@/modules/administration/utils/projectManagementHelpers';
 
-const VALID_AWARDS_TABS = new Set(['awards-claims', 'awards-votes', 'awards-news']);
+const VALID_AWARDS_TABS = new Set(['awards-claims', 'awards-votes', 'awards-appeals', 'awards-news']);
 
 function createEmptyAwardsNewsState() {
   return {
     rewardClaims: [],
     votingCampaigns: [],
     newsItems: [],
+    appeals: [],
   };
 }
 
@@ -56,11 +57,17 @@ export const useAdminAwardsNewsStore = defineStore('adminAwardsNews', () => {
     category: '',
   });
 
+  const appealFilters = reactive({
+    keyword: '',
+    status: '',
+  });
+
   const pagination = reactive({
     rewardClaims: { page: 1, pageSize: 5 },
     votingCampaigns: { page: 1, pageSize: 6 },
     campaignProjects: { page: 1, pageSize: 5 },
     newsItems: { page: 1, pageSize: 5 },
+    appeals: { page: 1, pageSize: 5 },
   });
 
   watch(rewardFilters, () => {
@@ -77,6 +84,10 @@ export const useAdminAwardsNewsStore = defineStore('adminAwardsNews', () => {
 
   watch(newsFilters, () => {
     pagination.newsItems.page = 1;
+  });
+
+  watch(appealFilters, () => {
+    pagination.appeals.page = 1;
   });
 
   function notify(message, type = 'success') {
@@ -162,6 +173,28 @@ export const useAdminAwardsNewsStore = defineStore('adminAwardsNews', () => {
     )
   );
 
+  const appeals = computed(() => rawState.value.appeals || []);
+  const hasAppealFilters = computed(() =>
+    Boolean(appealFilters.keyword.trim() || appealFilters.status)
+  );
+  const filteredAppeals = computed(() => {
+    const list = appeals.value;
+    const kw = appealFilters.keyword.trim().toLowerCase();
+    const st = appealFilters.status;
+    return list.filter((a) => {
+      const matchStatus = !st || a.status === st;
+      const matchKeyword = !kw || (a.applicantName || '').toLowerCase().includes(kw) || (a.reason || '').toLowerCase().includes(kw) || (a.projectCode || '').toLowerCase().includes(kw);
+      return matchStatus && matchKeyword;
+    });
+  });
+  const paginatedAppeals = computed(() =>
+    slicePaginatedItems(
+      filteredAppeals.value,
+      pagination.appeals.page,
+      pagination.appeals.pageSize
+    )
+  );
+
   function setActiveTab(tabKey) {
     if (!VALID_AWARDS_TABS.has(tabKey)) return;
     activeTab.value = tabKey;
@@ -194,22 +227,53 @@ export const useAdminAwardsNewsStore = defineStore('adminAwardsNews', () => {
     ).toISOString();
   }
 
+  function parseAwardRank(raw) {
+    if (!raw) return { rank: '—', prizeName: '', cashAmount: 0, decisionNumber: '' };
+    if (typeof raw === 'string') {
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') return parsed;
+        return { rank: raw, prizeName: '', cashAmount: 0, decisionNumber: '' };
+      } catch {
+        return { rank: raw, prizeName: '', cashAmount: 0, decisionNumber: '' };
+      }
+    }
+    if (typeof raw === 'object') return raw;
+    return { rank: '—', prizeName: '', cashAmount: 0, decisionNumber: '' };
+  }
+
+  function formatVnDate(iso) {
+    if (!iso) return '—';
+    try {
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return String(iso);
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    } catch {
+      return String(iso);
+    }
+  }
+
   function normalizeRewardClaimFromApi(raw = {}) {
     const project = raw.projectId || {};
     const user = raw.submittedBy || {};
+    const awardObj = parseAwardRank(raw.awardRank || project.award);
     return {
       id: String(raw._id || raw.id),
       projectCode: project.code || raw.projectCode || '—',
-      awardRank: raw.awardRank || project.award || '—',
-      prizeAmount: raw.prizeAmount || '—',
+      awardRank: awardObj.rank || '—',
+      prizeName: awardObj.prizeName || '',
+      cashAmount: Number(awardObj.cashAmount) || 0,
+      decisionNumber: awardObj.decisionNumber || '',
       submittedBy: user.fullName || user.email || raw.submittedBy || 'Sinh viên',
       accountNumber: raw.accountNumber || '—',
       accountHolder: raw.accountHolder || '—',
       bankName: raw.bankName || '—',
       idCardNumber: raw.idCardNumber || '—',
+      taxCode: raw.taxCode || '',
       status: raw.status || 'PENDING',
       note: raw.reviewNote || raw.note || '',
-      submittedAt: raw.submittedAt || '',
+      submittedAt: formatVnDate(raw.submittedAt),
     };
   }
 
@@ -345,6 +409,34 @@ export const useAdminAwardsNewsStore = defineStore('adminAwardsNews', () => {
     }
   }
 
+  async function loadAppeals({ silent = true } = {}) {
+    try {
+      const res = await adminService.listAppeals({ limit: 100 });
+      rawState.value.appeals = extractItems(res).map(normalizeAppealFromApi);
+      return true;
+    } catch (error) {
+      if (!silent) notify(error?.message || 'Không tải được danh sách phúc khảo.', 'error');
+      return false;
+    }
+  }
+
+  function normalizeAppealFromApi(raw = {}) {
+    const project = raw.projectId || {};
+    const user = raw.applicantId || raw.userId || {};
+    return {
+      id: String(raw._id || raw.id),
+      projectCode: project.code || raw.projectCode || '—',
+      projectTitle: project.title || project.name || '',
+      applicantName: user.fullName || user.name || raw.applicantName || '',
+      applicantEmail: user.email || raw.applicantEmail || '',
+      reason: raw.reason || raw.content || '',
+      status: raw.status || 'PENDING',
+      adminResponse: raw.adminResponse || raw.response || '',
+      createdAt: raw.createdAt ? new Date(raw.createdAt).toLocaleDateString('vi-VN') : '',
+      updatedAt: raw.updatedAt ? new Date(raw.updatedAt).toLocaleDateString('vi-VN') : '',
+    };
+  }
+
   function setRewardFilter(key, value) {
     if (!(key in rewardFilters)) return;
     rewardFilters[key] = String(value ?? '');
@@ -381,6 +473,17 @@ export const useAdminAwardsNewsStore = defineStore('adminAwardsNews', () => {
     newsFilters.keyword = '';
     newsFilters.category = '';
     pagination.newsItems.page = 1;
+  }
+
+  function setAppealFilter(key, value) {
+    if (!(key in appealFilters)) return;
+    appealFilters[key] = String(value ?? '');
+  }
+
+  function resetAppealFilters() {
+    appealFilters.keyword = '';
+    appealFilters.status = '';
+    pagination.appeals.page = 1;
   }
 
   function setPage(kind, nextPage) {
@@ -640,8 +743,29 @@ export const useAdminAwardsNewsStore = defineStore('adminAwardsNews', () => {
     if (!item) return false;
 
     item.isPinned = !item.isPinned;
-    notify(item.isPinned ? 'Đã ghim bản tin lên đầu cổng thông tin.' : 'Đã bỏ ghim bản tin.');
+    notify(item.isPinned ? 'Đã ghim bản tin lên đầu cổng thông tin.' : 'Đã bỏ ghin bản tin.');
     return true;
+  }
+
+  // Xuất Excel danh sách phúc khảo
+  async function exportAppealsExcel() {
+    try {
+      isSubmitting.value = true;
+      const res = await adminService.exportAppealsExcel();
+      const blob = new Blob([res.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `Danh_sach_phuc_khao_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+      notify('Đã xuất danh sách phúc khảo ra Excel chuẩn CTUT.');
+    } catch (err) {
+      const msg = err?.response?.data?.message || err.message || 'Xuất Excel thất bại.';
+      notify(msg, 'error');
+      throw err;
+    } finally {
+      isSubmitting.value = false;
+    }
   }
 
   return {
@@ -652,6 +776,7 @@ export const useAdminAwardsNewsStore = defineStore('adminAwardsNews', () => {
     voteFilters,
     voteProjectKeyword,
     newsFilters,
+    appealFilters,
     pagination,
     competitionOptions,
     projectsLookup,
@@ -659,6 +784,7 @@ export const useAdminAwardsNewsStore = defineStore('adminAwardsNews', () => {
     votingCampaigns,
     publicVotes,
     newsItems,
+    appeals,
     hasRewardFilters,
     filteredRewardClaims,
     paginatedRewardClaims,
@@ -672,11 +798,15 @@ export const useAdminAwardsNewsStore = defineStore('adminAwardsNews', () => {
     hasNewsFilters,
     filteredNewsItems,
     paginatedNewsItems,
+    hasAppealFilters,
+    filteredAppeals,
+    paginatedAppeals,
     setActiveTab,
     loadAwardsNewsData,
     loadRewardClaims,
     loadVotingCampaigns,
     loadNews,
+    loadAppeals,
     loadReferenceData,
     setRewardFilter,
     resetRewardFilters,
@@ -685,6 +815,8 @@ export const useAdminAwardsNewsStore = defineStore('adminAwardsNews', () => {
     setVoteProjectKeyword,
     setNewsFilter,
     resetNewsFilters,
+    setAppealFilter,
+    resetAppealFilters,
     setPage,
     setPageSize,
     openVotingDetail,
@@ -698,5 +830,6 @@ export const useAdminAwardsNewsStore = defineStore('adminAwardsNews', () => {
     saveNewsItem,
     deleteNewsItem,
     toggleNewsPin,
+    exportAppealsExcel,
   };
 });

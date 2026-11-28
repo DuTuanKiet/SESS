@@ -59,17 +59,25 @@ router.patch(
   validate({ params: judgeWhitelistIdParamsSchema, body: updateJudgeWhitelistBodySchema }),
   judgeWhitelistController.updateJudgeWhitelist,
 );
+router.delete(
+  '/:id',
+  validate({ params: judgeWhitelistIdParamsSchema }),
+  judgeWhitelistController.removeJudgeWhitelist,
+);
+router.get(
+  '/import-template',
+  judgeWhitelistController.downloadJudgeWhitelistImportTemplate,
+);
+router.post(
+  '/import/preview',
+  judgeWhitelistController.previewJudgeWhitelistImport,
+);
 router.post(
   '/import',
   whitelistImportLimiter,
   requireRecaptcha({ expectedAction: 'whitelist_import' }),
   upload.single('file'),
   judgeWhitelistController.importJudgeWhitelistExcel,
-);
-router.delete(
-  '/:id',
-  validate({ params: judgeWhitelistIdParamsSchema }),
-  judgeWhitelistController.removeJudgeWhitelist,
 );
 
 module.exports = router;

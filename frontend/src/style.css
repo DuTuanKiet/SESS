@@ -175,6 +175,8 @@
   background: #FFFFFF;
   color: #B91C1C;
   border: 1px solid #FECACA;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .gov-btn-danger:hover:not(:disabled) {
   background: #FEF2F2;
@@ -187,6 +189,18 @@
 .gov-btn-danger:disabled {
   opacity: 0.55;
   cursor: not-allowed;
+}
+
+/* Button nowrap utility classes for Admin */
+.gov-btn-primary,
+.gov-btn-secondary,
+.gov-btn-danger {
+  white-space: nowrap;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
 }
 }
 

@@ -19,14 +19,14 @@
         type="text"
         placeholder="Tìm mã hoặc tên đề tài"
         aria-label="Tìm mã hoặc tên đề tài"
-        class="w-64 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
+        class="w-64 shrink-0 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
         @input="emit('update-filter', { key: 'keyword', value: $event.target.value })"
       />
 
       <select
         :value="filters.competitionId"
         aria-label="Lọc theo cuộc thi"
-        class="w-56 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
+        class="w-56 shrink-0 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
         @change="emit('update-filter', { key: 'competitionId', value: $event.target.value })"
       >
         <option value="">Tất cả cuộc thi</option>
@@ -38,7 +38,7 @@
       <select
         :value="filters.category"
         aria-label="Lọc theo thể loại"
-        class="w-48 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
+        class="w-48 shrink-0 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
         @change="emit('update-filter', { key: 'category', value: $event.target.value })"
       >
         <option value="">Tất cả thể loại</option>
@@ -50,7 +50,7 @@
       <select
         :value="filters.status"
         aria-label="Lọc theo trạng thái dự án"
-        class="w-44 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
+        class="w-44 shrink-0 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
         @change="emit('update-filter', { key: 'status', value: $event.target.value })"
       >
         <option value="">Tất cả trạng thái</option>
@@ -62,7 +62,7 @@
       <select
         :value="filters.level"
         aria-label="Lọc theo cấp thi"
-        class="w-40 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
+        class="w-40 shrink-0 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
         @change="emit('update-filter', { key: 'level', value: $event.target.value })"
       >
         <option value="">Tất cả cấp thi</option>

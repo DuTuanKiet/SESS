@@ -42,8 +42,8 @@
 
         <div class="absolute inset-x-5 top-4 flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-2">
-            <AdminStatusBadge :label="statusMeta.label" :tone="statusMeta.tone" />
-            <span class="rounded-md bg-white/90 px-2.5 py-0.5 text-[11px] font-semibold text-[#0B1F4B]">
+            <AdminStatusBadge :label="statusMeta.label" :tone="statusMeta.tone" class="bg-white/95 text-slate-900 ring-white/50 shadow-sm" />
+            <span class="rounded-md bg-white/95 px-2.5 py-0.5 text-[11px] font-semibold text-[#0B1F4B]">
               {{ scopeDisplay }}
             </span>
           </div>

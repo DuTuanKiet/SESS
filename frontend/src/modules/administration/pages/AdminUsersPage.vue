@@ -272,12 +272,14 @@
       :student-whitelist="usersStore.studentWhitelist"
       :judge-whitelist="usersStore.judges"
       :mentor-whitelist="usersStore.mentors"
+      :import-mode="importMode"
       :completed-result="importModal.completedResult"
       :is-submitting="usersStore.isSubmitting"
       @close="closeImportModal"
       @submit="handleImportSubmit"
       @export-credentials="(fmt) => usersStore.exportDirectory('users', 'credentials', fmt)"
       @export-errors="(ctx) => usersStore.exportDirectory('users', 'errors', 'xlsx', ctx)"
+      @export-template="handleExportTemplate"
     />
 
     <AdminBulkCredentialsModal
@@ -324,6 +326,19 @@ const subTabs = [
   { key: 'users-mentors', label: 'Giảng viên cố vấn' },
   { key: 'users-judges', label: 'Ban Giám khảo' },
 ];
+
+const importMode = computed(() => {
+  switch (usersStore.activeTab) {
+    case 'users-students':
+      return 'STUDENT_WHITELIST';
+    case 'users-mentors':
+      return 'MENTOR';
+    case 'users-judges':
+      return 'JUDGE_WHITELIST';
+    default:
+      return 'ALL_USERS';
+  }
+});
 
 const kpi = computed(() => usersStore.kpiStats);
 
@@ -663,6 +678,18 @@ function openImportModal() {
 function closeImportModal() {
   importModal.isOpen = false;
   importModal.completedResult = null;
+}
+
+function handleExportTemplate({ format, type }) {
+  if (type === 'students') {
+    usersStore.downloadStudentWhitelistImportTemplate();
+  } else if (type === 'judges') {
+    usersStore.downloadJudgeWhitelistImportTemplate();
+  } else if (type === 'mentor') {
+    usersStore.downloadImportTemplateExcel('MENTOR');
+  } else {
+    usersStore.exportDirectory('users', 'template', format);
+  }
 }
 
 async function handleImportSubmit(importConfig) {

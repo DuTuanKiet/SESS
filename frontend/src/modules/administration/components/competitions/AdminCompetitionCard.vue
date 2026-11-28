@@ -16,10 +16,10 @@
       />
       <div class="absolute inset-0 bg-gradient-to-t from-[#0B1F4B]/85 via-[#0B1F4B]/20 to-transparent" />
       <div class="absolute inset-x-3 top-2.5 flex items-center justify-between gap-2">
-        <span class="rounded-md bg-white/90 px-2 py-0.5 text-[10px] font-semibold text-[#0B1F4B] backdrop-blur-sm">
+        <span class="rounded-md bg-white/95 px-2 py-0.5 text-[10px] font-semibold text-[#0B1F4B] backdrop-blur-sm">
           {{ levelLabel }}
         </span>
-        <AdminStatusBadge :label="statusMeta.label" :tone="statusMeta.tone" />
+        <AdminStatusBadge :label="statusMeta.label" :tone="statusMeta.tone" class="bg-white/95 text-slate-900 ring-white/50 shadow-sm" />
       </div>
       <div class="absolute inset-x-3 bottom-2 flex items-center justify-between gap-2">
         <span class="font-mono text-[11px] font-semibold tracking-wide text-white/95 drop-shadow">

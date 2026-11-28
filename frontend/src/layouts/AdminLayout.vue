@@ -32,7 +32,7 @@
           class="hidden sm:inline-flex shrink-0 items-center gap-1 text-[12px] font-medium text-slate-300 hover:text-white transition underline underline-offset-4"
         >
           Mở trang công khai
-          <svg class="h-3.5 w-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6m0 0h4m4 0h4m-4 0v4m0 0V6m0 0l4-4m-4 4l4 4"></path></svg>
+          <svg class="h-3.5 w-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6m0 0h4m4 0h4m-4 0v4m0 0V6m0 0l4-4m-4 4l4 4"/></svg>
         </a>
 
         <button
@@ -40,7 +40,7 @@
           class="shrink-0 inline-flex items-center gap-1 rounded-md border border-white/20 bg-white/12 hover:bg-white/20 text-white text-[13px] font-medium px-3 py-1.5 transition"
           @click="dashboardStore.openBroadcastModal()"
         >
-          <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M4 16c0-2.21 1.795-4 4-4m0 0a4 4 0 114 4 4 4 0 01-4-4zm0 4v2.5c0 .348.034.69.098 1.023a3 3 0 00-.453-.243A6 6 0 014 16zM16 5a4 4 0 01-4 4m0 0a4 4 0 01-4 4m4-8h.01M16 16v2.5c0 .348.034.69.098 1.023a3 3 0 00-.453-.243A6 6 0 0116 16zM7 11c0-2.21 1.795-4 4-4m0 0a4 4 0 114 4 4 4 0 01-4-4zm0 4v2.5c0 .348.034.69.098 1.023a3 3 0 00-.453-.243A6 6 0 017 11z"></path></svg>
+          <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M4 16c0-2.21 1.795-4 4-4m0 0a4 4 0 114 4 4 4 0 01-4-4zm0 4v2.5c0 .348.034.69.098 1.023a3 3 0 00-.453-.243A6 6 0 014 16zM16 5a4 4 0 01-4 4m0 0a4 4 0 01-4 4m4-8h.01M16 16v2.5c0 .348.034.69.098 1.023a3 3 0 00-.453-.243A6 6 0 0116 16zM7 11c0-2.21 1.795-4 4-4m0 0a4 4 0 114 4 4 4 0 01-4-4zm0 4v2.5c0 .348.034.69.098 1.023a3 3 0 00-.453-.243A6 6 0 017 11z"/></svg>
           Phát thông báo
         </button>
 

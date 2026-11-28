@@ -11,15 +11,13 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <button
+<button
           type="button"
           class="gov-btn-secondary"
           @click="auditStore.exportAuditLogsExcelBackend"
           :disabled="auditStore.isExporting"
         >
-          <svg class="h-3.5 w-3.5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18M3 18h18M7 10v8M11 10v8M15 10v8" />
-          </svg>
+          <svg class="h-3.5 w-3.5 shrink-0 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18M3 18h18M7 10v8M11 10v8M15 10v8"/></svg>
           Xuất bảng Excel
         </button>
         <button
@@ -156,14 +154,14 @@
         </div>
 
         <div v-else class="overflow-x-auto">
-          <table class="w-full text-sm">
+          <table class="w-full text-sm table-fixed">
             <thead>
               <tr class="gov-table-head">
-                <th class="whitespace-nowrap px-4 py-2.5">Thời gian</th>
-                <th class="whitespace-nowrap px-4 py-2.5">Người thực hiện & IP</th>
-                <th class="whitespace-nowrap px-4 py-2.5">Hành động</th>
-                <th class="whitespace-nowrap px-4 py-2.5">Đối tượng & Tóm tắt thay đổi</th>
-                <th class="whitespace-nowrap px-4 py-2.5 text-right">Thao tác</th>
+                <th class="whitespace-nowrap px-4 py-2.5 w-[150px]">Thời gian</th>
+                <th class="px-4 py-2.5 w-[200px]">Người thực hiện & IP</th>
+                <th class="whitespace-nowrap px-4 py-2.5 w-[200px]">Hành động</th>
+                <th class="px-4 py-2.5">Đối tượng & Tóm tắt thay đổi</th>
+                <th class="whitespace-nowrap px-4 py-2.5 w-[120px] text-right">Thao tác</th>
               </tr>
             </thead>
 
@@ -179,10 +177,10 @@
 
                 <td class="px-4 py-3 align-middle">
                   <div class="flex items-center gap-2">
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600 border border-slate-200">
+                    <span class="inline-flex shrink-0 items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600 border border-slate-200">
                       {{ roleLabel(log.actorRole) }}
                     </span>
-                    <p class="whitespace-nowrap text-xs font-medium text-slate-800 truncate max-w-[140px]">
+                    <p class="text-xs font-medium text-slate-800 truncate max-w-[140px]">
                       {{ log.actorEmail || '—' }}
                     </p>
                   </div>
@@ -197,7 +195,7 @@
                   </span>
                 </td>
 
-                <td class="min-w-[260px] px-4 py-3 align-middle">
+                <td class="px-4 py-3 align-middle">
                   <p class="font-mono text-xs font-semibold text-[#0B1F3A]">{{ log.targetId }}</p>
                   <p class="mt-1 text-xs leading-relaxed text-slate-600">{{ log.summary }}</p>
                 </td>
