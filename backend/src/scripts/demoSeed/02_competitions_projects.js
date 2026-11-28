@@ -17,7 +17,7 @@ const {
 } = require('../../utils/constants');
 
 async function seedCompetitionsProjects(ctx) {
-  const { admin, mentorUsers, judgeUsers, studentUsers, now, dayMs } = ctx;
+  const { admin, mentorUsers, studentUsers, now, dayMs } = ctx;
 
   const rubrics = await EvaluationRubric.find({ status: 'Active' }).sort({ formType: 1 });
   if (rubrics.length < 3) {
@@ -33,19 +33,23 @@ async function seedCompetitionsProjects(ctx) {
   const sess2025 = await Competition.findOneAndUpdate(
     { code: 'SESS-2025' },
     {
-      code: 'SESS-2025',
-      name: 'Cuộc thi Khởi nghiệp Sinh viên Cấp Trường 2025',
-      slug: 'sess-2025',
-      season: '2024-2025',
-      description: 'Cuộc thi thường niên năm 2025 đã kết thúc.',
-      status: 'COMPLETED',
-      level: 'UNIVERSITY',
-      registrationOpenAt: new Date(now - 365 * dayMs),
-      registrationCloseAt: new Date(now - 300 * dayMs),
-      votingOpenAt: new Date(now - 250 * dayMs),
-      votingCloseAt: new Date(now - 200 * dayMs),
-      resultAnnouncedAt: new Date(now - 150 * dayMs),
-      isPublic: true,
+      $setOnInsert: {
+        code: 'SESS-2025',
+        name: 'Cuộc thi Khởi nghiệp Sinh viên Cấp Trường 2025',
+        slug: 'sess-2025',
+        season: '2024-2025',
+        description: 'Cuộc thi thường niên năm 2025 đã kết thúc.',
+        status: 'COMPLETED',
+        level: 'UNIVERSITY',
+        registrationOpenAt: new Date(now - 365 * dayMs),
+        registrationCloseAt: new Date(now - 300 * dayMs),
+        votingOpenAt: new Date(now - 250 * dayMs),
+        votingCloseAt: new Date(now - 200 * dayMs),
+        resultAnnouncedAt: new Date(now - 150 * dayMs),
+        isPublic: true,
+        createdBy: admin._id,
+        updatedBy: admin._id,
+      },
       awards: [
         { rank: 'Giải Nhất', quantity: 1, cashAmount: 10000000, perk: 'Bảo trợ khởi nghiệp' },
         { rank: 'Giải Nhì', quantity: 2, cashAmount: 7000000, perk: 'Hỗ trợ pháp lý' },
@@ -57,8 +61,6 @@ async function seedCompetitionsProjects(ctx) {
         { rank: 'Giải Nhì', name: 'Giải Nhì SESS 2025', cashAmount: 7000000, description: 'Dành cho 2 dự án thứ nhì' },
         { rank: 'Giải Ba', name: 'Giải Ba SESS 2025', cashAmount: 5000000, description: 'Dành cho 3 dự án thứ ba' },
       ],
-      createdBy: admin._id,
-      updatedBy: admin._id,
     },
     { upsert: true, new: true, setDefaultsOnInsert: true },
   );
@@ -67,19 +69,23 @@ async function seedCompetitionsProjects(ctx) {
   const sess2026 = await Competition.findOneAndUpdate(
     { code: 'SESS-2026' },
     {
-      code: 'SESS-2026',
-      name: 'Cuộc thi Khởi nghiệp Sinh viên Cấp Trường 2026',
-      slug: 'sess-2026',
-      season: '2025-2026',
-      description: 'Cuộc thi năm 2026 đang mở đăng ký và diễn ra.',
-      status: 'OPEN',
-      level: 'UNIVERSITY',
-      registrationOpenAt: new Date(now - 60 * dayMs),
-      registrationCloseAt: new Date(now + 30 * dayMs),
-      votingOpenAt: new Date(now + 10 * dayMs),
-      votingCloseAt: new Date(now + 60 * dayMs),
-      resultAnnouncedAt: new Date(now + 90 * dayMs),
-      isPublic: true,
+      $setOnInsert: {
+        code: 'SESS-2026',
+        name: 'Cuộc thi Khởi nghiệp Sinh viên Cấp Trường 2026',
+        slug: 'sess-2026',
+        season: '2025-2026',
+        description: 'Cuộc thi năm 2026 đang mở đăng ký và diễn ra.',
+        status: 'OPEN',
+        level: 'UNIVERSITY',
+        registrationOpenAt: new Date(now - 60 * dayMs),
+        registrationCloseAt: new Date(now + 30 * dayMs),
+        votingOpenAt: new Date(now + 10 * dayMs),
+        votingCloseAt: new Date(now + 60 * dayMs),
+        resultAnnouncedAt: new Date(now + 90 * dayMs),
+        isPublic: true,
+        createdBy: admin._id,
+        updatedBy: admin._id,
+      },
       awards: [
         { rank: 'Giải Nhất', quantity: 1, cashAmount: 15000000, perk: 'Bảo trợ khởi nghiệp + Incubation' },
         { rank: 'Giải Nhì', quantity: 2, cashAmount: 10000000, perk: 'Hỗ trợ pháp lý + Marketing' },
@@ -91,8 +97,6 @@ async function seedCompetitionsProjects(ctx) {
         { rank: 'Giải Nhì', name: 'Giải Nhì SESS 2026', cashAmount: 10000000, description: 'Dành cho 2 dự án thứ nhì' },
         { rank: 'Giải Ba', name: 'Giải Ba SESS 2026', cashAmount: 7000000, description: 'Dành cho 3 dự án thứ ba' },
       ],
-      createdBy: admin._id,
-      updatedBy: admin._id,
     },
     { upsert: true, new: true, setDefaultsOnInsert: true },
   );
@@ -101,26 +105,28 @@ async function seedCompetitionsProjects(ctx) {
   const sessCntt = await Competition.findOneAndUpdate(
     { code: 'SESS-CNTT-2026' },
     {
-      code: 'SESS-CNTT-2026',
-      name: 'Cuộc thi Khởi nghiệp Khoa Công nghệ Thông tin 2026',
-      slug: 'sess-cntt-2026',
-      season: '2025-2026',
-      description: 'Cuộc thi cấp Khoa CNTT dành cho sinh viên khoa.',
-      status: 'UPCOMING',
-      level: 'FACULTY',
-      registrationOpenAt: new Date(now - 10 * dayMs),
-      registrationCloseAt: new Date(now + 40 * dayMs),
-      votingOpenAt: new Date(now + 50 * dayMs),
-      votingCloseAt: new Date(now + 80 * dayMs),
-      resultAnnouncedAt: new Date(now + 100 * dayMs),
-      isPublic: true,
+      $setOnInsert: {
+        code: 'SESS-CNTT-2026',
+        name: 'Cuộc thi Khởi nghiệp Khoa Công nghệ Thông tin 2026',
+        slug: 'sess-cntt-2026',
+        season: '2025-2026',
+        description: 'Cuộc thi cấp Khoa CNTT dành cho sinh viên khoa.',
+        status: 'UPCOMING',
+        level: 'FACULTY',
+        registrationOpenAt: new Date(now - 10 * dayMs),
+        registrationCloseAt: new Date(now + 40 * dayMs),
+        votingOpenAt: new Date(now + 50 * dayMs),
+        votingCloseAt: new Date(now + 80 * dayMs),
+        resultAnnouncedAt: new Date(now + 100 * dayMs),
+        isPublic: true,
+        createdBy: admin._id,
+        updatedBy: admin._id,
+      },
       awards: [
         { rank: 'Giải Nhất', quantity: 1, cashAmount: 5000000, perk: 'Tham gia SESS-2026 trực tiếp' },
         { rank: 'Giải Nhì', quantity: 2, cashAmount: 3000000, perk: 'Hỗ trợ hoàn thiện hồ sơ' },
         { rank: 'Giải Ba', quantity: 3, cashAmount: 2000000, perk: 'Tư vấn mentor chuyên ngành' },
       ],
-      createdBy: admin._id,
-      updatedBy: admin._id,
     },
     { upsert: true, new: true, setDefaultsOnInsert: true },
   );
@@ -139,33 +145,37 @@ async function seedCompetitionsProjects(ctx) {
 
   for (const rd of roundDefs) {
     const rubric = rubricByType[rd.rubricType];
-    const round = await EvaluationRound.findOneAndUpdate(
+    await EvaluationRound.findOneAndUpdate(
       { competitionId: rd.comp._id, roundNumber: rd.number },
       {
-        roundNumber: rd.number,
-        roundName: rd.name,
-        competitionId: rd.comp._id,
-        rubricId: rubric ? rubric._id : null,
-        rubricName: rd.rubricType,
-        status: rd.comp.status === 'COMPLETED' ? 'CLOSED' : 'OPEN',
-        stageType: rd.type,
-        submissionOpenAt: new Date(now + rd.openOffset * dayMs),
-        submissionCloseAt: new Date(now + rd.closeOffset * dayMs),
-        scoringOpenAt: new Date(now + (rd.openOffset + 5) * dayMs),
-        scoringCloseAt: new Date(now + (rd.closeOffset + 5) * dayMs),
-        isActive: rd.comp.status !== 'COMPLETED',
-        isPublished: true,
-        publishedAt: new Date(now + (rd.openOffset - 5) * dayMs),
-        createdBy: admin._id,
-        updatedBy: admin._id,
+        $setOnInsert: {
+          roundNumber: rd.number,
+          roundName: rd.name,
+          competitionId: rd.comp._id,
+          rubricId: rubric ? rubric._id : null,
+          rubricName: rd.rubricType,
+          status: rd.comp.status === 'COMPLETED' ? 'CLOSED' : 'OPEN',
+          stageType: rd.type,
+          submissionOpenAt: new Date(now + rd.openOffset * dayMs),
+          submissionCloseAt: new Date(now + rd.closeOffset * dayMs),
+          scoringOpenAt: new Date(now + (rd.openOffset + 5) * dayMs),
+          scoringCloseAt: new Date(now + (rd.closeOffset + 5) * dayMs),
+          isActive: rd.comp.status !== 'COMPLETED',
+          isPublished: true,
+          publishedAt: new Date(now + (rd.openOffset - 5) * dayMs),
+          createdBy: admin._id,
+          updatedBy: admin._id,
+        },
       },
       { upsert: true, new: true, setDefaultsOnInsert: true },
     );
-    rounds.push(round);
   }
 
-  const sess2026Rounds = rounds.filter(r => r.competitionId && r.competitionId.toString() === sess2026._id.toString());
-  const sess2025Rounds = rounds.filter(r => r.competitionId && r.competitionId.toString() === sess2025._id.toString());
+  const allRounds = await EvaluationRound.find({ competitionId: { $in: competitions.map(c => c._id) } });
+  const roundByCompNumber = {};
+  for (const r of allRounds) {
+    roundByCompNumber[`${r.competitionId}_${r.roundNumber}`] = r;
+  }
 
   const projectDefs = [
     {
@@ -176,7 +186,7 @@ async function seedCompetitionsProjects(ctx) {
       abstract: 'Giải pháp IoT + AI tối ưu lượng nước, giảm 40% chi phí tưới tiêu cho nông hộ ĐBSCL.',
       problemStatement: 'Nông hộ ĐBSCL tưới tiêu thủ công, tốn nước, không biết thời điểm tối ưu.',
       solution: 'Cảm biến độ ẩm đất + dự báo thời tiết AI -> tự động bật/tắt van tưới qua app.',
-      businessModel: 'Bán thiết bị + подписa dịch vụ dữ liệu; dự kiến BEP tháng 18.',
+      businessModel: 'Bán thiết bị + dịch vụ dữ liệu; dự kiến BEP tháng 18.',
       status: PROJECT_STATUS.UNDER_MENTORSHIP,
       level: PROJECT_LEVEL.UNIVERSITY,
       competitionId: sess2026._id.toString(),
@@ -210,7 +220,7 @@ async function seedCompetitionsProjects(ctx) {
       abstract: 'Bánh xe robot + tay máy 6 trục + YOLOv8 nhận diện chín/già -> hút nhẹ không làm dập.',
       problemStatement: 'Thiếu nhân thu hoạch mùa vụ; nhân công đắt, hiệu suất thấp.',
       solution: 'Robot di chuyển tự chủ trong vườn, camera stereo + AI xác định tọa độ quả 3D.',
-      businessModel: 'Thuê robot theo mùa (Raas) + bảo trì; mục tiêu 50 robot/năm 3.',
+      businessModel: 'Thuê robot theo mùa (RaaS) + bảo trì; mục tiêu 50 robot/năm 3.',
       status: PROJECT_STATUS.APPROVED,
       level: PROJECT_LEVEL.UNIVERSITY,
       competitionId: sess2026._id.toString(),
@@ -258,7 +268,7 @@ async function seedCompetitionsProjects(ctx) {
       title: 'Chất bảo quản sinh học thay thế hóa chất cho rau quả',
       category: 'Nông nghiệp thông minh',
       faculty: 'Công nghệ Thực phẩm & Công nghệ Sinh học',
-      abstract: 'Chiết xuất từ nành/mã đề tạo màng ăn được, kéo dài tuổi lưu kho 2-3 lần.',
+      abstract: 'Chiết xuất từ nành/mã để tạo màng ăn được, kéo dài tuổi lưu kho 2-3 lần.',
       problemStatement: 'Hóa chất bảo quản gây hại sức khỏe; rau quả hỏng 30% sau thu hoạch.',
       solution: 'Xịt màng protein + chitosan kháng nấm; kiểm chứng an toàn VFA.',
       businessModel: 'Bán dung dịch xịt cho hợp tác xã + siêu thị; margin 60%.',
@@ -278,7 +288,7 @@ async function seedCompetitionsProjects(ctx) {
       abstract: 'Chatbot luật RAG (Retrieval-Augmented Generation) trả lời tức thì 24/7.',
       problemStatement: 'Doanh nghiệp vừa nhỏ không thuê được luật sư riêng; tra cứu pháp luật khó, chậm.',
       solution: 'Fine-tune LLM trên văn bản pháp luật VN + RAG tài liệu doanh nghiệp; trả lời có trích dẫn.',
-      businessModel: 'SaaS подписa tháng 299k; freemium 10 câu hỏi/tháng.',
+      businessModel: 'SaaS đăng ký tháng 299k; freemium 10 câu hỏi/tháng.',
       status: PROJECT_STATUS.DRAFT,
       level: PROJECT_LEVEL.UNIVERSITY,
       competitionId: sess2026._id.toString(),
@@ -362,7 +372,7 @@ async function seedCompetitionsProjects(ctx) {
       faculty: 'Công nghệ Thông tin',
       abstract: 'Edge AI trên Raspberry Pi + FaceNet -> điểm danh 0.5s/sv, offline-first, đồng bộ khi có mạng.',
       problemStatement: 'Điểm danh giấy/chữ ký chậm, giả mạo dễ dàng; hệ thống online yêu cầu mạng ổn định.',
-      solution: 'Box边缘 tính toán tại lớp; nhận diện khuôn mặt+kính+mặt nạ; lưu log local -> sync khi có WiFi.',
+      solution: 'Box tính toán tại lớp; nhận diện khuôn mặt+kính+mặt nạ; lưu log local -> sync khi có WiFi.',
       businessModel: 'Bán box + phần mềm cho các khoa/đại học khác; phí duy trì năm.',
       status: PROJECT_STATUS.SUBMITTED,
       level: PROJECT_LEVEL.FACULTY,
@@ -383,33 +393,35 @@ async function seedCompetitionsProjects(ctx) {
     const project = await Project.findOneAndUpdate(
       { code: pd.code },
       {
-        code: pd.code,
-        title: pd.title,
-        name: pd.title,
-        category: pd.category,
-        field: pd.category,
-        faculty: pd.faculty,
-        abstract: pd.abstract,
-        description: pd.abstract,
-        problemStatement: pd.problemStatement,
-        solution: pd.solution,
-        businessModel: pd.businessModel,
-        status: pd.status,
-        level: pd.level,
-        competitionId: pd.competitionId,
-        competitionTitle: pd.competitionTitle,
-        ownerId: owner._id,
+        $setOnInsert: {
+          code: pd.code,
+          title: pd.title,
+          name: pd.title,
+          category: pd.category,
+          field: pd.category,
+          faculty: pd.faculty,
+          abstract: pd.abstract,
+          description: pd.abstract,
+          problemStatement: pd.problemStatement,
+          solution: pd.solution,
+          businessModel: pd.businessModel,
+          status: pd.status,
+          level: pd.level,
+          competitionId: pd.competitionId,
+          competitionTitle: pd.competitionTitle,
+          ownerId: owner._id,
+          advisorInfo: {
+            hasAdvisor: true,
+            fullName: mentor.fullName,
+            email: mentor.email,
+            department: mentor.faculty,
+            academicRank: 'TS.',
+          },
+        },
         members: [
           { userId: owner._id, projectRole: 'Owner', joinedAt: new Date(now - 90 * dayMs) },
           ...members.map(m => ({ userId: m._id, projectRole: 'Member', joinedAt: new Date(now - 80 * dayMs) })),
         ],
-        advisorInfo: {
-          hasAdvisor: true,
-          fullName: mentor.fullName,
-          email: mentor.email,
-          department: mentor.faculty,
-          academicRank: 'TS.',
-        },
       },
       { upsert: true, new: true, setDefaultsOnInsert: true },
     );
@@ -418,13 +430,13 @@ async function seedCompetitionsProjects(ctx) {
     for (const m of members) {
       await ProjectMember.findOneAndUpdate(
         { projectId: project._id, userId: m._id },
-        { projectId: project._id, userId: m._id, email: m.email, role: PROJECT_MEMBER_ROLES.MEMBER, status: PROJECT_MEMBER_STATUS.ACCEPTED, joinedAt: new Date(now - 80 * dayMs) },
+        { $setOnInsert: { projectId: project._id, userId: m._id, email: m.email, role: PROJECT_MEMBER_ROLES.MEMBER, status: PROJECT_MEMBER_STATUS.ACCEPTED, joinedAt: new Date(now - 80 * dayMs) } },
         { upsert: true, new: true, setDefaultsOnInsert: true },
       );
     }
     await ProjectMember.findOneAndUpdate(
       { projectId: project._id, userId: owner._id },
-      { projectId: project._id, userId: owner._id, email: owner.email, role: PROJECT_MEMBER_ROLES.OWNER, status: PROJECT_MEMBER_STATUS.ACCEPTED, joinedAt: new Date(now - 90 * dayMs) },
+      { $setOnInsert: { projectId: project._id, userId: owner._id, email: owner.email, role: PROJECT_MEMBER_ROLES.OWNER, status: PROJECT_MEMBER_STATUS.ACCEPTED, joinedAt: new Date(now - 90 * dayMs) } },
       { upsert: true, new: true, setDefaultsOnInsert: true },
     );
   }
@@ -439,7 +451,12 @@ async function seedCompetitionsProjects(ctx) {
     const requester = studentUsers[cr.requesterIdx];
     await ProjectCancellationRequest.findOneAndUpdate(
       { projectId: proj._id, requestedBy: requester._id },
-      { projectId: proj._id, requestedBy: requester._id, reason: cr.reason, evidenceFiles: [], status: cr.status, reviewedBy: cr.status === PROJECT_CANCELLATION_STATUS.APPROVED ? admin._id : null, reviewNote: cr.status === PROJECT_CANCELLATION_STATUS.APPROVED ? 'Đồng ý hủy theo yêu cầu, dự án chuyển REJECTED' : '', reviewedAt: cr.status === PROJECT_CANCELLATION_STATUS.APPROVED ? new Date(now - 5 * dayMs) : null },
+      {
+        $setOnInsert: { projectId: proj._id, requestedBy: requester._id, reason: cr.reason, evidenceFiles: [], status: cr.status },
+        reviewedBy: cr.status === PROJECT_CANCELLATION_STATUS.APPROVED ? admin._id : null,
+        reviewNote: cr.status === PROJECT_CANCELLATION_STATUS.APPROVED ? 'Đồng ý hủy theo yêu cầu, dự án chuyển REJECTED' : '',
+        reviewedAt: cr.status === PROJECT_CANCELLATION_STATUS.APPROVED ? new Date(now - 5 * dayMs) : null,
+      },
       { upsert: true, new: true, setDefaultsOnInsert: true },
     );
   }
@@ -455,13 +472,19 @@ async function seedCompetitionsProjects(ctx) {
     const target = studentUsers[mc.targetIdx];
     await ProjectMemberChangeRequest.findOneAndUpdate(
       { projectId: proj._id, targetUserId: target._id, type: mc.type },
-      { projectId: proj._id, requesterId: requester._id, targetUserId: target._id, type: mc.type, reason: mc.reason, status: mc.status, respondedBy: mc.status !== MEMBER_CHANGE_REQUEST_STATUS.PENDING ? admin._id : null, responseReason: mc.status === MEMBER_CHANGE_REQUEST_STATUS.APPROVED ? 'Đồng ý thay đổi thành viên' : '', respondedAt: mc.status !== MEMBER_CHANGE_REQUEST_STATUS.PENDING ? new Date(now - 3 * dayMs) : null, executedAt: mc.status === MEMBER_CHANGE_REQUEST_STATUS.APPROVED ? new Date(now - 2 * dayMs) : null },
+      {
+        $setOnInsert: { projectId: proj._id, requesterId: requester._id, targetUserId: target._id, type: mc.type, reason: mc.reason, status: mc.status },
+        respondedBy: mc.status !== MEMBER_CHANGE_REQUEST_STATUS.PENDING ? admin._id : null,
+        responseReason: mc.status === MEMBER_CHANGE_REQUEST_STATUS.APPROVED ? 'Đồng ý thay đổi thành viên' : '',
+        respondedAt: mc.status !== MEMBER_CHANGE_REQUEST_STATUS.PENDING ? new Date(now - 3 * dayMs) : null,
+        executedAt: mc.status === MEMBER_CHANGE_REQUEST_STATUS.APPROVED ? new Date(now - 2 * dayMs) : null,
+      },
       { upsert: true, new: true, setDefaultsOnInsert: true },
     );
   }
 
   ctx.competitions = competitions;
-  ctx.rounds = rounds;
+  ctx.rounds = roundByCompNumber;
   ctx.projects = projects;
   ctx.rubricByType = rubricByType;
 

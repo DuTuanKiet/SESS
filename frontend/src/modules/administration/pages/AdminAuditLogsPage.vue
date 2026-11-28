@@ -57,9 +57,9 @@
 
         <!-- Thanh phân loại nhanh theo vai trò -->
        <div class="flex flex-wrap items-center gap-2 border-b border-slate-200/60 px-5 py-3">
-         <button
-           v-for="r in rolePills"
-           :key="r.value"
+          <button
+            v-for="r in auditStore.rolePills"
+            :key="r.value"
            type="button"
            class="rounded-full px-3 py-1 text-xs font-medium transition"
            :class="auditStore.filters.actorRole === r.value ? 'bg-[#1E56D9] text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'"
@@ -206,7 +206,7 @@
         <AdminPagination
           :page="auditStore.pagination.page"
           :page-size="auditStore.pagination.pageSize"
-          :total="auditStore.filteredLogs.length"
+          :total="auditStore.pagination.total"
           unit="bản ghi"
           @update:page="auditStore.setPage"
           @update:page-size="auditStore.setPageSize"
@@ -336,7 +336,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import {
   AUDIT_ACTION_META,
   AUDIT_ENTITY_OPTIONS,
@@ -350,20 +350,10 @@ import AdminAuditLogDetailModal from '@/modules/administration/components/audit/
 // Trang Nhật ký thao tác vận hành qua Pinia store và gộp read-only các thao tác phát sinh trong phiên
 const auditStore = useAdminAuditLogsStore();
 const selectedLog = ref(null);
-const rolePills = computed(() => {
-  const logs = auditStore.filteredLogs || auditStore.logs || [];
-  const counts = { '': logs.length, admin: 0, student: 0, mentor: 0, judge: 0 };
-  logs.forEach((l) => {
-    const r = String(l.actorRole || '').toLowerCase();
-    if (counts[r] !== undefined) counts[r]++;
-  });
-  return [
-    { value: '', label: 'Tất cả', count: counts[''] },
-    { value: 'admin', label: 'Quản trị viên', count: counts.admin },
-    { value: 'student', label: 'Sinh viên', count: counts.student },
-    { value: 'mentor', label: 'Giảng viên cố vấn', count: counts.mentor },
-    { value: 'judge', label: 'Ban Giám khảo', count: counts.judge },
-  ];
+
+// Tải nhật ký khi vào trang và mỗi khi bộ lọc thay đổi (BE áp bộ lọc + phân trang, tổng khớp dữ liệu xuất Excel)
+onMounted(() => {
+  void auditStore.loadAuditLogs();
 });
 
 const activeTab = ref('audit');

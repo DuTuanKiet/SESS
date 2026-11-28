@@ -2,12 +2,7 @@ import { computed, reactive, ref, watch } from 'vue';
 import { defineStore } from 'pinia';
 import { adminService } from '@/modules/administration/services/adminService';
 import { useToastStore } from '@/stores/toast';
-import { httpClient } from '@/services/http/httpClient';
-import { AUDIT_ACTION_META } from '@/modules/administration/constants/adminConstants';
-import {
-  computeAuditStats,
-  filterAuditLogs,
-} from '@/modules/administration/utils/auditLogHelpers';
+import { filterAuditLogs } from '@/modules/administration/utils/auditLogHelpers';
 import { slicePaginatedItems } from '@/modules/administration/utils/projectManagementHelpers';
 
 /**
@@ -44,13 +39,35 @@ const isLoadingEmailLogs = ref(false);
 const isLoading = ref(false);
 const isExporting = ref(false);
 
+const summary = reactive({
+  total: 0,
+  todayCount: 0,
+  criticalCount: 0,
+  byRole: { admin: 0, student: 0, mentor: 0, judge: 0 },
+});
+
+const filterTimer = ref(null);
 watch(filters, () => {
   pagination.page = 1;
+  if (filterTimer.value) clearTimeout(filterTimer.value);
+  filterTimer.value = setTimeout(() => void loadAuditLogs(), 300);
 });
 
 const allLogs = computed(() => liveLogs.value);
 
-const kpiStats = computed(() => computeAuditStats(allLogs.value, AUDIT_ACTION_META));
+const kpiStats = computed(() => ({
+  total: summary.total,
+  todayCount: summary.todayCount,
+  sensitiveCount: summary.criticalCount,
+}));
+
+const rolePills = computed(() => [
+  { value: '', label: 'Tất cả', count: summary.total },
+  { value: 'admin', label: 'Quản trị viên', count: summary.byRole.admin || 0 },
+  { value: 'student', label: 'Sinh viên', count: summary.byRole.student || 0 },
+  { value: 'mentor', label: 'Giảng viên cố vấn', count: summary.byRole.mentor || 0 },
+  { value: 'judge', label: 'Ban Giám khảo', count: summary.byRole.judge || 0 },
+]);
 
 const hasFilters = computed(() =>
   Boolean(
@@ -127,6 +144,8 @@ const emailLogsPaginated = computed(() =>
       const data = res?.data || res;
       liveLogs.value = data.items || [];
       pagination.page = data.pagination?.currentPage || 1;
+      pagination.total = data.pagination?.total || 0;
+      Object.assign(summary, data.summary || {});
       if (!silent) {
         toastStore.add({ type: 'success', message: 'Đã tải nhật ký kiểm toán từ hệ thống.' });
       }
@@ -195,12 +214,20 @@ const emailLogsPaginated = computed(() =>
     }
   }
 
-  // Xuất Excel chuẩn CTUT từ Backend cho nhật ký kiểm toán
+  // Xuất Excel chuẩn CTUT từ Backend cho nhật ký kiểm toán (đủ dữ liệu, khớp bộ lọc hiện tại)
   async function exportAuditLogsExcelBackend() {
     isExporting.value = true;
     try {
-      const res = await httpClient.get('/admin/audit-logs/export-excel', { responseType: 'blob' });
-      const blob = new Blob([res.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const res = await adminService.exportAuditLogsExcel({
+        action: filters.action || undefined,
+        targetEntity: filters.targetEntity || undefined,
+        actorId: filters.actorId || undefined,
+        actorRole: filters.actorRole || undefined,
+        dateFrom: filters.dateFrom || undefined,
+        dateTo: filters.dateTo || undefined,
+        severity: filters.severity || undefined,
+      });
+      const blob = new Blob([res], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
       link.download = `Nhat_ky_kiem_toan_${new Date().toISOString().slice(0, 10)}.xlsx`;
@@ -224,7 +251,9 @@ const emailLogsPaginated = computed(() =>
     pagination,
     emailPagination,
     allLogs,
+    summary,
     kpiStats,
+    rolePills,
     hasFilters,
     filteredLogs,
     paginatedLogs,

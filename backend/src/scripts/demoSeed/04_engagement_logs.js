@@ -20,51 +20,42 @@ async function seedEngagementLogs(ctx) {
   const campaign = await VotingCampaign.findOneAndUpdate(
     { slug: 'sess-2026-community-vote' },
     {
-      title: 'Bình chọn cộng đồng SESS 2026 - Dự án ấn tượng nhất',
-      slug: 'sess-2026-community-vote',
-      description: 'Hãy bình chọn cho dự án bạn thấy tiềm năng và ấn tượng nhất trong SESS 2026!',
-      competitionId: sess2026._id,
-      projectIds: sess2026Projects.map(p => p._id),
-      voteType: 'PROJECT',
-      status: 'ACTIVE',
-      startAt: new Date(now - 5 * dayMs),
-      endAt: new Date(now + 25 * dayMs),
-      maxVotesPerVoter: 3,
-      showRealtimeResults: true,
-      isPublic: true,
-      createdBy: admin._id,
-      updatedBy: admin._id,
+      $setOnInsert: {
+        title: 'Bình chọn cộng đồng SESS 2026 - Dự án ấn tượng nhất',
+        slug: 'sess-2026-community-vote',
+        description: 'Hãy bình chọn cho dự án bạn thấy tiềm năng và ấn tượng nhất trong SESS 2026!',
+        competitionId: sess2026._id,
+        projectIds: sess2026Projects.map(p => p._id),
+        voteType: 'PROJECT',
+        status: 'ACTIVE',
+        startAt: new Date(now - 5 * dayMs),
+        endAt: new Date(now + 25 * dayMs),
+        maxVotesPerVoter: 3,
+        showRealtimeResults: true,
+        isPublic: true,
+        createdBy: admin._id,
+        updatedBy: admin._id,
+      },
     },
     { upsert: true, new: true, setDefaultsOnInsert: true },
   );
 
   const voterIps = Array.from({ length: 50 }, (_, i) => `192.168.1.${100 + i}`);
   const voteDistribution = [
-    { projectIdx: 0, count: 12 },
-    { projectIdx: 1, count: 10 },
-    { projectIdx: 2, count: 8 },
-    { projectIdx: 3, count: 7 },
-    { projectIdx: 4, count: 5 },
-    { projectIdx: 5, count: 3 },
-    { projectIdx: 6, count: 3 },
-    { projectIdx: 7, count: 2 },
+    { projectIdx: 0, count: 18 },
+    { projectIdx: 1, count: 14 },
+    { projectIdx: 2, count: 10 },
+    { projectIdx: 3, count: 8 },
   ];
   let voteIdx = 0;
   for (const dist of voteDistribution) {
     const proj = sess2026Projects[dist.projectIdx];
+    if (!proj) continue;
     for (let i = 0; i < dist.count; i++) {
       const ip = voterIps[voteIdx++ % voterIps.length];
       await ProjectVote.findOneAndUpdate(
         { projectId: proj._id, voterKey: `hash_${ip}_ua` },
-        {
-          projectId: proj._id,
-          voterKey: `hash_${ip}_ua`,
-          option: 'LIKE',
-          comment: i % 3 === 0 ? 'Dự án rất hay, áp dụng thực tế cao!' : i % 3 === 1 ? 'Hóng kết quả triển khai' : 'Chúc nhóm thành công!',
-          recaptchaScore: 0.9,
-          recaptchaAction: 'vote',
-          ipHash: `hash_${ip}`,
-        },
+        { $setOnInsert: { projectId: proj._id, voterKey: `hash_${ip}_ua`, option: 'LIKE', comment: i % 3 === 0 ? 'Dự án rất hay, áp dụng thực tế cao!' : i % 3 === 1 ? 'Hóng kết quả triển khai' : 'Chúc nhóm thành công!', recaptchaScore: 0.9, recaptchaAction: 'vote', ipHash: `hash_${ip}` } },
         { upsert: true, new: true, setDefaultsOnInsert: true },
       );
     }
@@ -78,15 +69,11 @@ async function seedEngagementLogs(ctx) {
   ];
   for (const ad of appealData) {
     const proj = appealProjects[ad.projectIdx];
+    if (!proj) continue;
     await Appeal.findOneAndUpdate(
       { projectId: proj._id, submittedBy: studentUsers[ad.projectIdx]._id },
       {
-        projectId: proj._id,
-        evaluationRoundId: null,
-        submittedBy: studentUsers[ad.projectIdx]._id,
-        reason: ad.reason,
-        evidenceUrls: [],
-        status: ad.status,
+        $setOnInsert: { projectId: proj._id, evaluationRoundId: null, submittedBy: studentUsers[ad.projectIdx]._id, reason: ad.reason, evidenceUrls: [], status: ad.status },
         adminResponse: ad.status !== 'PENDING' ? (ad.status === 'APPROVED' ? 'Đồng ý phúc khảo, yêu cầu hội đồng chấm lại' : 'Không chấp nhận, điểm chấm đã chính xác') : '',
         reviewedBy: ad.status !== 'PENDING' ? admin._id : null,
         reviewedAt: ad.status !== 'PENDING' ? new Date(now - 2 * dayMs) : null,
@@ -96,26 +83,30 @@ async function seedEngagementLogs(ctx) {
   }
 
   const completed2025 = projects.filter(p => p.code.startsWith('SESS-2025') && p.status === 'COMPLETED');
+  const rewardProj5 = projects.find(p => p.code === 'SESS-2026-005');
   const rewardData = [
-    { projectIdx: 0, rank: 'Giải Nhất', cash: 10000000, decision: '842/QĐ-ĐHKTCN', status: 'APPROVED' },
-    { projectIdx: 1, rank: 'Giải Nhì', cash: 7000000, decision: '842/QĐ-ĐHKTCN', status: 'APPROVED' },
-    { projectIdx: 2, rank: 'Giải Ba', cash: 5000000, decision: '842/QĐ-ĐHKTCN', status: 'PENDING' },
+    { project: completed2025[0], submitterIdx: 0, rank: 'Giải Nhất', cash: 10000000, decision: '842/QĐ-ĐHKTCN', status: 'APPROVED' },
+    { project: completed2025[1], submitterIdx: 1, rank: 'Giải Nhì', cash: 7000000, decision: '842/QĐ-ĐHKTCN', status: 'APPROVED' },
+    { project: completed2025[2], submitterIdx: 2, rank: 'Giải Ba', cash: 5000000, decision: '842/QĐ-ĐHKTCN', status: 'PENDING' },
+    { project: rewardProj5, submitterIdx: 6, rank: 'Giải Khuyến khích', cash: 3000000, decision: '843/QĐ-ĐHKTCN', status: 'PENDING' },
   ];
   for (const rd of rewardData) {
-    const proj = completed2025[rd.projectIdx];
+    if (!rd.project) continue;
     await RewardClaim.findOneAndUpdate(
-      { projectId: proj._id, submittedBy: studentUsers[rd.projectIdx]._id },
+      { projectId: rd.project._id, submittedBy: studentUsers[rd.submitterIdx]._id },
       {
-        projectId: proj._id,
-        submittedBy: studentUsers[rd.projectIdx]._id,
-        status: rd.status,
-        bankName: 'Vietcombank - Chi nhánh Cần Thơ',
-        accountNumber: `007100${String(1000000 + rd.projectIdx).padStart(7, '0')}`,
-        accountHolder: studentUsers[rd.projectIdx].fullName,
-        taxCode: '',
-        idCardNumber: `092${String(100000 + rd.projectIdx).padStart(6, '0')}`,
-        submittedAt: new Date(now - 20 * dayMs),
-        note: `Nhận thưởng ${rd.rank} cuộc thi SESS 2025`,
+        $setOnInsert: {
+          projectId: rd.project._id,
+          submittedBy: studentUsers[rd.submitterIdx]._id,
+          status: rd.status,
+          bankName: 'Vietcombank - Chi nhánh Cần Thơ',
+          accountNumber: `007100${String(1000000 + rd.submitterIdx).padStart(7, '0')}`,
+          accountHolder: studentUsers[rd.submitterIdx].fullName,
+          taxCode: '',
+          idCardNumber: `092${String(100000 + rd.submitterIdx).padStart(6, '0')}`,
+          submittedAt: new Date(now - 20 * dayMs),
+          note: `Nhận thưởng ${rd.rank} cuộc thi SESS`,
+        },
         reviewedBy: rd.status === 'APPROVED' ? admin._id : null,
         reviewedAt: rd.status === 'APPROVED' ? new Date(now - 10 * dayMs) : null,
         reviewNote: rd.status === 'APPROVED' ? 'Đã xác minh thông tin, chuyển bộ phận tài chính thanh toán' : '',
@@ -189,8 +180,8 @@ async function seedEngagementLogs(ctx) {
     { fullName: 'Nguyễn Văn Khách', email: 'khach1@gmail.com', subject: 'Hỏi về điều kiện tham gia SESS 2026', message: 'Em là sinh viên năm 2, chưa có ý tưởng cụ thể. Có thể đăng ký thành nhóm 3 người khác khoa không ạ?', status: 'NEW' },
     { fullName: 'Trần Thị Vãng', email: 'vang2@yahoo.com', subject: 'Khiếu nại quy trình chấm điểm', message: 'Nhóm em cảm thấy điểm vòng sơ loại không công bằng. Mong BTC xem lại phiếu chấm của giám khảo 002.', status: 'NEW' },
     { fullName: 'Lê Văn Đối Tác', email: 'doitac@techhub.vn', subject: 'Đề xuất tài trợ SESS 2027', message: 'Công ty em muốn tài trợ 100 triệu cho SESS 2027. Mong liên hệ trao đổi chi tiết.', status: 'IN_PROGRESS' },
-    { fullName: 'Phạm Thị Hỏi', email: 'hoi4@student.ctuet.edu.vn', subject: 'Xin cấp lại mật khẩu tài khoản', message: 'Em quên mật khẩu và không nhận được OTP qua email sinh viên. Mong admin hỗ trợ reset.', status: 'IN_PROGRESS' },
-    { fullName: 'Giảng viên Cố vấn A', email: 'gvcn@ctuet.edu.vn', subject: 'Phản hồi về tính năng mới', message: 'Tính năng phân công milestone rất tốt. Đề xuất thêm nhắc nhở tự động trước deadline 2 ngày.', status: 'RESOLVED' },
+    { fullName: 'Phạm Thị Hỏi', email: 'ttvyhttt2311082@student.ctuet.edu.vn', subject: 'Xin cấp lại mật khẩu tài khoản', message: 'Em quên mật khẩu và không nhận được OTP qua email sinh viên. Mong admin hỗ trợ reset.', status: 'IN_PROGRESS' },
+    { fullName: 'Giảng viên Cố vấn A', email: 'nvminh@ctuet.edu.vn', subject: 'Phản hồi về tính năng mới', message: 'Tính năng phân công milestone rất tốt. Đề xuất thêm nhắc nhở tự động trước deadline 2 ngày.', status: 'RESOLVED' },
   ];
 
   for (const cd of contactData) {
@@ -219,14 +210,16 @@ async function seedEngagementLogs(ctx) {
     const notif = await Notification.findOneAndUpdate(
       { recipientId: nd.recipient._id, title: nd.title },
       {
-        recipientId: nd.recipient._id,
-        recipientRole: nd.role,
-        title: nd.title,
-        content: nd.content,
-        type: nd.type,
-        isRead: false,
-        link: nd.link,
-        relatedProjectId: null,
+        $setOnInsert: {
+          recipientId: nd.recipient._id,
+          recipientRole: nd.role,
+          title: nd.title,
+          content: nd.content,
+          type: nd.type,
+          isRead: false,
+          link: nd.link,
+          relatedProjectId: null,
+        },
       },
       { upsert: true, new: true, setDefaultsOnInsert: true },
     );
@@ -245,11 +238,11 @@ async function seedEngagementLogs(ctx) {
     { actor: admin, role: 'admin', action: AUDIT_ACTIONS.CREATE_SCORE_OVERRIDE, entity: AUDIT_ENTITIES.SCORE_OVERRIDES, targetId: null, severity: AUDIT_SEVERITY.CRITICAL, reason: 'Override điểm tiêu chí triển khai', before: { score: 8 }, after: { score: 9.5, overridePoints: 1.5 } },
     { actor: studentUsers[0], role: 'student', action: AUDIT_ACTIONS.PROJECT_CREATE, entity: AUDIT_ENTITIES.PROJECTS, targetId: projects[0]._id, severity: AUDIT_SEVERITY.INFO, reason: 'Tạo dự án mới', before: {}, after: { code: 'SESS-2026-001' } },
     { actor: studentUsers[1], role: 'student', action: AUDIT_ACTIONS.PROJECT_SUBMIT, entity: AUDIT_ENTITIES.PROJECTS, targetId: projects[3]._id, severity: AUDIT_SEVERITY.INFO, reason: 'Nộp dự án vòng sơ loại', before: { status: 'DRAFT' }, after: { status: 'SUBMITTED' } },
-    { actor: studentUsers[2], role: 'student', action: AUDIT_ACTIONS.PROJECT_INVITE_MEMBER, entity: AUDIT_TARGETS.PROJECT_MEMBER, targetId: null, severity: AUDIT_SEVERITY.INFO, reason: 'Mời thành viên mới', before: {}, after: { invitedEmail: 'sv4@student.ctuet.edu.vn' } },
+    { actor: studentUsers[2], role: 'student', action: AUDIT_ACTIONS.PROJECT_INVITE_MEMBER, entity: AUDIT_TARGETS.PROJECT_MEMBER, targetId: null, severity: AUDIT_SEVERITY.INFO, reason: 'Mời thành viên mới', before: {}, after: { invitedEmail: 'vhnamkhmt2211091@student.ctuet.edu.vn' } },
     { actor: admin, role: 'admin', action: AUDIT_ACTIONS.CREATE_NEWS, entity: AUDIT_ENTITIES.NEWS, targetId: null, severity: AUDIT_SEVERITY.INFO, reason: 'Đăng tin khai mạc SESS 2026', before: {}, after: { slug: 'khai-mac-sess-2026' } },
     { actor: admin, role: 'admin', action: AUDIT_ACTIONS.UPDATE_CONTACT_MESSAGE, entity: AUDIT_ENTITIES.CONTACT_MESSAGES, targetId: null, severity: AUDIT_SEVERITY.INFO, reason: 'Xử lý tin nhắn liên hệ', before: { status: 'NEW' }, after: { status: 'IN_PROGRESS' } },
     { actor: admin, role: 'admin', action: AUDIT_ACTIONS.SEND_NOTIFICATION, entity: AUDIT_ENTITIES.NOTIFICATIONS, targetId: null, severity: AUDIT_SEVERITY.INFO, reason: 'Gửi thông báo phân công chấm', before: {}, after: { sentTo: 'judge', count: 5 } },
-    { actor: admin, role: 'admin', action: AUDIT_ACTIONS.SEND_EMAIL, entity: AUDIT_ENTITIES.EMAIL_LOGS, targetId: null, severity: AUDIT_SEVERITY.INFO, reason: 'Gửi email OTP xác thực', before: {}, after: { to: 'sv1@student.ctuet.edu.vn', type: 'OTP' } },
+    { actor: admin, role: 'admin', action: AUDIT_ACTIONS.SEND_EMAIL, entity: AUDIT_ENTITIES.EMAIL_LOGS, targetId: null, severity: AUDIT_SEVERITY.INFO, reason: 'Gửi email OTP xác thực', before: {}, after: { to: 'dtkietktpm2311025@student.ctuet.edu.vn', type: 'OTP' } },
     { actor: mentorUsers[0], role: 'mentor', action: AUDIT_ACTIONS.MENTOR_CANCEL_REQUEST, entity: AUDIT_ENTITIES.MENTOR_ASSIGNMENT_CANCELLATION_REQUESTS, targetId: null, severity: AUDIT_SEVERITY.WARNING, reason: 'Xin hủy phân công do trùng lịch', before: {}, after: { status: 'pending' } },
     { actor: admin, role: 'admin', action: AUDIT_ACTIONS.REVIEW_ASSIGNMENT_CANCELLATION, entity: AUDIT_ENTITIES.MENTOR_ASSIGNMENT_CANCELLATION_REQUESTS, targetId: null, severity: AUDIT_SEVERITY.INFO, reason: 'Chờ duyệt hủy phân công', before: { status: 'pending' }, after: { status: 'pending' } },
     { actor: studentUsers[3], role: 'student', action: AUDIT_ACTIONS.REQUEST_PROJECT_CANCELLATION, entity: AUDIT_ENTITIES.PROJECT_CANCELLATION_REQUESTS, targetId: null, severity: AUDIT_SEVERITY.WARNING, reason: 'Xin hủy dự án 007', before: {}, after: { status: 'PENDING' } },
@@ -268,21 +261,23 @@ async function seedEngagementLogs(ctx) {
     await AuditLog.findOneAndUpdate(
       { actorId: ad.actor._id, action: ad.action, targetId: ad.targetId, timestamp },
       {
-        actorId: ad.actor._id,
-        actorEmail: ad.actor.email,
-        actorRole: ad.role,
-        userId: ad.actor._id,
-        action: ad.action,
-        targetEntity: ad.entity,
-        targetId: ad.targetId,
-        oldValues: ad.before,
-        newValues: ad.after,
-        ipAddress: '127.0.0.1',
-        requestId: `req_${Date.now()}_${i}`,
-        reason: ad.reason,
-        severity: ad.severity,
-        timestamp,
-        createdAt: timestamp,
+        $setOnInsert: {
+          actorId: ad.actor._id,
+          actorEmail: ad.actor.email,
+          actorRole: ad.role,
+          userId: ad.actor._id,
+          action: ad.action,
+          targetEntity: ad.entity,
+          targetId: ad.targetId,
+          oldValues: ad.before,
+          newValues: ad.after,
+          ipAddress: '127.0.0.1',
+          requestId: `req_${Date.now()}_${i}`,
+          reason: ad.reason,
+          severity: ad.severity,
+          timestamp,
+          createdAt: timestamp,
+        },
       },
       { upsert: true, new: true, setDefaultsOnInsert: true },
     );
@@ -304,7 +299,7 @@ async function seedEngagementLogs(ctx) {
   for (const ed of emailData) {
     await EmailLog.findOneAndUpdate(
       { userId: ed.userId, subject: ed.subject, sentAt: ed.sentAt },
-      { ...ed, messageId: `<${Date.now()}.${Math.random().toString(36).slice(2)}@sess.ctuet.edu.vn>` },
+      { $setOnInsert: { ...ed, messageId: `<${Date.now()}.${Math.random().toString(36).slice(2)}@sess.ctuet.edu.vn>` } },
       { upsert: true, new: true, setDefaultsOnInsert: true },
     );
   }

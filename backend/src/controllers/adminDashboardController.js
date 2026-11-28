@@ -44,7 +44,8 @@ async function handleAuditLogs(req, res, next) {
     if (targetEntity) q.targetEntity = targetEntity;
     if (targetId) q.targetId = targetId;
     if (actorId) q.actorId = actorId;
-    if (actorRole) q.actorRole = actorRole.toLowerCase();
+    const role = String(actorRole || '').trim().toLowerCase();
+    if (role && role !== 'all') q.actorRole = role;
     if (severity) q.severity = severity;
     if (search) {
       q.$or = [
@@ -65,10 +66,10 @@ async function handleAuditLogs(req, res, next) {
 
     const todayStart = new Date();
     todayStart.setHours(0, 0, 0, 0);
-    const todayCount = await AuditLog.countDocuments({ timestamp: { $gte: todayStart } });
-    const criticalCount = await AuditLog.countDocuments({ severity: 'CRITICAL' });
+    const todayCount = await AuditLog.countDocuments({ ...q, timestamp: { $gte: todayStart } });
+    const criticalCount = await AuditLog.countDocuments({ ...q, severity: 'CRITICAL' });
     const byRole = await AuditLog.aggregate([
-      { $match: { actorRole: { $in: ['admin', 'student', 'mentor', 'judge', 'teacher'] } } },
+      { $match: { ...q, actorRole: { $in: ['admin', 'student', 'mentor', 'judge', 'teacher'] } } },
       { $group: { _id: '$actorRole', count: { $sum: 1 } } },
     ]);
     const roleMap = { admin: 0, student: 0, mentor: 0, judge: 0 };
@@ -88,7 +89,8 @@ async function handleExportAuditLogs(req, res, next) {
     if (action) q.action = action;
     if (targetEntity) q.targetEntity = targetEntity;
     if (actorId) q.actorId = actorId;
-    if (actorRole) q.actorRole = actorRole;
+    const role = String(actorRole || '').trim().toLowerCase();
+    if (role && role !== 'all') q.actorRole = role;
     if (severity) q.severity = severity;
     if (dateFrom || dateTo) {
       q.timestamp = {};
@@ -343,7 +345,8 @@ async function handleExportAuditLogsExcel(req, res, next) {
     if (action) q.action = action;
     if (targetEntity) q.targetEntity = targetEntity;
     if (actorId) q.actorId = actorId;
-    if (actorRole) q.actorRole = actorRole;
+    const role = String(actorRole || '').trim().toLowerCase();
+    if (role && role !== 'all') q.actorRole = role;
     if (severity) q.severity = severity;
     if (dateFrom || dateTo) {
       q.timestamp = {};

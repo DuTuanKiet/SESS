@@ -11,12 +11,17 @@ const Project = require('../../models/Project');
 const { ASSIGNMENT_STATUS, MILESTONE_STATUS } = require('../../utils/constants');
 
 async function seedMentoringJudging(ctx) {
-  const { mentorUsers, mentorProfiles, judgeUsers, studentUsers, projects, rounds, rubricByType, now, dayMs, admin } = ctx;
+  const { mentorUsers, mentorProfiles, judgeUsers, studentUsers, projects, competitions, rubricByType, now, dayMs, admin } = ctx;
 
-  const sess2026Rounds = rounds.filter(r => r.competitionId && r.competitionId.toString() === projects.find(p => p.code.startsWith('SESS-2026'))?.competitionId);
-  const sess2025Rounds = rounds.filter(r => r.competitionId && r.competitionId.toString() === projects.find(p => p.code.startsWith('SESS-2025'))?.competitionId);
+  const sess2026Id = competitions.find(c => c.code === 'SESS-2026')._id;
+  const round = (n) => ctx.rounds[`${sess2026Id}_${n}`];
+  const round1 = round(1);
+  const round2 = round(2);
+  const round3 = round(3);
 
-  const activeProjects = projects.filter(p => [p.code].some(c => c.startsWith('SESS-2026') || c.startsWith('SESS-2025') || c.startsWith('SESS-CNTT')) && ['UNDER_MENTORSHIP', 'APPROVED', 'SUBMITTED', 'IN_REVIEW', 'COMPLETED'].includes(p.status));
+  const activeProjects = projects.filter(p =>
+    [p.code].some(c => c.startsWith('SESS-2026') || c.startsWith('SESS-2025') || c.startsWith('SESS-CNTT'))
+    && ['UNDER_MENTORSHIP', 'APPROVED', 'SUBMITTED', 'IN_REVIEW', 'COMPLETED'].includes(p.status));
 
   const assignments = [];
   for (let i = 0; i < Math.min(5, activeProjects.length); i++) {
@@ -25,13 +30,15 @@ async function seedMentoringJudging(ctx) {
     const assignment = await MentorAssignment.findOneAndUpdate(
       { projectId: proj._id, status: ASSIGNMENT_STATUS.ASSIGNED },
       {
-        projectId: proj._id,
-        mentorId: mentor._id,
-        assignedBy: admin._id,
-        status: ASSIGNMENT_STATUS.ASSIGNED,
-        assignedAt: new Date(now - 60 * dayMs),
-        startedAt: new Date(now - 55 * dayMs),
-        note: `Phân công cố vấn cho dự án ${proj.title}`,
+        $setOnInsert: {
+          projectId: proj._id,
+          mentorId: mentor._id,
+          assignedBy: admin._id,
+          status: ASSIGNMENT_STATUS.ASSIGNED,
+          assignedAt: new Date(now - 60 * dayMs),
+          startedAt: new Date(now - 55 * dayMs),
+          note: `Phân công cố vấn cho dự án ${proj.title}`,
+        },
       },
       { upsert: true, new: true, setDefaultsOnInsert: true },
     );
@@ -65,13 +72,15 @@ async function seedMentoringJudging(ctx) {
       const ms = await ProjectMilestone.findOneAndUpdate(
         { projectId: proj._id, title: tmpl.title },
         {
-          projectId: proj._id,
-          createdBy: assignment.mentorId,
-          title: tmpl.title,
-          description: tmpl.desc,
-          startDate,
-          dueDate,
-          status,
+          $setOnInsert: {
+            projectId: proj._id,
+            createdBy: assignment.mentorId,
+            title: tmpl.title,
+            description: tmpl.desc,
+            startDate,
+            dueDate,
+            status,
+          },
         },
         { upsert: true, new: true, setDefaultsOnInsert: true },
       );
@@ -79,17 +88,19 @@ async function seedMentoringJudging(ctx) {
     }
   }
 
-  const completedMilestones = milestones.filter(m => m.status === MILESTONE_STATUS.COMPLETED).slice(0, 8);
+  const completedMilestones = milestones.filter(m => m.status === MILESTONE_STATUS.COMPLETED).slice(0, 10);
   for (const ms of completedMilestones) {
     const assignment = assignments.find(a => a.projectId.toString() === ms.projectId.toString());
     if (!assignment) continue;
     await MilestoneComment.findOneAndUpdate(
       { milestoneId: ms._id, createdBy: assignment.mentorId },
       {
-        milestoneId: ms._id,
-        createdBy: assignment.mentorId,
-        content: `Mốc "${ms.title}" đã hoàn thành tốt. Nhóm tuân thủ tiến độ, code sạch, tài liệu đầy đủ. Đề xuất: bổ sung unit test cho module auth và tối ưu query DB. Tiếp tục duy trì chất lượng ở mốc tới.`,
-        isMentorComment: true,
+        $setOnInsert: {
+          milestoneId: ms._id,
+          createdBy: assignment.mentorId,
+          content: `Mốc "${ms.title}" đã hoàn thành tốt. Nhóm tuân thủ tiến độ, code sạch, tài liệu đầy đủ. Đề xuất: bổ sung unit test cho module auth và tối ưu query DB. Tiếp tục duy trì chất lượng ở mốc tới.`,
+          isMentorComment: true,
+        },
       },
       { upsert: true, new: true, setDefaultsOnInsert: true },
     );
@@ -98,10 +109,12 @@ async function seedMentoringJudging(ctx) {
   await AssignmentCancellationRequest.findOneAndUpdate(
     { mentorId: mentorUsers[0]._id, projectId: assignments[0].projectId },
     {
-      mentorId: mentorUsers[0]._id,
-      projectId: assignments[0].projectId,
-      reason: 'Cố vấn bị trùng lịch công tác dài hạn, xin nhờ Admin phân công lại.',
-      status: 'pending',
+      $setOnInsert: {
+        mentorId: mentorUsers[0]._id,
+        projectId: assignments[0].projectId,
+        reason: 'Cố vấn bị trùng lịch công tác dài hạn, xin nhờ Admin phân công lại.',
+        status: 'pending',
+      },
     },
     { upsert: true, new: true, setDefaultsOnInsert: true },
   );
@@ -114,7 +127,7 @@ async function seedMentoringJudging(ctx) {
   for (const h of honorData) {
     await HonorHistory.findOneAndUpdate(
       { mentorId: mentorUsers[h.mentorIdx]._id, title: h.title },
-      { mentorId: mentorUsers[h.mentorIdx]._id, title: h.title, description: h.desc, date: new Date(now - 100 * dayMs) },
+      { $setOnInsert: { mentorId: mentorUsers[h.mentorIdx]._id, title: h.title, description: h.desc, date: new Date(now - 100 * dayMs) } },
       { upsert: true, new: true, setDefaultsOnInsert: true },
     );
   }
@@ -122,17 +135,19 @@ async function seedMentoringJudging(ctx) {
   const council1 = await JudgingCouncil.findOneAndUpdate(
     { decisionNumber: '842/QD-DHKTCN', competitionId: projects.find(p => p.code === 'SESS-2026')._id, roundNumber: 3 },
     {
-      name: 'Hội đồng Công nghệ & Chuyển đổi số',
-      decisionNumber: '842/QD-DHKTCN',
-      competitionId: projects.find(p => p.code === 'SESS-2026')._id,
-      roundNumber: 3,
-      chairEmail: judgeUsers[0].email,
-      secretaryEmail: judgeUsers[1].email,
-      memberEmails: [judgeUsers[2].email, judgeUsers[3].email],
-      status: 'ACTIVE',
-      note: 'Chịu trách nhiệm chấm vòng Chung kết các dự án nhóm Công nghệ',
-      createdBy: admin._id,
-      updatedBy: admin._id,
+      $setOnInsert: {
+        name: 'Hội đồng Công nghệ & Chuyển đổi số',
+        decisionNumber: '842/QD-DHKTCN',
+        competitionId: projects.find(p => p.code === 'SESS-2026')._id,
+        roundNumber: 3,
+        chairEmail: judgeUsers[0].email,
+        secretaryEmail: judgeUsers[1].email,
+        memberEmails: [judgeUsers[2].email, judgeUsers[3].email],
+        status: 'ACTIVE',
+        note: 'Chịu trách nhiệm chấm vòng Chung kết các dự án nhóm Công nghệ',
+        createdBy: admin._id,
+        updatedBy: admin._id,
+      },
     },
     { upsert: true, new: true, setDefaultsOnInsert: true },
   );
@@ -140,26 +155,24 @@ async function seedMentoringJudging(ctx) {
   const council2 = await JudgingCouncil.findOneAndUpdate(
     { decisionNumber: '843/QD-DHKTCN', competitionId: projects.find(p => p.code === 'SESS-2026')._id, roundNumber: 2 },
     {
-      name: 'Hội đồng Nông nghiệp & Kinh tế Xanh',
-      decisionNumber: '843/QD-DHKTCN',
-      competitionId: projects.find(p => p.code === 'SESS-2026')._id,
-      roundNumber: 2,
-      chairEmail: judgeUsers[2].email,
-      secretaryEmail: judgeUsers[3].email,
-      memberEmails: [judgeUsers[4].email],
-      status: 'ACTIVE',
-      note: 'Chịu trách nhiệm chấm vòng Bán kết các dự án nhóm Nông nghiệp',
-      createdBy: admin._id,
-      updatedBy: admin._id,
+      $setOnInsert: {
+        name: 'Hội đồng Nông nghiệp & Kinh tế Xanh',
+        decisionNumber: '843/QD-DHKTCN',
+        competitionId: projects.find(p => p.code === 'SESS-2026')._id,
+        roundNumber: 2,
+        chairEmail: judgeUsers[2].email,
+        secretaryEmail: judgeUsers[3].email,
+        memberEmails: [judgeUsers[4].email],
+        status: 'ACTIVE',
+        note: 'Chịu trách nhiệm chấm vòng Bán kết các dự án nhóm Nông nghiệp',
+        createdBy: admin._id,
+        updatedBy: admin._id,
+      },
     },
     { upsert: true, new: true, setDefaultsOnInsert: true },
   );
 
   const sess2026Projects = projects.filter(p => p.code.startsWith('SESS-2026') && ['UNDER_MENTORSHIP', 'APPROVED', 'COMPLETED', 'EVALUATED'].includes(p.status));
-  const round3 = rounds.find(r => r.competitionId && r.competitionId.toString() === projects.find(p => p.code === 'SESS-2026')._id.toString() && r.roundNumber === 3);
-  const round2 = rounds.find(r => r.competitionId && r.competitionId.toString() === projects.find(p => p.code === 'SESS-2026')._id.toString() && r.roundNumber === 2);
-  const round1 = rounds.find(r => r.competitionId && r.competitionId.toString() === projects.find(p => p.code === 'SESS-2026')._id.toString() && r.roundNumber === 1);
-
   const rubric3 = rubricByType.PITCHING || Object.values(rubricByType)[0];
   const rubric2 = rubricByType.POSTER || Object.values(rubricByType)[1];
   const rubric1 = rubricByType.ARTICLE || Object.values(rubricByType)[2];
@@ -171,7 +184,7 @@ async function seedMentoringJudging(ctx) {
     low: () => 5.5 + Math.random() * 1.2,
   };
 
-  async function createEvaluation(project, round, evaluator, rubric, pattern) {
+  async function createEvaluation(project, roundDoc, evaluator, rubric, pattern) {
     const criteria = rubric.criteria || [];
     const scores = criteria.map(c => ({
       criterionId: c._id,
@@ -183,17 +196,19 @@ async function seedMentoringJudging(ctx) {
     const normalized = (totalScore / maxTotal) * 10;
 
     return HumanEvaluation.findOneAndUpdate(
-      { evaluationRoundId: round._id, projectId: project._id, evaluatorId: evaluator._id },
+      { evaluationRoundId: roundDoc._id, projectId: project._id, evaluatorId: evaluator._id },
       {
-        evaluationRoundId: round._id,
-        projectId: project._id,
-        evaluatorId: evaluator._id,
-        rubricVersionId: rubric._id,
-        scores,
-        totalScore,
-        generalFeedback: normalized >= 8 ? 'Dự án xuất sắc, khuyến nghị giải cao' : normalized >= 7 ? 'Dự án tốt, cần hoàn thiện một số khía cạnh' : 'Dự án chưa đạt kỳ vọng, cần nỗ lực lớn hơn',
-        status: 'SUBMITTED',
-        submittedAt: new Date(now - Math.random() * 10 * dayMs),
+        $setOnInsert: {
+          evaluationRoundId: roundDoc._id,
+          projectId: project._id,
+          evaluatorId: evaluator._id,
+          rubricVersionId: rubric._id,
+          scores,
+          totalScore,
+          generalFeedback: normalized >= 8 ? 'Dự án xuất sắc, khuyến nghị giải cao' : normalized >= 7 ? 'Dự án tốt, cần hoàn thiện một số khía cạnh' : 'Dự án chưa đạt kỳ vọng, cần nỗ lực lớn hơn',
+          status: 'SUBMITTED',
+          submittedAt: new Date(now - Math.random() * 10 * dayMs),
+        },
       },
       { upsert: true, new: true, setDefaultsOnInsert: true },
     );
@@ -202,11 +217,11 @@ async function seedMentoringJudging(ctx) {
   let evalCount = 0;
   for (const proj of sess2026Projects) {
     const evaluators = [judgeUsers[evalCount % judgeUsers.length], judgeUsers[(evalCount + 1) % judgeUsers.length], judgeUsers[(evalCount + 2) % judgeUsers.length]];
-    const pattern = evalCount < 4 ? scorePatterns.high : evalCount < 9 ? scorePatterns.mid : scorePatterns.low;
+    const pattern = evalCount === 0 ? scorePatterns.high : evalCount === 1 ? scorePatterns.mid : evalCount === 2 ? scorePatterns.low : scorePatterns.mid;
 
-    if (round1 && rubric1) await createEvaluation(proj, round1, evaluators[0], rubric1, pattern);
-    if (round2 && rubric2) await createEvaluation(proj, round2, evaluators[1], rubric2, pattern);
-    if (round3 && rubric3) await createEvaluation(proj, round3, evaluators[2], rubric3, pattern);
+    if (round1 && rubric1) { const e = await createEvaluation(proj, round1, evaluators[0], rubric1, pattern); evaluations.push(e); }
+    if (round2 && rubric2) { const e = await createEvaluation(proj, round2, evaluators[1], rubric2, pattern); evaluations.push(e); }
+    if (round3 && rubric3) { const e = await createEvaluation(proj, round3, evaluators[2], rubric3, pattern); evaluations.push(e); }
     evalCount++;
   }
 
@@ -216,7 +231,7 @@ async function seedMentoringJudging(ctx) {
     if (round3 && rubric3) {
       await HumanEvaluation.findOneAndUpdate(
         { evaluationRoundId: round3._id, projectId: proj._id, evaluatorId: judgeWithPending._id },
-        { evaluationRoundId: round3._id, projectId: proj._id, evaluatorId: judgeWithPending._id, rubricVersionId: rubric3._id, scores: [], totalScore: 0, generalFeedback: '', status: 'DRAFT', submittedAt: null },
+        { $setOnInsert: { evaluationRoundId: round3._id, projectId: proj._id, evaluatorId: judgeWithPending._id, rubricVersionId: rubric3._id, scores: [], totalScore: 0, generalFeedback: '', status: 'DRAFT', submittedAt: null } },
         { upsert: true, new: true, setDefaultsOnInsert: true },
       );
     }
@@ -229,20 +244,22 @@ async function seedMentoringJudging(ctx) {
     await ScoreOverride.findOneAndUpdate(
       { rubricId: rubric3._id, criterionId: crit._id, projectId: firstProj._id, evaluationId: firstEval._id, status: 'APPLIED' },
       {
-        rubricId: rubric3._id,
-        criterionId: crit._id,
-        criterionName: crit.name,
-        projectId: firstProj._id,
-        evaluationId: firstEval._id,
-        evaluatorId: firstEval.evaluatorId,
-        originalScore: firstEval.scores[0]?.score || 8,
-        overriddenScore: Math.min(crit.maxScore, (firstEval.scores[0]?.score || 8) + 1.5),
-        overridePoints: 1.5,
-        maxOverridePoints: 2,
-        reason: 'Điều chỉnh tăng 1.5 điểm do tiêu chí "Khả năng triển khai" được thể hiện rõ qua demo thực tế tại vòng chấm.',
-        overriddenBy: admin._id,
-        overriddenAt: new Date(now - 2 * dayMs),
-        status: 'APPLIED',
+        $setOnInsert: {
+          rubricId: rubric3._id,
+          criterionId: crit._id,
+          criterionName: crit.name,
+          projectId: firstProj._id,
+          evaluationId: firstEval._id,
+          evaluatorId: firstEval.evaluatorId,
+          originalScore: firstEval.scores[0]?.score || 8,
+          overriddenScore: Math.min(crit.maxScore, (firstEval.scores[0]?.score || 8) + 1.5),
+          overridePoints: 1.5,
+          maxOverridePoints: 2,
+          reason: 'Điều chỉnh tăng 1.5 điểm do tiêu chí "Khả năng triển khai" được thể hiện rõ qua demo thực tế tại vòng chấm.',
+          overriddenBy: admin._id,
+          overriddenAt: new Date(now - 2 * dayMs),
+          status: 'APPLIED',
+        },
       },
       { upsert: true, new: true, setDefaultsOnInsert: true },
     );
@@ -251,6 +268,7 @@ async function seedMentoringJudging(ctx) {
   ctx.assignments = assignments;
   ctx.milestones = milestones;
   ctx.councils = [council1, council2];
+  ctx.evaluations = evaluations;
 
   console.log('[03_mentoring_judging] Completed');
   return ctx;
