@@ -20,7 +20,10 @@
   --admin-topbar: #0B1F3A;
 
   /* Font chữ thực tế chuẩn Cổng thông tin Bộ Giáo dục Việt Nam */
-  --font-sans: 'Roboto', 'Segoe UI', Arial, sans-serif;
+  --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-synthesis: none;
 }
 
 @layer base {

@@ -12,7 +12,7 @@
     <!-- 1. THÔNG TIN GIẢNG VIÊN HƯỚNG DẪN -->
     <div class="bg-white p-4 sm:p-4.5 rounded-xl border border-[#E4ECF7] space-y-3">
       <div class="flex items-center gap-2">
-        <span class="text-xs font-bold text-[#0B1F4B]">1. THÔNG TIN GIẢNG VIÊN HƯỚNG DẪN</span>
+        <span class="text-xs font-bold text-[#0B1F4B]">1. THÔNG TIN GIẢNG VIÊN CỐ VẤN</span>
       </div>
 
       <!-- Chế độ sửa -->

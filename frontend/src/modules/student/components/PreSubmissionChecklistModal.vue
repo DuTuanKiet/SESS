@@ -117,7 +117,7 @@ const preSubmissionChecklist = computed(() => ({
     passed: Boolean(props.project.abstract?.trim()),
   },
   advisorInfo: {
-    label: '4. Thông tin Giảng viên hướng dẫn',
+    label: '4. Thông tin Giảng viên cố vấn',
     passed: Boolean(props.project.advisorInfo?.fullName?.trim()),
   },
 }));

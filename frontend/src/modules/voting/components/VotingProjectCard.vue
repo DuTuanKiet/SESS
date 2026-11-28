@@ -28,14 +28,14 @@ const isHidden = props.voteCount === null;
   <article
     role="button"
     tabindex="0"
-    class="sess-card sess-card-hover flex flex-col justify-between overflow-hidden cursor-pointer hover:shadow-md transition-shadow"
+    class="sess-card sess-card-hover h-full flex flex-col overflow-hidden cursor-pointer hover:shadow-md transition-shadow"
     title="Nhấn để xem poster và chi tiết đề tài"
     @click="emit('open', project.id)"
     @keydown.enter.prevent="emit('open', project.id)"
     @keydown.space.prevent="emit('open', project.id)"
   >
     <div>
-      <div class="relative aspect-[4/3] w-full overflow-hidden bg-[var(--sess-surface-muted)] border-b border-[var(--sess-border)] -mx-4 -mt-4 mb-4 px-4">
+      <div class="relative aspect-[4/3] w-full overflow-hidden bg-[var(--sess-surface-muted)] border-b border-[var(--sess-border)]">
         <img
           v-if="resolveMediaUrl(project.poster)"
           :src="resolveMediaUrl(project.poster)"

@@ -16,10 +16,10 @@
 
       <!-- Nội dung chữ gọn thoáng bên trái -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 py-12 lg:py-16 flex items-center">
-        <div class="max-w-lg space-y-4">
-          <h1 class="text-3xl sm:text-4xl lg:text-[40px] font-extrabold text-[#0B1F4B] leading-[1.18] tracking-tight">
-            Đồng hành cùng Sinh viên<br />
-            <span class="bg-gradient-to-r from-[#0B1F4B] via-[#1E56D9] to-[#2563EB] bg-clip-text text-transparent">
+        <div class="max-w-[720px] space-y-4">
+          <h1 class="text-3xl md:text-[38px] font-extrabold text-[#0B1F4B] leading-[1.2] tracking-tight">
+            <span class="block">Đồng hành cùng Sinh viên</span>
+            <span class="block md:whitespace-nowrap bg-gradient-to-r from-[#0B1F4B] via-[#1E56D9] to-[#2563EB] bg-clip-text text-transparent">
               Khởi nghiệp &amp; Đổi mới Sáng tạo
             </span>
           </h1>
@@ -257,7 +257,7 @@
                         <div class="w-6 h-6 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-bold">2</div>
                         <h4 class="text-xs sm:text-sm font-bold text-[#0B1F4B]">Bán kết &amp; Cố vấn</h4>
                       </div>
-                      <p class="text-xs text-[#4B5B7A] leading-relaxed">Giảng viên hướng dẫn hoàn thiện mô hình kinh doanh.</p>
+                      <p class="text-xs text-[#4B5B7A] leading-relaxed">Giảng viên cố vấn hoàn thiện mô hình kinh doanh.</p>
                     </div>
 
                     <div class="space-y-1.5">
