@@ -145,8 +145,9 @@ onMounted(async () => {
   isLoadingProjects.value = true;
   try {
     const projRes = await projectService.getProjects({ page: 1, limit: 100 });
-    if (projRes?.success && projRes.data?.projects) {
-      allProjects.value = projRes.data.projects;
+    const pdata = projRes?.data;
+    if (projRes?.success && pdata) {
+      allProjects.value = pdata?.items || pdata?.projects || (Array.isArray(pdata) ? pdata : []);
     }
   } catch {
     // Fail-safe

@@ -270,8 +270,9 @@ async function fetchProjects() {
     });
 
     if (res?.success && res.data) {
-      projects.value = res.data.projects || [];
-      if (res.data.quota) activeProjectQuota.value = res.data.quota;
+      const data = res.data;
+      projects.value = data?.items || data?.projects || (Array.isArray(data) ? data : []);
+      if (data?.quota) activeProjectQuota.value = data.quota;
     }
   } catch (error) {
     if (error.response?.status === 429) {

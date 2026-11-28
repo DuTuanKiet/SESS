@@ -31,7 +31,7 @@
           </span>
         </router-link>
 
-        <!-- Điều hướng chính dành cho Sinh viên trên màn hình >= 1024px -->
+        <!-- Điều hướng chính dành cho Sinh viên trên màn hình >= 1024px (ĐÚNG 5 MỤC) -->
         <nav class="hidden items-center justify-center gap-0.5 xl:gap-1 lg:flex" aria-label="Điều hướng Sinh viên">
           <router-link to="/student" class="nav-link" exact-active-class="is-active">
             Trang chủ
@@ -67,7 +67,7 @@
                   active-class="drop-link-active"
                   @click="openDrop = null"
                 >
-                  Thể lệ cuộc thi
+                  Thể lệ &amp; Quy chế
                 </router-link>
                 <router-link
                   to="/criteria"
@@ -75,11 +75,23 @@
                   active-class="drop-link-active"
                   @click="openDrop = null"
                 >
-                  Tiêu chí đánh giá
+                  Bộ tiêu chí chấm
+                </router-link>
+                <router-link
+                  to="/results"
+                  class="drop-link"
+                  active-class="drop-link-active"
+                  @click="openDrop = null"
+                >
+                  Bảng vàng kết quả
                 </router-link>
               </div>
             </div>
           </div>
+
+          <router-link to="/student/projects" class="nav-link" active-class="is-active">
+            Dự án của tôi
+          </router-link>
 
           <router-link to="/voting" class="nav-link" active-class="is-active">
             Bình chọn
@@ -94,7 +106,7 @@
               @mouseleave="openDrop = null"
               @focus="openDrop = 'news'"
             >
-              <span>Tin tức</span>
+              <span>Tin tức &amp; Hỗ trợ</span>
               <ChevronDown
                 class="h-3.5 w-3.5 opacity-70 transition duration-300 group-hover:rotate-180 group-focus-within:rotate-180"
               />
@@ -107,7 +119,7 @@
                   active-class="drop-link-active"
                   @click="openDrop = null"
                 >
-                  Tin tức &amp; Sự kiện
+                  Tin tức &amp; Thông báo
                 </router-link>
                 <router-link
                   to="/contact"
@@ -115,23 +127,11 @@
                   active-class="drop-link-active"
                   @click="openDrop = null"
                 >
-                  Liên hệ
+                  Hỏi đáp &amp; Liên hệ hỗ trợ
                 </router-link>
               </div>
             </div>
           </div>
-
-          <router-link to="/student/projects" class="nav-link" active-class="is-active">
-            Dự án của tôi
-          </router-link>
-
-          <router-link to="/support" class="nav-link" active-class="is-active">
-            Hỗ trợ
-          </router-link>
-
-          <router-link to="/rules" class="nav-link" active-class="is-active">
-            Thể lệ cuộc thi
-          </router-link>
         </nav>
 
         <!-- Cụm công cụ bên phải: Tìm kiếm, Chuông thông báo, Dropdown Profile, Hamburger (Mobile/Tablet dọc) -->
@@ -274,28 +274,25 @@
                   Cuộc thi
                 </router-link>
                 <router-link to="/rules" class="m-link m-sub" active-class="m-link-active" @click="closeAll">
-                  Thể lệ cuộc thi
+                  Thể lệ &amp; Quy chế
                 </router-link>
                 <router-link to="/criteria" class="m-link m-sub" active-class="m-link-active" @click="closeAll">
-                  Tiêu chí đánh giá
+                  Bộ tiêu chí chấm
+                </router-link>
+                <router-link to="/results" class="m-link m-sub" active-class="m-link-active" @click="closeAll">
+                  Bảng vàng kết quả
+                </router-link>
+                <router-link to="/student/projects" class="m-link" active-class="m-link-active" @click="closeAll">
+                  Dự án của tôi
                 </router-link>
                 <router-link to="/voting" class="m-link" active-class="m-link-active" @click="closeAll">
                   Bình chọn
                 </router-link>
                 <router-link to="/news" class="m-link" active-class="m-link-active" @click="closeAll">
-                  Tin tức &amp; Sự kiện
+                  Tin tức &amp; Thông báo
                 </router-link>
                 <router-link to="/contact" class="m-link m-sub" active-class="m-link-active" @click="closeAll">
-                  Liên hệ
-                </router-link>
-                <router-link to="/student/projects" class="m-link" active-class="m-link-active" @click="closeAll">
-                  Dự án của tôi
-                </router-link>
-                <router-link to="/support" class="m-link" active-class="m-link-active" @click="closeAll">
-                  Hỗ trợ
-                </router-link>
-                <router-link to="/rules" class="m-link" active-class="m-link-active" @click="closeAll">
-                  Thể lệ cuộc thi
+                  Hỏi đáp &amp; Liên hệ hỗ trợ
                 </router-link>
               </div>
 
@@ -380,7 +377,8 @@ const isCompetitionsActive = computed(() => {
   return (
     route.path.startsWith('/competitions') ||
     route.path === '/rules' ||
-    route.path === '/criteria'
+    route.path === '/criteria' ||
+    route.path === '/results'
   );
 });
 

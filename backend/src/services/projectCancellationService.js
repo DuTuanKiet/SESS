@@ -87,8 +87,9 @@ const assertCanRequestCancellation = async ({ project, userId }) => {
   }
 
   const membership = await projectMemberService.findMembership(project._id, userId);
-  if (membership && membership.status === 'ACCEPTED') {
-    return { user, role: membership.role === 'OWNER' ? 'Owner' : 'Member' };
+  // Chỉ Trưởng nhóm (OWNER) mới được gửi yêu cầu hủy đề tài; thành viên thường bị chặn 403.
+  if (membership && membership.status === 'ACCEPTED' && membership.role === 'OWNER') {
+    return { user, role: 'Owner' };
   }
 
   const mentorAssignment = await MentorAssignment.findOne({

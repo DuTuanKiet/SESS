@@ -123,12 +123,19 @@ export async function getProjectsApi({ page = 1, limit = 6, status, keyword, yea
   if (year) params.year = year;
   const response = await httpClient.get('/projects', { params });
   const responseBody = response.data;
-  if (!Array.isArray(responseBody?.data?.projects)) return responseBody;
+  const data = responseBody?.data;
+  const rawProjects = Array.isArray(data?.items)
+    ? data.items
+    : Array.isArray(data?.projects)
+      ? data.projects
+      : Array.isArray(data)
+        ? data
+        : [];
   return {
     ...responseBody,
     data: {
-      ...responseBody.data,
-      projects: responseBody.data.projects.map(normalizeProjectFromBackend),
+      ...(data && !Array.isArray(data) ? data : {}),
+      projects: rawProjects.map(normalizeProjectFromBackend),
     },
   };
 

@@ -70,7 +70,7 @@ async function createAppeal({ projectId, evaluationRoundId, roundId, reason, evi
   if (!reason || String(reason).trim().length < 10) {
     throw ApiError.badRequest('Ly do phuc khao toi thieu 10 ky tu.', 'APPEAL_REASON_TOO_SHORT');
   }
-  await projectMemberService.assertProjectMember(projectId, actor.id);
+  await projectMemberService.assertProjectOwner(projectId, actor.id);
   const project = await Project.findById(projectId).lean();
   if (!project) throw ApiError.notFound('Khong tim thay du an', 'PROJECT_NOT_FOUND');
   const publishedRound = await EvaluationRound.findOne({ isPublished: true }).select('_id').lean().catch(() => null);

@@ -728,7 +728,15 @@ const updateProject = async ({ projectId, user, payload = {} }) => {
  */
 const submitProject = async ({ projectId, actor, req, expectedVersion, lastKnownUpdatedAt } = {}) => {
   const project = await getProjectById(projectId);
-  await assertProjectWriteAccess(project, actor);
+  const writeAccess = await assertProjectWriteAccess(project, actor);
+
+  // Phân quyền Trưởng nhóm: chỉ OWNER mới được nộp hồ sơ chính thức (FR03).
+  if (!writeAccess.isOwner && writeAccess.role !== PROJECT_MEMBER_ROLES.OWNER) {
+    throw ApiError.forbidden(
+      'Chỉ Trưởng nhóm (OWNER) của dự án mới được nộp hồ sơ chính thức.',
+      'NOT_PROJECT_OWNER',
+    );
+  }
 
   // ÄÃ³ng bÄƒng dá»± Ã¡n: khÃ´ng ná»™p/dang xÃ©t duyá»‡t thÃ¬ khÃ´ng ná»™p láº¡i
   projectMemberService.assertProjectEditable(project);
