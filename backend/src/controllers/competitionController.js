@@ -3,6 +3,7 @@ const path = require('node:path');
 const { randomUUID } = require('node:crypto');
 const multer = require('multer');
 const Competition = require('../models/Competition');
+const CatalogItem = require('../models/CatalogItem');
 const competitionService = require('../services/competitionService');
 const ApiError = require('../utils/apiError');
 const { logAuditAction } = require('../utils/audit');
@@ -16,6 +17,11 @@ const {
   buildExportFilename,
   COMPETITION_STATUS_LABELS,
 } = require('../utils/excelFormatter');
+const {
+  humanizeEnum,
+  COMPETITION_TYPE_LABELS,
+  resolveFacultiesText,
+} = require('../utils/excelHumanizer');
 
 const UPLOADS_DIR = path.join(__dirname, '..', 'uploads');
 const UPLOADS_COMPETITIONS_DIR = path.join(UPLOADS_DIR, 'competitions');
@@ -285,12 +291,24 @@ const competitionController = {
 
       const competitions = await Competition.find(q).sort({ createdAt: -1 }).lean();
 
+      let facultyMap = {};
+      try {
+        const facultyItems = await CatalogItem.find({ type: 'FACULTY' }).select('code name').lean();
+        facultyMap = {};
+        for (const f of facultyItems) {
+          if (f.code) facultyMap[f.code] = f.name;
+          if (f.name) facultyMap[f.name] = f.name;
+        }
+      } catch {
+        facultyMap = {};
+      }
+
       const columns = [
         { header: 'STT', key: 'stt', align: 'center', width: 8 },
         { header: 'Mã cuộc thi', key: 'code', align: 'center' },
         { header: 'Tên cuộc thi', key: 'name', align: 'left' },
         { header: 'Trạng thái', key: 'status', align: 'center', map: (v) => localize(v, COMPETITION_STATUS_LABELS) },
-        { header: 'Loại hình', key: 'type', align: 'center' },
+        { header: 'Loại hình', key: 'type', align: 'center', map: (v) => humanizeEnum(v, COMPETITION_TYPE_LABELS) },
         { header: 'Ngày bắt đầu', key: 'startDate', align: 'center' },
         { header: 'Ngày kết thúc', key: 'endDate', align: 'center' },
         { header: 'Khoa tham gia', key: 'faculties', align: 'left' },
@@ -306,10 +324,10 @@ const competitionController = {
           code: c.code || '',
           name: c.name || '',
           status: c.status || '',
-          type: c.type || '',
+          type: humanizeEnum(c.type, COMPETITION_TYPE_LABELS),
           startDate: fmtDate(c.startDate),
           endDate: fmtDate(c.endDate),
-          faculties: Array.isArray(c.faculties) ? c.faculties.join(', ') : (c.faculties || ''),
+          faculties: resolveFacultiesText(c.faculties, facultyMap),
           awards: prizeSummary,
           createdAt: fmtDate(c.createdAt),
         };

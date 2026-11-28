@@ -7,6 +7,7 @@ const HumanEvaluation = require('../models/HumanEvaluation');
 const JudgingCouncil = require('../models/JudgingCouncil');
 const News = require('../models/News');
 const Competition = require('../models/Competition');
+const User = require('../models/User');
 const {
   buildReportWorkbook,
   sendWorkbook,
@@ -18,6 +19,12 @@ const {
   CONTACT_STATUS_LABELS,
   APPEAL_STATUS_LABELS,
 } = require('../utils/excelFormatter');
+const {
+  humanizeEnum,
+  STATUS_LABELS,
+  NEWS_CATEGORY_LABELS,
+  formatPersonRef,
+} = require('../utils/excelHumanizer');
 
 const CATALOG_LABELS = {
   FACULTY: 'KHOA / ĐƠN VỊ',
@@ -267,16 +274,26 @@ async function handleExportJudgeAssignmentsExcel(req, res, next) {
       .populate('competitionId', 'name code')
       .sort({ createdAt: -1 })
       .lean();
+
+    const emails = new Set();
+    for (const c of councils) {
+      if (c.chairEmail) emails.add(c.chairEmail);
+      if (c.secretaryEmail) emails.add(c.secretaryEmail);
+      for (const e of (c.memberEmails || [])) if (e) emails.add(e);
+    }
+    const users = await User.find({ email: { $in: [...emails] } }).select('fullName email').lean();
+    const personByEmail = new Map(users.map((u) => [u.email, u]));
+
     const columns = [
       { header: 'STT', key: 'stt', align: 'center', width: 8 },
       { header: 'Tên hội đồng', key: 'name', align: 'left' },
       { header: 'Số quyết định', key: 'decisionNumber', align: 'center' },
       { header: 'Cuộc thi', key: 'competition', align: 'left' },
       { header: 'Vòng thi', key: 'roundNumber', align: 'center' },
-      { header: 'Chủ tịch', key: 'chairEmail', align: 'left' },
-      { header: 'Thư ký', key: 'secretaryEmail', align: 'left' },
+      { header: 'Chủ tịch', key: 'chair', align: 'left' },
+      { header: 'Thư ký', key: 'secretary', align: 'left' },
       { header: 'Thành viên', key: 'members', align: 'left' },
-      { header: 'Trạng thái', key: 'status', align: 'center' },
+      { header: 'Trạng thái', key: 'status', align: 'center', map: (v) => humanizeEnum(v, STATUS_LABELS, 'Hoạt động') },
       { header: 'Ghi chú', key: 'note', align: 'left' },
       { header: 'Ngày tạo', key: 'createdAt', align: 'center' },
     ];
@@ -286,10 +303,12 @@ async function handleExportJudgeAssignmentsExcel(req, res, next) {
       decisionNumber: c.decisionNumber || '',
       competition: c.competitionId?.name || c.competitionId?.code || '',
       roundNumber: c.roundNumber || '',
-      chairEmail: c.chairEmail || '',
-      secretaryEmail: c.secretaryEmail || '',
-      members: Array.isArray(c.memberEmails) ? c.memberEmails.join(', ') : '',
-      status: c.status || '',
+      chair: formatPersonRef(personByEmail.get(c.chairEmail) || { email: c.chairEmail }) || '',
+      secretary: formatPersonRef(personByEmail.get(c.secretaryEmail) || { email: c.secretaryEmail }) || '',
+      members: (Array.isArray(c.memberEmails) ? c.memberEmails : [])
+        .map((e) => formatPersonRef(personByEmail.get(e) || { email: e }) || e)
+        .join(', '),
+      status: humanizeEnum(c.status, STATUS_LABELS, 'Hoạt động'),
       note: c.note || '',
       createdAt: fmtDate(c.createdAt),
     }));
@@ -325,7 +344,7 @@ async function handleExportNewsExcel(req, res, next) {
     const columns = [
       { header: 'STT', key: 'stt', align: 'center', width: 8 },
       { header: 'Tiêu đề', key: 'title', align: 'left' },
-      { header: 'Thể loại', key: 'category', align: 'left' },
+      { header: 'Thể loại', key: 'category', align: 'left', map: (v) => humanizeEnum(v, NEWS_CATEGORY_LABELS) },
       { header: 'Trạng thái', key: 'status', align: 'center', map: (v) => v ? 'Đang công khai' : 'Bản nháp' },
       { header: 'Slug', key: 'slug', align: 'left' },
       { header: 'Ngày đăng', key: 'publishedAt', align: 'center' },

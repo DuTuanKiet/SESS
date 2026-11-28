@@ -13,14 +13,24 @@ const {
   sendWorkbook,
   localize,
   fmtDate,
-  fmtDateTime,
   buildFilterSubtitle,
   buildExportFilename,
   ROLE_LABELS,
   USER_STATUS_LABELS,
   PROJECT_STATUS_LABELS,
-  SEVERITY_LABELS,
 } = require('../utils/excelFormatter');
+const {
+  ACTION_LABELS,
+  ENTITY_LABELS,
+  ROLE_LABELS: ROLE_LABELS_H,
+  SEVERITY_LABELS: SEVERITY_LABELS_H,
+  humanizeEnum,
+  maskIp,
+  safeText,
+  formatPersonRef,
+  maskObjectId,
+  fmtDateTimeVN,
+} = require('../utils/excelHumanizer');
 
 const awardSchema = z.object({
   rank: z.string().trim().max(100).optional().default(''),
@@ -113,17 +123,20 @@ async function handleExportAuditLogs(req, res, next) {
     };
     const rows = [header.join(',')];
     for (const it of items) {
+      const actor = it.actorId && typeof it.actorId === 'object'
+        ? formatPersonRef(it.actorId)
+        : (it.actorId || it.actorEmail || '');
       rows.push([
-        escape(it.timestamp),
-        escape(it.action),
-        escape(it.targetEntity),
-        escape(it.targetId),
-        escape(it.actorId?._id ?? it.actorId),
+        escape(fmtDateTimeVN(it.timestamp)),
+        escape(humanizeEnum(it.action, ACTION_LABELS)),
+        escape(humanizeEnum(it.targetEntity, ENTITY_LABELS)),
+        escape(maskObjectId(it.targetId)),
+        escape(actor),
         escape(it.actorEmail),
-        escape(it.actorRole),
-        escape(it.severity),
-        escape(it.reason),
-        escape(it.ipAddress),
+        escape(humanizeEnum(it.actorRole, ROLE_LABELS_H)),
+        escape(humanizeEnum(it.severity, SEVERITY_LABELS_H)),
+        escape(safeText(it.reason)),
+        escape(maskIp(it.ipAddress)),
         escape(it.requestId),
       ].join(','));
     }
@@ -376,24 +389,29 @@ async function handleExportAuditLogsExcel(req, res, next) {
       { header: 'Đối tượng', key: 'targetEntity', align: 'left' },
       { header: 'ID đối tượng', key: 'targetId', align: 'center' },
       { header: 'Email người thực hiện', key: 'actorEmail', align: 'left' },
-      { header: 'Vai trò', key: 'actorRole', align: 'center', map: (v) => localize(v, ROLE_LABELS) },
-      { header: 'Mức độ', key: 'severity', align: 'center', map: (v) => localize(v, SEVERITY_LABELS) },
+      { header: 'Vai trò', key: 'actorRole', align: 'center', map: (v) => humanizeEnum(v, ROLE_LABELS_H) },
+      { header: 'Mức độ', key: 'severity', align: 'center', map: (v) => humanizeEnum(v, SEVERITY_LABELS_H) },
       { header: 'Tóm tắt', key: 'reason', align: 'left' },
       { header: 'IP', key: 'ip', align: 'center' },
     ];
-    const rows = items.map((it, idx) => ({
-      stt: idx + 1,
-      time: fmtDateTime(it.timestamp),
-      actor: it.actorId?.fullName || it.actorId || '',
-      action: it.action || '',
-      targetEntity: it.targetEntity || '',
-      targetId: it.targetId || '',
-      actorEmail: it.actorId?.email || '',
-      actorRole: it.actorId?.role || '',
-      severity: it.severity || '',
-      reason: it.reason || '',
-      ip: it.ipAddress || '',
-    }));
+    const rows = items.map((it, idx) => {
+      const actor = it.actorId && typeof it.actorId === 'object'
+        ? formatPersonRef(it.actorId)
+        : (it.actorId || it.actorEmail || '');
+      return {
+        stt: idx + 1,
+        time: fmtDateTimeVN(it.timestamp),
+        actor,
+        action: humanizeEnum(it.action, ACTION_LABELS),
+        targetEntity: humanizeEnum(it.targetEntity, ENTITY_LABELS, 'Đối tượng'),
+        targetId: maskObjectId(it.targetId) || '',
+        actorEmail: it.actorEmail || '',
+        actorRole: humanizeEnum(it.actorRole || (it.actorId && it.actorId.role), ROLE_LABELS_H),
+        severity: humanizeEnum(it.severity, SEVERITY_LABELS_H),
+        reason: safeText(it.reason),
+        ip: maskIp(it.ipAddress),
+      };
+    });
 
     const title = 'NHẬT KÝ KIỂM TOÁN HỆ THỐNG';
     const filename = buildExportFilename('Nhat_ky_kiem_toan');
