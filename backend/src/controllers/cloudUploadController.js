@@ -2,7 +2,11 @@ const cloudUploadService = require('../services/cloudUploadService');
 const queueService = require('../services/queueService');
 const CloudFileUpload = require('../models/CloudFileUpload');
 const Project = require('../models/Project');
+const ProjectMember = require('../models/ProjectMember');
+const MentorAssignment = require('../models/MentorAssignment');
+const { ASSIGNMENT_STATUS, SYSTEM_ROLES } = require('../utils/constants');
 const ApiError = require('../utils/apiError');
+const projectService = require('../services/projectService');
 
 /** POST /api/v1/cloud-upload/presigned-url - yêu cầu Presigned URL để upload file trực tiếp */
 const requestPresignedUrl = async (req, res) => {
@@ -13,11 +17,20 @@ const requestPresignedUrl = async (req, res) => {
     throw ApiError.badRequest('Thiếu thông tin bắt buộc: projectId, originalName, fileType, fileSize', 'MISSING_UPLOAD_INFO');
   }
 
-  // Kiểm tra dự án tồn tại và user là thành viên
+  // Kiểm tra dự án tồn tại và quyền sở hữu/tham gia (bịt lỗ hổng IDOR)
   const project = await Project.findById(projectId);
   if (!project) {
     throw ApiError.notFound('Không tìm thấy dự án', 'PROJECT_NOT_FOUND');
   }
+
+  const userRole = String(req.user.role || req.user.systemRole || SYSTEM_ROLES.STUDENT);
+  const access = await projectService.verifyProjectAccess(userId, projectId, userRole);
+  if (!access.hasAccess) {
+    throw ApiError.forbidden('Bạn không có quyền tải file lên dự án này', 'FORBIDDEN_CLOUD_UPLOAD');
+  }
+
+  // MIME type hợp lệ theo phần mở rộng file, không hardcode rỗng
+  const mimeType = cloudUploadService.getMimeTypeFromExtension(originalName);
 
   const presigned = await cloudUploadService.generatePresignedUploadUrl({
     projectId,
@@ -33,7 +46,7 @@ const requestPresignedUrl = async (req, res) => {
     uploadedBy: userId,
     originalName,
     fileType,
-    mimeType: '', // sẽ cập nhật sau khi confirm
+    mimeType,
     fileSize: Number(fileSize),
     objectKey: presigned.objectKey,
     presignedUrl: presigned.uploadUrl,
@@ -54,6 +67,7 @@ const requestPresignedUrl = async (req, res) => {
       method: presigned.method,
       headers: presigned.headers,
       publicUrl: presigned.publicUrl,
+      mimeType,
       note: presigned.note,
     },
   });
@@ -71,9 +85,6 @@ const confirmUpload = async (req, res) => {
     throw ApiError.notFound('Không tìm thấy bản ghi upload file', 'FILE_RECORD_NOT_FOUND');
   }
 
-  // Xác nhận trên Cloud Storage (HEAD tới S3/MinIO) + cập nhật DB là tác vụ I/O chậm.
-  // Đưa vào BullMQ để không chặn request và giảm tải ghi MongoDB.
-  // Khi không có Redis -> chạy inline với cùng processor nên kết quả nhất quán.
   const result = await queueService.enqueueConfirmUpload({
     objectKey,
     fileType: fileRecord.fileType,
@@ -84,6 +95,9 @@ const confirmUpload = async (req, res) => {
 
   const isQueued = result.queued === true;
 
+  // Query lại bản ghi mới nhất từ DB để trả publicUrl chính xác (hết lỗi UPLOAD_NOT_CONFIRMED)
+  const latestRecord = await CloudFileUpload.findOne({ objectKey, uploadedBy: req.user.id }).lean();
+
   res.status(200).json({
     success: true,
     message: isQueued
@@ -91,7 +105,7 @@ const confirmUpload = async (req, res) => {
       : 'Xác nhận upload file thành công.',
     data: {
       objectKey,
-      publicUrl: fileRecord.publicUrl || '',
+      publicUrl: (latestRecord && latestRecord.publicUrl) || fileRecord.publicUrl || '',
       fileType: fileRecord.fileType,
       fileSize: fileRecord.fileSize,
       status: isQueued ? 'processing' : 'completed',
@@ -105,10 +119,13 @@ const listProjectFiles = async (req, res) => {
   const project = await Project.findById(projectId);
   if (!project) throw ApiError.notFound('Không tìm thấy dự án', 'PROJECT_NOT_FOUND');
 
-  // Phân quyền: Mentor phải được phân công dự án (MentorAssignment ASSIGNED)
-  const MentorAssignment = require('../models/MentorAssignment');
-  const assignment = await MentorAssignment.findOne({ projectId, mentorId: req.user.id, status: 'ASSIGNED' }).lean();
-  if (!assignment && req.user.role !== 'admin') {
+  // Phân quyền: Admin / Owner / ProjectMember ACCEPTED / Mentor ASSIGNED đều được xem
+  const userId = req.user.id;
+  const isAdmin = (req.user.role || req.user.systemRole || '').toUpperCase() === SYSTEM_ROLES.ADMIN.toUpperCase();
+  const isOwner = Boolean(project.ownerId && project.ownerId.toString() === userId);
+  const isMember = await ProjectMember.findOne({ projectId, userId, status: 'ACCEPTED' }).lean();
+  const assignment = await MentorAssignment.findOne({ projectId, mentorId: userId, status: ASSIGNMENT_STATUS.ASSIGNED }).lean();
+  if (!isAdmin && !isOwner && !isMember && !assignment) {
     throw ApiError.forbidden('Không có quyền xem file của dự án này', 'FORBIDDEN_PROJECT_FILES');
   }
 

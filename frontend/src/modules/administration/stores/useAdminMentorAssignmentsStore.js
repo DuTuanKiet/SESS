@@ -2,7 +2,7 @@ import { computed, reactive, ref, watch } from 'vue';
 import { defineStore } from 'pinia';
 import { adminService } from '@/modules/administration/services/adminService';
 import { useToastStore } from '@/stores/toast';
-import { UNASSIGNED_ELIGIBLE_STATUSES } from '@/modules/administration/constants/adminConstants';
+import { UNASSIGNED_ELIGIBLE_STATUSES, INVALID_STATUS_TRANSITION_TOAST } from '@/modules/administration/constants/adminConstants';
 import {
   extractArrayPayload,
   formatTimestamp,
@@ -354,6 +354,11 @@ export const useAdminMentorAssignmentsStore = defineStore('adminMentorAssignment
       targetMentor.activeProjects.length >= targetMentor.maxProjects
     ) {
       notify('Cố vấn đã đủ chỉ tiêu hoặc chưa chọn dự án hợp lệ.', 'warning');
+      return false;
+    }
+
+    if (!ELIGIBLE_STATUS_SET.has(targetProject.status)) {
+      notify(INVALID_STATUS_TRANSITION_TOAST.message, INVALID_STATUS_TRANSITION_TOAST.type);
       return false;
     }
 

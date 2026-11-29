@@ -47,6 +47,8 @@ const getProjects = async (req, res) => {
     page,
     limit,
     status,
+    keyword: req.query.keyword,
+    year: req.query.year,
   });
 
   res.status(200).json({
@@ -191,7 +193,7 @@ const updateProject = async (req, res) => {
     try {
       await logAuditAction({
         actor: req.user,
-        action: AUDIT_ACTIONS.CHANGE_PROJECT_STATUS,
+        action: AUDIT_ACTIONS.UPDATE_PROJECT,
         targetEntity: AUDIT_ENTITIES.PROJECTS,
         targetId: project._id,
         actorRole: req.user.role || req.user.systemRole,

@@ -236,11 +236,11 @@ const selectedEvaluation = computed(() =>
 );
 
 const selectedRound = computed(() => {
-  const key = store.filters.value.assignmentsRoundKey;
+  const key = store.filters.assignmentsRoundKey;
   if (!key || key === 'all') return null;
   const [, roundNumber] = String(key).split(':');
   return (
-    store.competitions.value
+    store.competitions
       .flatMap((competition) => competition.rounds || [])
       .find((round) => Number(round.roundNumber) === Number(roundNumber)) || null
   );

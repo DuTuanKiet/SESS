@@ -44,45 +44,47 @@
 
     <!-- Bộ lọc & Tìm kiếm -->
     <section class="gov-panel">
-      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/60 px-5 py-3.5">
-        <h2 class="text-[14px] font-semibold tracking-tight text-[#0B1F3A]">Danh sách tin tức</h2>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <input
-            v-model="filters.search"
-            type="text"
-            placeholder="Tìm kiếm tiêu đề, tóm tắt, nội dung..."
-            aria-label="Tìm kiếm tin tức"
-            class="gov-input w-64 text-sm"
-          />
-
-          <select
-            v-model="filters.category"
-            aria-label="Lọc theo thể loại"
-            class="gov-input w-48 text-sm"
-          >
-            <option value="">Tất cả thể loại</option>
-            <option v-for="cat in NEWS_CATEGORIES" :key="cat" :value="cat">{{ cat }}</option>
-          </select>
-
-          <select
-            v-model="filters.status"
-            aria-label="Lọc theo trạng thái xuất bản"
-            class="gov-input w-48 text-sm"
-          >
-            <option value="">Tất cả trạng thái</option>
-            <option value="PUBLISHED">Đang công khai</option>
-            <option value="DRAFT">Bản nháp</option>
-          </select>
-
-          <button
-            v-if="filters.search || filters.category || filters.status"
-            type="button"
-            class="gov-btn-secondary"
-            @click="resetFilters"
-          >
-            Đặt lại
-          </button>
+      <div class="border-b border-slate-200/60 px-5 py-3.5">
+        <h2 class="text-[14px] font-semibold tracking-tight text-[#0B1F3A] mb-3">Danh sách tin tức</h2>
+        <div class="w-full grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+          <div class="md:col-span-6">
+            <input
+              v-model="filters.search"
+              type="text"
+              placeholder="Tìm kiếm tiêu đề, tóm tắt, nội dung..."
+              aria-label="Tìm kiếm tin tức"
+              class="gov-input w-full text-sm"
+            />
+          </div>
+          <div class="md:col-span-3">
+            <select
+              v-model="filters.category"
+              aria-label="Lọc theo thể loại"
+              class="gov-input w-full text-sm"
+            >
+              <option value="">Tất cả thể loại</option>
+              <option v-for="cat in NEWS_CATEGORIES" :key="cat" :value="cat">{{ cat }}</option>
+            </select>
+          </div>
+          <div class="md:col-span-3 flex flex-col sm:flex-row sm:items-end gap-2">
+            <select
+              v-model="filters.status"
+              aria-label="Lọc theo trạng thái xuất bản"
+              class="gov-input w-full text-sm"
+            >
+              <option value="">Tất cả trạng thái</option>
+              <option value="PUBLISHED">Đang công khai</option>
+              <option value="DRAFT">Bản nháp</option>
+            </select>
+            <button
+              v-if="filters.search || filters.category || filters.status"
+              type="button"
+              class="gov-btn-secondary shrink-0"
+              @click="resetFilters"
+            >
+              Đặt lại
+            </button>
+          </div>
         </div>
       </div>
 
@@ -90,15 +92,14 @@
         Đang tải danh sách tin tức...
       </div>
 
-      <div v-else class="overflow-x-auto">
+      <div class="px-5 pb-3">
         <table class="w-full text-sm">
           <thead>
             <tr class="gov-table-head">
-              <th class="whitespace-nowrap px-4 py-2.5">Tiêu đề</th>
+              <th class="px-4 py-2.5">Tiêu đề</th>
               <th class="whitespace-nowrap px-4 py-2.5">Thể loại</th>
               <th class="whitespace-nowrap px-4 py-2.5">Trạng thái</th>
-              <th class="whitespace-nowrap px-4 py-2.5 text-right">Slug</th>
-              <th class="whitespace-nowrap px-4 py-2.5 text-right">Ngày đăng</th>
+              <th class="whitespace-nowrap tabular-nums px-4 py-2.5 text-right">Ngày đăng</th>
               <th class="whitespace-nowrap px-4 py-2.5 text-right">Thao tác</th>
             </tr>
           </thead>
@@ -109,41 +110,37 @@
               :key="item._id || item.id"
               class="border-b border-slate-100 last:border-0 hover:bg-[#F8FAFC]"
             >
-              <td class="whitespace-nowrap px-4 py-3 align-middle max-w-xs">
-                <p class="text-xs font-medium text-slate-800 truncate">{{ item.title }}</p>
+              <td class="px-4 py-3 align-middle max-w-xs">
+                <p class="text-xs font-medium text-slate-800 line-clamp-2">{{ item.title }}</p>
                 <p v-if="item.summary" class="mt-0.5 text-[11px] text-slate-400 line-clamp-1">{{ item.summary }}</p>
               </td>
 
-              <td class="px-4 py-3 align-middle">
+              <td class="whitespace-nowrap px-4 py-3 align-middle">
                 <span class="gov-tag">{{ item.category || 'Thông báo' }}</span>
               </td>
 
-              <td class="px-4 py-3 align-middle">
+              <td class="whitespace-nowrap px-4 py-3 align-middle">
                 <span class="gov-status-dot" :class="statusDotClass(item.isPublished)">
                   {{ item.isPublished ? 'Đang công khai' : 'Bản nháp' }}
                 </span>
               </td>
 
-              <td class="whitespace-nowrap px-4 py-3 align-middle font-mono text-xs text-slate-500 text-right truncate max-w-xs">
-                {{ item.slug || '—' }}
-              </td>
-
-              <td class="whitespace-nowrap px-4 py-3 align-middle font-mono text-xs text-slate-500 text-right">
+              <td class="whitespace-nowrap tabular-nums px-4 py-3 align-middle font-mono text-xs text-slate-500 text-right">
                 {{ formatDateTime(item.publishedAt || item.createdAt) }}
               </td>
 
-              <td class="px-4 py-3 text-right align-middle">
+              <td class="whitespace-nowrap px-4 py-3 text-right align-middle">
                 <div class="flex items-center justify-end gap-1.5">
                   <button
                     type="button"
-                    class="gov-btn-secondary text-xs px-2.5 py-1.5"
+                    class="gov-btn-secondary text-xs px-2.5 py-1.5 whitespace-nowrap"
                     @click="openNewsModal(item)"
                   >
                     Xem chi tiết
                   </button>
                   <button
                     type="button"
-                    class="gov-btn-danger text-xs px-2.5 py-1.5"
+                    class="gov-btn-danger text-xs px-2.5 py-1.5 whitespace-nowrap"
                     @click="confirmDelete(item)"
                   >
                     Xóa
@@ -153,7 +150,7 @@
             </tr>
 
             <tr v-if="!paginatedItems.length">
-              <td colspan="6" class="px-4 py-8 text-center text-sm text-slate-400">
+              <td colspan="5" class="px-4 py-8 text-center text-sm text-slate-400">
                 Không có tin tức phù hợp với bộ lọc hiện tại
               </td>
             </tr>

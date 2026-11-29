@@ -24,7 +24,7 @@
     </div>
 
     <!-- Dải chỉ số thống kê .gov-metric-strip: 3 khoang đồng nhất màu #0B1F3A -->
-    <div class="gov-metric-strip">
+    <div class="gov-metric-strip min-w-0">
       <div>
         <div class="metric-label">Thể loại đề tài đang mở</div>
         <div class="metric-value">{{ catalogsStore.activeCategoriesCount }}</div>

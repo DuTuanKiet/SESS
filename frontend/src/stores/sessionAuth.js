@@ -45,6 +45,7 @@ export function getRefreshToken() {
   return t && t !== 'undefined' && t !== 'null' && String(t).trim() ? t : null;
 }
 export function setAccessToken(token) { writeSessionValue(ACCESS_TOKEN_KEY, token); }
+export function setRefreshToken(token) { writeSessionValue(REFRESH_TOKEN_KEY, token); }
 export function getSessionUserId() { return readSessionValue(TAB_USER_ID_KEY); }
 
 export function normalizeUserId(user) {

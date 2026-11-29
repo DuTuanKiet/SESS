@@ -18,8 +18,10 @@ const categoryVi = (code) => CATEGORY_VI[String(code || '').trim().toUpperCase()
 
 const listResults = async (req, res, next) => {
   try {
+    // Express 5: req.query là getter, KHÔNG được gán đè. Đọc trực tiếp từ params/query.
+    const competitionId = req.params.competitionId || req.query.competitionId;
     const competitions = await Competition.find({ isPublic: true }).sort({ createdAt: -1 }).limit(20).lean();
-    const selectedId = req.query.competitionId;
+    const selectedId = competitionId;
     let selected = selectedId ? competitions.find((c) => String(c._id) === String(selectedId)) : null;
     if (!selected) selected = competitions.find((c) => c.status === 'COMPLETED') || competitions[0] || null;
 
@@ -84,7 +86,6 @@ const listResults = async (req, res, next) => {
 };
 
 const getResultByCompetition = async (req, res, next) => {
-  req.query.competitionId = req.params.competitionId;
   return listResults(req, res, next);
 };
 

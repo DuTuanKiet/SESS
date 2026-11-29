@@ -16,28 +16,36 @@ const notificationController = {
     const userId = req.user.id ?? req.user._id;
     const userRole = (req.user.role || req.user.systemRole || 'judge').toLowerCase();
 
-    const { unreadOnly, limit } = req.query;
+    const { unreadOnly, status, page, limit } = req.query;
 
     const userObjId = new (require('mongoose')).Types.ObjectId(userId);
     const baseFilter = {
       $or: [{ recipientId: userObjId }, { userId: userObjId }],
-      recipientRole: userRole,
     };
+    // Admin được đọc toàn bộ thông báo được chỉ định cho mình (kèm recipientRole: 'admin').
+    if (userRole !== 'admin') {
+      baseFilter.recipientRole = userRole;
+    }
 
     // Điều kiện "chưa đọc" tương thích cả 2 trường cũ-mới:
     // một bản ghi là chưa đọc khi isRead !== true VÀ read !== true (bao gồm cả trường hợp thiếu field ở dữ liệu legacy).
     const unreadCondition = { isRead: { $ne: true }, read: { $ne: true } };
+    const isUnread = unreadOnly === 'true' || status === 'unread';
+    const filter = isUnread ? { ...baseFilter, ...unreadCondition } : baseFilter;
 
-    const filter = unreadOnly === 'true'
-      ? { ...baseFilter, ...unreadCondition }
-      : baseFilter;
-
+    const pageNum = Math.max(1, parseInt(page, 10) || 1);
     const limitNum = Math.max(1, Math.min(100, parseInt(limit, 10) || 50));
+    const skip = (pageNum - 1) * limitNum;
 
-    const notifications = await Notification.find(filter)
-      .sort({ createdAt: -1 })
-      .limit(limitNum)
-      .lean();
+    const [notifications, totalItems] = await Promise.all([
+      Notification.find(filter)
+        .select('title content message type isRead link actionUrl metadata createdAt')
+        .sort({ createdAt: -1, _id: -1 })
+        .skip(skip)
+        .limit(limitNum)
+        .lean(),
+      Notification.countDocuments(filter),
+    ]);
 
     // unreadCount khớp tuyệt đối với số bản ghi chưa đọc thực tế (dùng cùng điều kiện lọc).
     const unreadCount = await Notification.countDocuments({ ...baseFilter, ...unreadCondition });
@@ -47,8 +55,11 @@ const notificationController = {
       message: 'Lấy danh sách thông báo thành công.',
       data: {
         notifications,
+        total: totalItems,
+        page: pageNum,
+        limit: limitNum,
+        totalPages: Math.ceil(totalItems / limitNum),
         unreadCount,
-        total: notifications.length,
       },
     });
   },

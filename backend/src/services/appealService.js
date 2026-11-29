@@ -34,6 +34,22 @@ const computeTotalScore = (scores, rubric) => {
   return Math.round(weightedSum * 100) / 100;
 };
 
+/** Quy đổi điểm thang thô sang thang 10 chuẩn (làm tròn 2 chữ số, clamp 0..10). */
+const normalizeTo10Scale = (rawScore, maxTotal) => {
+  const score = Number(rawScore || 0);
+  if (!Number.isFinite(maxTotal) || maxTotal <= 10) return Math.round(score * 100) / 100;
+  const converted = (score / maxTotal) * 10;
+  return Math.round(Math.min(10, Math.max(0, converted)) * 100) / 100;
+};
+
+/** Lấy maxTotalScore từ rubric (tổng trọng số * điểm tối đa mỗi tiêu chí) */
+const getMaxTotalScore = (rubric) => {
+  if (!rubric || !rubric.criteria) return 10;
+  const maxPerCriterion = rubric.maxScorePerCriterion || 10;
+  const totalWeight = rubric.criteria.reduce((sum, c) => sum + Number(c.weight || 0), 0);
+  return (totalWeight / 100) * maxPerCriterion;
+};
+
 /** Ghi thông báo in-app + đẩy job Email (không làm hỏng luồng nghiệp vụ) */
 const notifyAndEmail = async ({ userId, title, message, link = '', metadata = {} }) => {
   const user = await User.findById(userId).select('email fullName role systemRole').lean();
@@ -64,6 +80,33 @@ const notifyAndEmail = async ({ userId, title, message, link = '', metadata = {}
     console.error('[Appeal] Đẩy job Email thất bại:', error.message);
   }
   return user;
+};
+
+/** Validate criterionAdjustments against rubric criteria */
+const validateCriterionAdjustments = (criterionAdjustments, rubric) => {
+  if (!criterionAdjustments || typeof criterionAdjustments !== 'object' || Array.isArray(criterionAdjustments)) return;
+  const validCriterionIds = new Set((rubric.criteria || []).map(c => String(c._id)));
+  for (const [criterionId, newScore] of Object.entries(criterionAdjustments)) {
+    if (!validCriterionIds.has(String(criterionId))) {
+      throw ApiError.badRequest(`Tiêu chí ${criterionId} không tồn tại trong bộ tiêu chí`, 'INVALID_CRITERION_ID');
+    }
+    const n = Number(newScore);
+    if (!Number.isFinite(n) || n < 0) {
+      throw ApiError.badRequest(`Điểm cho tiêu chí ${criterionId} không hợp lệ`, 'INVALID_SCORE');
+    }
+    const criterion = rubric.criteria.find(c => String(c._id) === String(criterionId));
+    if (criterion && (n > (criterion.maxScore || 10))) {
+      throw ApiError.badRequest(`Điểm cho tiêu chí ${criterionId} vượt quá tối đa ${criterion.maxScore || 10}`, 'SCORE_EXCEEDS_MAX');
+    }
+  }
+};
+
+/** Tính lại finalScore của Project dựa trên các HumanEvaluation đã SUBMITTED */
+const recalculateProjectFinalScore = async (projectId) => {
+  const evaluations = await HumanEvaluation.find({ projectId, status: 'SUBMITTED' }).select('totalScore').lean();
+  if (!evaluations.length) return;
+  const avg = evaluations.reduce((sum, e) => sum + (Number(e.totalScore) || 0), 0) / evaluations.length;
+  await Project.updateOne({ _id: projectId }, { finalScore: Math.round(avg * 100) / 100 });
 };
 
 async function createAppeal({ projectId, evaluationRoundId, roundId, reason, evidenceUrls, evidenceFiles, actor, req }) {
@@ -132,6 +175,41 @@ async function reviewAppeal({ appealId, status, adminResponse, actor, req, adjus
     throw ApiError.conflict('Chuyen trang thai phuc khao khong hop le.', 'INVALID_APPEAL_TRANSITION');
   }
 
+  // Nếu APPROVED/RESOLVED và có điều chỉnh điểm: validate TRƯỚC KHI lưu appeal
+  let rubric = null;
+  let maxTotal = 10;
+  if ((status === 'APPROVED' || status === 'RESOLVED') && (criterionAdjustments || adjustedScore !== undefined)) {
+    const evaluations = await HumanEvaluation.find({
+      projectId: appeal.projectId,
+      ...(appeal.evaluationRoundId ? { evaluationRoundId: appeal.evaluationRoundId } : {}),
+    }).lean();
+    
+    if (evaluations.length) {
+      // Ưu tiên rubricVersionId từ phiếu chấm đầu tiên
+      const firstEval = evaluations[0];
+      if (firstEval.rubricVersionId) {
+        rubric = await EvaluationRubric.findById(firstEval.rubricVersionId).lean();
+      } else if (appeal.evaluationRoundId) {
+        const round = await EvaluationRound.findById(appeal.evaluationRoundId).lean();
+        if (round?.rubricId) {
+          rubric = await EvaluationRubric.findById(round.rubricId).lean();
+        }
+      }
+      maxTotal = getMaxTotalScore(rubric);
+    }
+    
+    // Validate criterionAdjustments
+    if (rubric) {
+      validateCriterionAdjustments(criterionAdjustments, rubric);
+    }
+    if (adjustedScore !== undefined) {
+      const n = Number(adjustedScore);
+      if (!Number.isFinite(n) || n < 0) {
+        throw ApiError.badRequest('adjustedScore khong hop le', 'INVALID_ADJUSTED_SCORE');
+      }
+    }
+  }
+
   const old = { status: appeal.status, adminResponse: appeal.adminResponse };
   appeal.status = status;
   appeal.adminResponse = String(adminResponse).trim();
@@ -143,14 +221,7 @@ async function reviewAppeal({ appealId, status, adminResponse, actor, req, adjus
   let evaluationResults = [];
   if (status === 'APPROVED' || status === 'RESOLVED') {
     const project = await Project.findById(appeal.projectId).lean();
-    let rubric = null;
-    if (appeal.evaluationRoundId) {
-      const round = await EvaluationRound.findById(appeal.evaluationRoundId).lean();
-      if (round?.rubricId) {
-        rubric = await EvaluationRubric.findById(round.rubricId).lean();
-      }
-    }
-
+    
     const evaluations = await HumanEvaluation.find({
       projectId: appeal.projectId,
       ...(appeal.evaluationRoundId ? { evaluationRoundId: appeal.evaluationRoundId } : {}),
@@ -185,13 +256,15 @@ async function reviewAppeal({ appealId, status, adminResponse, actor, req, adjus
 
       if (adjustedScore !== undefined) {
         const n = Number(adjustedScore);
-        if (!Number.isFinite(n) || n < 0) {
-          throw ApiError.badRequest('adjustedScore khong hop le', 'INVALID_ADJUSTED_SCORE');
-        }
         evaluation.totalScore = n;
         changed = true;
-      } else if (changed && criterionAdjustments) {
+      } else if (changed && criterionAdjustments && rubric) {
         evaluation.totalScore = computeTotalScore(evaluation.scores, rubric);
+      }
+
+      // Quy đổi totalScore về thang 10
+      if (changed && evaluation.status === 'SUBMITTED') {
+        evaluation.totalScore = normalizeTo10Scale(evaluation.totalScore, maxTotal);
       }
 
       if (changed) {
@@ -218,6 +291,9 @@ async function reviewAppeal({ appealId, status, adminResponse, actor, req, adjus
         });
       }
     }
+
+    // Tính lại Project.finalScore sau khi cập nhật các phiếu chấm
+    await recalculateProjectFinalScore(appeal.projectId);
 
     // Thông báo kết quả phúc khảo cho sinh viên
     const projectLabel = project ? (project.title || project.code || 'Dự án') : 'Dự án';

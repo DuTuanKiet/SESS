@@ -2,7 +2,7 @@
   <div class="space-y-5">
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div class="min-w-0">
-        <h1 class="text-[20px] font-bold tracking-tight text-[#0B2545]">Chấm điểm & Phúc khảo</h1>
+        <h1 class="text-[20px] font-bold tracking-tight text-[#0B2545]">Hội đồng & Chấm điểm</h1>
         <p class="mt-1 text-sm text-slate-500">
           Quản lý hội đồng, phân công phiếu chấm, điều chuyển giám khảo và lưu lịch sử điều chỉnh điểm.
         </p>
@@ -188,23 +188,23 @@ watch(
       
       switch (activeTab.value) {
         case 'judging-councils':
-          params.keyword = judgingStore.councilFilters?.keyword || undefined;
-          params.status = judgingStore.councilFilters?.status || undefined;
+          params.keyword = judgingStore.filters.keyword || undefined;
+          params.status = judgingStore.filters.status || undefined;
           break;
         case 'judging-assign':
-          params.councilId = judgingStore.assignmentFilters?.councilId || undefined;
-          params.roundId = judgingStore.assignmentFilters?.roundId || undefined;
-          params.keyword = judgingStore.assignmentFilters?.keyword || undefined;
+          params.councilId = judgingStore.filters.councilId || undefined;
+          params.roundId = judgingStore.filters.roundId || undefined;
+          params.keyword = judgingStore.filters.keyword || undefined;
           break;
         case 'judging-emergency':
-          params.councilId = judgingStore.emergencyFilters?.councilId || undefined;
-          params.keyword = judgingStore.emergencyFilters?.keyword || undefined;
-          params.status = judgingStore.emergencyFilters?.status || undefined;
+          params.councilId = judgingStore.filters.councilId || undefined;
+          params.keyword = judgingStore.filters.keyword || undefined;
+          params.status = judgingStore.filters.status || undefined;
           break;
         case 'judging-override':
-          params.councilId = judgingStore.overrideFilters?.councilId || undefined;
-          params.keyword = judgingStore.overrideFilters?.keyword || undefined;
-          params.status = judgingStore.overrideFilters?.status || undefined;
+          params.councilId = judgingStore.filters.councilId || undefined;
+          params.keyword = judgingStore.filters.keyword || undefined;
+          params.status = judgingStore.filters.status || undefined;
           break;
       }
       

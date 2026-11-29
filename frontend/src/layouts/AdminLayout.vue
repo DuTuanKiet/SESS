@@ -1,6 +1,6 @@
 <template>
   <!-- Vỏ ngoài: Flex chuẩn tuyệt đối, KHÔNG dùng fixed đè lên nội dung trên desktop -->
-  <div class="min-h-screen w-full flex flex-col bg-[var(--admin-bg)] text-slate-800">
+  <div class="h-screen w-full overflow-hidden flex flex-col bg-[var(--admin-bg)] text-slate-800">
 
     <!-- ================= TẦNG 1 — THANH ĐIỀU HÀNH ĐỈNH (toàn chiều rộng) ================= -->
     <header
@@ -77,7 +77,7 @@
     </div>
 
     <!-- ================= TẦNG 2 — THÂN 2 CỘT NGANG ================= -->
-    <div class="flex flex-1 min-h-[calc(100vh-3.5rem)] w-full min-w-0">
+    <div class="flex flex-1 min-h-[calc(100vh-3.5rem)] w-full min-w-0 overflow-hidden">
 
       <!-- Cột trái: Thanh danh mục kiến trúc nền sáng xám đá (chỉ hiển thị trên desktop) -->
       <nav
@@ -183,7 +183,7 @@
           <div class="min-w-0 text-right text-slate-400">{{ displayName }}</div>
         </div>
 
-        <main class="flex-1 min-w-0 w-full max-w-[1380px] mx-auto px-5 lg:px-7 py-5 overflow-y-auto">
+        <main class="flex-1 min-w-0 w-full px-5 py-5 lg:px-6 overflow-y-auto">
           <router-view v-slot="{ Component, route: currentRoute }">
             <AdminSmoothTabTransition>
               <component :is="Component" :key="currentRoute.path" />
@@ -203,7 +203,7 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onErrorCaptured, onMounted, ref, watch } from 'vue';
+import { computed, onErrorCaptured, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/authStore';
 import { useAdminDashboardStore } from '@/modules/administration/stores/useAdminDashboardStore';
@@ -302,17 +302,6 @@ function goHome() {
   errorMessage.value = '';
   router.push('/');
 }
-
-// Giữ cố định không gian thanh cuộn khi ở cổng Quản trị để chuyển tab không bị giật ngang
-let previousScrollbarGutter = '';
-onMounted(() => {
-  previousScrollbarGutter = document.documentElement.style.scrollbarGutter;
-  document.documentElement.style.scrollbarGutter = 'stable';
-});
-
-onBeforeUnmount(() => {
-  document.documentElement.style.scrollbarGutter = previousScrollbarGutter;
-});
 </script>
 
 <style scoped>

@@ -18,45 +18,49 @@
       </button>
     </div>
 
-    <div class="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3">
-      <input
-        :value="filters.keyword"
-        type="text"
-        placeholder="Tìm tiêu đề hoặc chuyên mục tin"
-        aria-label="Tìm bản tin"
-        class="w-72 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
-        @input="emit('update-filter', { key: 'keyword', value: $event.target.value })"
-      />
-
-      <select
-        :value="filters.category"
-        aria-label="Lọc theo chuyên mục tin"
-        class="w-44 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
-        @change="emit('update-filter', { key: 'category', value: $event.target.value })"
-      >
-        <option value="">Tất cả chuyên mục</option>
-        <option v-for="category in NEWS_CATEGORIES" :key="category" :value="category">
-          {{ category }}
-        </option>
-      </select>
-
-      <button
-        v-if="hasFilters"
-        type="button"
-        class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-[#1E56D9] hover:text-[#1E56D9]"
-        @click="emit('reset-filters')"
-      >
-        Đặt lại
-      </button>
+    <div class="w-full grid grid-cols-1 md:grid-cols-12 gap-3 border-b border-slate-100 px-5 py-3">
+      <div class="md:col-span-6">
+        <input
+          :value="filters.keyword"
+          type="text"
+          placeholder="Tìm tiêu đề hoặc chuyên mục tin"
+          aria-label="Tìm bản tin"
+          class="gov-input w-full text-sm"
+          @input="emit('update-filter', { key: 'keyword', value: $event.target.value })"
+        />
+      </div>
+      <div class="md:col-span-3">
+        <select
+          :value="filters.category"
+          aria-label="Lọc theo chuyên mục tin"
+          class="gov-input w-full text-sm"
+          @change="emit('update-filter', { key: 'category', value: $event.target.value })"
+        >
+          <option value="">Tất cả chuyên mục</option>
+          <option v-for="category in NEWS_CATEGORIES" :key="category" :value="category">
+            {{ category }}
+          </option>
+        </select>
+      </div>
+      <div class="md:col-span-3 flex flex-col sm:flex-row sm:items-end gap-2">
+        <button
+          v-if="hasFilters"
+          type="button"
+          class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-[#1E56D9] hover:text-[#1E56D9]"
+          @click="emit('reset-filters')"
+        >
+          Đặt lại
+        </button>
+      </div>
     </div>
 
-    <div class="overflow-x-auto">
+    <div class="border-b border-slate-100 px-5 py-3">
       <table class="w-full text-sm">
         <thead>
           <tr
             class="gov-table-head"
           >
-            <th class="whitespace-nowrap px-4 py-2.5">Tiêu đề bản tin</th>
+            <th class="px-4 py-2.5">Tiêu đề bản tin</th>
             <th class="whitespace-nowrap px-4 py-2.5">Chuyên mục</th>
             <th class="whitespace-nowrap px-4 py-2.5">Ngày đăng</th>
             <th class="whitespace-nowrap px-4 py-2.5">Hiển thị</th>
@@ -70,31 +74,31 @@
             :key="item.id"
             class="border-b border-slate-100 last:border-0 hover:bg-[#F8FAFC]"
           >
-            <td class="min-w-[260px] px-4 py-3 align-middle">
+            <td class="px-4 py-3 align-middle">
               <div class="flex flex-wrap items-center gap-1.5">
-                <p class="font-medium text-slate-800">{{ item.title }}</p>
+                <p class="font-medium text-slate-800 line-clamp-2">{{ item.title }}</p>
                 <AdminStatusBadge v-if="item.isPinned" label="Ghim" tone="blue" />
               </div>
-              <p class="mt-0.5 text-xs text-slate-500">{{ item.summary }}</p>
+              <p class="mt-0.5 text-xs text-slate-500 line-clamp-1">{{ item.summary }}</p>
             </td>
 
-            <td class="px-4 py-3 align-middle truncate max-w-xs">
+            <td class="whitespace-nowrap px-4 py-3 align-middle">
               <AdminStatusBadge :label="item.category" tone="slate" />
             </td>
 
-            <td class="px-4 py-3 align-middle font-mono text-xs text-slate-500 truncate max-w-xs">
+            <td class="whitespace-nowrap px-4 py-3 align-middle font-mono text-xs text-slate-500">
               {{ item.publishedAt }}
             </td>
 
-            <td class="px-4 py-3 align-middle">
+            <td class="whitespace-nowrap px-4 py-3 align-middle">
               <AdminStatusBadge
                 :label="getNewsStatusMeta(item.status).label"
                 :tone="getNewsStatusMeta(item.status).tone"
               />
             </td>
 
-            <td class="px-4 py-3 text-right align-middle truncate max-w-xs">
-              <div class="flex justify-end gap-1.5 truncate max-w-xs">
+            <td class="whitespace-nowrap px-4 py-3 text-right align-middle">
+              <div class="flex justify-end gap-1.5">
                 <button
                   type="button"
                   class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-[#1E56D9] hover:text-[#1E56D9]"

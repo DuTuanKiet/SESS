@@ -1,6 +1,6 @@
 ﻿<script setup>
-import { ref, onMounted } from "vue";
-import { useRouter } from "vue-router";
+import { ref, onMounted, watch } from "vue";
+import { useRouter, useRoute } from "vue-router";
 import { useAuthStore } from "@/stores/authStore";
 import { useToastStore } from "@/stores/toast";
 import { loginApi, verifyOtpApi, googleLoginApi } from "@/services/authService";
@@ -16,6 +16,7 @@ const props = defineProps({
 });
 
 const router = useRouter();
+const route = useRoute();
 const authStore = useAuthStore();
 const toastStore = useToastStore();
 
@@ -43,7 +44,18 @@ onMounted(() => {
     email.value = savedEmail;
     isRememberMe.value = true;
   }
+  // Link từ email quên mật khẩu (/auth/login?resetToken=...) -> tự mở modal bước đặt lại
+  if (route.query?.resetToken) {
+    isForgotPasswordOpen.value = true;
+  }
 });
+
+watch(
+  () => route.query.resetToken,
+  (token) => {
+    if (token) isForgotPasswordOpen.value = true;
+  },
+);
 
 function handleTogglePasswordVisibility() {
   isPasswordVisible.value = !isPasswordVisible.value;

@@ -1,7 +1,7 @@
 const { z } = require('zod');
 const { SITE_CONTENT_KEYS } = require('../models/SiteContent');
 
-const stringField = (maxLen = 500) => z.string().trim().max(maxLen).optional().default('');
+const stringField = (maxLen = 500) => z.string().trim().max(maxLen).optional();
 
 // Rules section validation
 const ruleItemSchema = z.object({
@@ -62,16 +62,16 @@ const criteriaNotesSectionsSchema = z.object({
 const contactInfoSectionsSchema = z.object({
   organization: stringField(300),
   address: stringField(500),
-  email: z.string().email('Email không hợp lệ').max(200).optional().default(''),
+  email: z.string().email('Email không hợp lệ').max(200).optional(),
   hotline: stringField(100),
   workingHours: stringField(300),
-  mapUrl: stringField(500).optional().default(''),
+  mapUrl: stringField(500).optional(),
 }).passthrough();
 
 // Home section validation (shape khớp với trang công khai: hero, cta, pillars, about)
 const homeSectionsSchema = z.object({
   hero: z.object({ line1: stringField(200), line2: stringField(200) }).optional(),
-  description: stringField(1000).optional().default(''),
+  description: stringField(1000).optional(),
   ctaPrimary: z.object({ label: stringField(100), to: stringField(200) }).optional(),
   ctaSecondary: z.object({ label: stringField(100), to: stringField(200) }).optional(),
   pillars: z.array(z.object({ num: stringField(20), title: stringField(200), desc: stringField(1000) })).max(6).optional().default([]),
@@ -82,25 +82,35 @@ const homeSectionsSchema = z.object({
 const footerSectionsSchema = z.object({
   institutionName: stringField(200),
   sloganParts: z.array(z.object({ text: stringField(200), highlight: z.boolean().optional() })).max(6).optional().default([]),
-  description: stringField(1000).optional().default(''),
-  address: stringField(500).optional().default(''),
-  email: z.string().email('Email không hợp lệ').max(200).optional().default(''),
-  hotline: stringField(100).optional().default(''),
-  copyright: stringField(200).optional().default(''),
+  description: stringField(1000).optional(),
+  address: stringField(500).optional(),
+  email: z.string().email('Email không hợp lệ').max(200).optional(),
+  hotline: stringField(100).optional(),
+  copyright: stringField(200).optional(),
 }).passthrough();
 
+// Map key -> sections schema
+const sectionsSchemaMap = {
+  home: homeSectionsSchema,
+  footer: footerSectionsSchema,
+  rules: rulesSectionsSchema,
+  about: aboutSectionsSchema,
+  support: supportSectionsSchema,
+  criteria_notes: criteriaNotesSectionsSchema,
+  contact_info: contactInfoSectionsSchema,
+};
+
+const titleSchema = z.string().trim().max(200).optional();
+const subtitleSchema = z.string().trim().max(500).optional();
+
+/** Schema body cập nhật site content - validate sections theo key */
 const updateSiteContentBodySchema = z.object({
-  title: stringField(200),
-  subtitle: stringField(500),
-  sections: z.union([
-    rulesSectionsSchema,
-    aboutSectionsSchema,
-    supportSectionsSchema,
-    criteriaNotesSectionsSchema,
-    contactInfoSectionsSchema,
-    homeSectionsSchema,
-    footerSectionsSchema,
-  ]),
+  title: titleSchema,
+  subtitle: subtitleSchema,
+  sections: z.custom((_val) => true, { message: 'sections không hợp lệ cho key này' }),
+}).refine((_data) => {
+  // Validation sẽ được kiểm tra lại trong controller dựa trên key
+  return true;
 });
 
 const siteContentKeyParamsSchema = z.object({
@@ -115,4 +125,7 @@ module.exports = {
   updateSiteContentBodySchema,
   siteContentKeyParamsSchema,
   siteContentQuerySchema,
+  sectionsSchemaMap,
+  titleSchema,
+  subtitleSchema,
 };

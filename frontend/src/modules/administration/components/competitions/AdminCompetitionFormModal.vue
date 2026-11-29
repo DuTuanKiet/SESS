@@ -331,7 +331,7 @@
 <script setup>
 import { computed, reactive, ref, watch } from 'vue';
 import { useToastStore } from '@/stores/toast';
-import { BANNER_PRESETS, LEVELS } from '@/modules/administration/constants/adminConstants';
+import { LEVELS } from '@/modules/administration/constants/adminConstants';
 import { ddmmyyyyToIso } from '@/modules/administration/stores/useAdminCompetitionsStore';
 import AdminModal from '@/modules/administration/common/components/ui/AdminModal.vue';
 import AdminCompetitionBannerPicker from './AdminCompetitionBannerPicker.vue';
@@ -374,7 +374,7 @@ const form = reactive({
   hostFaculty: '',
   title: '',
   bannerTheme: 'navy',
-  bannerUrl: BANNER_PRESETS[0].url,
+  bannerUrl: '',
   academicYear: '2026–2027',
   organizer: 'Trung tâm Khởi nghiệp CTUT',
   location: 'Hội trường Khu A CTUT & Trực tuyến',
@@ -434,7 +434,7 @@ watch(
         hostFaculty: comp.hostFaculty || '',
         title: comp.title || '',
         bannerTheme: comp.bannerTheme || 'navy',
-        bannerUrl: comp.bannerUrl || BANNER_PRESETS[0].url,
+        bannerUrl: comp.bannerUrl || '',
         academicYear: comp.academicYear || '2026–2027',
         organizer: comp.organizer || 'Trung tâm Khởi nghiệp CTUT',
         location: comp.location || '',
@@ -458,7 +458,7 @@ watch(
         hostFaculty: '',
         title: '',
         bannerTheme: 'navy',
-        bannerUrl: BANNER_PRESETS[0].url,
+  bannerUrl: '',
         academicYear: '2026–2027',
         organizer: 'Trung tâm Khởi nghiệp CTUT',
         location: 'Hội trường Khu A CTUT & Trực tuyến',

@@ -16,6 +16,8 @@ const listProjectsQuerySchema = z.object({
   page: z.string().optional().default('1').transform(Number).pipe(z.number().int().min(1)),
   limit: z.string().optional().default('10').transform(Number).pipe(z.number().int().min(1).max(500)),
   status: z.enum([...Object.values(PROJECT_STATUS), 'ACTIVE']).optional(),
+  keyword: z.string().trim().optional(),
+  year: z.preprocess((val) => (val === undefined || val === '' ? undefined : Number(val)), z.number().int().min(2000).max(2100).optional()),
 });
 
 const advisorInfoSchema = z.object({
@@ -57,7 +59,7 @@ const projectBodySchema = z.object({
   solution: z.string().trim().max(4000).optional(),
   businessModel: z.string().trim().max(2000).optional(),
   attachmentUrl: z.preprocess(
-    (val) => (typeof val === 'string' ? val.trim() : val ?? ''),
+    (val) => (val === undefined ? undefined : typeof val === 'string' ? val.trim() : val),
     z.union([z.string().url('URL tài liệu không hợp lệ.'), z.literal('')]).optional()
   ),
   advisorInfo: advisorInfoSchema.optional(),
@@ -114,6 +116,7 @@ const updateProjectStatusBodySchema = z
     // Admin có thể cưỡng chế (FORCE_OVERRIDE) trạng thái kết thúc, bắt buộc có lý do kiểm toán
     force: z.boolean().optional().default(false),
     forceReason: z.string().trim().max(500, { message: 'Lý do không được vượt quá 500 ký tự.' }).optional(),
+    needsAdminReview: z.boolean().optional(),
   })
   .refine((data) => !data.force || (data.forceReason ?? '').length >= 10, {
     message: 'Khi force = true, "forceReason" bắt buộc có ít nhất 10 ký tự.',

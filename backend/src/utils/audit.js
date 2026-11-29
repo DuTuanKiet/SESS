@@ -1,4 +1,6 @@
 const AuditLog = require('../models/AuditLog');
+const { getClientIp } = require('./getClientIp');
+const { getCurrentRequest } = require('./requestContext');
 const { AUDIT_ENTITIES, AUDIT_TARGETS, AUDIT_SEVERITY, USER_ROLES } = require('../utils/constants');
 
 /**
@@ -59,12 +61,15 @@ const logAuditAction = async ({
   ipAddress,
   requestId,
   session,
+  userAgent,
   reason,
   actorRole,
   severity,
 } = {}) => {
   try {
     const createOptions = session ? { session } : {};
+
+    const activeReq = req || getCurrentRequest();
 
     const actorId = actor?._id ?? actor ?? null;
     const actorEmail = actor?.email ?? '';
@@ -82,8 +87,9 @@ const logAuditAction = async ({
           targetId: targetId ?? null,
           oldValues: oldValues ?? null,
           newValues: newValues ?? null,
-          ipAddress: ipAddress ?? (req?.ip ?? ''),
-          requestId: requestId ?? (req?.requestId ?? ''),
+          ipAddress: ipAddress || getClientIp(activeReq),
+          userAgent: userAgent || activeReq?.get?.('user-agent') || activeReq?.headers?.['user-agent'] || '',
+          requestId: requestId ?? (activeReq?.requestId ?? ''),
           reason: reason ? String(reason).trim() : '',
           severity: severity ?? AUDIT_SEVERITY.INFO,
           timestamp: new Date(),

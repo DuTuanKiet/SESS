@@ -128,7 +128,7 @@ function resetForm() {
 }
 
 function addEvidence() {
-  form.value.evidenceFiles.push({ url: '' });
+  form.value.evidenceFiles.push({ url: '', fileName: '' });
 }
 
 function removeEvidence(index) {
@@ -164,7 +164,11 @@ async function handleSubmit() {
   loadError.value = '';
   try {
     const evidenceFiles = form.value.evidenceFiles
-      .map((f) => (f.url && f.url.trim() ? { url: f.url.trim() } : null))
+      .map((f) => {
+        const fileUrl = (f.url || '').trim();
+        if (!fileUrl) return null;
+        return { fileName: (f.fileName || '').trim() || fileUrl.split('/').pop() || 'file', fileUrl };
+      })
       .filter(Boolean);
     const response = await projectService.requestProjectCancellation(props.project._id, {
       reason: form.value.reason.trim(),

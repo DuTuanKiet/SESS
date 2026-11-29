@@ -17,14 +17,15 @@ const competitionIdParamsSchema = z.object({
   id: z.string().regex(/^[0-9a-fA-F]{24}$/, 'ID cuoc thi khong hop le'),
 });
 
-/** Schema params round/award: competitionId + roundId/awardId */
+/** Schema params round: competitionId + roundId */
 const competitionRoundParamsSchema = z.object({
-  competitionId: z.string().regex(/^[0-9a-fA-F]{24}$/, 'ID cuoc thi khong hop le'),
+  id: z.string().regex(/^[0-9a-fA-F]{24}$/, 'ID cuoc thi khong hop le'),
   roundId: z.string().regex(/^[0-9a-fA-F]{24}$/, 'ID vong thi khong hop le'),
 });
 
+/** Schema params award: competitionId + awardId */
 const competitionAwardParamsSchema = z.object({
-  competitionId: z.string().regex(/^[0-9a-fA-F]{24}$/, 'ID cuoc thi khong hop le'),
+  id: z.string().regex(/^[0-9a-fA-F]{24}$/, 'ID cuoc thi khong hop le'),
   awardId: z.string().regex(/^[0-9a-fA-F]{24}$/, 'ID giai thuong khong hop le'),
 });
 
@@ -83,9 +84,9 @@ const competitionRoundUpdateBodySchema = z
 /** Schema body POST/PUT giai thuong cap cuoc thi */
 const competitionAwardBodySchema = z.object({
   rank: z.string().trim().min(1, 'Hang giai bat buoc').max(100),
-  quantity: z.coerce.number().int().min(1).optional().default(1),
-  cashAmount: z.string().trim().optional().default(''),
-  perk: z.string().trim().optional().default(''),
+  quantity: z.coerce.number().int().min(1).optional(),
+  cashAmount: z.coerce.number().finite().min(0).optional(),
+  perk: z.string().trim().optional(),
 });
 
 /** Schema body POST /admin/competitions */
@@ -128,28 +129,28 @@ const updateCompetitionBodySchema = z
   .object({
     code: z.string().trim().min(1).max(50).optional(),
     name: z.string().trim().min(1).max(255).optional(),
-    slug: z.string().trim().max(200).optional().default(''),
-    season: z.string().trim().max(50).optional().default(''),
-    description: z.string().trim().max(4000).optional().default(''),
-    rules: z.string().trim().max(10000).optional().default(''),
+    slug: z.string().trim().max(200).optional(),
+    season: z.string().trim().max(50).optional(),
+    description: z.string().trim().max(4000).optional(),
+    rules: z.string().trim().max(10000).optional(),
     categories: z.array(z.string().trim().min(1)).max(50).optional(),
     prizes: z
       .array(
         z.object({
-          rank: z.string().trim().optional().default(''),
-          name: z.string().trim().optional().default(''),
-          cashAmount: z.number().min(0).optional().default(0),
-          description: z.string().trim().optional().default(''),
+          rank: z.string().trim().optional(),
+          name: z.string().trim().optional(),
+          cashAmount: z.number().min(0).optional(),
+          description: z.string().trim().optional(),
         }),
       )
       .optional(),
-    registrationOpenAt: z.string().trim().datetime().optional().default(null),
-    registrationCloseAt: z.string().trim().datetime().optional().default(null),
-    votingOpenAt: z.string().trim().datetime().optional().default(null),
-    votingCloseAt: z.string().trim().datetime().optional().default(null),
-    resultAnnouncedAt: z.string().trim().datetime().optional().default(null),
+    registrationOpenAt: z.string().trim().datetime().optional().nullable(),
+    registrationCloseAt: z.string().trim().datetime().optional().nullable(),
+    votingOpenAt: z.string().trim().datetime().optional().nullable(),
+    votingCloseAt: z.string().trim().datetime().optional().nullable(),
+    resultAnnouncedAt: z.string().trim().datetime().optional().nullable(),
     isPublic: z.boolean().optional(),
-    bannerUrl: z.string().trim().max(2048).optional().refine(v => v === '' || v.startsWith('/uploads/') || /^https?:\/\//.test(v), 'URL anh khong hop le').default(''),
+    bannerUrl: z.string().trim().max(2048).optional().refine(v => v === '' || v.startsWith('/uploads/') || /^https?:\/\//.test(v), 'URL anh khong hop le'),
   })
   .passthrough();
 

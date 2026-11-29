@@ -300,7 +300,7 @@
                   </router-link>
                   <router-link
                     v-else
-                    to="/register"
+                    to="/auth/login"
                     class="sess-btn-primary"
                   >
                     Đăng ký tài khoản sinh viên

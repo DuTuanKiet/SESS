@@ -25,6 +25,7 @@ const {
   MENTOR_DEFAULT_MAX_PROJECTS,
   MENTORSHIP_ELIGIBLE_STATUSES,
 } = require('../utils/constants');
+const { assertValidTransition } = require('../utils/projectStateMachine');
 const { escapeRegex } = require('../utils/validation');
 const { buildPagination } = require('../utils/pagination');
 /**
@@ -294,6 +295,12 @@ async function assignMentorToProject({ projectId, mentorId, adminId, note }) {
       'PROJECT_NOT_ELIGIBLE_FOR_ASSIGNMENT'
     );
   }
+  // Kiểm tra chuyển trạng thái hợp lệ theo State Machine TRƯỚC KHI tạo assignment
+  assertValidTransition({
+    currentStatus: project.status,
+    targetStatus: PROJECT_STATUS.UNDER_MENTORSHIP,
+    context: 'assignMentorToProject',
+  });
   // Ràng buộc 1:1: kiểm tra dự án đã có mentor active chưa
   const existingAssignment = await MentorAssignment.findOne({
     projectId,
@@ -423,11 +430,9 @@ async function assignMentorToProject({ projectId, mentorId, adminId, note }) {
  * Ghi đầy đủ vết oldValues/newValues vào AuditLog để truy vết.*/
 async function reassignMentorToProject({ projectId, newMentorId, adminId, reason }) {
   const project = await projectService.getProjectById(projectId);
-  // Cho phép đổi cố vấn cho dự án đang ở trạng thái UNDER_MENTORSHIP, SUBMITTED, NEED_REVISION (đã được gán cố vấn trước đó)
+  // Chỉ cho phép đổi cố vấn khi dự án đang ở UNDER_MENTORSHIP (hoặc IN_REVIEW/SUBMITTED đã có assignment hợp lệ)
   const REASSIGN_ELIGIBLE_STATUSES = [
     PROJECT_STATUS.UNDER_MENTORSHIP,
-    PROJECT_STATUS.SUBMITTED,
-    PROJECT_STATUS.NEED_REVISION,
   ];
   if (!REASSIGN_ELIGIBLE_STATUSES.includes(project.status)) {
     throw createError(
@@ -708,9 +713,9 @@ async function reviewAssignmentCancellationRequest({ cancellationId, status, rev
   }
 
   if (decision === 'approved') {
-    // Đóng phân công mentor hiện tại của dự án
+    // Đóng phân công mentor hiện tại của dự án (chính mentor người yêu cầu, chống IDOR)
     await MentorAssignment.findOneAndUpdate(
-      { projectId: request.projectId, status: ASSIGNMENT_STATUS.ASSIGNED },
+      { projectId: request.projectId, mentorId: request.mentorId, status: ASSIGNMENT_STATUS.ASSIGNED },
       { status: ASSIGNMENT_STATUS.COMPLETED, endedAt: new Date(), note: String(reviewNote ?? '').trim() },
     );
     // Chuyển dự án từ UNDER_MENTORSHIP về chờ phân công lại

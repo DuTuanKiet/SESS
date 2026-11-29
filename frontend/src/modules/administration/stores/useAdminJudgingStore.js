@@ -416,6 +416,24 @@ export const useAdminJudgingStore = defineStore('adminJudging', () => {
         id: String(c._id || c.id),
         competitionId: String(c.competitionId?._id || c.competitionId || ''),
         roundNumber: Number(c.roundNumber || 1),
+        competition: c.competition
+          ? {
+              _id: String(c.competition._id || c.competition.id || ''),
+              code: c.competition.code || '',
+              title: c.competition.title || c.competition.name || '',
+            }
+          : null,
+        round: c.round
+          ? {
+              _id: String(c.round._id || c.round.id || ''),
+              roundNumber: Number(c.round.roundNumber || 1),
+              roundName: c.round.roundName || `Vòng ${c.round.roundNumber || 1}`,
+            }
+          : null,
+        projectCount: Number(c.projectCount || 0),
+        projects: Array.isArray(c.projects)
+          ? c.projects.map((p) => ({ id: String(p._id || p.id || ''), code: p.code || '', title: p.title || p.name || '' }))
+          : [],
         name: c.name || '',
         decisionNumber: c.decisionNumber || '',
         chairEmail: c.chairEmail || '',

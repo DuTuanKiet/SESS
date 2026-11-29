@@ -252,7 +252,7 @@ const send = async () => {
       sending.value = false
       return
     }
-    const payload = { emails: recipients, subject: subject.value, content: body.value }
+    const payload = { projectIds: selectedProjectIds.value, emails: recipients, subject: subject.value, content: body.value }
     await mentorService.sendBulkEmail(payload)
     status.value = `Đã gửi email thành công đến ${recipients.length} địa chỉ.`
   } catch (e) {

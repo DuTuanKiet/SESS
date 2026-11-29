@@ -6,7 +6,7 @@ const Project = require('../models/Project');
 const User = require('../models/User');
 const { createAuditLog } = require('../services/auditService');
 const ApiError = require('../utils/apiError');
-const { AUDIT_ACTIONS, AUDIT_ENTITIES, RUBRIC_STATUS, PROJECT_STATUS } = require('../utils/constants');
+const { AUDIT_ACTIONS, AUDIT_ENTITIES, RUBRIC_STATUS, PROJECT_STATUS, USER_ROLES, USER_STATUS } = require('../utils/constants');
 const Notification = require('../models/Notification');
 const projectStateMachine = require('../utils/projectStateMachine');
 const { assertNoJudgeConflictOfInterest } = require('./coiService');
@@ -342,14 +342,32 @@ async function submitEvaluation(evaluationId, body, userId, isAdmin, req) {
 
   // BR06 optimistic concurrency on evaluation doc (draft/submit)
   const expectedEvalV = body?.expectedVersion ?? body?.__v ?? body?.evaluationVersion;
+  const updatePayload = {
+    $set: {
+      scores: evaluation.scores,
+      totalScore: evaluation.totalScore,
+      generalFeedback: evaluation.generalFeedback,
+      status: evaluation.status,
+      submittedAt: evaluation.submittedAt,
+    },
+    $inc: { __v: 1 },
+  };
   if (expectedEvalV !== undefined && expectedEvalV !== null && expectedEvalV !== '') {
-    const currentV = Number(evaluation.__v);
-    const givenV = Number(expectedEvalV);
-    if (Number.isFinite(currentV) && Number.isFinite(givenV) && currentV !== givenV) {
-      throw ApiError.conflict('Phiếu chấm điểm đã được cập nhật ở phiên bản khác. Vui lòng tải lại trước khi lưu.', 'CONFLICT', { currentVersion: currentV, expectedVersion: givenV });
+    const updatedEval = await HumanEvaluation.findOneAndUpdate(
+      { _id: evaluation._id, __v: Number(expectedEvalV) },
+      updatePayload,
+      { new: true },
+    );
+    if (!updatedEval) {
+      throw ApiError.conflict('Phiếu chấm điểm đã được cập nhật phiên bản khác. Vui lòng tải lại trước khi lưu.', 'EVALUATION_VERSION_CONFLICT', {
+        currentVersion: evaluation.__v,
+        expectedVersion: Number(expectedEvalV),
+      });
     }
+    Object.assign(evaluation, updatedEval.toObject ? updatedEval.toObject() : updatedEval);
+  } else {
+    await evaluation.save();
   }
-  await evaluation.save();
 
   let projectStatusUpdated = null;
   let deviationAlertCreated = false;
@@ -389,15 +407,23 @@ async function submitEvaluation(evaluationId, body, userId, isAdmin, req) {
         req,
       });
       try {
-        await Notification.create({
-          recipientRole: 'admin',
-          title: '[Cảnh báo chuyên môn] Chênh lệch điểm chấm cần rà soát',
-          content: `Phiếu chấm «${evaluation._id}» có điểm lệch ${deviation.deviationFromAverage} so với điểm trung bình của các Giám khảo khác (${deviation.peerAverageScore}). Đề nghị Ban Tổ chức xem xét, đối chiếu và xử lý theo quy định.`,
-          type: 'warning',
-          link: `/admin/evaluations/outliers?projectId=${evaluation.projectId}&roundId=${evaluation.evaluationRoundId}`,
-          relatedEvaluationId: evaluation._id,
-          relatedProjectId: evaluation.projectId,
-        });
+        const admins = await User.find({ role: USER_ROLES.ADMIN, status: USER_STATUS.ACTIVE })
+          .select('_id')
+          .lean();
+        await Promise.all(
+          admins.map((admin) =>
+            Notification.create({
+              recipientId: admin._id,
+              recipientRole: 'admin',
+              title: '[Cảnh báo chuyên môn] Chênh lệch điểm chấm cần rà soát',
+              content: `Phiếu chấm «${evaluation._id}» có điểm lệch ${deviation.deviationFromAverage} so với điểm trung bình của các Giám khảo khác (${deviation.peerAverageScore}). Đề nghị Ban Tổ chức xem xét, đối chiếu và xử lý theo quy định.`,
+              type: 'warning',
+              link: `/admin/evaluations/outliers?projectId=${evaluation.projectId}&roundId=${evaluation.evaluationRoundId}`,
+              relatedEvaluationId: evaluation._id,
+              relatedProjectId: evaluation.projectId,
+            }),
+          ),
+        );
         deviationAlertCreated = true;
       } catch {}
     }

@@ -424,7 +424,7 @@ export async function getProjectAppealsApi(projectId) {
   return response.data;
 }
 
-export async function createAppealApi(projectId, { reason, evidenceUrls = [], evidenceFiles = [] } = {}) {
+export async function createAppealApi(projectId, { reason, evidenceUrls = [], evidenceFiles = [], evaluationRoundId } = {}) {
   const trimmedReason = (reason || '').trim();
   if (trimmedReason.length < 10) {
     const error = new Error('Lý do phúc khảo phải có tối thiểu 10 ký tự.');
@@ -433,6 +433,8 @@ export async function createAppealApi(projectId, { reason, evidenceUrls = [], ev
   }
   const response = await httpClient.post(`/projects/${projectId}/appeals`, {
     reason: trimmedReason,
+    evaluationRoundId,
+    roundId: evaluationRoundId,
     evidenceUrls,
     evidenceFiles,
   });

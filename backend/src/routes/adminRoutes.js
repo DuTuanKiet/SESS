@@ -91,8 +91,8 @@ router.post('/users', validate({ body: createUserBodySchema }), userController.c
 router.post(
   '/users/import',
   userImportLimiter,
-  requireRecaptcha({ expectedAction: 'user_import' }),
   upload.single('file'),
+  requireRecaptcha({ expectedAction: 'user_import' }),
   userController.importUsersExcel,
 );
 // Import tài khoản: template + preview (JSON, không cần file/recaptcha) - đặt TRƯỚC /users/:id
@@ -198,12 +198,12 @@ router.post('/competitions', validate({ body: createCompetitionBodySchema }), co
 // ---------------------------------------------------------------------------
 // Vong thi & giai thuong cap cuoc thi (Admin)
 // ---------------------------------------------------------------------------
-router.get('/competitions/:id/rounds', validate({ params: competitionRoundParamsSchema }), competitionController.handleListCompetitionRounds);
-router.post('/competitions/:id/rounds', validate({ params: competitionRoundParamsSchema, body: competitionRoundBodySchema }), competitionController.handleCreateCompetitionRound);
+router.get('/competitions/:id/rounds', validate({ params: competitionIdParamsSchema }), competitionController.handleListCompetitionRounds);
+router.post('/competitions/:id/rounds', validate({ params: competitionIdParamsSchema, body: competitionRoundBodySchema }), competitionController.handleCreateCompetitionRound);
 router.put('/competitions/:id/rounds/:roundId', validate({ params: competitionRoundParamsSchema, body: competitionRoundUpdateBodySchema }), competitionController.handleUpdateCompetitionRound);
 router.delete('/competitions/:id/rounds/:roundId', validate({ params: competitionRoundParamsSchema }), competitionController.handleDeleteCompetitionRound);
-router.get('/competitions/:id/awards', validate({ params: competitionRoundParamsSchema }), competitionController.handleListCompetitionAwards);
-router.post('/competitions/:id/awards', validate({ params: competitionRoundParamsSchema, body: competitionAwardBodySchema }), competitionController.handleCreateCompetitionAward);
+router.get('/competitions/:id/awards', validate({ params: competitionIdParamsSchema }), competitionController.handleListCompetitionAwards);
+router.post('/competitions/:id/awards', validate({ params: competitionIdParamsSchema, body: competitionAwardBodySchema }), competitionController.handleCreateCompetitionAward);
 router.put('/competitions/:id/awards/:awardId', validate({ params: competitionAwardParamsSchema, body: competitionAwardBodySchema }), competitionController.handleUpdateCompetitionAward);
 router.delete('/competitions/:id/awards/:awardId', validate({ params: competitionAwardParamsSchema }), competitionController.handleDeleteCompetitionAward);
 

@@ -4,7 +4,7 @@ const { assertRequired } = require('../utils/validation');
 /** POST /api/v1/emergency-judge-reassignments - Tạo điều chuyển khẩn cấp BGK (Admin) */
 const handleCreateEmergencyReassignment = async (req, res, next) => {
   try {
-    const { projectId, originalJudgeId, replacementJudgeId, reason, faculty, allowClosedRoundOverride } = req.body;
+    const { projectId, originalJudgeId, replacementJudgeId, reason, faculty, allowClosedRoundOverride, evaluationRoundId } = req.body;
 
     assertRequired(projectId, 'projectId');
     assertRequired(originalJudgeId, 'originalJudgeId');
@@ -17,6 +17,7 @@ const handleCreateEmergencyReassignment = async (req, res, next) => {
       replacementJudgeId,
       reason,
       faculty,
+      evaluationRoundId,
       reassignedBy: req.user.id,
       req,
       allowClosedRoundOverride: Boolean(allowClosedRoundOverride),

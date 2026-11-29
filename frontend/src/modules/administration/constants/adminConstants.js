@@ -399,12 +399,12 @@ export const BANNER_PRESETS = [
 // Hằng số nghiệp vụ điều phối cố vấn khớp ràng buộc backend (tối đa 2 dự án/cố vấn)
 export const MAX_PROJECTS_PER_MENTOR = 2;
 
-export const UNASSIGNED_ELIGIBLE_STATUSES = [
-  'SUBMITTED',
-  'IN_REVIEW',
-  'NEED_REVISION',
-  'APPROVED',
-];
+export const UNASSIGNED_ELIGIBLE_STATUSES = ['SUBMITTED', 'IN_REVIEW'];
+
+export const INVALID_STATUS_TRANSITION_TOAST = {
+  message: 'Trạng thái dự án không đủ điều kiện để phân công cố vấn.',
+  type: 'warning',
+};
 
 export const BASE_DIRECTORY_UNITS = [
   'Phòng KHCN & HTQT',

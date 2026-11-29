@@ -1189,7 +1189,7 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
     isSubmitting.value = true;
     try {
       await Promise.all(
-        eligible.map((m) => adminService.updateMentorStatus(m.id, nextStatus, { reason }))
+        eligible.map((m) => adminService.updateMentorStatus(m.id, { status: nextStatus, reason: cleanReason }))
       );
 
       const cleanReason = String(reason || '').trim();
@@ -1240,7 +1240,7 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
         ids.map((id) =>
           isStudents
             ? adminService.deleteStudentWhitelist(id)
-            : adminService.deleteWhitelist(id)
+            : adminService.deleteJudgeWhitelist(id)
         )
       );
 

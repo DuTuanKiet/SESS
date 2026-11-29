@@ -75,8 +75,8 @@ router.post(
 router.post(
   '/import',
   whitelistImportLimiter,
-  requireRecaptcha({ expectedAction: 'whitelist_import' }),
   upload.single('file'),
+  requireRecaptcha({ expectedAction: 'whitelist_import' }),
   judgeWhitelistController.importJudgeWhitelistExcel,
 );
 

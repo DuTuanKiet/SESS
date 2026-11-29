@@ -344,8 +344,8 @@ const competitionService = {
     const competition = await Competition.findById(competitionId);
     if (!competition) throw ApiError.notFound('Khong tim thay cuoc thi', 'COMPETITION_NOT_FOUND');
     const roundNumber = Number(payload.roundNumber);
-    const dup = await EvaluationRound.findOne({ roundNumber }).lean();
-    if (dup) throw ApiError.conflict('Thu tu vong da ton tai', 'ROUND_NUMBER_DUPLICATE');
+    const dup = await EvaluationRound.findOne({ competitionId, roundNumber }).lean();
+    if (dup) throw ApiError.conflict('Thu tu vong da ton tai trong cuoc thi nay', 'ROUND_NUMBER_DUPLICATE');
     const toDate = (v) => { if (!v) return null; const d = new Date(v); return Number.isNaN(d.getTime()) ? null : d; };
     const submissionOpenAt = toDate(payload.submissionOpenAt);
     const submissionCloseAt = toDate(payload.submissionCloseAt);
@@ -377,14 +377,14 @@ const competitionService = {
     if (!round) throw ApiError.notFound('Khong tim thay vong thi', 'EVALUATION_ROUND_NOT_FOUND');
     if (String(round.competitionId) !== String(competitionId)) throw ApiError.notFound('Vong thi khong thuoc cuoc thi nay', 'ROUND_NOT_BELONG_TO_COMPETITION');
     if (payload.roundNumber !== undefined && Number(payload.roundNumber) !== round.roundNumber) {
-      const dup = await EvaluationRound.findOne({ roundNumber: Number(payload.roundNumber), _id: { $ne: round._id } }).lean();
-      if (dup) throw ApiError.conflict('Thu tu vong da ton tai', 'ROUND_NUMBER_DUPLICATE');
+      const dup = await EvaluationRound.findOne({ competitionId, roundNumber: Number(payload.roundNumber), _id: { $ne: round._id } }).lean();
+      if (dup) throw ApiError.conflict('Thu tu vong da ton tai trong cuoc thi nay', 'ROUND_NUMBER_DUPLICATE');
     }
     const old = round.toObject ? round.toObject() : { ...round };
     const settable = ['roundName', 'stageType', 'description', 'rubricName'];
     for (const f of settable) if (payload[f] !== undefined) round[f] = payload[f];
     if (payload.roundNumber !== undefined) round.roundNumber = Number(payload.roundNumber);
-    round.status = payload.status === 'CLOSED' ? 'CLOSED' : 'OPEN';
+    if (payload.status !== undefined) round.status = payload.status === 'CLOSED' ? 'CLOSED' : 'OPEN';
     const toDate = (v) => { if (!v) return null; const d = new Date(v); return Number.isNaN(d.getTime()) ? null : d; };
     for (const f of ['submissionOpenAt', 'submissionCloseAt', 'scoringOpenAt', 'scoringCloseAt']) {
       if (payload[f] !== undefined) round[f] = toDate(payload[f]);
@@ -417,7 +417,7 @@ const competitionService = {
   async createCompetitionAward(competitionId, payload = {}, actor) {
     const competition = await Competition.findById(competitionId);
     if (!competition) throw ApiError.notFound('Khong tim thay cuoc thi', 'COMPETITION_NOT_FOUND');
-    const award = { rank: String(payload.rank || '').trim(), quantity: Number(payload.quantity) || 1, cashAmount: String(payload.cashAmount || '').trim(), perk: String(payload.perk || '').trim() };
+    const award = { rank: String(payload.rank || '').trim(), quantity: Number(payload.quantity) || 1, cashAmount: payload.cashAmount !== undefined ? Number(payload.cashAmount) : 0, perk: String(payload.perk || '').trim() };
     competition.awards.push(award);
     competition.updatedBy = actor?._id ?? actor ?? null;
     await competition.save();
@@ -435,7 +435,7 @@ const competitionService = {
     const old = award.toObject ? award.toObject() : { ...award };
     if (payload.rank !== undefined) award.rank = String(payload.rank).trim();
     if (payload.quantity !== undefined) award.quantity = Number(payload.quantity) || 1;
-    if (payload.cashAmount !== undefined) award.cashAmount = String(payload.cashAmount || '').trim();
+    if (payload.cashAmount !== undefined) award.cashAmount = Number(payload.cashAmount) || 0;
     if (payload.perk !== undefined) award.perk = String(payload.perk || '').trim();
     competition.updatedBy = actor?._id ?? actor ?? null;
     await competition.save();

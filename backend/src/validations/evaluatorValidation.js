@@ -18,6 +18,9 @@ const submitEvaluationBodySchema = z.object({
   scores: z.array(scoreItemSchema).default([]),
   generalFeedback: z.string().trim().max(4000, 'Nhận xét chung không được vượt quá 4000 ký tự.').optional().default(''),
   actionType: z.enum(['DRAFT', 'SUBMIT']).optional().default('DRAFT'),
+  expectedVersion: z.preprocess((val) => (val === undefined || val === '' ? undefined : Number(val)), z.number().int().nonnegative().optional()),
+  __v: z.preprocess((val) => (val === undefined || val === '' ? undefined : Number(val)), z.number().int().nonnegative().optional()),
+  evaluationVersion: z.preprocess((val) => (val === undefined || val === '' ? undefined : Number(val)), z.number().int().nonnegative().optional()),
 });
 
 module.exports = {

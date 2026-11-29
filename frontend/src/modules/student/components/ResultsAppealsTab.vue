@@ -243,7 +243,10 @@ async function submitAppeal() {
   }
   submittingAppeal.value = true;
   try {
-    const res = await projectService.createAppeal(props.project._id, { reason });
+    const res = await projectService.createAppeal(props.project._id, {
+      reason,
+      evaluationRoundId: evaluation.value?.roundId,
+    });
     if (res?.success) {
       toastStore.add({ message: 'Đã gửi đơn phúc khảo thành công.', type: 'success' });
       appealReason.value = '';

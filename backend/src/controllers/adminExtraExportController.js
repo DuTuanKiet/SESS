@@ -213,8 +213,12 @@ async function handleExportResultsExcel(req, res, next) {
     ];
     if (status && status !== 'ALL') projQ.status = status;
     const projects = await Project.find(projQ).select('code title').lean();
+    const projectIds = projects.map(p => p._id);
     const codeMap = new Map(projects.map((p) => [p._id.toString(), p]));
-    const evals = await HumanEvaluation.find({ status: 'SUBMITTED' })
+    const evals = await HumanEvaluation.find({ 
+      status: 'SUBMITTED',
+      projectId: { $in: projectIds }
+    })
       .select('projectId evaluatorId totalScore')
       .populate('evaluatorId', 'fullName')
       .lean();

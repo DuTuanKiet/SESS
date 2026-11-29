@@ -16,7 +16,7 @@ const notificationSchema = new mongoose.Schema(
     },
     recipientRole: {
       type: String,
-      enum: ['judge', 'admin', 'mentor', 'student'],
+      enum: ['judge', 'admin', 'mentor', 'student', 'teacher'],
       index: true,
     },
     title: {
@@ -75,6 +75,12 @@ const notificationSchema = new mongoose.Schema(
     metadata: {
       type: mongoose.Schema.Types.Mixed,
       default: {},
+    },
+
+    eventKey: {
+      type: String,
+      unique: true,
+      sparse: true,
     },
   },
   {

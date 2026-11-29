@@ -2,6 +2,7 @@
 import { ref, computed } from 'vue';
 import { useAuthStore } from '@/stores/authStore';
 import { useToastStore } from '@/stores/toast';
+import { changePasswordApi } from '@/services/authService';
 import { User, Mail, Shield, Lock, Save } from 'lucide-vue-next';
 import { resolveMediaUrl } from '@/utils/media';
 
@@ -12,11 +13,16 @@ const user = computed(() => authStore.user);
 const avatarFailed = ref(false);
 
 const showPassword = ref(false);
+const currentPassword = ref('');
 const newPassword = ref('');
 const confirmPassword = ref('');
 const isSaving = ref(false);
 
-function handleChangePassword() {
+async function handleChangePassword() {
+  if (!currentPassword.value) {
+    toastStore.add({ message: 'Vui lòng nhập mật khẩu hiện tại.', type: 'error', duration: 4000 });
+    return;
+  }
   if (!newPassword.value) {
     toastStore.add({ message: 'Vui lòng nhập mật khẩu mới.', type: 'error', duration: 4000 });
     return;
@@ -31,15 +37,18 @@ function handleChangePassword() {
   }
 
   isSaving.value = true;
-  toastStore.add({
-    message: 'Đã cập nhật mật khẩu thành công.',
-    type: 'success',
-    duration: 4000,
-  });
-  newPassword.value = '';
-  confirmPassword.value = '';
-  showPassword.value = false;
-  isSaving.value = false;
+  try {
+    await changePasswordApi({ currentPassword: currentPassword.value, newPassword: newPassword.value });
+    toastStore.add({ message: 'Đã cập nhật mật khẩu thành công.', type: 'success', duration: 4000 });
+    currentPassword.value = '';
+    newPassword.value = '';
+    confirmPassword.value = '';
+    showPassword.value = false;
+  } catch (error) {
+    toastStore.add({ message: error.message || 'Mật khẩu hiện tại không chính xác hoặc cập nhật thất bại.', type: 'error', duration: 4000 });
+  } finally {
+    isSaving.value = false;
+  }
 }
 
 const roleLabel = computed(() => {
@@ -135,6 +144,13 @@ const roleLabel = computed(() => {
           </div>
 
           <div class="space-y-4">
+            <div>
+              <label class="mb-2 block text-xs font-semibold text-slate-700">Mật khẩu hiện tại</label>
+              <div class="relative">
+                <input v-model="currentPassword" :type="showPassword ? 'text' : 'password'" placeholder="Nhập mật khẩu hiện tại" class="w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 pr-14 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20" />
+                <button type="button" @click="showPassword = !showPassword" class="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md px-2 py-1 text-[11px] font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-700">{{ showPassword ? 'Ẩn' : 'Hiện' }}</button>
+              </div>
+            </div>
             <div>
               <label class="mb-2 block text-xs font-semibold text-slate-700">Mật khẩu mới</label>
               <div class="relative">

@@ -32,10 +32,10 @@ const updateStudentWhitelistBodySchema = z.object({
   email: z.string().trim().toLowerCase().email('Email không hợp lệ.').optional(),
   studentId: z.string().trim().min(1).max(50).optional(),
   fullName: z.string().trim().min(1).max(100).optional(),
-  className: z.string().trim().optional().default(''),
-  faculty: z.string().trim().optional().default(''),
-  phone: z.string().trim().optional().default(''),
-  advisorEmail: z.string().trim().toLowerCase().optional().default(''),
+  className: z.string().trim().optional(),
+  faculty: z.string().trim().optional(),
+  phone: z.string().trim().optional(),
+  advisorEmail: z.string().trim().toLowerCase().optional(),
 }).strict();
 
 module.exports = {

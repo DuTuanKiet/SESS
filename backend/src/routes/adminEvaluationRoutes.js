@@ -14,7 +14,7 @@ const {
   createRoundBodySchema,
   updateRoundBodySchema,
 } = require('../validations/adminEvaluationValidation');
-const { objectIdParamsSchema } = require('../validations/adminQueryValidation');
+const { evaluationIdParamsSchema } = require('../validations/adminQueryValidation');
 
 const router = express.Router();
 
@@ -45,7 +45,7 @@ router.get(
 );
 router.get(
   '/:evaluationId/export-excel',
-  validate({ params: objectIdParamsSchema }),
+  validate({ params: evaluationIdParamsSchema }),
   adminEvaluationController.exportEvaluationExcel
 );
 router.post(

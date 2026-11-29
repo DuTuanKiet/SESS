@@ -25,8 +25,8 @@ const updateJudgeWhitelistBodySchema = z.object({
   fullName: z.string().trim().min(1).max(100).optional(),
   staffCode: z.string().trim().min(1).toUpperCase().max(50).optional(),
   email: z.string().trim().toLowerCase().email('Email không hợp lệ.').optional(),
-  phone: z.string().trim().optional().default(''),
-  faculty: z.string().trim().optional().default(''),
+  phone: z.string().trim().optional(),
+  faculty: z.string().trim().optional(),
 }).strict();
 
 module.exports = {

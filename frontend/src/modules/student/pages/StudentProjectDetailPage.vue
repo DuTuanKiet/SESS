@@ -510,21 +510,8 @@ async function handleRewardClaimSubmitted(payload) {
   await fetchProjectDetails();
 }
 
-async function handleSubmitAppeal({ reason }) {
-  if (!project.value?._id) return;
-  const trimmed = String(reason || '').trim();
-  if (trimmed.length < 10) {
-    toastStore.add({ message: 'Lý do phúc khảo phải có tối thiểu 10 ký tự.', type: 'error' });
-    return;
-  }
-  try {
-    const res = await projectService.createAppeal(project.value._id, { reason: trimmed });
-    if (res?.success) {
-      toastStore.add({ message: 'Đã gửi đơn phúc khảo thành công.', type: 'success' });
-    }
-  } catch (error) {
-    toastStore.add({ message: error?.message || 'Không thể gửi đơn phúc khảo.', type: 'error' });
-  }
+async function handleSubmitAppeal() {
+  // Con kết quả đã gọi API và reload danh sách; trang chỉ lắng nghe sự kiện reload.
 }
 
 onMounted(() => {

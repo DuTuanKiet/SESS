@@ -6,6 +6,7 @@ const objectIdSchema = z
 
 const notificationQuerySchema = z.object({
   status: z.enum(['all', 'unread']).optional().default('all'),
+  unreadOnly: z.enum(['true', 'false']).optional(),
   page: z
     .string()
     .optional()

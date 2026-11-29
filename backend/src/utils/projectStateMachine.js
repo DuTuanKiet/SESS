@@ -25,6 +25,7 @@ const TRANSITION_MATRIX = Object.freeze({
     PROJECT_STATUS.IN_REVIEW,
     PROJECT_STATUS.NEED_REVISION,
     PROJECT_STATUS.REJECTED,
+    PROJECT_STATUS.UNDER_MENTORSHIP,
   ],
   [PROJECT_STATUS.NEED_REVISION]: [PROJECT_STATUS.SUBMITTED],
   [PROJECT_STATUS.IN_REVIEW]: [
@@ -48,8 +49,7 @@ const TRANSITION_MATRIX = Object.freeze({
 /** Trạng thái cuối - không thể chuyển đi (trừ khi Admin dùng FORCE_OVERRIDE kèm lý do) */
 const TERMINAL_STATUSES = Object.freeze([PROJECT_STATUS.REJECTED, PROJECT_STATUS.COMPLETED]);
 
-/**
- * Trạng thái được phép mở quy trình hủy dự án.
+/** Trạng thái được phép mở quy trình hủy dự án.
  * Yêu cầu hủy = một dạng "REJECTED" có kiểm soát, nên áp dụng cho mọi trạng thái
  * chưa kết thúc (kể cả DRAFT).
  */
@@ -71,6 +71,20 @@ const isTerminalStatus = (status) => TERMINAL_STATUSES.includes(status);
 
 /** Trạng thái có thể mở quy trình hủy dự án hay không */
 const isCancellableStatus = (status) => CANCELLABLE_STATUSES.includes(status);
+
+/**
+ * Trả về danh sách trạng thái có thể chuyển sang UNDER_MENTORSHIP
+ * (được suy xuất động từ TRANSITION_MATRIX).
+ */
+const getMentorshipEligibleStatuses = () => {
+  const eligible = [];
+  for (const [from, targets] of Object.entries(TRANSITION_MATRIX)) {
+    if (targets.includes(PROJECT_STATUS.UNDER_MENTORSHIP)) {
+      eligible.push(from);
+    }
+  }
+  return eligible;
+};
 
 /**
  * Kiểm tra 1 lần chuyển trạng thái có hợp lệ hay không.
@@ -150,4 +164,5 @@ module.exports = {
   isCancellableStatus,
   isValidTransition,
   assertValidTransition,
+  getMentorshipEligibleStatuses,
 };

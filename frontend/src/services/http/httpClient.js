@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { getAccessToken, getRefreshToken, setAccessToken, clearSessionAuth, getSessionUserId, hasSessionConflict } from '@/stores/sessionAuth';
+import { getAccessToken, getRefreshToken, setAccessToken, setRefreshToken, clearSessionAuth, getSessionUserId, hasSessionConflict } from '@/stores/sessionAuth';
 
 const httpClient = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api/v1',
@@ -84,8 +84,10 @@ httpClient.interceptors.response.use(
             refreshToken,
           });
           const accessToken = res.data?.data?.accessToken || res.data?.accessToken || res.data?.data?.tokens?.accessToken;
+          const newRefreshToken = res.data?.data?.tokens?.refreshToken || res.data?.data?.refreshToken || res.data?.refreshToken;
           if (accessToken) {
             setAccessToken(accessToken);
+            if (newRefreshToken) setRefreshToken(newRefreshToken);
             processQueue(null, accessToken);
             originalRequest.headers = originalRequest.headers || {};
             originalRequest.headers.Authorization = `Bearer ${accessToken}`;

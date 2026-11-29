@@ -72,6 +72,34 @@ const computeTotalScore = (scores, rubric) => {
   return Math.round(weightedSum * 100) / 100;
 };
 
+/** Quy đổi điểm thang thô sang thang 10 chuẩn (làm tròn 2 chữ số, clamp 0..10). */
+const normalizeTo10Scale = (rawScore, maxTotal) => {
+  const score = Number(rawScore || 0);
+  if (!Number.isFinite(maxTotal) || maxTotal <= 10) return Math.round(score * 100) / 100;
+  const converted = (score / maxTotal) * 10;
+  return Math.round(Math.min(10, Math.max(0, converted)) * 100) / 100;
+};
+
+/** Lấy maxTotalScore từ rubric (tổng trọng số * điểm tối đa mỗi tiêu chí) */
+const getMaxTotalScore = (rubric) => {
+  if (!rubric || !rubric.criteria) return 10;
+  const maxPerCriterion = rubric.maxScorePerCriterion || 10;
+  const totalWeight = rubric.criteria.reduce((sum, c) => sum + Number(c.weight || 0), 0);
+  return (totalWeight / 100) * maxPerCriterion;
+};
+
+/** Kiểm tra điểm override có nằm trong [minScore, maxScore] của tiêu chí */
+const validateOverrideScore = (score, criterion) => {
+  const minScore = Number(criterion.minScore ?? 0);
+  const maxScore = Number(criterion.maxScore ?? 10);
+  if (score < minScore || score > maxScore) {
+    throw ApiError.badRequest(
+      `Điểm override ${score} nằm ngoài khoảng cho phép [${minScore}, ${maxScore}] của tiêu chí "${criterion.name}"`,
+      'OVERRIDE_SCORE_OUT_OF_RANGE',
+    );
+  }
+};
+
 /** Lấy giá trị điểm của một criterion trong mảng scores của phiếu chấm */
 const findScoreEntry = (scores, criterionId) => {
   return (scores || []).find((entry) => String(entry.criterionId) === String(criterionId));
@@ -123,6 +151,14 @@ const assertRoundNotClosed = async (evaluationRoundId, allowClosedRoundOverride 
   return round;
 };
 
+/** Tính lại finalScore của Project dựa trên các HumanEvaluation đã SUBMITTED */
+const recalculateProjectFinalScore = async (projectId) => {
+  const evaluations = await HumanEvaluation.find({ projectId, status: 'SUBMITTED' }).select('totalScore').lean();
+  if (!evaluations.length) return;
+  const avg = evaluations.reduce((sum, e) => sum + (Number(e.totalScore) || 0), 0) / evaluations.length;
+  await Project.updateOne({ _id: projectId }, { finalScore: Math.round(avg * 100) / 100 });
+};
+
 /** Tạo Score Override (Admin / Judge điều chỉnh điểm trên phiếu chấm thực) */
 const createScoreOverride = async ({
   rubricId,
@@ -156,6 +192,9 @@ const createScoreOverride = async ({
 
   // Kiểm tra criterion tồn tại trong rubric
   const criterion = findCriterionInRubric(activeRubric, criterionId);
+
+  // Kiểm tra điểm override có trong [minScore, maxScore] của tiêu chí
+  validateOverrideScore(score, criterion);
 
   // Kiểm tra project tồn tại
   const project = await Project.findById(projectId);
@@ -262,8 +301,13 @@ const createScoreOverride = async ({
   } else {
     evaluation.scores.push({ criterionId, score });
   }
-  evaluation.totalScore = computeTotalScore(evaluation.scores, activeRubric);
+  const rawTotal = computeTotalScore(evaluation.scores, activeRubric);
+  const maxTotal = getMaxTotalScore(activeRubric);
+  evaluation.totalScore = normalizeTo10Scale(rawTotal, maxTotal);
   await evaluation.save();
+
+  // Tính lại Project.finalScore
+  await recalculateProjectFinalScore(projectId);
 
   await logAuditAction({
     actor,
@@ -393,8 +437,13 @@ const revokeScoreOverride = async ({ overrideId, revokedBy, revokeReason, req, a
   } else {
     evaluation.scores.push({ criterionId: scoreOverride.criterionId, score: scoreOverride.originalScore });
   }
-  evaluation.totalScore = computeTotalScore(evaluation.scores, activeRubric);
+  const rawTotal = computeTotalScore(evaluation.scores, activeRubric);
+  const maxTotal = getMaxTotalScore(activeRubric);
+  evaluation.totalScore = normalizeTo10Scale(rawTotal, maxTotal);
   await evaluation.save();
+
+  // Tính lại Project.finalScore
+  await recalculateProjectFinalScore(scoreOverride.projectId);
 
   scoreOverride.status = 'REVOKED';
   scoreOverride.revokedBy = actor._id;
@@ -462,4 +511,5 @@ module.exports = {
   assertOverridePermission,
   OVERRIDE_ALLOWED_ROLES,
   computeTotalScore,
+  normalizeTo10Scale,
 };

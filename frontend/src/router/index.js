@@ -98,7 +98,17 @@ const routes = [
     component: AuthLayout,
     children: [
       { path: 'login', name: 'login', component: LoginView },
+      {
+        path: 'reset-password',
+        name: 'auth-reset-password',
+        redirect: (to) => ({ name: 'login', query: { resetToken: to.query.token }, replace: true }),
+      },
     ],
+  },
+  {
+    path: '/reset-password',
+    name: 'reset-password',
+    redirect: (to) => ({ name: 'login', query: { resetToken: to.query.token }, replace: true }),
   },
   {
     path: '/force-change-password',
@@ -197,7 +207,7 @@ const routes = [
       { path: 'catalogs', name: 'admin-catalogs', component: () => import('@/modules/administration/pages/AdminCatalogsPage.vue') },
       { path: 'awards-news', name: 'admin-awards-news', component: () => import('@/modules/administration/pages/AdminAwardsNewsPage.vue') },
       { path: 'rubrics', name: 'admin-rubrics', component: () => import('@/modules/administration/pages/AdminRubricsPage.vue') },
-      { path: 'judge-assignments', name: 'admin-judge-assignments', component: () => import('@/modules/administration/pages/AdminJudgeAssignmentsPage.vue') },
+      { path: 'judge-assignments', name: 'admin-judge-assignments', component: () => import('@/modules/administration/pages/AdminJudgeAssignmentsPage.vue'), meta: { title: 'Hội đồng & Chấm điểm' } },
       {
         path: 'projects',
         name: 'admin-projects',
@@ -308,7 +318,6 @@ router.beforeEach((to, from) => {
     'admin-competitions': 'Quản lý cuộc thi | SESS - CTUT',
     'admin-catalogs': 'Danh mục dữ liệu | SESS - CTUT',
     'admin-awards-news': 'Trao giải, Bình chọn & Tin tức | SESS - CTUT',
-    'admin-judge-assignments': 'Chấm điểm & Phúc khảo | SESS - CTUT',
     'admin-mentor-assignments': 'Điều phối cố vấn | SESS - CTUT',
     'admin-users': 'Tài khoản & Danh sách duyệt | SESS - CTUT',
     'admin-audit-logs': 'Nhật ký thao tác | SESS - CTUT',
@@ -377,8 +386,11 @@ router.beforeEach((to, from) => {
   return true;
 });
 
-router.afterEach(() => {
+router.afterEach((to) => {
   sessionStorage.removeItem('sess:chunk-reloaded');
+  if (to.meta?.title) {
+    document.title = to.meta.title;
+  }
 });
 
 export default router;

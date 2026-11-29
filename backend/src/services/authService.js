@@ -560,7 +560,7 @@ const requestPasswordReset = async ({ email } = {}) => {
 
   // Tạo token đặt lại mật khẩu
   const resetToken = tokenService.signPasswordResetToken(user._id);
-  const resetLink = `${env.corsOrigin}/reset-password?token=${resetToken}`;
+  const resetLink = `${env.corsOrigin}/auth/reset-password?token=${resetToken}`;
 
   // Gửi email đặt lại mật khẩu
   await mailerService.sendResetPasswordEmail(user.email, { fullName: user.fullName }, resetLink, tokenService.PASSWORD_RESET_TOKEN_EXPIRES_MINUTES, user._id);

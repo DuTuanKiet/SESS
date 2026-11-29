@@ -88,13 +88,13 @@ const route = useRoute();
 const store = useAdminSiteContentStore();
 
 const tabs = [
-  { key: 'home', label: 'Trang chủ (Hero & Về SESS)' },
-  { key: 'rules', label: 'Thể lệ (/rules)' },
-  { key: 'about', label: 'Về chúng tôi (/about)' },
-  { key: 'support', label: 'Trung tâm hỗ trợ (/support)' },
-  { key: 'criteria_notes', label: 'Ghi chú Tiêu chí (/criteria)' },
-  { key: 'contact_info', label: 'Thông tin Liên hệ (/contact)' },
-  { key: 'footer', label: 'Chân trang (Footer)' },
+  { key: 'home', label: 'Trang chủ', title: 'Trang chủ (Hero & Về SESS)' },
+  { key: 'rules', label: 'Thể lệ', title: 'Thể lệ (/rules)' },
+  { key: 'about', label: 'Về chúng tôi', title: 'Về chúng tôi (/about)' },
+  { key: 'support', label: 'Hỗ trợ', title: 'Trung tâm hỗ trợ (/support)' },
+  { key: 'criteria_notes', label: 'Tiêu chí', title: 'Ghi chú Tiêu chí (/criteria)' },
+  { key: 'contact_info', label: 'Liên hệ', title: 'Thông tin Liên hệ (/contact)' },
+  { key: 'footer', label: 'Chân trang', title: 'Chân trang (Footer)' },
 ];
 
 const activeTab = ref('home');

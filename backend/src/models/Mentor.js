@@ -26,6 +26,8 @@ const mentorSchema = new mongoose.Schema(
     faculty: { type: String, trim: true, default: '' },
     phone: { type: String, trim: true, default: '' },
     position: { type: String, trim: true, default: '' },
+    bio: { type: String, default: '' },
+    availableTimeSlots: { type: [String], default: [] },
   },
   {
     timestamps: true,

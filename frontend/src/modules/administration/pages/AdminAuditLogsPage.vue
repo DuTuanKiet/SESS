@@ -32,7 +32,7 @@
     />
 
     <!-- 3 thẻ KPI tổng hợp trạng thái nhật ký (chỉ hiển thị cho tab Kiểm toán) -->
-    <div v-if="activeTab === 'audit'" class="gov-metric-strip">
+    <div v-if="activeTab === 'audit'" class="gov-metric-strip min-w-0">
       <div>
         <div class="metric-label">Tổng bản ghi nhật ký</div>
         <div class="metric-value">{{ auditStore.kpiStats.total }}</div>
@@ -167,7 +167,7 @@
                       {{ log.actorEmail || '—' }}
                     </p>
                   </div>
-                  <p class="mt-0.5 font-mono text-[11px] text-slate-400 truncate max-w-xs">
+                  <p class="mt-0.5 font-mono text-[11px] text-slate-400 truncate max-w-xs tabular-nums">
                     IP {{ formatAuditIp(log.ipAddress) }}
                   </p>
                 </td>

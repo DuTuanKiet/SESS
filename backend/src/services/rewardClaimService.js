@@ -28,6 +28,11 @@ async function saveRewardClaim({ projectId, userId, payload }) {
   const project = await projectService.verifyProjectOwner(userId, projectId);
   assertEligibleForRewardClaim(project);
 
+  const existing = await RewardClaim.findOne({ projectId, submittedBy: userId }).lean();
+  if (existing && ['APPROVED', 'PAID'].includes(String(existing.status).toUpperCase())) {
+    throw ApiError.conflict('Yêu cầu nhận thưởng đã được duyệt hoặc thanh toán, không thể thay đổi.', 'REWARD_CLAIM_LOCKED');
+  }
+
   const submittedAt = new Date();
   const rewardClaim = await RewardClaim.findOneAndUpdate(
     { projectId, submittedBy: userId },

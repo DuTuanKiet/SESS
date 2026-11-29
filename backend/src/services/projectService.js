@@ -1045,17 +1045,17 @@ const resolveCategoryName = (project, catalog) => {
 };
 
 /** Láº¥y danh sÃ¡ch dá»± Ã¡n cá»§a user (phÃ¢n trang, lá»c status vÃ  quota gá»‘c). */
-const getProjects = async ({ userId, page = 1, limit = 10, status }) => {
+const getProjects = async ({ userId, page = 1, limit = 10, status, keyword, year }) => {
   const userMemberships = await ProjectMember.find({ userId, status: PROJECT_MEMBER_STATUS.ACCEPTED })
     .select('projectId role')
     .lean();
   const projectIds = userMemberships.map((m) => m.projectId);
   const quotaQuery = projectIds.length
     ? Project.countDocuments({
-      _id: { $in: projectIds },
-      parentId: null,
-      status: { $nin: FINISHED_PROJECT_STATUSES },
-    })
+        _id: { $in: projectIds },
+        parentId: null,
+        status: { $nin: FINISHED_PROJECT_STATUSES },
+      })
     : Promise.resolve(0);
   const activeProjectCount = await quotaQuery;
   const quota = {
@@ -1071,6 +1071,21 @@ const getProjects = async ({ userId, page = 1, limit = 10, status }) => {
   const filter = { _id: { $in: projectIds } };
   if (status === 'ACTIVE') filter.status = { $nin: FINISHED_PROJECT_STATUSES };
   else if (status) filter.status = status;
+
+  if (keyword) {
+    const safeKeyword = escapeRegex(String(keyword).trim());
+    filter.$or = [
+      { title: { $regex: safeKeyword, $options: 'i' } },
+      { name: { $regex: safeKeyword, $options: 'i' } },
+      { code: { $regex: safeKeyword, $options: 'i' } },
+    ];
+  }
+  if (year) {
+    const yearNum = Number(year);
+    if (Number.isFinite(yearNum)) {
+      filter.createdAt = { $gte: new Date(yearNum, 0, 1), $lt: new Date(yearNum + 1, 0, 1) };
+    }
+  }
 
   const skip = (page - 1) * limit;
   const [rawProjects, total] = await Promise.all([
@@ -1199,6 +1214,7 @@ const getProjectEvaluationSummary = async ({ projectId, user }) => {
     code: project.code,
     title: project.title ?? project.name ?? '',
     status: project.status,
+    roundId: submitted[0]?.evaluationRoundId ?? null,
     finalScore,
     averageScore,
     evaluationsCount: submitted.length,

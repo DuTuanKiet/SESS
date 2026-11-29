@@ -48,14 +48,15 @@
             </td>
             <td class="whitespace-nowrap px-4 py-3.5">
               <span class="font-mono text-xs font-semibold text-[#1E56D9]">{{ row.competition?.code || '—' }}</span>
-              <p class="mt-0.5 text-xs text-slate-500">{{ row.round?.roundName || `Vòng ${row.council.roundNumber}` }}</p>
+              <p class="mt-0.5 text-xs text-slate-500 line-clamp-1">{{ row.competition?.title || '—' }}</p>
+              <p class="mt-0.5 text-[10px] text-slate-400">{{ row.round?.roundName || `Vòng ${row.council.roundNumber}` }}</p>
             </td>
             <td class="whitespace-nowrap px-4 py-3.5">
               <p class="text-xs font-medium text-slate-800">{{ row.chair?.name || row.council.chairEmail }}</p>
               <p class="mt-0.5 text-[11px] text-slate-400">{{ row.chair?.unit || 'Hội đồng chuyên môn' }}</p>
             </td>
             <td class="whitespace-nowrap px-4 py-3.5">
-              <span class="font-semibold text-[#1E56D9]">{{ row.summary.projects.length }}</span>
+              <span class="font-semibold text-[#1E56D9]">{{ row.summary.projectCount }}</span>
               <span class="ml-1 text-xs text-slate-500">dự án</span>
             </td>
             <td class="px-4 py-3.5">
@@ -115,18 +116,16 @@ const store = useAdminJudgingStore();
 const toastStore = useToastStore();
 
 const rows = computed(() =>
-  store.councilPagination.items.map((council) => {
-    const competition = store.competitions.find((item) => item.id === council.competitionId);
-    return {
-      council,
-      competition,
-      round: competition?.rounds?.find(
-        (item) => Number(item.roundNumber) === Number(council.roundNumber)
-      ),
-      chair: store.getJudgeByEmail(council.chairEmail),
-      summary: store.getCouncilSummary(council.id),
-    };
-  })
+  store.councilPagination.items.map((council) => ({
+    council,
+    competition: council.competition || null,
+    round: council.round || null,
+    chair: store.getJudgeByEmail(council.chairEmail),
+    summary: {
+      projects: Array.isArray(council.projects) ? council.projects : [],
+      projectCount: Number(council.projectCount || 0),
+    },
+  }))
 );
 
 async function handleDelete(council) {

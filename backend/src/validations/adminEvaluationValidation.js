@@ -12,9 +12,12 @@ const assignJudgeBodySchema = z.object({
 const bulkAssignBodySchema = z.object({
   evaluationRoundId: objectIdSchema,
   projectIds: z.array(objectIdSchema).min(1, 'Thiếu danh sách projectIds.'),
-  judgeIds: z.array(objectIdSchema).min(1, 'Thiếu danh sách judgeIds.'),
+  judgeIds: z.array(objectIdSchema).optional().default([]),
   rubricVersionId: objectIdSchema.optional(),
   councilId: objectIdSchema.optional(),
+}).refine((data) => (data.judgeIds?.length > 0) || Boolean(data.councilId), {
+  message: 'Phải cung cấp ít nhất một judgeIds hoặc councilId.',
+  path: ['judgeIds'],
 });
 
 const evaluationsQuerySchema = z.object({

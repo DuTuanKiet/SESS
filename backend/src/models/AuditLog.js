@@ -42,6 +42,7 @@ const auditLogSchema = new mongoose.Schema(
     oldValues: { type: mongoose.Schema.Types.Mixed, default: null },
     newValues: { type: mongoose.Schema.Types.Mixed, default: null },
     ipAddress: { type: String, trim: true, default: '' },
+    userAgent: { type: String, trim: true, default: '' },
     requestId: { type: String, trim: true, default: '', index: true },
     reason: { type: String, trim: true, default: '' },
     severity: {

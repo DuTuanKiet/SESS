@@ -241,7 +241,7 @@ async function handleExportUsersExcel(req, res, next) {
   try {
     const { role, status, faculty, keyword } = req.query;
     const q = {};
-    if (role && role !== 'ALL') q.role = role;
+    if (role && role !== 'ALL') q.role = String(role).toLowerCase();
     if (status && status !== 'ALL') q.status = status;
     if (faculty && faculty !== 'ALL') q.faculty = faculty;
     if (keyword) q.$or = [
@@ -274,13 +274,14 @@ async function handleExportUsersExcel(req, res, next) {
 
     let title = 'DANH SÁCH TÀI KHOẢN HỆ THỐNG';
     let prefix = 'Tai_khoan';
-    if (role === 'JUDGE') {
+    const roleLower = role ? String(role).toLowerCase() : '';
+    if (roleLower === 'judge') {
       title = 'DANH SÁCH BAN GIÁM KHẢO';
       prefix = 'Ban_giam_khao';
-    } else if (role === 'STUDENT') {
+    } else if (roleLower === 'student') {
       title = 'DANH SÁCH SINH VIÊN';
       prefix = 'Sinh_vien';
-    } else if (role === 'MENTOR') {
+    } else if (roleLower === 'mentor') {
       title = 'DANH SÁCH GIẢNG VIÊN CỐ VẤN';
       prefix = 'Giang_vien_co_van';
     }
@@ -314,12 +315,15 @@ async function handleExportProjectsExcel(req, res, next) {
     if (level && level !== 'ALL') q.level = level;
     const projects = await Project.find(q)
       .populate('ownerId', 'fullName email studentId')
-      .populate('competitionId', 'name code')
-      .populate('advisorInfo.fullName')
       .sort({ createdAt: -1 })
       .skip((page - 1) * limit)
       .limit(limit)
       .lean();
+
+    // Tra cứu Competition name/code bằng Map từ competitionId
+    const competitionIds = [...new Set(projects.map(p => p.competitionId).filter(Boolean))];
+    const competitions = await require('../models/Competition').find({ _id: { $in: competitionIds } }).select('name code').lean();
+    const compMap = new Map(competitions.map(c => [String(c._id), c]));
 
     const columns = [
       { header: 'STT', key: 'stt', align: 'center', width: 8 },
@@ -333,18 +337,21 @@ async function handleExportProjectsExcel(req, res, next) {
       { header: 'Khoa', key: 'faculty', align: 'left' },
       { header: 'Ngày tạo', key: 'createdAt', align: 'center' },
     ];
-    const rows = projects.map((p, idx) => ({
-      stt: idx + 1,
-      code: p.code || '',
-      title: p.title || p.name || '',
-      status: p.status || '',
-      competition: p.competitionId?.name || p.competitionId?.code || '',
-      owner: p.ownerId?.fullName || '',
-      ownerStudentId: p.ownerId?.studentId || '',
-      advisor: p.advisorInfo?.fullName || '',
-      faculty: p.faculty || '',
-      createdAt: fmtDate(p.createdAt),
-    }));
+    const rows = projects.map((p, idx) => {
+      const comp = compMap.get(String(p.competitionId));
+      return {
+        stt: idx + 1,
+        code: p.code || '',
+        title: p.title || p.name || '',
+        status: p.status || '',
+        competition: comp?.name || comp?.code || '',
+        owner: p.ownerId?.fullName || '',
+        ownerStudentId: p.ownerId?.studentId || '',
+        advisor: p.advisorInfo?.fullName || '',
+        faculty: p.faculty || '',
+        createdAt: fmtDate(p.createdAt),
+      };
+    });
 
     const title = 'DANH SÁCH HỒ SƠ DỰ ÁN KHỞI NGHIỆP SINH VIÊN';
     const filename = buildExportFilename('Ho_so_du_an');
@@ -432,15 +439,52 @@ async function handleExportAuditLogsExcel(req, res, next) {
 async function handleExportMentorsExcel(req, res, next) {
   try {
     const { status, faculty, keyword } = req.query;
-    const q = { role: 'MENTOR' };
-    if (status && status !== 'ALL') q.status = status;
-    if (faculty && faculty !== 'ALL') q.faculty = faculty;
-    if (keyword) q.$or = [
-      { fullName: { $regex: keyword, $options: 'i' } },
-      { email: { $regex: keyword, $options: 'i' } },
-      { staffCode: { $regex: keyword, $options: 'i' } },
-    ];
-    const mentors = await User.find(q).select('fullName email staffCode faculty expertise status createdAt').lean();
+    
+    // Query từ Mentor join User (role: 'mentor' chữ thường) để lấy đủ staffCode, expertise
+    const Mentor = require('../models/Mentor');
+    const matchStage = { status: 'ACTIVE' };
+    if (status && status !== 'ALL') matchStage.status = status;
+    if (faculty && faculty !== 'ALL') matchStage.faculty = faculty;
+    if (keyword) {
+      matchStage.$or = [
+        { fullName: { $regex: keyword, $options: 'i' } },
+        { email: { $regex: keyword, $options: 'i' } },
+        { expertise: { $regex: keyword, $options: 'i' } },
+      ];
+    }
+
+    const mentors = await Mentor.aggregate([
+      { $match: matchStage },
+      {
+        $lookup: {
+          from: 'users',
+          localField: 'userId',
+          foreignField: '_id',
+          as: 'user',
+        },
+      },
+      { $unwind: { path: '$user', preserveNullAndEmptyArrays: true } },
+      {
+        $match: {
+          'user.role': 'mentor',
+        },
+      },
+      {
+        $project: {
+          _id: 1,
+          fullName: 1,
+          email: 1,
+          staffCode: 1,
+          faculty: 1,
+          expertise: 1,
+          status: 1,
+          createdAt: 1,
+          userRole: '$user.role',
+          userCreatedAt: '$user.createdAt',
+        },
+      },
+      { $sort: { createdAt: -1 } },
+    ]);
 
     const columns = [
       { header: 'STT', key: 'stt', align: 'center', width: 8 },

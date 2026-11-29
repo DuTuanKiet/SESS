@@ -8,6 +8,7 @@ const ApiError = require('../utils/apiError');
 const { buildPagination } = require('../utils/pagination');
 const { escapeRegex } = require('../utils/validation');
 const { logAuditAction } = require('../utils/audit');
+const { slugify } = require('../utils/slugify');
 const { AUDIT_ACTIONS, AUDIT_ENTITIES } = require('../utils/constants');
 const { assertRequired, assertOptionalString, assertObjectId } = require('../utils/validation');
 
@@ -59,7 +60,7 @@ const assertCampaignVotable = (campaign, { now = new Date() } = {}) => {
 
 const assertWithinVoteLimit = async (campaign, voterKey) => {
   const max = campaign?.maxVotesPerVoter;
-  if (!max || max <= 1) return;
+  if (!max || max < 1) return;
   const total = await ProjectVote.countDocuments({ voterKey, projectId: { $in: campaign.projectIds } });
   if (total >= max) {
     throw ApiError.conflict(
@@ -84,6 +85,12 @@ const castVote = async ({ projectId, voterKey, option, comment, recaptchaScore, 
 
   const campaign = await findCampaignForProject(projectId);
   assertCampaignVotable(campaign);
+
+  // Dự án bị khóa bình chọn -> từ chối ngay
+  if (campaign?.lockedProjectIds?.some((id) => String(id) === String(projectId))) {
+    throw ApiError.conflict('Dự án này đã bị khóa bình chọn, không thể bình chọn.', 'PROJECT_VOTE_LOCKED');
+  }
+
   await assertWithinVoteLimit(campaign, voterKey);
 
   const normalizedOption = String(option).trim();
@@ -195,11 +202,7 @@ const listVotes = async ({ projectId, page = 1, limit = 50 }) => {
 };
 
 const generateSlug = (title) => {
-  const base = String(title || '')
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
+  const base = slugify(title);
   const suffix = Math.random().toString(36).substring(2, 8);
   return `${base}-${suffix}`;
 };
@@ -331,9 +334,9 @@ const updateVotingCampaignStatus = async (id, { status, reason } = {}, actor) =>
   campaign.updatedBy = actor?._id ?? actor ?? null;
   await campaign.save();
 
-  await logAuditAction({
-    actor,
-    action: 'CHANGE_VOTING_CAMPAIGN_STATUS',
+    await logAuditAction({
+      actor,
+      action: 'UPDATE_VOTING_CAMPAIGN_STATUS',
     targetEntity: AUDIT_ENTITIES.COMPETITIONS,
     targetId: campaign._id,
     oldValues: { status: previousStatus },
@@ -403,7 +406,7 @@ const listPublicCampaigns = async (query = {}) => {
         description: campaign.description,
         status: campaign.status,
         slug: campaign.slug,
-        competitionId: campaign.competitionId ? String(campaign.competitionId) : null,
+        competitionId: campaign.competitionId ? String(campaign.competitionId?._id || campaign.competitionId) : null,
         competitionCode: campaign.competitionId?.code || '',
         competitionName: campaign.competitionId?.name || '',
         competitionSeason: campaign.competitionId?.season || '',
@@ -479,7 +482,7 @@ const getPublicCampaignDetail = async (campaignIdOrCompId, { category, keyword }
     description: campaign.description,
     status: campaign.status,
     slug: campaign.slug,
-    competitionId: campaign.competitionId ? String(campaign.competitionId) : null,
+    competitionId: campaign.competitionId ? String(campaign.competitionId?._id || campaign.competitionId) : null,
     competitionCode: campaign.competitionId?.code || '',
     competitionName: campaign.competitionId?.name || '',
     competitionSeason: campaign.competitionId?.season || '',

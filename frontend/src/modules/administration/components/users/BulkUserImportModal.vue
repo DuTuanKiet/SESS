@@ -226,7 +226,7 @@
           <div class="mt-2.5 flex flex-wrap gap-4">
             <label class="flex cursor-pointer items-center gap-1.5">
               <input
-                v-model="duplicateMode"
+                v-model="wizard.duplicateMode"
                 type="radio"
                 value="skip"
                 class="h-3.5 w-3.5 accent-[#1E56D9]"
@@ -235,7 +235,7 @@
             </label>
             <label class="flex cursor-pointer items-center gap-1.5">
               <input
-                v-model="duplicateMode"
+                v-model="wizard.duplicateMode"
                 type="radio"
                 value="update"
                 class="h-3.5 w-3.5 accent-[#1E56D9]"
@@ -251,7 +251,7 @@
             <div>
               <label class="mb-1.5 block text-xs font-semibold text-slate-700">Vai trò mặc định (khi cột Vai trò để trống)</label>
               <select
-                v-model="defaultRole"
+                v-model="wizard.defaultRole"
                 class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none focus:border-[#1E56D9]"
                 @change="reanalyzeRows"
               >
@@ -262,7 +262,7 @@
             <div>
               <label class="mb-1.5 block text-xs font-semibold text-slate-700">Cách cấp mật khẩu ban đầu</label>
               <select
-                v-model="passwordMode"
+                v-model="wizard.passwordMode"
                 class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none focus:border-[#1E56D9]"
               >
                 <option value="random">Tự tạo mật khẩu ngẫu nhiên cho từng người (Khuyên dùng)</option>
@@ -271,18 +271,18 @@
               </select>
             </div>
 
-            <div v-if="passwordMode === 'shared'" class="sm:col-span-2">
+            <div v-if="wizard.passwordMode === 'shared'" class="sm:col-span-2">
               <label class="mb-1.5 block text-xs font-semibold text-slate-700">Mật khẩu tạm dùng chung (tối thiểu 8 ký tự)</label>
               <div class="flex flex-wrap gap-2">
                 <input
-                  v-model="sharedPassword"
+                  v-model="wizard.sharedPassword"
                   type="text"
                   class="min-w-[200px] flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono text-xs text-slate-700 outline-none focus:border-[#1E56D9]"
                 />
                 <button
                   type="button"
                   class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-[#1E56D9] hover:text-[#1E56D9]"
-                  @click="sharedPassword = generateTempPassword()"
+                  @click="wizard.sharedPassword = generateTempPassword()"
                 >
                   Tạo ngẫu nhiên
                 </button>
@@ -293,7 +293,7 @@
           <div class="space-y-2">
             <label class="flex cursor-pointer items-center gap-2 text-xs text-slate-700">
               <input
-                v-model="forceChangePassword"
+                v-model="wizard.forceChangePassword"
                 type="checkbox"
                 class="h-3.5 w-3.5 accent-[#1E56D9]"
               />
@@ -301,7 +301,7 @@
             </label>
             <label class="flex cursor-pointer items-center gap-2 text-xs text-slate-700">
               <input
-                v-model="autoSyncWhitelist"
+                v-model="wizard.autoSyncWhitelist"
                 type="checkbox"
                 class="h-3.5 w-3.5 accent-[#1E56D9]"
               />
@@ -314,7 +314,7 @@
             </label>
             <label class="flex cursor-pointer items-center gap-2 text-xs text-slate-700">
               <input
-                v-model="autoCreateMentor"
+                v-model="wizard.autoCreateMentor"
                 type="checkbox"
                 class="h-3.5 w-3.5 accent-[#1E56D9]"
               />
@@ -326,7 +326,7 @@
         <div v-if="selectedTarget === 'judges'" class="rounded-md border border-slate-200 bg-white p-4">
           <label class="flex cursor-pointer items-center gap-2 text-xs text-slate-700">
             <input
-              v-model="autoGenerateStaffCode"
+                v-model="wizard.autoGenerateStaffCode"
               type="checkbox"
               class="h-3.5 w-3.5 accent-[#1E56D9]"
               @change="reanalyzeRows"
@@ -406,12 +406,12 @@
             :key="tab.key"
             type="button"
             class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg px-2.5 py-1 text-xs transition"
-            :class="
-              statusFilter === tab.key
+              :class="
+                wizard.statusFilter === tab.key
                 ? 'bg-[#1E56D9] font-semibold text-white'
                 : 'border border-slate-200 bg-white font-medium text-slate-700 hover:border-[#1E56D9] hover:text-[#1E56D9]'
             "
-            @click="statusFilter = tab.key"
+            @click="wizard.statusFilter = tab.key"
           >
             {{ tab.label }}
           </button>
@@ -556,7 +556,7 @@
             <p class="text-sm font-bold text-emerald-900">Bước 3/3: Xác nhận nhập vào cơ sở dữ liệu</p>
             <p class="mt-1 text-xs text-emerald-800">
               Sẽ tạo mới <strong>{{ analyzed?.stats.valid || 0 }}</strong> tài khoản
-              <template v-if="duplicateMode === 'update' && analyzed?.stats.duplicate">
+                <template v-if="wizard.duplicateMode === 'update' && analyzed?.stats.duplicate">
                 • Cập nhật <strong>{{ analyzed.stats.duplicate }}</strong> tài khoản trùng
               </template>.
             </p>
@@ -572,7 +572,7 @@
               <svg class="w-4 h-4 text-emerald-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
               Tạo mới {{ analyzed?.stats.valid || 0 }} tài khoản {{ targetProfile.unitLabel }}
             </li>
-            <li v-if="duplicateMode === 'update' && analyzed?.stats.duplicate" class="flex items-center gap-2">
+            <li v-if="wizard.duplicateMode === 'update' && analyzed?.stats.duplicate" class="flex items-center gap-2">
               <svg class="w-4 h-4 text-amber-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
               Cập nhật {{ analyzed.stats.duplicate }} tài khoản trùng email
             </li>
@@ -580,11 +580,11 @@
               <svg class="w-4 h-4 text-rose-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
               Bỏ qua {{ analyzed.stats.error }} dòng lỗi định dạng
             </li>
-            <li v-if="selectedTarget === 'users' && autoSyncWhitelist && analyzed?.stats.missingWhitelistCount" class="flex items-center gap-2">
+            <li v-if="selectedTarget === 'users' && wizard.autoSyncWhitelist && analyzed?.stats.missingWhitelistCount" class="flex items-center gap-2">
               <svg class="w-4 h-4 text-blue-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
               Tự động thêm {{ analyzed.stats.missingWhitelistCount }} hồ sơ vào Danh sách đủ điều kiện
             </li>
-            <li v-if="selectedTarget === 'users' && autoCreateMentor" class="flex items-center gap-2">
+            <li v-if="selectedTarget === 'users' && wizard.autoCreateMentor" class="flex items-center gap-2">
               <svg class="w-4 h-4 text-green-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
               Tự động khởi tạo hồ sơ Cố vấn cho tài khoản vai trò Cố vấn
             </li>
@@ -594,10 +594,10 @@
         <div class="rounded-lg border border-slate-200 bg-[#F8FAFC] p-3">
           <p class="text-xs font-semibold text-slate-700">Cấu hình mật khẩu:</p>
           <p class="mt-1 text-xs text-slate-600">
-            {{ passwordMode === 'random' ? 'Tự tạo mật khẩu ngẫu nhiên cho từng người (khuyên dùng)' :
-               passwordMode === 'shared' ? 'Mật khẩu chung: ' + sharedPassword :
+            {{ wizard.passwordMode === 'random' ? 'Tự tạo mật khẩu ngẫu nhiên cho từng người (khuyên dùng)' :
+               wizard.passwordMode === 'shared' ? 'Mật khẩu chung: ' + wizard.sharedPassword :
                'Lấy từ cột Mật khẩu trong file, trống sẽ tự tạo' }}
-            • {{ forceChangePassword ? 'Bắt buộc đổi mật khẩu lần đầu đăng nhập' : 'Không bắt buộc đổi mật khẩu' }}
+            • {{ wizard.forceChangePassword ? 'Bắt buộc đổi mật khẩu lần đầu đăng nhập' : 'Không bắt buộc đổi mật khẩu' }}
           </p>
         </div>
       </div>
@@ -923,15 +923,6 @@ const sheetNames = computed(() => wizard.sheetNames);
 const activeSheet = computed(() => wizard.activeSheet);
 const headers = computed(() => wizard.headers);
 const mapping = computed(() => wizard.mapping);
-const duplicateMode = computed(() => wizard.duplicateMode);
-const statusFilter = computed(() => wizard.statusFilter);
-const defaultRole = computed(() => wizard.defaultRole);
-const passwordMode = computed(() => wizard.passwordMode);
-const sharedPassword = computed(() => wizard.sharedPassword);
-const forceChangePassword = computed(() => wizard.forceChangePassword);
-const autoSyncWhitelist = computed(() => wizard.autoSyncWhitelist);
-const autoCreateMentor = computed(() => wizard.autoCreateMentor);
-const autoGenerateStaffCode = computed(() => wizard.autoGenerateStaffCode);
 const loadError = computed(() => wizard.loadError);
 const analyzed = computed(() => wizard.analyzed);
 

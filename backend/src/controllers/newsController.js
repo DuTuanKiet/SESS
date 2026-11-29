@@ -1,6 +1,7 @@
 const News = require('../models/News');
 const ApiError = require('../utils/apiError');
 const { logAuditAction } = require('../utils/audit');
+const { slugify } = require('../utils/slugify');
 const { AUDIT_ACTIONS, AUDIT_ENTITIES, AUDIT_SEVERITY } = require('../utils/constants');
 
 const newsController = {
@@ -114,9 +115,7 @@ const newsController = {
       const b = req.body || {};
       if (!b.title || !String(b.title).trim()) throw ApiError.badRequest('Thieu tieu de tin tuc', 'NEWS_TITLE_REQUIRED');
 
-      const slug = b.slug
-        ? String(b.slug).toLowerCase().trim()
-        : String(b.title).toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+      const slug = b.slug ? slugify(b.slug) : slugify(b.title);
 
       const payload = {
         title: String(b.title).trim(),
@@ -163,7 +162,7 @@ const newsController = {
         if (b[f] !== undefined) item[f] = b[f];
       }
       if (b.title && !b.slug && item.slug === undefined) {
-        item.slug = String(b.title).toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+        item.slug = slugify(b.title);
       }
       if (item.isPublished && !item.publishedAt) item.publishedAt = new Date();
       if (item.isPublished === false) item.publishedAt = null;

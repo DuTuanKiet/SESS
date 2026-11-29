@@ -12,6 +12,7 @@ import {
   normalizeUserId,
   bindTabUser,
   hasSessionConflict,
+  getRefreshToken,
 } from '@/stores/sessionAuth';
 import { useEvaluatorStore } from '@/stores/evaluatorStore';
 import { useGoogleIdentity } from '@/composables/useGoogleIdentity';
@@ -194,7 +195,7 @@ export const useAuthStore = defineStore('auth', {
     async logout() {
       resetUserScopedStores();
       try {
-        await logoutApi({});
+        await logoutApi({ refreshToken: this.refreshToken || getRefreshToken() });
       } catch {
         // Best-effort: ignore backend logout errors, still clear local session
       }

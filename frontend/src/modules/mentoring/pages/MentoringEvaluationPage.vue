@@ -19,7 +19,6 @@
           </div>
           <select
             v-model="selectedProjectId"
-            @change="fetchMilestones"
             class="w-full cursor-pointer appearance-none rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-[#0f172a] outline-none transition focus:border-[#1e3a8a] focus:ring-2 focus:ring-blue-500/15"
           >
             <option value="">-- Chọn một dự án --</option>
@@ -132,7 +131,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from "vue"
+import { ref, computed, onMounted, watch } from "vue"
 import {
   Loader2,
   AlertCircle,
@@ -200,6 +199,10 @@ const fetchMilestones = async () => {
     loading.value = false
   }
 }
+
+watch(selectedProjectId, (newId) => {
+  if (newId) fetchMilestones()
+})
 
 const openFeedback = (m) => {
   selectedMilestone.value = m

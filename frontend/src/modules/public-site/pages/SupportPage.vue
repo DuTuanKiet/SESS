@@ -18,10 +18,10 @@
                 <li
                   v-for="g in groups"
                   :key="g.id"
-                  @click="selectedCategory.value = g.id"
+                  @click="selectedCategory = g.id"
                   :class="{
-                    'text-[#0B2545] font-semibold bg-[#EBF2FC] border-l-2 border-[#0B2545]': selectedCategory.value === g.id,
-                    'border-l-2 border-transparent': selectedCategory.value !== g.id,
+                    'text-[#0B2545] font-semibold bg-[#EBF2FC] border-l-2 border-[#0B2545]': selectedCategory === g.id,
+                    'border-l-2 border-transparent': selectedCategory !== g.id,
                   }"
                   class="border-b border-[var(--sess-border)] py-2 text-sm cursor-pointer select-none hover:bg-[#F4F7FB] rounded-lg px-2 transition text-[var(--sess-navy-900)]"
                 >

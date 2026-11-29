@@ -102,6 +102,7 @@ const createForRecipients = async ({
           {
             $setOnInsert: {
               recipientId,
+              userId: recipientId,
               recipientRole: roleById.get(recipientId) || null,
               title,
               content: message,

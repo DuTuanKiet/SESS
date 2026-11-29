@@ -56,6 +56,12 @@ async function handleGetMentorById(req, res, next) {
     const { mentorId } = req.params;
     const data = await mentorService.getMentorById(mentorId);
 
+    const isAdmin = (req.user.role || req.user.systemRole || '').toUpperCase() === 'ADMIN';
+    if (!isAdmin) {
+      data.email = '';
+      data.phone = '';
+    }
+
     return res.status(200).json({
       success: true,
       code: 'MENTOR_FETCHED',
@@ -249,17 +255,35 @@ async function handleGetMyAssignedProjects(req, res, next) {
 }
 async function handleGetMyNotifications(req, res, next) {
   try {
-    const data = await Notification.find({ userId: req.user._id }).sort({ createdAt: -1 }).lean();
+    const data = await Notification.find({
+      $or: [{ recipientId: req.user._id }, { userId: req.user._id }],
+    }).sort({ createdAt: -1 }).lean();
     res.status(200).json({ success: true, data });
   } catch (e) { next(e); }
 }
 async function handleSendEmail(req, res, next) {
   try {
-    const { projectId, subject, content } = req.body;
-    if (!projectId) throw createError('Thiếu projectId.', 400, 'MISSING_PROJECT_ID');
-    const members = await ProjectMember.find({ projectId, status: 'ACCEPTED' }).populate('userId', 'email').lean();
+    const { projectId, projectIds, subject, content } = req.body;
+    const ids = Array.isArray(projectIds) && projectIds.length
+      ? projectIds.map(String)
+      : projectId ? [String(projectId)] : [];
+    if (ids.length === 0) throw createError('Thiếu projectId.', 400, 'MISSING_PROJECT_ID');
+
+    // Chỉ gửi email cho các đề án cố vấn đang Assigned của chính req.user (chống IDOR)
+    const assignments = await MentorAssignment.find({
+      projectId: { $in: ids },
+      mentorId: req.user._id,
+      status: ASSIGNMENT_STATUS.ASSIGNED,
+    }).lean();
+    const assignedProjectIds = new Set(assignments.map((a) => String(a.projectId)));
+    const unauthorized = ids.filter((id) => !assignedProjectIds.has(id));
+    if (unauthorized.length > 0) {
+      throw createError('Bạn không phải mentor phụ trách một số đề án đã chọn.', 403, 'NOT_PROJECT_MENTOR');
+    }
+
+    const members = await ProjectMember.find({ projectId: { $in: ids }, status: 'ACCEPTED' }).populate('userId', 'email').lean();
     const list = [...new Set(members.map((m) => m.userId?.email).filter(Boolean))];
-    if (list.length === 0) throw createError('Chưa có sinh viên accepted trong dự án.', 400, 'NO_RECIPIENTS');
+    if (list.length === 0) throw createError('Chưa có sinh viên accepted trong các đề án đã chọn.', 400, 'NO_RECIPIENTS');
     const queueService = require('../services/queueService');
     await queueService.enqueueGenericEmail({
       to: list.join(','),
@@ -268,7 +292,8 @@ async function handleSendEmail(req, res, next) {
       html: content,
       userId: req.user._id,
       mentorId: req.user._id,
-      projectId,
+      projectId: ids[0],
+      projectIds: ids,
       recipients: list,
     });
     res.status(200).json({ success: true, data: { success: true, sentTo: list.length, recipients: list, queued: true } });
@@ -277,6 +302,14 @@ async function handleSendEmail(req, res, next) {
 async function handleRequestCancelAssignment(req, res, next) {
   try {
     const { projectId, reason } = req.body;
+    const assignment = await MentorAssignment.findOne({
+      projectId,
+      mentorId: req.user._id,
+      status: ASSIGNMENT_STATUS.ASSIGNED,
+    }).lean();
+    if (!assignment) {
+      throw createError('Bạn không phải mentor đang phụ trách đề án này.', 403, 'NOT_PROJECT_MENTOR');
+    }
     const doc = await AssignmentCancellationRequest.create({ mentorId: req.user._id, projectId, reason });
     res.status(201).json({ success: true, data: doc });
   } catch (e) { next(e); }

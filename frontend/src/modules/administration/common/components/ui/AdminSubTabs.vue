@@ -1,7 +1,7 @@
 <template>
   <nav
     ref="navRef"
-    class="no-scrollbar relative flex gap-6 overflow-x-auto overflow-y-hidden border-b border-slate-200"
+    class="relative flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-slate-200"
     :aria-label="ariaLabel"
     role="tablist"
   >
@@ -12,7 +12,8 @@
       type="button"
       role="tab"
       :aria-selected="activeKey === tab.key"
-      class="-mb-px inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap border-b-2 pb-2.5 text-[13px] transition-colors duration-200 ease-out"
+      :title="tab.title || ''"
+      class="-mb-px inline-flex shrink-0 cursor-pointer items-center px-2 py-2.5 text-sm font-medium whitespace-nowrap border-b-2 transition-colors duration-200 ease-out"
       :class="
         activeKey === tab.key
           ? `${indicator.width > 0 ? 'border-transparent' : 'border-[#1E56D9]'} font-semibold text-[#1E56D9]`

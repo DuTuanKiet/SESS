@@ -629,7 +629,6 @@ const acceptNda = async (user, version = '') => {
     targetId: targetUser._id,
     oldValues: { ndaAccepted: false },
     newValues: { ndaAccepted: true, ndaVersion: targetUser.ndaVersion, ndaAcceptedAt: targetUser.ndaAcceptedAt },
-    req: undefined,
   });
 
   return targetUser;

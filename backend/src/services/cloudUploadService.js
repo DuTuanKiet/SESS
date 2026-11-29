@@ -37,6 +37,23 @@ const EXT_TO_FILE_TYPE = {
   '.jpeg': 'poster',
 };
 
+/** Map extension -> MIME type hợp lệ (fallback khi client không gửi fileType/mimeType) */
+const EXT_TO_MIME = {
+  '.mp4': 'video/mp4',
+  '.pdf': 'application/pdf',
+  '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  '.doc': 'application/msword',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+};
+
+/** Lấy MIME type từ phần mở rộng tên file */
+const getMimeTypeFromExtension = (originalName) => {
+  const fileExtension = originalName.substring(originalName.lastIndexOf('.')).toLowerCase();
+  return EXT_TO_MIME[fileExtension] || 'application/octet-stream';
+};
+
 /** Chuẩn hóa tên object key trong bucket */
 const buildObjectKey = ({ projectId, userId, originalName, fileType }) => {
   const safeName = originalName.replace(/[^a-zA-Z0-9._-]/g, '_');
@@ -223,8 +240,10 @@ const confirmUpload = async ({ objectKey, fileType, fileSize, checksum }) => {
 module.exports = {
   EXT_TO_FILE_TYPE,
   EXT_TO_ALLOWED_TYPES,
+  EXT_TO_MIME,
   validateUploadFile,
   buildObjectKey,
   generatePresignedUploadUrl,
   confirmUpload,
+  getMimeTypeFromExtension,
 };

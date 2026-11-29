@@ -57,6 +57,10 @@ export const adminService = {
   updateUserStatus: (id, status, payload = {}) => request({ method: 'PATCH', url: `/admin/users/${id}/status`, data: { status, ...payload } }),
   resetUserPassword: (id, payload) => request({ method: 'POST', url: `/admin/users/${id}/reset-password`, data: payload }),
   importUsers: (payload) => request({ method: 'POST', url: '/admin/users/import', data: payload }),
+  // Mentors (giảng viên cố vấn)
+  createMentor: (payload) => request({ method: 'POST', url: '/admin/mentors', data: payload }),
+  updateMentor: (id, payload) => request({ method: 'PATCH', url: `/admin/mentors/${id}`, data: payload }),
+  updateMentorStatus: (id, payload) => request({ method: 'PATCH', url: `/admin/mentors/${id}/status`, data: payload }),
   listStudentWhitelist: (params = {}) => request({ method: 'GET', url: '/admin/student-whitelist', params }),
   createStudentWhitelist: (payload) => request({ method: 'POST', url: '/admin/student-whitelist', data: payload }),
   updateStudentWhitelist: (id, payload) => request({ method: 'PATCH', url: `/admin/student-whitelist/${id}`, data: payload }),
@@ -155,7 +159,6 @@ export const adminService = {
   createHonorHistory: (payload) => request({ method: 'POST', url: '/admin/honor-histories', data: payload }),
   listRewardClaims: (params = {}) => request({ method: 'GET', url: '/admin/reward-claims', params }),
   reviewRewardClaim: (id, payload) => request({ method: 'PATCH', url: `/admin/reward-claims/${id}/review`, data: payload }),
-  updateMentorStatus: (id, payload) => request({ method: 'PATCH', url: `/admin/mentors/${id}/status`, data: payload }),
 
   // News (Admin)
   listNews: (params = {}) => request({ method: 'GET', url: '/admin/news', params }),

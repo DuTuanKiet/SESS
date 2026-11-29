@@ -3,6 +3,7 @@ const { DEFAULT_SITE_CONTENT } = require('../constants/defaultSiteContent');
 const { logAuditAction } = require('../utils/audit');
 const { AUDIT_ACTIONS, AUDIT_ENTITIES, AUDIT_SEVERITY } = require('../utils/constants');
 const ApiError = require('../utils/apiError');
+const { sectionsSchemaMap, titleSchema, subtitleSchema } = require('../validations/siteContentValidation');
 
 const getDefaultContent = (key) => {
   return DEFAULT_SITE_CONTENT[key] || { key, title: '', subtitle: '', sections: {} };
@@ -80,19 +81,36 @@ async function updateSiteContent(req, res, next) {
     const { key } = req.params;
     const { title, subtitle, sections } = req.body;
 
+    // Validate title/subtitle (không có .default('') khi update)
+    const titleResult = titleSchema.safeParse(title);
+    const subtitleResult = subtitleSchema.safeParse(subtitle);
+    if (!titleResult.success) throw ApiError.badRequest('Tiêu đề không hợp lệ', 'INVALID_TITLE');
+    if (!subtitleResult.success) throw ApiError.badRequest('Phụ đề không hợp lệ', 'INVALID_SUBTITLE');
+
+    // Validate sections theo schema của key
+    const sectionsSchema = sectionsSchemaMap[key];
+    if (!sectionsSchema) {
+      throw ApiError.badRequest('Khóa nội dung không hợp lệ', 'INVALID_CONTENT_KEY');
+    }
+    const sectionsResult = sectionsSchema.safeParse(sections ?? {});
+    if (!sectionsResult.success) {
+      const errors = sectionsResult.error.errors.map(e => `${e.path.join('.')}: ${e.message}`).join('; ');
+      throw ApiError.badRequest(`Sections không hợp lệ: ${errors}`, 'INVALID_SECTIONS');
+    }
+
     const existing = await SiteContent.findOne({ key }).lean();
     const oldValues = existing ? { title: existing.title, subtitle: existing.subtitle, sections: existing.sections } : null;
 
     // Deep-merge sections vào bản hiện có để 2 khối chỉnh cùng key (ví dụ 'home')
     // không bị ghi đè lẫn nhau khi mỗi lần bấm Lưu chỉ gửi một phần fields.
-    const mergedSections = deepMerge(existing?.sections ?? {}, sections ?? {});
+    const mergedSections = deepMerge(existing?.sections ?? {}, sectionsResult.data ?? {});
 
     const updated = await SiteContent.findOneAndUpdate(
       { key },
       {
         $set: {
-          title: title ?? '',
-          subtitle: subtitle ?? '',
+          title: titleResult.data ?? '',
+          subtitle: subtitleResult.data ?? '',
           sections: mergedSections,
           updatedBy: req.user._id,
         },

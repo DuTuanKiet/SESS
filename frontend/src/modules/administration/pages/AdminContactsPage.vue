@@ -67,7 +67,7 @@
       </div>
 
       <div v-else class="overflow-x-auto">
-        <table class="w-full text-sm">
+        <table class="w-full text-sm min-w-0">
           <thead>
             <tr class="gov-table-head">
               <th class="whitespace-nowrap px-4 py-2.5">Thời gian</th>

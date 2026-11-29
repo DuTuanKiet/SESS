@@ -36,13 +36,9 @@ export const evaluatorService = {
       throw normalizeError(error);
     }
   },
-  async submitEvaluation(evaluationId, { scores, generalFeedback, actionType }) {
+  async submitEvaluation(evaluationId, payload) {
     try {
-      const res = await httpClient.post(`/evaluator/submit/${evaluationId}`, {
-        scores,
-        generalFeedback,
-        actionType,
-      });
+      const res = await httpClient.post(`/evaluator/submit/${evaluationId}`, payload);
       return res.data;
     } catch (error) {
       throw normalizeError(error);

@@ -1,5 +1,6 @@
 <script setup>
-import { ref, reactive } from 'vue';
+import { ref, reactive, onMounted, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { useToastStore } from '@/stores/toast';
 import { requestPasswordResetApi, resetPasswordApi } from '@/services/userService';
 import { X, Mail, Lock, AlertCircle, CheckCircle, Loader2, ArrowLeft, Eye, EyeOff } from 'lucide-vue-next';
@@ -12,6 +13,9 @@ defineProps({
 });
 
 const emit = defineEmits(['close', 'switch-to-login']);
+
+const route = useRoute();
+const router = useRouter();
 
 const toastStore = useToastStore();
 
@@ -115,16 +119,30 @@ async function handleResetPassword() {
   }
 }
 
-function handleTokenInput(event) {
-  // Tự động điền token từ URL query parameter ?token=...
+function handleTokenInput() {
   const urlParams = new URLSearchParams(window.location.search);
-  const token = urlParams.get('token');
+  const token = urlParams.get('token') || String(route.query.resetToken || '');
   if (token) {
     resetForm.token = token;
+    step.value = 'reset';
     // Xóa token khỏi URL để tránh lộ token khi chia sẻ
     window.history.replaceState({}, document.title, window.location.pathname);
+    try { router.replace({ query: {} }); } catch {}
   }
 }
+
+onMounted(handleTokenInput);
+
+watch(
+  () => route.query.resetToken,
+  (token) => {
+    if (token) {
+      resetForm.token = token;
+      step.value = 'reset';
+      try { router.replace({ query: {} }); } catch {}
+    }
+  },
+);
 </script>
 
 <template>
@@ -223,7 +241,7 @@ function handleTokenInput(event) {
       </div>
 
       <!-- Bước 3: Đặt lại mật khẩu (khi có token từ URL) -->
-      <div v-else-if="step === 'reset'" class="space-y-5" @mounted="handleTokenInput">
+      <div v-else-if="step === 'reset'" class="space-y-5">
         <div class="flex items-center gap-2 mb-2">
           <button
             type="button"
