@@ -67,7 +67,8 @@
               fill="#0F172A"
               font-size="10.5"
               font-weight="600"
-              font-family="Roboto, 'Segoe UI', Arial, sans-serif"
+              font-family="Inter, 'Segoe UI', Arial, sans-serif"
+              font-variant-numeric="tabular-nums"
             >
               {{ bar.count }}
             </text>
@@ -78,7 +79,8 @@
               fill="#64748B"
               font-size="10"
               font-weight="500"
-              font-family="Roboto, 'Segoe UI', Arial, sans-serif"
+              font-family="Inter, 'Segoe UI', Arial, sans-serif"
+              font-variant-numeric="tabular-nums"
             >
               {{ bar.label }}
             </text>

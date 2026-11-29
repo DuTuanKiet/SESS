@@ -14,6 +14,15 @@ const toBool = (value, fallback = false) => {
   return ['1', 'true', 'yes', 'on'].includes(String(value).toLowerCase());
 };
 
+const parseTrustProxy = (value) => {
+  if (value === undefined || value === '') return 1;
+  const str = String(value).trim().toLowerCase();
+  if (str === 'false' || str === '0') return false;
+  const num = Number.parseInt(str, 10);
+  if (!Number.isNaN(num) && num > 0) return num;
+  return str;
+};
+
 const nodeEnv = process.env.NODE_ENV || 'development';
 const isProduction = nodeEnv === 'production';
 
@@ -22,6 +31,7 @@ const env = {
   isProduction,
   port: toInt(process.env.PORT, 5000),
   corsOrigin: process.env.CORS_ORIGIN || (isProduction ? '' : '*'),
+  trustProxy: parseTrustProxy(process.env.TRUST_PROXY),
 
   // Hỗ trợ cả 2 nhánh: MONGO_URI (FR01-FR04) và MONGODB_URI (FR05-FR08)
   mongoUri: process.env.MONGO_URI || process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/sess_db',

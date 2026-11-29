@@ -38,7 +38,8 @@
         fill="#0F172A"
         font-size="12"
         font-weight="700"
-        font-family="Roboto, 'Segoe UI', Arial, sans-serif"
+        font-family="Inter, 'Segoe UI', Arial, sans-serif"
+        font-variant-numeric="tabular-nums"
       >
         {{ safePercent }}%
       </text>

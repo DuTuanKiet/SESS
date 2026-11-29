@@ -11,7 +11,7 @@ const { apiLimiter } = require('./middlewares/rateLimitMiddleware');
 const { errorHandler: legacyErrorHandler } = require('./middlewares/errorHandler');
 
 const app = express();
-app.set('trust proxy', true);
+app.set('trust proxy', env.trustProxy);
 app.use(require('./utils/requestContext').requestContextMiddleware);
 
 // Helmet với cross-origin cho ảnh static: Frontend (localhost:5173) tải được ảnh từ Backend

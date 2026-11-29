@@ -108,6 +108,20 @@ httpClient.interceptors.response.use(
       }
     }
 
+    if (!error.__i18nPatched && error.message) {
+      const msg = String(error.message);
+      const status = error.response?.status;
+      const code = error.code;
+      if (status >= 500 || /Request failed with status code 5\d\d/i.test(msg)) {
+        error.message = 'Hệ thống đang tạm thời gián đoạn, vui lòng thử lại sau ít phút.';
+      } else if (code === 'ERR_NETWORK' || /Network Error/i.test(msg)) {
+        error.message = 'Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng.';
+      } else if (code === 'ECONNABORTED' || /timeout/i.test(msg)) {
+        error.message = 'Yêu cầu quá thời gian chờ, vui lòng thử lại.';
+      }
+      error.__i18nPatched = true;
+    }
+
     return Promise.reject(error);
   }
 );

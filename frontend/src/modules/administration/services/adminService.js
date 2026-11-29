@@ -1,8 +1,23 @@
 import httpClient from '@/services/http/httpClient';
 
+function mapErrorMessage(message, status, code) {
+  const msg = String(message || '');
+  if (status >= 500 || /Request failed with status code 5\d\d/i.test(msg)) {
+    return 'Hệ thống đang tạm thời gián đoạn, vui lòng thử lại sau ít phút.';
+  }
+  if (code === 'ERR_NETWORK' || /Network Error/i.test(msg)) {
+    return 'Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng.';
+  }
+  if (code === 'ECONNABORTED' || /timeout/i.test(msg)) {
+    return 'Yêu cầu quá thời gian chờ, vui lòng thử lại.';
+  }
+  return message || 'Đã xảy ra lỗi. Vui lòng thử lại.';
+}
+
 function normalize(error) {
   const err = error?.response?.data || error;
-  const e = new Error(err?.message || error?.message || 'Đã xảy ra lỗi. Vui lòng thử lại.');
+  const mappedMessage = mapErrorMessage(err?.message || error?.message, error?.response?.status, error?.code);
+  const e = new Error(mappedMessage);
   e.code = err?.code || error?.code;
   e.status = error?.response?.status;
   e.errors = err?.errors;

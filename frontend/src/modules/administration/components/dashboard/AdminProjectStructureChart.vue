@@ -60,38 +60,28 @@
                 :stroke="tick.value === 0 ? '#CBD5E1' : '#F1F5F9'"
                 stroke-width="1"
               />
-              <line
-                v-else
-                :x1="PLOT_LEFT"
-                :y1="tick.y"
-                :x2="PLOT_RIGHT"
-                :y2="tick.y"
-                :stroke="tick.value === 0 ? '#CBD5E1' : '#F1F5F9'"
-                stroke-width="1"
-              />
-              <text
-                v-if="activeMode !== 'faculty'"
-                :x="tick.x"
-                :y="PLOT_BOTTOM + 14"
-                text-anchor="middle"
-                fill="#94A3B8"
-                font-size="10"
-                font-family="Roboto, 'Segoe UI', Arial, sans-serif"
-              >
-                {{ tick.shortLabel }}
-              </text>
-              <text
-                v-else
-                :x="PLOT_LEFT - 8"
-                :y="tick.y + 3"
-                text-anchor="end"
-                fill="#475569"
-                font-size="10"
-                font-weight="500"
-                font-family="Roboto, 'Segoe UI', Arial, sans-serif"
-              >
-                {{ tick.value }}
-              </text>
+              <template v-else>
+                <line
+                  :x1="PLOT_LEFT"
+                  :y1="tick.y"
+                  :x2="PLOT_RIGHT"
+                  :y2="tick.y"
+                  :stroke="tick.value === 0 ? '#CBD5E1' : '#F1F5F9'"
+                  stroke-width="1"
+                />
+                <text
+                  :x="PLOT_LEFT - 8"
+                  :y="tick.y + 3"
+                  text-anchor="end"
+                  fill="#475569"
+                  font-size="10"
+                  font-weight="500"
+                  font-family="Inter, 'Segoe UI', Arial, sans-serif"
+                  font-variant-numeric="tabular-nums"
+                >
+                  {{ tick.value }}
+                </text>
+              </template>
             </g>
 
             <g
@@ -127,7 +117,8 @@
                 fill="#0F172A"
                 font-size="11"
                 font-weight="600"
-                font-family="Roboto, 'Segoe UI', Arial, sans-serif"
+                font-family="Inter, 'Segoe UI', Arial, sans-serif"
+                font-variant-numeric="tabular-nums"
               >
                 {{ bar.valueLabel }}
               </text>
@@ -139,19 +130,21 @@
                 fill="#0F172A"
                 font-size="11"
                 font-weight="600"
-                font-family="Roboto, 'Segoe UI', Arial, sans-serif"
+                font-family="Inter, 'Segoe UI', Arial, sans-serif"
+                font-variant-numeric="tabular-nums"
               >
                 {{ bar.valueLabel }}
               </text>
               <text
                 v-if="activeMode !== 'faculty'"
                 :x="bar.cx"
-                y="198"
+                y="194"
                 text-anchor="middle"
                 fill="#475569"
                 font-size="11"
                 font-weight="500"
-                font-family="Roboto, 'Segoe UI', Arial, sans-serif"
+                font-family="Inter, 'Segoe UI', Arial, sans-serif"
+                font-variant-numeric="tabular-nums"
               >
                 {{ bar.shortLabel }}
               </text>
@@ -163,7 +156,8 @@
                 fill="#475569"
                 font-size="11"
                 font-weight="500"
-                font-family="Roboto, 'Segoe UI', Arial, sans-serif"
+                font-family="Inter, 'Segoe UI', Arial, sans-serif"
+                font-variant-numeric="tabular-nums"
               >
                 {{ bar.longLabel }}
               </text>
