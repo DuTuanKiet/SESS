@@ -5,20 +5,46 @@ const Otp = require('../models/Otp');
 const tokenService = require('./tokenService');
 const mailerService = require('./mailerService');
 const whitelistService = require('./whitelistService');
+const judgeWhitelistService = require('./judgeWhitelistService');
+const { createAuditLog } = require('./auditService');
 const ApiError = require('../utils/apiError');
-const { USER_ROLES, USER_STATUS, AUTH_PROVIDERS } = require('../utils/constants');
+const { USER_ROLES, USER_STATUS, AUTH_PROVIDERS, AUDIT_ACTIONS, AUDIT_ENTITIES, AUDIT_SEVERITY } = require('../utils/constants');
 const { sha256, generateNumericCode, safeEqual } = require('../utils/security');
 const {
   isNonEmptyString,
   assertRequired,
   assertEmail,
   isStudentEmail,
-  assertStudentEmail,
   extractStudentIdFromEmail,
+  escapeRegex,
+  parseLoginIdentifier,
   assertNumericCode,
 } = require('../utils/validation');
 
 let googleClient;
+
+const PASSWORD_COMPLEXITY_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d]).{8,}$/;
+
+/** Chặn cấp phiên khi người dùng đăng nhập nhầm cổng. */
+const assertPortalAccess = ({ user, portalType } = {}) => {
+  if (!portalType) return;
+
+  const role = String(user?.role || user?.systemRole || '').toLowerCase();
+  if (portalType === 'admin' && role !== USER_ROLES.ADMIN) {
+    throw ApiError.forbidden('Email hoặc mật khẩu không chính xác', 'PORTAL_ACCESS_DENIED');
+  }
+  // Admin users allowed on user portal too (will be redirected to admin dashboard after login)
+};
+
+/**
+ * Kiểm tra nếu user có vai trò JUDGE thì email phải có trong JudgeWhitelist.
+ * Nếu không có trong danh sách trắng BGK -> từ chối đăng nhập (403).
+ */
+const assertJudgeEligible = async (user) => {
+  if (user.role === USER_ROLES.JUDGE || user.systemRole === USER_ROLES.JUDGE) {
+    await judgeWhitelistService.assertJudgeInWhitelist(user.email);
+  }
+};
 
 const getGoogleClient = () => {
   if (!env.google.clientId) {
@@ -44,10 +70,22 @@ const verifyGoogleIdToken = async (idToken) => {
     throw ApiError.unauthorized('Không đọc được thông tin tài khoản từ Google', 'INVALID_GOOGLE_PROFILE');
   }
 
+  // Kiểm tra nghiêm ngặt: email đã xác thực, đúng audience (client_id), đúng issuer Google.
+  const GOOGLE_ISSUERS = ['accounts.google.com', 'https://accounts.google.com'];
+  if (payload.email_verified !== true) {
+    throw ApiError.unauthorized('Email Google chưa được xác thực', 'GOOGLE_EMAIL_NOT_VERIFIED');
+  }
+  if (payload.aud !== env.google.clientId) {
+    throw ApiError.unauthorized('Google ID token không thuộc ứng dụng này', 'INVALID_GOOGLE_AUDIENCE');
+  }
+  if (!GOOGLE_ISSUERS.includes(payload.iss)) {
+    throw ApiError.unauthorized('Google ID token có issuer không hợp lệ', 'INVALID_GOOGLE_ISSUER');
+  }
+
   return {
     googleId: payload.sub,
     email: payload.email,
-    emailVerified: Boolean(payload.email_verified),
+    emailVerified: true,
     fullName: payload.name ?? '',
     avatarUrl: payload.picture ?? '',
   };
@@ -57,7 +95,7 @@ const verifyGoogleIdToken = async (idToken) => {
  * Sinh OTP 6 số mới (ghi đè OTP cũ) và gửi về Gmail sinh viên qua mailerService.
  * Chống spam: bắt buộc chờ OTP_RESEND_COOLDOWN_SECONDS (mặc định 60s) mới được gửi lại.
  */
-const issueOtp = async (email) => {
+const issueOtp = async (email, user = null) => {
   // CHỐT AN TOÀN CUỐI: chỉ gửi OTP cho email sinh viên CÓ trong danh sách nhà trường.
   // Đảm bảo không nhánh code nào có thể gửi mail cho email không tồn tại trong whitelist.
   if (isStudentEmail(email)) {
@@ -87,7 +125,7 @@ const issueOtp = async (email) => {
     { $set: { codeHash: sha256(code), attempts: 0, expiresAt, sentAt } },
     { upsert: true, setDefaultsOnInsert: true },
   );
-  await mailerService.sendOtpEmail(email, code, env.otp.expiresInMinutes);
+  await mailerService.sendOtpEmail(email, code, env.otp.expiresInMinutes, user?._id);
 
   return { code, expiresAt };
 };
@@ -107,14 +145,14 @@ const sendLoginNotification = async (user) => {
       fullName: user.fullName,
       studentId: user.studentId,
       className: user.className,
-    });
+    }, user._id);
   } catch (error) {
     console.error(`[Auth] Không gửi được email thông báo đăng nhập tới ${user.email}: ${error.message}`);
   }
 };
 
 /** Xác thực OTP -> kích hoạt tài khoản và trả luôn cặp token để đăng nhập */
-const verifyOtp = async ({ email, otp, sessionMeta } = {}) => {
+const verifyOtp = async ({ email, otp, portalType, sessionMeta } = {}) => {
   const normalizedEmail = assertEmail(email);
 
   // Sinh viên: BẮT BUỘC có trong danh sách sinh viên của trường
@@ -156,50 +194,130 @@ const verifyOtp = async ({ email, otp, sessionMeta } = {}) => {
 
   const user = await User.findOne({ email: normalizedEmail });
   if (!user) throw ApiError.notFound('Không tìm thấy tài khoản với email này', 'USER_NOT_FOUND');
+  if (user.status !== USER_STATUS.ACTIVE) {
+    if (user.status === USER_STATUS.SUSPENDED) {
+      throw ApiError.forbidden(
+        'Tài khoản của bạn đã bị tạm khoá, vui lòng liên hệ quản trị viên',
+        'ACCOUNT_SUSPENDED',
+      );
+    }
+    throw ApiError.forbidden(
+      'Tài khoản của bạn đã bị vô hiệu hoá, vui lòng liên hệ quản trị viên',
+      'ACCOUNT_INACTIVE',
+    );
+  }
+  assertPortalAccess({ user, portalType });
 
   user.isEmailVerified = true;
   user.lastLoginAt = new Date();
   await user.save();
   await record.deleteOne();
 
+  // Nếu tài khoản có vai trò JUDGE, bắt buộc phải có trong danh sách trắng BGK
+  await assertJudgeEligible(user);
+
   // Email thông báo "xác thực & đăng nhập thành công" (kèm thông tin phiên đăng nhập)
   await sendLoginNotification(user);
 
+  assertPortalAccess({ user, portalType });
   const tokens = await tokenService.issueTokens(user, sessionMeta);
+
+  // Audit log: đăng nhập thành công
+  createAuditLog({
+    userId: user._id,
+    action: AUDIT_ACTIONS.AUTH_LOGIN_SUCCESS,
+    targetEntity: AUDIT_ENTITIES.USERS,
+    targetId: user._id,
+    newValues: { loginMethod: 'OTP', portalType },
+    severity: AUDIT_SEVERITY.INFO,
+    req: sessionMeta,
+  }).catch(() => {});
+
   return { user, tokens };
 };
 
 /** Đăng nhập bằng email/mật khẩu */
-const login = async ({ email, password, sessionMeta } = {}) => {
-  const normalizedEmail = assertEmail(email);
+const login = async ({ email, identifier, emailOrStudentCode, password, portalType, sessionMeta } = {}) => {
+  const rawId = String(email ?? identifier ?? emailOrStudentCode ?? '').trim().toLowerCase();
+  assertRequired(rawId, 'email');
   assertRequired(password, 'password');
 
+  // Định danh có thể là Email đầy đủ hoặc Mã số sinh viên (MSSV).
+  const parsed = parseLoginIdentifier(rawId);
+
   // Sinh viên: BẮT BUỘC có trong danh sách sinh viên của trường mới được đăng nhập/kích hoạt
-  if (isStudentEmail(normalizedEmail)) {
-    await whitelistService.assertStudentInWhitelist(normalizedEmail);
+  let normalizedStudentEmail = null;
+  if (parsed?.type === 'email' && isStudentEmail(parsed.value)) {
+    normalizedStudentEmail = parsed.value;
+    await whitelistService.assertStudentInWhitelist(normalizedStudentEmail);
   }
 
-  const user = await User.findOne({ email: normalizedEmail }).select('+password');
-  if (!user) throw ApiError.unauthorized('Email hoặc mật khẩu không chính xác', 'INVALID_CREDENTIALS');
+  // Tra cứu User khớp theo: email, studentId (MSSV), hoặc suy ra email từ MSSV.
+  const orConditions = [];
+  if (parsed?.type === 'email') {
+    orConditions.push({ email: parsed.value });
+    // Nếu nhập email không phải domain sinh viên, vẫn thử khớp studentId phần local-part
+    const localStudentId = extractStudentIdFromEmail(parsed.value);
+    if (localStudentId) orConditions.push({ studentId: new RegExp(`^${escapeRegex(localStudentId)}$`, 'i') });
+  } else if (parsed?.type === 'studentCode') {
+    // MSSV thuần: khớp studentId HOẶC email dạng <mssv>@student.ctuet.edu.vn
+    orConditions.push({ studentId: new RegExp(`^${escapeRegex(parsed.value)}$`, 'i') });
+    orConditions.push({ email: `${parsed.value.toLowerCase()}@student.ctuet.edu.vn` });
+  }
 
-  if (user.authProvider === AUTH_PROVIDERS.GOOGLE && !user.password) {
+  const user = orConditions.length
+    ? await User.findOne({ $or: orConditions }).select('+password')
+    : null;
+  if (!user) {
+    // Audit log: đăng nhập thất bại - user not found
+    createAuditLog({
+      action: AUDIT_ACTIONS.AUTH_LOGIN_FAILED,
+      targetEntity: AUDIT_ENTITIES.USERS,
+      targetId: null,
+      newValues: { email: rawId, reason: 'USER_NOT_FOUND' },
+      severity: AUDIT_SEVERITY.WARNING,
+      req: sessionMeta,
+    }).catch(() => {});
+    throw ApiError.unauthorized('Email hoặc mật khẩu không chính xác', 'INVALID_CREDENTIALS');
+  }
+
+  // Cho phép đăng nhập thủ công bằng mật khẩu kể cả khi tài khoản đã liên kết Google,
+  // miễn là có password (đã hash). Chỉ chặn khi là tài khoản Google thuần chưa đặt mật khẩu.
+  const hasLocalPassword = !!user.password;
+  if (user.authProvider === AUTH_PROVIDERS.GOOGLE && !hasLocalPassword) {
     throw ApiError.badRequest(
-      'Tài khoản này được tạo bằng Google, vui lòng đăng nhập bằng Google',
-      'USE_GOOGLE_LOGIN',
+      'Tài khoản này đang liên kết Google và chưa đặt mật khẩu thủ công. Vui lòng đăng nhập bằng Google hoặc đặt mật khẩu.',
+      'GOOGLE_ACCOUNT_NO_PASSWORD',
     );
   }
   if (!(await user.comparePassword(password))) {
+    // Audit log: đăng nhập thất bại - invalid password
+    createAuditLog({
+      userId: user._id,
+      action: AUDIT_ACTIONS.AUTH_LOGIN_FAILED,
+      targetEntity: AUDIT_ENTITIES.USERS,
+      targetId: user._id,
+      newValues: { email: user.email, reason: 'INVALID_PASSWORD' },
+      severity: AUDIT_SEVERITY.WARNING,
+      req: sessionMeta,
+    }).catch(() => {});
     throw ApiError.unauthorized('Email hoặc mật khẩu không chính xác', 'INVALID_CREDENTIALS');
   }
-  if (user.status === USER_STATUS.SUSPENDED) {
-    throw ApiError.forbidden('Tài khoản của bạn đã bị tạm khoá, vui lòng liên hệ quản trị viên', 'ACCOUNT_SUSPENDED');
+  // Zero-trust: chỉ tài khoản ACTIVE mới được đăng nhập.
+  if (user.status !== USER_STATUS.ACTIVE) {
+    if (user.status === USER_STATUS.SUSPENDED) {
+      throw ApiError.forbidden('Tài khoản của bạn đã bị tạm khoá, vui lòng liên hệ quản trị viên', 'ACCOUNT_SUSPENDED');
+    }
+    throw ApiError.forbidden('Tài khoản của bạn đã bị vô hiệu hoá, vui lòng liên hệ quản trị viên', 'ACCOUNT_INACTIVE');
   }
+  assertPortalAccess({ user, portalType });
   if (!user.isEmailVerified) {
-    const { code } = await issueOtp(user.email);
+    const { code } = await issueOtp(user.email, user);
     // devOtp chỉ xuất hiện khi EXPOSE_OTP_IN_DEV=true (môi trường dev) để test nhanh
-    const details = env.otp.exposeInResponse
-      ? { devOtp: code, expiresInMinutes: env.otp.expiresInMinutes }
-      : undefined;
+    const details = {
+      email: user.email,
+      ...(env.otp.exposeInResponse ? { devOtp: code, expiresInMinutes: env.otp.expiresInMinutes } : {}),
+    };
 
     throw new ApiError(
       403,
@@ -209,10 +327,41 @@ const login = async ({ email, password, sessionMeta } = {}) => {
     );
   }
 
+  // Nếu tài khoản có vai trò JUDGE, bắt buộc phải có trong danh sách trắng BGK
+  await assertJudgeEligible(user);
+
   user.lastLoginAt = new Date();
   await user.save();
 
+  assertPortalAccess({ user, portalType });
   const tokens = await tokenService.issueTokens(user, sessionMeta);
+
+  // Gửi email cảnh báo đăng nhập (non-blocking)
+  const loginInfo = {
+    to: user.email,
+    fullName: user.fullName,
+    loginMethod: sessionMeta?.isMssvLogin ? 'MSSV' : 'PASSWORD',
+    ipAddress: sessionMeta?.ip,
+    userAgent: sessionMeta?.userAgent,
+    loginAt: user.lastLoginAt,
+    studentId: user.studentId,
+    className: user.className,
+  };
+  mailerService.sendLoginAlertEmail(loginInfo).catch((err) =>
+    console.error(`[Auth] Không gửi được email cảnh báo đăng nhập tới ${user.email}: ${err.message}`),
+  );
+
+  // Audit log: đăng nhập thành công
+  createAuditLog({
+    userId: user._id,
+    action: AUDIT_ACTIONS.AUTH_LOGIN_SUCCESS,
+    targetEntity: AUDIT_ENTITIES.USERS,
+    targetId: user._id,
+    newValues: { loginMethod: sessionMeta?.isMssvLogin ? 'MSSV' : 'PASSWORD', portalType },
+    severity: AUDIT_SEVERITY.INFO,
+    req: sessionMeta,
+  }).catch(() => {});
+
   return { user, tokens };
 };
 
@@ -224,7 +373,7 @@ const login = async ({ email, password, sessionMeta } = {}) => {
  *    (gán googleId, isEmailVerified = true), KHÔNG tạo tài khoản trùng lặp.
  * 3. Email ngoài tên miền sinh viên và chưa được cấp tài khoản -> 403 DOMAIN_NOT_ALLOWED.
  */
-const loginWithGoogle = async ({ idToken, sessionMeta } = {}) => {
+const loginWithGoogle = async ({ idToken, portalType, sessionMeta } = {}) => {
   if (!isNonEmptyString(idToken)) {
     throw ApiError.badRequest('Thiếu "idToken" của Google trong body', 'MISSING_GOOGLE_ID_TOKEN');
   }
@@ -233,18 +382,13 @@ const loginWithGoogle = async ({ idToken, sessionMeta } = {}) => {
   if (!profile.emailVerified) {
     throw ApiError.unauthorized('Email Google chưa được xác thực', 'GOOGLE_EMAIL_NOT_VERIFIED');
   }
-  const email = assertEmail(profile.email);
+  const email = assertEmail(profile.email).toLowerCase();
 
-  // Sinh viên: BẮT BUỘC có trong danh sách sinh viên của trường mới được kích hoạt tài khoản
-  const whitelistStudent = isStudentEmail(email)
-    ? await whitelistService.assertStudentInWhitelist(email)
-    : null;
-
-  // Ưu tiên tìm theo googleId, sau đó theo email để phục vụ account linking
+  // Tìm tài khoản đã được Admin cấp (theo googleId hoặc email).
   const existingUser = await User.findOne({ $or: [{ googleId: profile.googleId }, { email }] });
 
-  if (existingUser?.status === USER_STATUS.SUSPENDED) {
-    throw ApiError.forbidden('Tài khoản của bạn đã bị tạm khoá, vui lòng liên hệ quản trị viên', 'ACCOUNT_SUSPENDED');
+  if (existingUser && existingUser.status !== USER_STATUS.ACTIVE) {
+    throw ApiError.forbidden('Tài khoản của bạn đã bị khoá, vui lòng liên hệ quản trị viên', 'ACCOUNT_SUSPENDED');
   }
 
   let user = existingUser;
@@ -252,46 +396,101 @@ const loginWithGoogle = async ({ idToken, sessionMeta } = {}) => {
   let isLinked = false;
 
   if (!user) {
-    // Chỉ email sinh viên của trường mới được tự khởi tạo tài khoản
-    assertStudentEmail(email);
+    // STRICT ALLOWLIST: CHỈ sinh viên có trong StudentWhitelist (do Admin import) mới được
+    // tự khởi tạo tài khoản. Mọi email khác (kể cả @student.ctuet.edu.vn ngoài danh sách,
+    // hay JUDGE/MENTOR/ADMIN) đều bị chặn — KHÔNG ghi bản ghi rác vào User.
+    const whitelistStudent = await whitelistService.findStudentByEmail(email);
 
+    if (!whitelistStudent) {
+      // Phân biệt thông điệp theo loại email để thân thiện nhưng vẫn từ chối tuyệt đối.
+      if (isStudentEmail(email)) {
+        throw ApiError.forbidden(
+          'Tài khoản của bạn chưa có trong danh sách sinh viên được cấp quyền tham gia hệ thống. Vui lòng liên hệ Quản trị viên.',
+          'ACCOUNT_NOT_AUTHORIZED',
+        );
+      }
+      throw ApiError.forbidden(
+        'Tài khoản chưa được Quản trị viên cấp quyền truy cập hệ thống.',
+        'ACCOUNT_NOT_AUTHORIZED',
+      );
+    }
+
+    // Chỉ tạo khi khớp CHÍNH XÁC email trong StudentWhitelist (đã lowercase).
     user = new User({
-      email,
+      email: whitelistStudent.email,
       authProvider: AUTH_PROVIDERS.GOOGLE,
       role: USER_ROLES.STUDENT,
+      systemRole: USER_ROLES.STUDENT,
       status: USER_STATUS.ACTIVE,
       isEmailVerified: true,
-      // Ưu tiên dữ liệu chính thức từ danh sách sinh viên của trường
-      studentId: whitelistStudent?.studentId || extractStudentIdFromEmail(email),
-      fullName: whitelistStudent?.fullName || profile.fullName,
-      className: whitelistStudent?.className ?? '',
-      advisorEmail: whitelistStudent?.advisorEmail ?? '',
+      // Lấy đúng thông tin từ danh sách Admin import
+      studentId: whitelistStudent.studentId,
+      fullName: whitelistStudent.fullName,
+      className: whitelistStudent.className ?? '',
+      faculty: whitelistStudent.faculty ?? '',
+      advisorEmail: whitelistStudent.advisorEmail ?? '',
       avatarUrl: profile.avatarUrl,
     });
     isNewUser = true;
   } else {
-    // ACCOUNT LINKING: liên kết Google vào tài khoản đã được cấp sẵn
+    // ACCOUNT LINKING: liên kết Google vào tài khoản đã được Admin cấp sẵn.
+    // Giữ nguyên role, password hiện có, chỉ điền googleId, avatar (nếu trống), bật isEmailVerified.
     if (!user.googleId) {
       user.googleId = profile.googleId;
       isLinked = true;
     }
     if (!user.fullName && profile.fullName) user.fullName = profile.fullName;
     if (!user.avatarUrl && profile.avatarUrl) user.avatarUrl = profile.avatarUrl;
-    if (!user.studentId) user.studentId = whitelistStudent?.studentId || extractStudentIdFromEmail(email);
-    if (!user.className && whitelistStudent?.className) user.className = whitelistStudent.className;
-    if (!user.advisorEmail && whitelistStudent?.advisorEmail) user.advisorEmail = whitelistStudent.advisorEmail;
     user.isEmailVerified = true;
+    // Không đổi authProvider nếu đã là LOCAL (có mật khẩu thủ công) — giữ nguyên để cho phép đăng nhập cả 2 cách.
   }
 
+  assertPortalAccess({ user, portalType });
   user.lastLoginAt = new Date();
   await user.save();
 
-  // Tài khoản sinh viên mới -> gửi email thông báo chào mừng qua Gmail trường
-  if (isNewUser) {
-    await mailerService.sendWelcomeEmail(user.email, { fullName: user.fullName, studentId: user.studentId });
+  // Đánh dấu sinh viên đã kích hoạt trong StudentWhitelist (lần đầu khớp danh sách).
+  if (isNewUser && user.studentId) {
+    await whitelistService.markActivated(user.email);
   }
 
+  // Nếu tài khoản có vai trò JUDGE, bắt buộc phải có trong danh sách trắng BGK
+  await assertJudgeEligible(user);
+
+  // Tài khoản sinh viên mới -> gửi email thông báo chào mừng qua Gmail trường
+  if (isNewUser) {
+    await mailerService.sendWelcomeEmail(user.email, { fullName: user.fullName, studentId: user.studentId }, user._id);
+  }
+
+  assertPortalAccess({ user, portalType });
   const tokens = await tokenService.issueTokens(user, sessionMeta);
+
+  // Gửi email cảnh báo đăng nhập (non-blocking) - cho cả 2 trường hợp new user và linked user
+  const loginInfo = {
+    to: user.email,
+    fullName: user.fullName,
+    loginMethod: 'GOOGLE_OAUTH',
+    ipAddress: sessionMeta?.ip,
+    userAgent: sessionMeta?.userAgent,
+    loginAt: user.lastLoginAt,
+    studentId: user.studentId,
+    className: user.className,
+  };
+  mailerService.sendLoginAlertEmail(loginInfo).catch((err) =>
+    console.error(`[Auth] Không gửi được email cảnh báo đăng nhập tới ${user.email}: ${err.message}`),
+  );
+
+  // Audit log: đăng nhập thành công
+  createAuditLog({
+    userId: user._id,
+    action: AUDIT_ACTIONS.AUTH_LOGIN_SUCCESS,
+    targetEntity: AUDIT_ENTITIES.USERS,
+    targetId: user._id,
+    newValues: { loginMethod: 'GOOGLE_OAUTH', portalType, isNewUser, isLinked },
+    severity: AUDIT_SEVERITY.INFO,
+    req: sessionMeta,
+  }).catch(() => {});
+
   return { user, tokens, isNewUser, isLinked };
 };
 
@@ -308,4 +507,115 @@ const logout = async ({ refreshToken, allSessions = false } = {}) => {
   return { revokedAll: Boolean(allSessions) };
 };
 
-module.exports = { verifyOtp, login, loginWithGoogle, refreshSession, logout };
+/** Change the local password without revoking active sessions. */
+const changePassword = async (authenticatedUser, { currentPassword, newPassword } = {}) => {
+  assertRequired(newPassword, 'newPassword');
+
+  if (newPassword.length < 8) {
+    throw ApiError.badRequest('Mật khẩu mới phải có tối thiểu 8 ký tự.', 'PASSWORD_TOO_SHORT');
+  }
+  if (!PASSWORD_COMPLEXITY_REGEX.test(newPassword)) {
+    throw ApiError.badRequest(
+      'Mật khẩu mới cần có chữ hoa, chữ thường, chữ số và ký tự đặc biệt.',
+      'PASSWORD_COMPLEXITY',
+    );
+  }
+
+  const user = await User.findById(authenticatedUser?._id).select('+password');
+  if (!user) throw ApiError.notFound('Không tìm thấy tài khoản.', 'USER_NOT_FOUND');
+
+  // Nếu user đã có passwordHash, bắt buộc kiểm tra mật khẩu hiện tại
+  if (user.passwordHash) {
+    assertRequired(currentPassword, 'currentPassword');
+    if (!(await user.comparePassword(currentPassword))) {
+      throw ApiError.unauthorized('Mật khẩu hiện tại không chính xác.', 'CURRENT_PASSWORD_INVALID');
+    }
+    if (currentPassword === newPassword) {
+      throw ApiError.badRequest('Mật khẩu mới không được trùng với mật khẩu hiện tại.', 'PASSWORD_SAME_AS_OLD');
+    }
+  } else {
+    // User chưa có mật khẩu (ví dụ tài khoản Google) - cho phép đặt mật khẩu mới mà không cần mật khẩu cũ
+    if (currentPassword) {
+      // Nếu client vẫn gửi currentPassword thì bỏ qua (hoặc có thể log warning)
+      console.warn(`[changePassword] User ${user.email} has no password but currentPassword was provided, ignoring.`);
+    }
+  }
+
+  user.password = newPassword;
+  user.mustChangePassword = false;
+  user.passwordChangedAt = new Date();
+  await user.save();
+  return { changed: true, mustChangePassword: false };
+};
+
+/** Yêu cầu đặt lại mật khẩu: gửi email chứa token đặt lại mật khẩu */
+const requestPasswordReset = async ({ email } = {}) => {
+  const normalizedEmail = assertEmail(email);
+
+  const user = await User.findOne({ email: normalizedEmail });
+  // Luôn trả về thành công để không lộ thông tin email có tồn tại hay không (security by obscurity)
+  if (!user) {
+    return { sent: true };
+  }
+
+  // Tạo token đặt lại mật khẩu
+  const resetToken = tokenService.signPasswordResetToken(user._id);
+  const resetLink = `${env.corsOrigin}/auth/reset-password?token=${resetToken}`;
+
+  // Gửi email đặt lại mật khẩu
+  await mailerService.sendResetPasswordEmail(user.email, { fullName: user.fullName }, resetLink, tokenService.PASSWORD_RESET_TOKEN_EXPIRES_MINUTES, user._id);
+
+  return { sent: true };
+};
+
+/** Đặt lại mật khẩu bằng token từ email */
+const resetPassword = async ({ token, newPassword } = {}) => {
+  assertRequired(token, 'token');
+  assertRequired(newPassword, 'newPassword');
+
+  if (newPassword.length < 8) {
+    throw ApiError.badRequest('Mật khẩu mới phải có tối thiểu 8 ký tự.', 'PASSWORD_TOO_SHORT');
+  }
+  if (!PASSWORD_COMPLEXITY_REGEX.test(newPassword)) {
+    throw ApiError.badRequest(
+      'Mật khẩu mới cần có chữ hoa, chữ thường, chữ số và ký tự đặc biệt.',
+      'PASSWORD_COMPLEXITY',
+    );
+  }
+
+  // Xác thực token
+  let userId;
+  try {
+    userId = tokenService.verifyPasswordResetToken(token);
+  } catch {
+    throw ApiError.badRequest('Token đặt lại mật khẩu không hợp lệ hoặc đã hết hạn', 'INVALID_RESET_TOKEN');
+  }
+
+  const user = await User.findById(userId).select('+password');
+  if (!user) throw ApiError.notFound('Không tìm thấy tài khoản.', 'USER_NOT_FOUND');
+  if (user.status !== USER_STATUS.ACTIVE) {
+    throw ApiError.forbidden('Tài khoản của bạn đã bị khoá, vui lòng liên hệ quản trị viên', 'ACCOUNT_SUSPENDED');
+  }
+
+  // Cho phép tài khoản Google (có googleId) đặt mật khẩu mới
+  // Không cần kiểm tra mật khẩu cũ vì đây là luồng "quên mật khẩu"
+  user.password = newPassword;
+  await user.save();
+
+  // Thu hồi tất cả refresh token để buộc đăng nhập lại (bảo mật)
+  await tokenService.revokeAllSessions(user._id);
+
+  return { changed: true };
+};
+
+module.exports = {
+  assertPortalAccess,
+  verifyOtp,
+  login,
+  loginWithGoogle,
+  refreshSession,
+  logout,
+  changePassword,
+  requestPasswordReset,
+  resetPassword,
+};

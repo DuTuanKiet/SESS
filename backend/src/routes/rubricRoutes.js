@@ -16,6 +16,7 @@ const {
 const {
   handleCreateRubric,
   handleGetRubrics,
+  handleGetActiveRubrics,
   handleGetRubricById,
   handleGetRubricVersions,
   handleUpdateRubric,
@@ -23,7 +24,12 @@ const {
   handleUpdateCriterion,
   handleDeleteCriterion,
   handleActivateRubric,
+  handleExportRubricExcel,
+  handleExportAllRubricsExcel,
 } = require('../controllers/rubricController');
+
+// ── ENDPOINT CÔNG KHAI: LẤY BỘ TIÊU CHÍ ĐANG ÁP DỤNG (KHÔNG CẦN ĐĂNG NHẬP) ──
+router.get('/active', handleGetActiveRubrics);
 
 // ── ENDPOINTS ĐỌC: CHO PHÉP ADMIN VÀ MENTOR (STUDENT BỊ CHẶN) ───────────
 router.get(
@@ -41,6 +47,21 @@ router.get(
   authorizeRoles(SYSTEM_ROLES.ADMIN),
   validate({ params: rubricIdParamsSchema }),
   handleGetRubricVersions
+);
+
+// Xuất Excel theo chuẩn CTUT (đặt TRƯỚC /:rubricId để Express không nhầm `export-all-excel` làm :rubricId)
+router.get(
+  '/export-all-excel',
+  authMiddleware,
+  authorizeRoles(SYSTEM_ROLES.ADMIN),
+  handleExportAllRubricsExcel
+);
+router.get(
+  '/:rubricId/export-excel',
+  authMiddleware,
+  authorizeRoles(SYSTEM_ROLES.ADMIN, SYSTEM_ROLES.MENTOR),
+  validate({ params: rubricIdParamsSchema }),
+  handleExportRubricExcel
 );
 
 // Chi tiết bộ tiêu chí (Admin và Mentor)

@@ -1,0 +1,92 @@
+[
+  {
+    "_id": "6b0953b7521061e50426f0a7",
+    "recipientId": "6b0953b5521061e50426ef41",
+    "recipientRole": "student",
+    "title": "[Thông báo chính thức] Kế hoạch tổ chức CTUT Startup lần III - Năm 2026",
+    "content": "Ban Tổ chức thông báo kế hoạch tổ chức Cuộc thi Khởi nghiệp Đổi mới Sáng tạo Sinh viên CTUT Startup lần III - Năm 2026, dự kiến khai mạc ngày 10/01/2026 và bế mạc trao giải tháng 12/2026. Đề nghị nhóm sinh viên theo dõi và đăng ký tham dự đúng thời hạn.",
+    "type": "info",
+    "isRead": false,
+    "link": "/competitions",
+    "relatedProjectId": "6b0953b7521061e50426efbc",
+    "userId": "6b0953b5521061e50426ef41",
+    "read": false,
+    "metadata": {
+      "seed": "ctut-live"
+    },
+    "createdAt": "2026-11-27T09:56:05.495Z",
+    "updatedAt": "2026-11-27T09:56:05.495Z"
+  },
+  {
+    "_id": "6b0953b7521061e50426f0a8",
+    "recipientId": "6b0953b5521061e50426ef41",
+    "recipientRole": "student",
+    "title": "[Cố vấn] Mốc tiến độ mới được phân công",
+    "content": "Giảng viên cố vấn TS. Phạm Quốc Bảo đã phân công mốc tiến độ mới cho dự án CTUT-2026-01. Đề nghị nhóm cập nhật tiến độ và nộp minh chứng đúng hạn.",
+    "type": "warning",
+    "isRead": false,
+    "link": "/student/projects",
+    "relatedProjectId": "6b0953b7521061e50426efbc",
+    "userId": "6b0953b5521061e50426ef41",
+    "read": false,
+    "metadata": {
+      "seed": "ctut-live"
+    },
+    "createdAt": "2026-11-27T09:56:05.495Z",
+    "updatedAt": "2026-11-27T09:56:05.495Z"
+  },
+  {
+    "_id": "6b0953b7521061e50426f0a9",
+    "recipientId": "6b0953b6521061e50426ef4b",
+    "recipientRole": "mentor",
+    "title": "[Lịch trình] Lịch tập huấn và cố vấn dự án CTUT Startup",
+    "content": "Ban Tổ chức thông báo lịch tập huấn và cố vấn dành cho Giảng viên cố vấn cùng các nhóm dự án. Thời gian: 15/11/2026, 13:30. Địa điểm: Hội trường A - Cơ sở Cần Thơ.",
+    "type": "warning",
+    "isRead": false,
+    "link": "/mentor/projects",
+    "relatedProjectId": "6b0953b7521061e50426efbc",
+    "userId": "6b0953b6521061e50426ef4b",
+    "read": false,
+    "metadata": {
+      "seed": "ctut-live"
+    },
+    "createdAt": "2026-11-27T09:56:05.495Z",
+    "updatedAt": "2026-11-27T09:56:05.495Z"
+  },
+  {
+    "_id": "6b0953b7521061e50426f0aa",
+    "recipientId": "6b0953b6521061e50426ef55",
+    "recipientRole": "judge",
+    "title": "[Phân công] Phân công chấm điểm vòng Chung kết CTUT Startup 2026",
+    "content": "Ban Tổ chức phân công Quý Thầy/Cô phụ trách chấm điểm các dự án tại vòng Chung kết Cuộc thi CTUT Startup 2026. Kính đề nghị truy cập hệ thống để xác nhận và triển khai chấm điểm theo đúng tiến độ.",
+    "type": "info",
+    "isRead": false,
+    "link": "/judge/evaluations",
+    "relatedProjectId": "6b0953b7521061e50426efc3",
+    "userId": "6b0953b6521061e50426ef55",
+    "read": false,
+    "metadata": {
+      "seed": "ctut-live"
+    },
+    "createdAt": "2026-11-27T09:56:05.495Z",
+    "updatedAt": "2026-11-27T09:56:05.495Z"
+  },
+  {
+    "_id": "6b0953b7521061e50426f0ab",
+    "recipientId": "6b0953b5521061e50426ef42",
+    "recipientRole": "admin",
+    "title": "[Chờ phê duyệt] Có hồ sơ dự án mới cần thẩm định",
+    "content": "Hồ sơ dự án CTUT-2026-03 và CTUT-2026-04 đã được nộp và đang chờ Ban Tổ chức phê duyệt. Đề nghị Quý cán bộ truy cập hệ thống để thẩm định và xử lý theo quy trình.",
+    "type": "warning",
+    "isRead": false,
+    "link": "/admin/projects",
+    "relatedProjectId": "6b0953b7521061e50426efbe",
+    "userId": "6b0953b5521061e50426ef42",
+    "read": false,
+    "metadata": {
+      "seed": "ctut-live"
+    },
+    "createdAt": "2026-11-27T09:56:05.495Z",
+    "updatedAt": "2026-11-27T09:56:05.495Z"
+  }
+]

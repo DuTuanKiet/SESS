@@ -22,11 +22,14 @@ const studentWhitelistSchema = new mongoose.Schema(
     studentId: { type: String, required: [true, 'Mã số sinh viên là bắt buộc'], trim: true, index: true },
     fullName: { type: String, required: [true, 'Họ tên sinh viên là bắt buộc'], trim: true },
     className: { type: String, trim: true, default: '' },
+    faculty: { type: String, trim: true, default: '' },
     phone: { type: String, trim: true, default: '' },
     /** Email Giảng viên cố vấn học tập (CVHT) của lớp */
     advisorEmail: { type: String, lowercase: true, trim: true, default: '' },
     /** true nếu bản ghi được import từ file Excel của nhà trường */
     isImported: { type: Boolean, default: false },
+    /** Thời điểm sinh viên lần đầu đăng nhập/kích hoạt tài khoản (do hệ thống đánh dấu). */
+    activatedAt: { type: Date, default: null },
   },
   {
     timestamps: true,

@@ -1,0 +1,72 @@
+[
+  {
+    "_id": "6b0953b7521061e50426ef79",
+    "fullName": "PGS.TS. Huỳnh Minh Trí",
+    "staffCode": "GV-HMT-01",
+    "email": "judge.huynhminhtri@ctuet.edu.vn",
+    "phone": "",
+    "faculty": "Khoa Công nghệ Thông tin",
+    "isImported": true,
+    "importedAt": null,
+    "importedBy": null,
+    "createdAt": "2026-11-27T09:56:07.242Z",
+    "updatedAt": "2026-11-27T09:56:07.242Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b0953b7521061e50426ef7a",
+    "fullName": "ThS. Võ Thị Thanh Thảo",
+    "staffCode": "GV-VTT-02",
+    "email": "judge.vothithao@ctuet.edu.vn",
+    "phone": "",
+    "faculty": "Khoa Kỹ thuật - Công nghệ",
+    "isImported": true,
+    "importedAt": null,
+    "importedBy": null,
+    "createdAt": "2026-11-27T09:56:07.245Z",
+    "updatedAt": "2026-11-27T09:56:07.245Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b0953b7521061e50426ef7b",
+    "fullName": "TS. Phan Văn Khoa",
+    "staffCode": "GV-PVK-03",
+    "email": "judge.phanvankhoa@ctuet.edu.vn",
+    "phone": "",
+    "faculty": "Khoa Quản trị Kinh Doanh",
+    "isImported": true,
+    "importedAt": null,
+    "importedBy": null,
+    "createdAt": "2026-11-27T09:56:07.248Z",
+    "updatedAt": "2026-11-27T09:56:07.248Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b0953b7521061e50426ef7c",
+    "fullName": "Ông Trần Quốc Trung",
+    "staffCode": "DN-FPT-01",
+    "email": "judge.dn.tranquoctrung@fptcantho.com.vn",
+    "phone": "",
+    "faculty": "Doanh nghiệp - FPT Software Cần Thơ",
+    "isImported": true,
+    "importedAt": null,
+    "importedBy": null,
+    "createdAt": "2026-11-27T09:56:07.250Z",
+    "updatedAt": "2026-11-27T09:56:07.250Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b0953b7521061e50426ef7d",
+    "fullName": "Ông Lê Văn Phong",
+    "staffCode": "DN-LSC-01",
+    "email": "judge.dn.levanphong@lscanttho.vn",
+    "phone": "",
+    "faculty": "Doanh nghiệp - Lộc Sắc Cần Thơ",
+    "isImported": true,
+    "importedAt": null,
+    "importedBy": null,
+    "createdAt": "2026-11-27T09:56:07.253Z",
+    "updatedAt": "2026-11-27T09:56:07.253Z",
+    "__v": 0
+  }
+]

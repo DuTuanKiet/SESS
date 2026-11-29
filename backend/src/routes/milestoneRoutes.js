@@ -3,6 +3,7 @@ const router = express.Router({ mergeParams: true });
 
 const authMiddleware = require('../middlewares/authMiddleware');
 const authorizeRoles = require('../middlewares/roleMiddleware');
+const authorizeProjectAccess = require('../middlewares/projectAccessMiddleware');
 const validate = require('../middlewares/validateMiddleware');
 const {projectIdParamsSchema, milestoneIdParamsSchema, createMilestoneBodySchema, updateMilestoneBodySchema, submitEvidenceBodySchema, addCommentBodySchema,} = require('../validations/milestoneValidation');
 const {handleCreateMilestone, handleUpdateMilestone, handleGetMilestones, handleGetMilestoneById, handleSubmitEvidence, handleAddComment, handleGetComments,} = require('../controllers/milestoneController');
@@ -10,23 +11,25 @@ const { SYSTEM_ROLES } = require('../utils/constants');
 
 /**
  * GET /api/v1/projects/:projectId/milestones
- * Lấy danh sách milestones. Yêu cầu đăng nhập.
+ * Lấy danh sách milestones. Yêu cầu đăng nhập & kiểm tra quyền truy cập dự án chống IDOR.
  */
 router.get(
   '/',
   authMiddleware,
   validate({ params: projectIdParamsSchema }),
+  authorizeProjectAccess(),
   handleGetMilestones
 );
 
 /**
  * GET /api/v1/projects/:projectId/milestones/:milestoneId
- * Lấy chi tiết milestone. Yêu cầu đăng nhập.
+ * Lấy chi tiết milestone. Yêu cầu đăng nhập & kiểm tra quyền truy cập dự án chống IDOR.
  */
 router.get(
   '/:milestoneId',
   authMiddleware,
   validate({ params: milestoneIdParamsSchema }),
+  authorizeProjectAccess(),
   handleGetMilestoneById
 );
 
@@ -68,12 +71,12 @@ router.post(
 
 /**
  * POST /api/v1/projects/:projectId/milestones/:milestoneId/comments
- * Mentor góp ý milestone (Completed/Overdue, trong 5 ngày từ khi nộp minh chứng). Chỉ Mentor.
+ * Mentor & Admin góp ý milestone (Completed/Overdue, trong 5 ngày từ khi nộp minh chứng).
  */
 router.post(
   '/:milestoneId/comments',
   authMiddleware,
-  authorizeRoles(SYSTEM_ROLES.MENTOR),
+  authorizeRoles(SYSTEM_ROLES.MENTOR, SYSTEM_ROLES.ADMIN),
   validate({ params: milestoneIdParamsSchema, body: addCommentBodySchema }),
   handleAddComment
 );
@@ -86,6 +89,7 @@ router.get(
   '/:milestoneId/comments',
   authMiddleware,
   validate({ params: milestoneIdParamsSchema }),
+  authorizeProjectAccess(),
   handleGetComments
 );
 

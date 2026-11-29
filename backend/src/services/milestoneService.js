@@ -2,10 +2,12 @@ const ProjectMilestone = require('../models/ProjectMilestone');
 const MilestoneComment = require('../models/MilestoneComment');
 const projectService = require('./projectService');
 const auditService = require('./auditService');
+const notificationService = require('./notificationService');
 const { createError } = require('../middlewares/errorHandler');
 const {
   MILESTONE_STATUS,
   PROJECT_STATUS,
+  SYSTEM_ROLES,
   AUDIT_ACTIONS,
   AUDIT_ENTITIES,
   LATE_SUBMISSION_DAYS,
@@ -15,7 +17,7 @@ const {
 //Tính toán trạng thái chính xác của milestone theo thời gian thực (Computed Status).
 function resolveMilestoneStatus(milestone, now = new Date()) {
   if (milestone.evidence && milestone.evidence.submittedAt) {
-    return milestone.status;
+    return MILESTONE_STATUS.COMPLETED;
   }
 
   const start = new Date(milestone.startDate);
@@ -75,6 +77,7 @@ async function createMilestone({ projectId, mentorId, title, description, startD
     action: AUDIT_ACTIONS.CREATE_MILESTONE,
     targetEntity: AUDIT_ENTITIES.PROJECT_MILESTONES,
     targetId: milestone._id.toString(),
+    oldValues: null,
     newValues: {
       projectId,
       title,
@@ -90,19 +93,49 @@ async function createMilestone({ projectId, mentorId, title, description, startD
   return result;
 }
 
-//Cập nhật milestone. Chỉ cho phép cập nhật khi milestone đang ở Pending.
-//Ghi vết audit log UPDATE_MILESTONE.
+// Cập nhật milestone. Chỉ Mentor phụ trách được phép khi dự án đang UnderMentorship.
+// - Khi Pending: cho phép sửa title, description, startDate, dueDate.
+// - Khi InProgress: cho phép sửa title, description, dueDate; cấm sửa startDate.
+// - Khi đã kết thúc (Completed, Overdue, NotComplete): cấm sửa toàn bộ.
+// Ghi vết audit log UPDATE_MILESTONE.
 async function updateMilestone({ milestoneId, projectId, mentorId, updates }) {
   const milestone = await findMilestoneOrFail(milestoneId, projectId);
 
-  const currentStatus = resolveMilestoneStatus(milestone);
-  if (currentStatus !== MILESTONE_STATUS.PENDING) {
+  // BUG-FR05-03: Kiểm tra trạng thái dự án phải đang UnderMentorship
+  const project = await projectService.getProjectById(projectId);
+  if (project.status !== PROJECT_STATUS.UNDER_MENTORSHIP) {
     throw createError(
-      'Milestone đã bắt đầu hoặc kết thúc.', 400, 'MILESTONE_NOT_EDITABLE'
+      'Dự án không còn trong giai đoạn cố vấn, không thể cập nhật milestone.',
+      400,
+      'PROJECT_NOT_UNDER_MENTORSHIP'
+    );
+  }
+
+  const currentStatus = resolveMilestoneStatus(milestone);
+
+  //Chặn tuyệt đối nếu milestone đã kết thúc
+  if (
+    currentStatus === MILESTONE_STATUS.COMPLETED ||
+    currentStatus === MILESTONE_STATUS.OVERDUE ||
+    currentStatus === MILESTONE_STATUS.NOT_COMPLETE
+  ) {
+    throw createError(
+      'Milestone đã kết thúc, không thể chỉnh sửa.',
+      400,
+      'MILESTONE_NOT_EDITABLE'
     );
   }
 
   await projectService.verifyMentorOfProject(mentorId, projectId);
+
+  //Khi milestone đang InProgress, không được phép sửa startDate
+  if (currentStatus === MILESTONE_STATUS.IN_PROGRESS && updates.startDate !== undefined) {
+    throw createError(
+      'Không được phép chỉnh sửa ngày bắt đầu khi milestone đang diễn ra.',
+      400,
+      'CANNOT_UPDATE_START_DATE'
+    );
+  }
 
   const newStartDate = updates.startDate ? new Date(updates.startDate) : milestone.startDate;
   const newDueDate = updates.dueDate ? new Date(updates.dueDate) : milestone.dueDate;
@@ -122,9 +155,11 @@ async function updateMilestone({ milestoneId, projectId, mentorId, updates }) {
     dueDate: milestone.dueDate,
   };
 
+  if (currentStatus === MILESTONE_STATUS.PENDING) {
+    if (updates.startDate !== undefined) milestone.startDate = newStartDate;
+  }
   if (updates.title !== undefined) milestone.title = updates.title;
   if (updates.description !== undefined) milestone.description = updates.description;
-  if (updates.startDate !== undefined) milestone.startDate = newStartDate;
   if (updates.dueDate !== undefined) milestone.dueDate = newDueDate;
 
   await milestone.save();
@@ -151,8 +186,27 @@ async function updateMilestone({ milestoneId, projectId, mentorId, updates }) {
 }
 
 //Lấy danh sách milestones của dự án.
-async function getMilestonesByProject(projectId) {
-  await projectService.getProjectById(projectId);
+async function getMilestonesByProject(params, maybeUser = null) {
+  let projectId;
+  let user = maybeUser;
+
+  if (params && typeof params === 'object' && 'projectId' in params) {
+    projectId = params.projectId;
+    user = params.user || maybeUser;
+  } else {
+    projectId = params;
+  }
+
+  // Xác thực quyền truy cập dự án chống IDOR ở tầng service
+  if (user) {
+    await projectService.verifyProjectAccess(
+      user.id || user._id,
+      projectId,
+      user.systemRole || user.role
+    );
+  } else {
+    await projectService.getProjectById(projectId);
+  }
 
   const milestones = await ProjectMilestone.find({ projectId })
     .populate('createdBy', 'profile.fullName email')
@@ -160,13 +214,39 @@ async function getMilestonesByProject(projectId) {
     .sort({ startDate: 1 })
     .lean();
 
-  return milestones.map((m) => ({
-    ...m,
-    status: resolveMilestoneStatus(m),
-  }));
+  const milestoneIds = milestones.map((milestone) => milestone._id);
+  const comments = await MilestoneComment.find({ milestoneId: { $in: milestoneIds } })
+    .populate('authorId', 'profile.fullName fullName email')
+    .sort({ createdAt: -1 })
+    .lean();
+  const commentsByMilestone = new Map();
+  for (const comment of comments) {
+    const key = String(comment.milestoneId);
+    if (!commentsByMilestone.has(key)) commentsByMilestone.set(key, []);
+    commentsByMilestone.get(key).push(comment);
+  }
+
+  return milestones.map((milestone) => {
+    const milestoneComments = commentsByMilestone.get(String(milestone._id)) || [];
+    return {
+      ...milestone,
+      status: resolveMilestoneStatus(milestone),
+      comments: milestoneComments,
+      mentorFeedback: milestoneComments[0]?.content || '',
+    };
+  });
 }
 //Lấy thông tin chi tiết một milestone theo ID
-async function getMilestoneById({ milestoneId, projectId }) {
+async function getMilestoneById({ milestoneId, projectId, user = null }) {
+  // Xác thực quyền truy cập dự án chống IDOR ở tầng service
+  if (user) {
+    await projectService.verifyProjectAccess(
+      user.id || user._id,
+      projectId,
+      user.systemRole || user.role
+    );
+  }
+
   const milestone = await ProjectMilestone.findOne({ _id: milestoneId, projectId })
     .populate('createdBy', 'profile.fullName email')
     .populate('evidence.submittedBy', 'profile.fullName email')
@@ -182,12 +262,34 @@ async function getMilestoneById({ milestoneId, projectId }) {
   };
 }
 //Nộp minh chứng cho milestone 
-async function submitEvidence({ milestoneId, projectId, studentId, url, note = '' }) {
+async function submitEvidence({ milestoneId, projectId, studentId, url, fileName = '', note = '' }) {
   const milestone = await findMilestoneOrFail(milestoneId, projectId);
+
+  // BUG-FR05-03: Kiểm tra trạng thái dự án phải đang UnderMentorship
+  const project = await projectService.getProjectById(projectId);
+  if (project.status !== PROJECT_STATUS.UNDER_MENTORSHIP) {
+    throw createError(
+      'Dự án không còn trong giai đoạn cố vấn, không thể nộp minh chứng.',
+      400,
+      'PROJECT_NOT_UNDER_MENTORSHIP'
+    );
+  }
 
   await projectService.verifyProjectOwner(studentId, projectId);
 
   const currentStatus = resolveMilestoneStatus(milestone);
+  const submittedAt = new Date();
+  const previousEvidence = milestone.evidence?.submittedAt
+    ? {
+      submittedBy: milestone.evidence.submittedBy,
+      url: milestone.evidence.url,
+      fileName: milestone.evidence.fileName,
+      note: milestone.evidence.note,
+      submittedAt: milestone.evidence.submittedAt,
+      isLate: milestone.evidence.isLate,
+    }
+    : null;
+
   if (currentStatus === MILESTONE_STATUS.PENDING) {
     throw createError(
       'Milestone chưa bắt đầu, không thể nộp minh chứng.',
@@ -196,7 +298,10 @@ async function submitEvidence({ milestoneId, projectId, studentId, url, note = '
     );
   }
 
-  if (currentStatus === MILESTONE_STATUS.NOT_COMPLETE) {
+  const submissionDeadline = new Date(
+    new Date(milestone.dueDate).getTime() + LATE_SUBMISSION_DAYS * 24 * 60 * 60 * 1000
+  );
+  if (submittedAt > submissionDeadline) {
     throw createError(
       'Đã quá thời gian cho phép nộp trễ (3 ngày kể từ ngày kết thúc), milestone đã chuyển sang trạng thái NotComplete và không thể nộp minh chứng.',
       400,
@@ -204,29 +309,43 @@ async function submitEvidence({ milestoneId, projectId, studentId, url, note = '
     );
   }
 
-  if (milestone.evidence && milestone.evidence.submittedAt) {
-    throw createError(
-      'Minh chứng cho milestone này đã được nộp.',
-      409,
-      'EVIDENCE_ALREADY_SUBMITTED'
-    );
-  }
+  const isLate = submittedAt > new Date(milestone.dueDate);
 
-  const submittedAt = new Date();
-  const finalStatus =
-    submittedAt <= new Date(milestone.dueDate)
-      ? MILESTONE_STATUS.COMPLETED
-      : MILESTONE_STATUS.OVERDUE;
-
-  milestone.status = finalStatus;
+  milestone.status = MILESTONE_STATUS.COMPLETED;
   milestone.evidence = {
     submittedBy: studentId,
     url,
+    fileName: fileName || '',
     note: note || '',
     submittedAt,
+    isLate,
   };
 
   await milestone.save();
+
+  // Ghi vết audit log SUBMIT_EVIDENCE
+  await auditService.createAuditLog({
+    userId: studentId,
+    action: AUDIT_ACTIONS.SUBMIT_EVIDENCE,
+    targetEntity: AUDIT_ENTITIES.PROJECT_MILESTONES,
+    targetId: milestone._id.toString(),
+    oldValues: {
+      status: currentStatus,
+      evidence: previousEvidence,
+    },
+    newValues: {
+      projectId,
+      status: milestone.status,
+      evidence: {
+        submittedBy: studentId,
+        url: milestone.evidence.url,
+        fileName: milestone.evidence.fileName,
+        note: milestone.evidence.note,
+        submittedAt: milestone.evidence.submittedAt,
+        isLate: milestone.evidence.isLate,
+      },
+    },
+  });
 
   await milestone.populate([
     { path: 'createdBy', select: 'profile.fullName email' },
@@ -236,7 +355,7 @@ async function submitEvidence({ milestoneId, projectId, studentId, url, note = '
   return milestone.toObject();
 }
 //Mentor góp ý cho milestone
-async function addMilestoneComment({ milestoneId, projectId, mentorId, content }) {
+async function addMilestoneComment({ milestoneId, projectId, mentorId, content, user = null }) {
   const milestone = await findMilestoneOrFail(milestoneId, projectId);
 
   const currentStatus = resolveMilestoneStatus(milestone);
@@ -248,9 +367,12 @@ async function addMilestoneComment({ milestoneId, projectId, mentorId, content }
     );
   }
 
-  // Giảng viên có tối đa 5 ngày kể từ ngày milestone kết thúc (dueDate) để góp ý
+  // Tính hạn góp ý 5 ngày dựa trên thời điểm nộp minh chứng (hoặc dueDate nếu chưa nộp)
+  const baseTime = milestone.evidence?.submittedAt
+    ? new Date(milestone.evidence.submittedAt).getTime()
+    : new Date(milestone.dueDate).getTime();
   const commentDeadline = new Date(
-    new Date(milestone.dueDate).getTime() + COMMENT_DEADLINE_DAYS * 24 * 60 * 60 * 1000
+    baseTime + COMMENT_DEADLINE_DAYS * 24 * 60 * 60 * 1000
   );
   if (new Date() > commentDeadline) {
     throw createError(
@@ -269,7 +391,11 @@ async function addMilestoneComment({ milestoneId, projectId, mentorId, content }
     );
   }
 
-  await projectService.verifyMentorOfProject(mentorId, projectId);
+  const userRole = String((user && (user.systemRole || user.role)) || '').toLowerCase();
+  // Admin được can thiệp mọi dự án; Mentor phải là người phụ trách dự án đó.
+  if (userRole !== SYSTEM_ROLES.ADMIN) {
+    await projectService.verifyMentorOfProject(mentorId, projectId);
+  }
 
   const comment = await MilestoneComment.create({
     milestoneId,
@@ -279,11 +405,17 @@ async function addMilestoneComment({ milestoneId, projectId, mentorId, content }
 
   await comment.populate('authorId', 'profile.fullName email');
 
+  await notificationService.notifyMilestoneCommentAdded({ project, milestone, comment });
+
   return comment.toObject();
 }
 
 //Lấy danh sách góp ý của một milestone, mới nhất trước
-async function getMilestoneComments({ milestoneId, projectId }) {
+async function getMilestoneComments({ milestoneId, projectId, user }) {
+  // Xác thực quyền truy cập dự án chống IDOR ở tầng service
+  if (user) {
+    await projectService.verifyProjectAccess(user.id || user._id, projectId, user.systemRole || user.role);
+  }
   await findMilestoneOrFail(milestoneId, projectId);
 
   return MilestoneComment.find({ milestoneId })

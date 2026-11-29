@@ -1,0 +1,34 @@
+[
+  {
+    "_id": "6b0953b7521061e50426f094",
+    "projectId": "6b0953b7521061e50426efbc",
+    "requesterId": "6b0953b5521061e50426ef41",
+    "targetUserId": "6b0953b6521061e50426ef4a",
+    "type": "ADD",
+    "status": "PENDING",
+    "reason": "Bổ sung thành viên phụ trách phần mềm QR cho dự án.",
+    "responseReason": "",
+    "respondedBy": null,
+    "respondedAt": null,
+    "executedAt": null,
+    "createdAt": "2026-11-27T09:56:07.528Z",
+    "updatedAt": "2026-11-27T09:56:07.528Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b0953b7521061e50426f095",
+    "projectId": "6b0953b7521061e50426efc1",
+    "requesterId": "6b0953b6521061e50426ef46",
+    "targetUserId": "6b0953b6521061e50426ef49",
+    "type": "ADD",
+    "status": "APPROVED",
+    "reason": "Bổ sung thành viên thiết kế giao diện.",
+    "responseReason": "Phù hợp với kế hoạch dự án.",
+    "respondedBy": "6b0953b5521061e50426ef42",
+    "respondedAt": "2026-11-23T09:56:07.530Z",
+    "executedAt": "2026-11-23T09:56:07.530Z",
+    "createdAt": "2026-11-27T09:56:07.531Z",
+    "updatedAt": "2026-11-27T09:56:07.531Z",
+    "__v": 0
+  }
+]

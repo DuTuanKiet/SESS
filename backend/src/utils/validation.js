@@ -125,6 +125,46 @@ const assertEnum = (value, allowedValues, fieldName, code = 'INVALID_VALUE') => 
   return value;
 };
 
+/**
+ * Kiểm tra giá trị có phải ObjectId hợp lệ hay không.
+ * Chấp nhận CẢ string (24 ký tự hex) LẪN ObjectId instance của Mongoose,
+ * vì service thường được gọi với `doc._id` (ObjectId) từ controller.
+ */
+const isValidObjectIdLike = (value) => {
+  if (!value) return false;
+  if (typeof value === 'string') return /^[0-9a-fA-F]{24}$/.test(value.trim());
+  return typeof value === 'object' && typeof value.toHexString === 'function';
+};
+
+/** Bắt buộc có giá trị và phải là ObjectId hợp lệ */
+const assertObjectId = (value, fieldName) => {
+  if (!isValidObjectIdLike(value)) {
+    throw ApiError.badRequest(`"${fieldName}" không hợp lệ`, 'INVALID_ID');
+  }
+  return value;
+};
+
+/**
+ * Thoát ký tự đặc biệt regex để dùng an toàn trong RegExp người dùng nhập.
+ */
+const escapeRegex = (value) => String(value ?? '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * Chuẩn hoá định danh đăng nhập thủ công: có thể là Email đầy đủ HOẶC MSSV.
+ * Trả về { type: 'email'|'studentCode', value } để service tra cứu User.
+ */
+const parseLoginIdentifier = (identifier) => {
+  const raw = String(identifier ?? '').trim();
+  if (!raw) return null;
+  const lower = raw.toLowerCase();
+  // Chứa '@' -> coi là email (chuẩn hoá thường)
+  if (lower.includes('@')) {
+    return { type: 'email', value: lower };
+  }
+  // Không có '@' -> MSSV (giữ nguyên, so khớp không phân biệt hoa/thường)
+  return { type: 'studentCode', value: raw };
+};
+
 module.exports = {
   EMAIL_REGEX,
   STUDENT_EMAIL_REGEX,
@@ -132,6 +172,10 @@ module.exports = {
   normalizeEmail,
   isStudentEmail,
   extractStudentIdFromEmail,
+  escapeRegex,
+  parseLoginIdentifier,
+  isValidObjectIdLike,
+  assertObjectId,
   assertRequired,
   assertEmail,
   assertStudentEmail,

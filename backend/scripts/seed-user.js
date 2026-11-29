@@ -3,7 +3,7 @@
  *
  * Ví dụ:
  *   npm run seed:admin     -> admin@ctuet.edu.vn / Admin@12345 (đã xác thực)
- *   npm run seed:student   -> 110122001@student.ctuet.edu.vn / Student@12345 (CHƯA xác thực -> cần OTP)
+ *   npm run seed:student   -> dtkietktpm2311025@student.ctuet.edu.vn / Student@12345 (CHƯA xác thực -> cần OTP)
  *   node scripts/seed-user.js --role=teacher --email=gv01@ctuet.edu.vn --password=Teacher@123
  *   node scripts/seed-user.js --role=student --email=110122002@student.ctuet.edu.vn --student-id=110122002 --verified
  */
@@ -13,8 +13,15 @@ require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
 const mongoose = require('mongoose');
 const env = require('../src/config/env');
 const User = require('../src/models/User');
+const JudgeWhitelist = require('../src/models/JudgeWhitelist');
 const StudentWhitelist = require('../src/models/StudentWhitelist');
-const { USER_ROLES, USER_STATUS, AUTH_PROVIDERS } = require('../src/utils/constants');
+const {
+  USER_ROLES,
+  USER_STATUS,
+  AUTH_PROVIDERS,
+  GLOBAL_TEST_EMAIL,
+  GLOBAL_TEST_STUDENT_ID,
+} = require('../src/utils/constants');
 const { extractStudentIdFromEmail } = require('../src/utils/validation');
 
 const DEFAULT_ACCOUNTS = {
@@ -37,11 +44,18 @@ const DEFAULT_ACCOUNTS = {
     studentId: null,
   },
   [USER_ROLES.STUDENT]: {
-    email: process.env.STUDENT_EMAIL || '110122001@student.ctuet.edu.vn',
+    email: process.env.STUDENT_EMAIL || GLOBAL_TEST_EMAIL,
     password: process.env.STUDENT_PASSWORD || 'Student@12345',
     // Tài khoản do nhà trường cấp sẵn -> cần xác thực OTP ở lần đăng nhập đầu tiên
     isEmailVerified: false,
-    studentId: process.env.STUDENT_ID || '110122001',
+    studentId: process.env.STUDENT_ID || GLOBAL_TEST_STUDENT_ID,
+  },
+  [USER_ROLES.JUDGE]: {
+    email: 'tunkitdu76@gmail.com',
+    password: 'Tuankiet@7676',
+    isEmailVerified: true,
+    studentId: null,
+    fullName: 'Tuấn Kiệt',
   },
 };
 
@@ -79,7 +93,7 @@ const seedUser = async () => {
     status: USER_STATUS.ACTIVE,
     authProvider: AUTH_PROVIDERS.LOCAL,
     isEmailVerified,
-    fullName: args.fullName || whitelistEntry?.fullName || `Seed ${role}`,
+    fullName: args.fullName || whitelistEntry?.fullName || (role === 'ADMIN' ? 'Quản trị viên SESS CTUT' : `Seed ${role}`),
     // MSSV: ưu tiên tham số -> danh sách nhà trường -> trích từ email -> mặc định theo role
     studentId:
       args['student-id'] ||
@@ -100,6 +114,28 @@ const seedUser = async () => {
   } else {
     await User.create({ email, ...payload });
     console.log(`[Seed] Đã tạo ${role}: ${email}`);
+  }
+
+  // Nếu là vai trò JUDGE -> bắt buộc email có trong JudgeWhitelist mới đăng nhập được
+  // (xem assertJudgeEligible trong authService.login / verifyOtp / loginWithGoogle)
+  if (role === USER_ROLES.JUDGE) {
+    const judgeWhitelistPayload = {
+      fullName: args.fullName || payload.fullName || `Giám khảo ${email}`,
+      staffCode: String(args['staff-code'] || args.staffCode || 'JDG-' + Date.now()).toUpperCase(),
+      email,
+      phone: '',
+      faculty: '',
+      isImported: false,
+    };
+    const existingWhitelist = await JudgeWhitelist.findOne({ email });
+    if (existingWhitelist) {
+      existingWhitelist.set(judgeWhitelistPayload);
+      await existingWhitelist.save();
+      console.log(`[Seed] Đã cập nhật JudgeWhitelist: ${email}`);
+    } else {
+      await JudgeWhitelist.create(judgeWhitelistPayload);
+      console.log(`[Seed] Đã tạo JudgeWhitelist: ${email}`);
+    }
   }
 
   const verifyNote = payload.isEmailVerified ? '' : ' (chưa xác thực - lần đăng nhập đầu cần OTP)';

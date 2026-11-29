@@ -1,0 +1,244 @@
+[
+  {
+    "_id": "6b0953b7521061e50426efef",
+    "evaluationRoundId": "6b0953b7521061e50426efbb",
+    "projectId": "6b0953b7521061e50426efc3",
+    "evaluatorId": "6b0953b6521061e50426ef55",
+    "rubricVersionId": "6b0953b7521061e50426efa7",
+    "scores": [
+      {
+        "criterionId": "6b0953b7521061e50426efa8",
+        "score": 15,
+        "comment": "Nội dung còn sơ sài."
+      },
+      {
+        "criterionId": "6b0953b7521061e50426efa9",
+        "score": 14,
+        "comment": "Slide chưa đủ hình ảnh thực tế."
+      },
+      {
+        "criterionId": "6b0953b7521061e50426efaa",
+        "score": 12,
+        "comment": "Thuyết trình còn lúng túng."
+      },
+      {
+        "criterionId": "6b0953b7521061e50426efab",
+        "score": 13,
+        "comment": "Trả lời phản biện chưa thuyết phục."
+      },
+      {
+        "criterionId": "6b0953b7521061e50426efac",
+        "score": 6,
+        "comment": "Phối hợp nhóm chưa tốt."
+      }
+    ],
+    "totalScore": 60,
+    "generalFeedback": "Điểm tổng 6.0 - Dự án cần cải thiện nhiều về nội dung và thuyết trình.",
+    "status": "SUBMITTED",
+    "submittedAt": "2026-11-25T09:56:07.472Z",
+    "reassignmentHistory": [],
+    "createdAt": "2026-11-27T09:56:07.473Z",
+    "updatedAt": "2026-11-27T09:56:07.473Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b0953b7521061e50426eff0",
+    "evaluationRoundId": "6b0953b7521061e50426efbb",
+    "projectId": "6b0953b7521061e50426efc3",
+    "evaluatorId": "6b0953b6521061e50426ef56",
+    "rubricVersionId": "6b0953b7521061e50426efa7",
+    "scores": [
+      {
+        "criterionId": "6b0953b7521061e50426efa8",
+        "score": 19,
+        "comment": "Nội dung khá đầy đủ."
+      },
+      {
+        "criterionId": "6b0953b7521061e50426efa9",
+        "score": 18,
+        "comment": "Slide có hình ảnh minh họa."
+      },
+      {
+        "criterionId": "6b0953b7521061e50426efaa",
+        "score": 15,
+        "comment": "Thuyết trình tự tin hơn."
+      },
+      {
+        "criterionId": "6b0953b7521061e50426efab",
+        "score": 15,
+        "comment": "Trả lời ổn."
+      },
+      {
+        "criterionId": "6b0953b7521061e50426efac",
+        "score": 7,
+        "comment": "Phối hợp nhóm chấp nhận được."
+      }
+    ],
+    "totalScore": 74,
+    "generalFeedback": "Điểm tổng 7.4 - Dự án khá, cần hoàn thiện thêm.",
+    "status": "SUBMITTED",
+    "submittedAt": "2026-11-25T09:56:07.475Z",
+    "reassignmentHistory": [],
+    "createdAt": "2026-11-27T09:56:07.476Z",
+    "updatedAt": "2026-11-27T09:56:07.476Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b0953b7521061e50426eff1",
+    "evaluationRoundId": "6b0953b7521061e50426efbb",
+    "projectId": "6b0953b7521061e50426efc4",
+    "evaluatorId": "6b0953b6521061e50426ef55",
+    "rubricVersionId": "6b0953b7521061e50426efa7",
+    "scores": [
+      {
+        "criterionId": "6b0953b7521061e50426efa8",
+        "score": 23,
+        "comment": "Nội dung xuất sắc, logic."
+      },
+      {
+        "criterionId": "6b0953b7521061e50426efa9",
+        "score": 23,
+        "comment": "Slide nhiều hình ảnh thực tế."
+      },
+      {
+        "criterionId": "6b0953b7521061e50426efaa",
+        "score": 18,
+        "comment": "Thuyết trình cuốn hút."
+      },
+      {
+        "criterionId": "6b0953b7521061e50426efab",
+        "score": 18,
+        "comment": "Trả lời phản biện xuất sắc."
+      },
+      {
+        "criterionId": "6b0953b7521061e50426efac",
+        "score": 9,
+        "comment": "Phối hợp nhóm rất tốt."
+      }
+    ],
+    "totalScore": 91,
+    "generalFeedback": "Điểm tổng 9.1 - Dự án xuất sắc.",
+    "status": "SUBMITTED",
+    "submittedAt": "2026-11-25T09:56:07.477Z",
+    "reassignmentHistory": [],
+    "createdAt": "2026-11-27T09:56:07.478Z",
+    "updatedAt": "2026-11-27T09:56:07.478Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b0953b7521061e50426eff2",
+    "evaluationRoundId": "6b0953b7521061e50426efbb",
+    "projectId": "6b0953b7521061e50426efc3",
+    "evaluatorId": "6b0953b6521061e50426ef57",
+    "rubricVersionId": "6b0953b7521061e50426efa7",
+    "scores": [
+      {
+        "criterionId": "6b0953b7521061e50426efa8",
+        "score": 18,
+        "comment": ""
+      },
+      {
+        "criterionId": "6b0953b7521061e50426efa9",
+        "score": 17,
+        "comment": ""
+      },
+      {
+        "criterionId": "6b0953b7521061e50426efaa",
+        "score": 14,
+        "comment": ""
+      },
+      {
+        "criterionId": "6b0953b7521061e50426efab",
+        "score": 14,
+        "comment": ""
+      },
+      {
+        "criterionId": "6b0953b7521061e50426efac",
+        "score": 7,
+        "comment": ""
+      }
+    ],
+    "totalScore": 70,
+    "generalFeedback": "",
+    "status": "DRAFT",
+    "submittedAt": null,
+    "reassignmentHistory": [],
+    "createdAt": "2026-11-27T09:56:07.479Z",
+    "updatedAt": "2026-11-27T09:56:07.479Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b0953b7521061e50426eff3",
+    "evaluationRoundId": "6b0953b7521061e50426efbb",
+    "projectId": "6b0953b7521061e50426efc4",
+    "evaluatorId": "6b0953b6521061e50426ef56",
+    "rubricVersionId": "6b0953b7521061e50426efa7",
+    "scores": [
+      {
+        "criterionId": "6b0953b7521061e50426efa8",
+        "score": 21,
+        "comment": ""
+      },
+      {
+        "criterionId": "6b0953b7521061e50426efa9",
+        "score": 20,
+        "comment": ""
+      },
+      {
+        "criterionId": "6b0953b7521061e50426efaa",
+        "score": 16,
+        "comment": ""
+      },
+      {
+        "criterionId": "6b0953b7521061e50426efab",
+        "score": 16,
+        "comment": ""
+      },
+      {
+        "criterionId": "6b0953b7521061e50426efac",
+        "score": 8,
+        "comment": ""
+      }
+    ],
+    "totalScore": 81,
+    "generalFeedback": "",
+    "status": "DRAFT",
+    "submittedAt": null,
+    "reassignmentHistory": [],
+    "createdAt": "2026-11-27T09:56:07.481Z",
+    "updatedAt": "2026-11-27T09:56:07.481Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b0953b7521061e50426eff4",
+    "evaluationRoundId": "6b0953b7521061e50426efbb",
+    "projectId": "6b0953b7521061e50426efbc",
+    "evaluatorId": "6b0953b6521061e50426ef55",
+    "rubricVersionId": "6b0953b7521061e50426efa7",
+    "scores": [],
+    "totalScore": 0,
+    "generalFeedback": "",
+    "status": "DRAFT",
+    "submittedAt": null,
+    "reassignmentHistory": [],
+    "createdAt": "2026-11-27T09:56:07.483Z",
+    "updatedAt": "2026-11-27T09:56:07.483Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b0953b7521061e50426eff5",
+    "evaluationRoundId": "6b0953b7521061e50426efba",
+    "projectId": "6b0953b7521061e50426efc3",
+    "evaluatorId": "6b0953b6521061e50426ef57",
+    "rubricVersionId": "6b0953b7521061e50426ef9e",
+    "scores": [],
+    "totalScore": 0,
+    "generalFeedback": "",
+    "status": "DRAFT",
+    "submittedAt": null,
+    "reassignmentHistory": [],
+    "createdAt": "2026-11-27T09:56:07.484Z",
+    "updatedAt": "2026-11-27T09:56:07.484Z",
+    "__v": 0
+  }
+]

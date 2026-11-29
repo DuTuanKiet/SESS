@@ -1,0 +1,118 @@
+[
+  {
+    "_id": "6b0953b6521061e50426ef50",
+    "userId": "6b0953b6521061e50426ef4b",
+    "email": "mentor.phamquocbao@ctuet.edu.vn",
+    "fullName": "TS. Phạm Quốc Bảo",
+    "expertise": [
+      "IoT",
+      "Hệ nhúng",
+      "Nông nghiệp thông minh"
+    ],
+    "fields": [
+      "CNTT",
+      "Nông nghiệp"
+    ],
+    "maxProjects": 2,
+    "status": "ACTIVE",
+    "staffCode": "GV-PQB-01",
+    "faculty": "Khoa Công nghệ Thông tin",
+    "phone": "",
+    "position": "Trưởng khoa Công nghệ Thông tin",
+    "createdAt": "2026-11-27T09:56:06.817Z",
+    "updatedAt": "2026-11-27T09:56:06.817Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b0953b6521061e50426ef51",
+    "userId": "6b0953b6521061e50426ef4c",
+    "email": "mentor.nguyenthilan@ctuet.edu.vn",
+    "fullName": "ThS. Nguyễn Thị Lan",
+    "expertise": [
+      "Blockchain",
+      "An toàn thông tin"
+    ],
+    "fields": [
+      "KTCT",
+      "Thương mại điện tử"
+    ],
+    "maxProjects": 2,
+    "status": "ACTIVE",
+    "staffCode": "GV-NTL-02",
+    "faculty": "Khoa Kỹ thuật - Công nghệ",
+    "phone": "",
+    "position": "Phó khoa Kỹ thuật Công nghệ",
+    "createdAt": "2026-11-27T09:56:06.819Z",
+    "updatedAt": "2026-11-27T09:56:06.819Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b0953b6521061e50426ef52",
+    "userId": "6b0953b6521061e50426ef4d",
+    "email": "mentor.tranvanminh@ctuet.edu.vn",
+    "fullName": "TS. Trần Văn Minh",
+    "expertise": [
+      "Khởi nghiệp",
+      "Chiến lược kinh doanh"
+    ],
+    "fields": [
+      "QTKD",
+      "Fintech"
+    ],
+    "maxProjects": 2,
+    "status": "ACTIVE",
+    "staffCode": "GV-TVM-03",
+    "faculty": "Khoa Quản trị Kinh Doanh",
+    "phone": "",
+    "position": "Giảng viên Bộ môn Quản trị",
+    "createdAt": "2026-11-27T09:56:06.819Z",
+    "updatedAt": "2026-11-27T09:56:06.819Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b0953b6521061e50426ef53",
+    "userId": "6b0953b6521061e50426ef4e",
+    "email": "mentor.ledangthuy@ctuet.edu.vn",
+    "fullName": "ThS. Lê Đăng Thủy",
+    "expertise": [
+      "Cơ khí chính xác",
+      "Tự động hóa"
+    ],
+    "fields": [
+      "CK",
+      "Cơ điện tử"
+    ],
+    "maxProjects": 2,
+    "status": "ACTIVE",
+    "staffCode": "GV-LDT-04",
+    "faculty": "Khoa Cơ Khí",
+    "phone": "",
+    "position": "Giảng viên Bộ môn Cơ khí",
+    "createdAt": "2026-11-27T09:56:06.820Z",
+    "updatedAt": "2026-11-27T09:56:06.820Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b0953b6521061e50426ef54",
+    "userId": "6b0953b6521061e50426ef4f",
+    "email": "mentor.nguyentuananh@ctuet.edu.vn",
+    "fullName": "TS. Nguyễn Tuấn Anh",
+    "expertise": [
+      "Năng lượng tái tạo",
+      "Điện tử"
+    ],
+    "fields": [
+      "DDT",
+      "Năng lượng"
+    ],
+    "maxProjects": 2,
+    "status": "ACTIVE",
+    "staffCode": "GV-NTA-05",
+    "faculty": "Khoa Điện - Điện tử",
+    "phone": "",
+    "position": "Giảng viên Bộ môn Điện tử",
+    "createdAt": "2026-11-27T09:56:06.821Z",
+    "updatedAt": "2026-11-27T09:56:06.821Z",
+    "__v": 0
+  }
+]

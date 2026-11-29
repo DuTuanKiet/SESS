@@ -6,6 +6,8 @@ const ApiError = require('../utils/apiError');
 const { sha256 } = require('../utils/security');
 const { TOKEN_TYPES, USER_STATUS } = require('../utils/constants');
 
+const PASSWORD_RESET_TOKEN_EXPIRES_MINUTES = 15;
+
 const signAccessToken = (user) =>
   jwt.sign({ sub: user.id, role: user.role, type: TOKEN_TYPES.ACCESS }, env.jwt.accessSecret, {
     expiresIn: env.jwt.accessExpiresIn,
@@ -82,8 +84,15 @@ const rotateTokens = async (refreshToken, sessionMeta = {}) => {
   if (!user) {
     throw ApiError.unauthorized('Phiên đăng nhập không tồn tại hoặc đã bị thu hồi', 'SESSION_REVOKED');
   }
-  if (user.status === USER_STATUS.SUSPENDED) {
-    throw ApiError.forbidden('Tài khoản của bạn đã bị tạm khoá', 'ACCOUNT_SUSPENDED');
+  if (user.status !== USER_STATUS.ACTIVE) {
+    // Thu hồi toàn bộ phiên khi tài khoản không còn hiệu lực (kể cả JWT/refresh còn hạn).
+    await User.updateOne({ _id: user._id }, { $set: { refreshTokens: [] } });
+    throw ApiError.forbidden(
+      user.status === USER_STATUS.SUSPENDED
+        ? 'Tài khoản của bạn đã bị tạm khoá'
+        : 'Tài khoản của bạn đã bị vô hiệu hoá',
+      user.status === USER_STATUS.SUSPENDED ? 'ACCOUNT_SUSPENDED' : 'ACCOUNT_INACTIVE',
+    );
   }
 
   await User.updateOne({ _id: user._id }, { $pull: { refreshTokens: { tokenHash } } });
@@ -105,11 +114,38 @@ const revokeSession = async (refreshToken, { allSessions = false } = {}) => {
 /** Dùng khi tài khoản bị SUSPENDED - cắt toàn bộ phiên đăng nhập */
 const revokeAllSessions = (userId) => User.updateOne({ _id: userId }, { $set: { refreshTokens: [] } });
 
+/**
+ * Tạo JWT token đặt lại mật khẩu (chứa userId và loại token).
+ * Token ký bằng JWT_ACCESS_SECRET, hạn dùng ngắn (15 phút).
+ */
+const signPasswordResetToken = (userId) =>
+  jwt.sign(
+    { sub: userId, type: 'PASSWORD_RESET' },
+    env.jwt.accessSecret,
+    { expiresIn: `${PASSWORD_RESET_TOKEN_EXPIRES_MINUTES}m` },
+  );
+
+/**
+ * Xác thực JWT token đặt lại mật khẩu.
+ * Trả về userId nếu hợp lệ, ném lỗi nếu sai/hết hạn.
+ */
+const verifyPasswordResetToken = (token) => {
+  const payload = jwt.verify(token, env.jwt.accessSecret);
+  if (payload.type !== 'PASSWORD_RESET') {
+    throw ApiError.unauthorized('Token đặt lại mật khẩu không hợp lệ', 'INVALID_RESET_TOKEN');
+  }
+  return payload.sub;
+};
+
 module.exports = {
+  signAccessToken,
   verifyAccessToken,
   verifyRefreshToken,
   issueTokens,
   rotateTokens,
   revokeSession,
   revokeAllSessions,
+  signPasswordResetToken,
+  verifyPasswordResetToken,
+  PASSWORD_RESET_TOKEN_EXPIRES_MINUTES,
 };

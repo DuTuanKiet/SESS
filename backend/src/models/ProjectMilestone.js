@@ -56,6 +56,12 @@ const projectMilestoneSchema = new mongoose.Schema(
         default: null,
         trim: true,
       },
+      fileName: {
+        type: String,
+        default: '',
+        trim: true,
+        maxlength: 255,
+      },
       note: {
         type: String,
         default: '',
@@ -64,6 +70,10 @@ const projectMilestoneSchema = new mongoose.Schema(
       submittedAt: {
         type: Date,
         default: null,
+      },
+      isLate: {
+        type: Boolean,
+        default: false,
       },
     },
   },

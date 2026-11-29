@@ -1,4 +1,5 @@
-const express = require('express');
+﻿const express = require('express');
+const { SYSTEM_ROLES } = require('../utils/constants');
 const router = express.Router();
 
 const authMiddleware = require('../middlewares/authMiddleware');
@@ -19,12 +20,27 @@ const {
   handleReassignMentor,
   handleGetProjectAssignmentHistory,
   handleGetAuditHistory,
+  handleListMentorAssignments,
+  handleGetMyMentorProfile,
+  handleGetMyAssignedProjects,
+  handleGetMyNotifications,
+  handleSendEmail,
+  handleRequestCancelAssignment,
+  handleGetHonorHistory,
+  handleUpdateMyMentorProfile,
 } = require('../controllers/mentorController');
-const { SYSTEM_ROLES } = require('../utils/constants');
+
+// Self-service mentor routes
+router.get('/mentors/me/profile', authMiddleware, authorizeRoles(SYSTEM_ROLES.MENTOR, SYSTEM_ROLES.TEACHER), handleGetMyMentorProfile);
+router.put('/mentors/me/profile', authMiddleware, authorizeRoles(SYSTEM_ROLES.MENTOR, SYSTEM_ROLES.TEACHER), handleUpdateMyMentorProfile);
+router.get('/mentors/me/assigned-projects', authMiddleware, authorizeRoles(SYSTEM_ROLES.MENTOR, SYSTEM_ROLES.TEACHER), handleGetMyAssignedProjects);
+router.get('/mentors/me/notifications', authMiddleware, authorizeRoles(SYSTEM_ROLES.MENTOR, SYSTEM_ROLES.TEACHER), handleGetMyNotifications);
+router.post('/mentors/me/send-email', authMiddleware, authorizeRoles(SYSTEM_ROLES.MENTOR, SYSTEM_ROLES.TEACHER), handleSendEmail);
+router.post('/mentors/me/request-cancel-assignment', authMiddleware, authorizeRoles(SYSTEM_ROLES.MENTOR, SYSTEM_ROLES.TEACHER), handleRequestCancelAssignment);
+router.get('/mentors/me/honor-history', authMiddleware, authorizeRoles(SYSTEM_ROLES.MENTOR, SYSTEM_ROLES.TEACHER), handleGetHonorHistory);
 
 /**
  * GET /api/v1/mentors
- * Lấy danh sách mentor. Yêu cầu đăng nhập.
  */
 router.get(
   '/mentors',
@@ -35,7 +51,6 @@ router.get(
 
 /**
  * GET /api/v1/mentors/:mentorId
- * Lấy chi tiết hồ sơ mentor. Yêu cầu đăng nhập.
  */
 router.get(
   '/mentors/:mentorId',
@@ -45,9 +60,19 @@ router.get(
 );
 
 
+
+ /**
+  * GET /api/v1/mentor-assignments
+  * Danh sách phân công mentor (Admin)
+  */
+ router.get(
+   '/mentor-assignments',
+   authMiddleware,
+   authorizeRoles(SYSTEM_ROLES.ADMIN),
+   handleListMentorAssignments
+ );
 /**
  * GET /api/v1/mentor-assignments/audit-history
- * Lấy lịch sử Audit Log phân công mentor. Chỉ Admin.
  */
 router.get(
   '/mentor-assignments/audit-history',
@@ -59,7 +84,6 @@ router.get(
 
 /**
  * GET /api/v1/mentor-assignments/project/:projectId
- * Lấy lịch sử phân công mentor của một dự án. Yêu cầu đăng nhập.
  */
 router.get(
   '/mentor-assignments/project/:projectId',
@@ -70,7 +94,6 @@ router.get(
 
 /**
  * POST /api/v1/mentor-assignments
- * Phân công mentor cho dự án. Chỉ Admin.
  */
 router.post(
   '/mentor-assignments',
@@ -82,7 +105,6 @@ router.post(
 
 /**
  * POST /api/v1/mentor-assignments/reassign
- * Phân công lại mentor cho dự án. Chỉ Admin.
  */
 router.post(
   '/mentor-assignments/reassign',
@@ -93,3 +115,4 @@ router.post(
 );
 
 module.exports = router;
+

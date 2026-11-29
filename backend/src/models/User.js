@@ -34,6 +34,9 @@ const userSchema = new mongoose.Schema(
     },
     phoneNumber: { type: String, default: null },
 
+    /** Version được tăng trong transaction để tuần tự hóa việc kiểm tra quota project. */
+    activeProjectQuotaVersion: { type: Number, default: 0, select: false },
+
     // --- Mật khẩu ---
     // `password` là trường chính của FR01-FR04 (hash bằng bcrypt ở pre('save'))
     password: {
@@ -49,13 +52,15 @@ const userSchema = new mongoose.Schema(
     },
     // `passwordHash` là cách gọi của FR05-FR08 - giữ lại để các projection cũ (passwordHash: 0) vẫn hợp lệ
     passwordHash: { type: String, default: null },
-
+    mustChangePassword: { type: Boolean, default: false },
+    passwordChangedAt: { type: Date, default: null },
     // --- Hồ sơ ---
     fullName: { type: String, trim: true, default: '' },
     avatarUrl: { type: String, trim: true, default: '' },
     studentId: { type: String, trim: true, unique: true, sparse: true },
     /** Lớp sinh hoạt - lấy từ danh sách sinh viên của trường (StudentWhitelist) */
     className: { type: String, trim: true, default: '' },
+    faculty: { type: String, trim: true, default: '' },
     /** Email Giảng viên cố vấn học tập (CVHT) của lớp */
     advisorEmail: { type: String, lowercase: true, trim: true, default: '' },
 
@@ -97,6 +102,14 @@ const userSchema = new mongoose.Schema(
       bio: { type: String, default: '' },
       field: { type: String, default: '' },
     },
+
+    // --- Phân hệ Ban Giám khảo (BGK) - Enterprise Edition ---
+    /** Tài khoản đã được duyệt làm Ban Giám khảo (khớp Whitelist BGK) */
+    isJudgeApproved: { type: Boolean, default: false, index: true },
+    /** Đã đồng ý Cam kết Bảo mật Thông tin (Digital NDA) khi nhận phân công chấm lần đầu */
+    ndaAccepted: { type: Boolean, default: false },
+    ndaAcceptedAt: { type: Date, default: null },
+    ndaVersion: { type: String, trim: true, default: '' },
   },
   {
     timestamps: true,
@@ -139,6 +152,11 @@ userSchema.methods.comparePassword = function comparePassword(plainPassword) {
   if (!this.password) return Promise.resolve(false);
   return bcrypt.compare(plainPassword, this.password);
 };
+
+/** Kiểm tra xem user có mật khẩu cục bộ (để frontend quyết định hiển thị ô mật khẩu hiện tại) */
+userSchema.virtual('hasLocalPassword').get(function () {
+  return !!this.passwordHash;
+});
 
 userSchema.pre('save', async function hashPasswordOnSave() {
   if (!this.isModified('password') || !this.password) return;

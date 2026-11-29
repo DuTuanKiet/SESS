@@ -1,10 +1,12 @@
-const { rateLimit } = require('express-rate-limit');
+const { rateLimit, ipKeyGenerator } = require('express-rate-limit');
 const env = require('../config/env');
 
 /**
  * Rate limiting chống brute-force / spam API.
  * Lưu ý: store mặc định là memory (đủ cho 1 instance); khi scale nhiều instance
  * chỉ cần truyền store Redis vào đây, không phải sửa chỗ khác.
+ * Sử dụng ipKeyGenerator của express-rate-limit v8.7.0 để hỗ trợ IPv6 an toàn
+ * và tránh cảnh báo ERR_ERL_KEY_GEN_IPV6 / ERR_ERL_PERMISSIVE_TRUST_PROXY.
  */
 const buildLimiter = ({ max, message }) =>
   rateLimit({
@@ -12,6 +14,7 @@ const buildLimiter = ({ max, message }) =>
     limit: max,
     standardHeaders: 'draft-7',
     legacyHeaders: false,
+    keyGenerator: (req) => ipKeyGenerator(req.ip || '127.0.0.1'),
     // Giữ đúng format response lỗi của toàn hệ thống
     message: { success: false, message, code: 'TOO_MANY_REQUESTS' },
   });

@@ -1,5 +1,9 @@
 const express = require('express');
 const cors = require('cors');
+const helmet = require('helmet');
+const fs = require('node:fs');
+const path = require('node:path');
+const { randomUUID } = require('crypto');
 const env = require('./config/env');
 const apiRoutes = require('./routes');
 const { notFoundHandler, errorHandler: apiErrorHandler } = require('./middlewares/errorMiddleware');
@@ -7,10 +11,34 @@ const { apiLimiter } = require('./middlewares/rateLimitMiddleware');
 const { errorHandler: legacyErrorHandler } = require('./middlewares/errorHandler');
 
 const app = express();
+app.set('trust proxy', env.trustProxy);
+app.use(require('./utils/requestContext').requestContextMiddleware);
+
+// Helmet với cross-origin cho ảnh static: Frontend (localhost:5173) tải được ảnh từ Backend
+app.use(
+  helmet({
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+    referrerPolicy: { policy: 'no-referrer' },
+  })
+);
+
+// Phục vụ ảnh statically từ /uploads (tự tạo uploads/competitions nếu chưa tồn tại)
+const UPLOADS_DIR = path.join(__dirname, '..', 'uploads');
+const UPLOADS_COMPETITIONS_DIR = path.join(UPLOADS_DIR, 'competitions');
+fs.mkdirSync(UPLOADS_COMPETITIONS_DIR, { recursive: true });
+app.use('/uploads', express.static(UPLOADS_DIR));
+
+// Per-request context (BR01/BR05): stable requestId for tracing/audit across concurrent requests.
+app.use((req, res, next) => {
+  req.requestId = req.get('x-request-id') || randomUUID();
+  res.setHeader('X-Request-Id', req.requestId);
+  next();
+});
 
 // Middlewares cơ bản
 const corsOptions = {
   credentials: true,
+  exposedHeaders: ['Content-Disposition'],
 };
 if (env.corsOrigin && env.corsOrigin !== '*') {
   corsOptions.origin = env.corsOrigin.split(',');

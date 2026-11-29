@@ -1,0 +1,28 @@
+[
+  {
+    "_id": "6b0953b7521061e50426eff8",
+    "title": "Bình chọn Dự án Khởi nghiệp CTUT Startup III 2026",
+    "slug": "binh-chon-ctut-startup-iii-2026",
+    "description": "Chiến dịch bình chọn công khai các dự án khởi nghiệp sinh viên CTUT Startup lần III. Mỗi người bình chọn một lần cho dự án yêu thích.",
+    "competitionId": "6b0953b7521061e50426efb4",
+    "projectIds": [
+      "6b0953b7521061e50426efbc",
+      "6b0953b7521061e50426efc3",
+      "6b0953b7521061e50426efc4",
+      "6b0953b7521061e50426efc1"
+    ],
+    "lockedProjectIds": [],
+    "voteType": "PROJECT",
+    "status": "ACTIVE",
+    "startAt": "2026-11-17T09:56:07.488Z",
+    "endAt": "2026-12-17T09:56:07.488Z",
+    "maxVotesPerVoter": 1,
+    "showRealtimeResults": true,
+    "isPublic": true,
+    "createdBy": "6b0953b5521061e50426ef42",
+    "updatedBy": null,
+    "createdAt": "2026-11-27T09:56:07.489Z",
+    "updatedAt": "2026-11-27T09:56:07.489Z",
+    "__v": 0
+  }
+]

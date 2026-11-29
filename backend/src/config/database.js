@@ -9,7 +9,7 @@ const connectDatabase = async () => {
   mongoose.connection.on('error', (error) => console.error(`[MongoDB] Lỗi: ${error.message}`));
   mongoose.connection.on('disconnected', () => console.warn('[MongoDB] Mất kết nối'));
 
-  await mongoose.connect(env.mongoUri, { serverSelectionTimeoutMS: 10000 });
+  await mongoose.connect(env.mongoUri, { serverSelectionTimeoutMS: 10000, retryWrites: false });
   return mongoose.connection;
 };
 

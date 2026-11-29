@@ -1,5 +1,5 @@
 const mongoose = require('mongoose');
-const { AUDIT_ACTIONS, AUDIT_ENTITIES, AUDIT_TARGETS } = require('../utils/constants');
+const { AUDIT_ACTIONS, AUDIT_ALL_ENTITIES, AUDIT_SEVERITY } = require('../utils/constants');
 
 /**
  * Nhật ký thao tác trọng yếu (Audit Log - FR14).
@@ -8,6 +8,9 @@ const { AUDIT_ACTIONS, AUDIT_ENTITIES, AUDIT_TARGETS } = require('../utils/const
  * - FR05-FR08: userId / createdAt (ghi qua services/auditService.js cho ASSIGN_MENTOR,
  *   REASSIGN_MENTOR, CHANGE_PROJECT_STATUS, LOCK_USER, CHANGE_RUBRIC, PUBLISH_KB_DOC).
  * oldValues/newValues lưu trạng thái trước và sau thay đổi để đối soát.
+ *
+ * Chuẩn hóa Phase 4: thêm reason / actorRole / severity, dùng AUDIT_ALL_ENTITIES
+ * để enum bao gồm cả AUDIT_ENTITIES và AUDIT_TARGETS (giữ tương thích dữ liệu cũ).
  */
 const auditLogSchema = new mongoose.Schema(
   {
@@ -15,6 +18,7 @@ const auditLogSchema = new mongoose.Schema(
     // sẽ đồng bộ userId <-> actorId để cả 2 luồng truy vấn đều đọc được.
     actorId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null, index: true },
     actorEmail: { type: String, lowercase: true, trim: true, default: '' },
+    actorRole: { type: String, trim: true, default: '', index: true },
 
     // Alias của actorId theo cách gọi của FR05-FR08
     userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null, index: true },
@@ -26,18 +30,28 @@ const auditLogSchema = new mongoose.Schema(
       index: true,
       enum: Object.values(AUDIT_ACTIONS),
     },
-    // FR05-FR08 dùng AUDIT_ENTITIES (Projects/Users/...), FR01-FR04 dùng AUDIT_TARGETS (PROJECT/USER/...)
+    // Chuẩn hóa tên thực thể: ưu tiên AUDIT_ENTITIES (chuẩn mới), AUDIT_TARGETS là alias tương thích backward.
     targetEntity: {
       type: String,
       required: true,
       trim: true,
       index: true,
-      enum: [...new Set([...Object.values(AUDIT_ENTITIES), ...Object.values(AUDIT_TARGETS)])],
+      enum: AUDIT_ALL_ENTITIES,
     },
     targetId: { type: mongoose.Schema.Types.ObjectId, default: null, index: true },
     oldValues: { type: mongoose.Schema.Types.Mixed, default: null },
     newValues: { type: mongoose.Schema.Types.Mixed, default: null },
     ipAddress: { type: String, trim: true, default: '' },
+    userAgent: { type: String, trim: true, default: '' },
+    requestId: { type: String, trim: true, default: '', index: true },
+    reason: { type: String, trim: true, default: '' },
+    severity: {
+      type: String,
+      trim: true,
+      enum: Object.values(AUDIT_SEVERITY),
+      default: AUDIT_SEVERITY.INFO,
+      index: true,
+    },
     timestamp: { type: Date, default: Date.now, index: true },
     // FR05-FR08 truy vấn audit theo createdAt
     createdAt: { type: Date, default: Date.now, index: true },

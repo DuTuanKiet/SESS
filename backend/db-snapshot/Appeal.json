@@ -1,0 +1,34 @@
+[
+  {
+    "_id": "6b0953b7521061e50426f092",
+    "projectId": "6b0953b7521061e50426efc3",
+    "evaluationRoundId": "6b0953b7521061e50426efbb",
+    "submittedBy": "6b0953b6521061e50426ef4a",
+    "reason": "Điểm chấm vòng chung kết chưa phản ánh đúng chất lượng mô hình thanh toán QR đã triển khai thực tế tại chợ. Đề nghị Ban Tổ chức xem xét đánh giá lại.",
+    "evidenceUrls": [
+      "https://drive.ctut.edu.vn/appeal/ctut2026-08.pdf"
+    ],
+    "status": "PENDING",
+    "adminResponse": "",
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "createdAt": "2026-11-27T09:56:07.522Z",
+    "updatedAt": "2026-11-27T09:56:07.522Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b0953b7521061e50426f093",
+    "projectId": "6b0953b7521061e50426efc6",
+    "evaluationRoundId": "6b0953b7521061e50426efbb",
+    "submittedBy": "6b0953b5521061e50426ef44",
+    "reason": "Đề nghị phúc khảo điểm số do có sai sót trong tổng hợp điểm các tiêu chí.",
+    "evidenceUrls": [],
+    "status": "APPROVED",
+    "adminResponse": "Đã rà soát và điều chỉnh điểm tổng hợp, thông báo kết quả lại cho nhóm.",
+    "reviewedBy": "6b0953b5521061e50426ef42",
+    "reviewedAt": "2026-10-28T09:56:07.525Z",
+    "createdAt": "2026-11-27T09:56:07.525Z",
+    "updatedAt": "2026-11-27T09:56:07.525Z",
+    "__v": 0
+  }
+]

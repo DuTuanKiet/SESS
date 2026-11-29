@@ -1,0 +1,73 @@
+﻿<template>
+  <section class="bg-[var(--sess-bg-page)] min-h-[55vh]">
+    <PublicPageHeader
+      v-if="!loading && !loadError && article"
+      :kicker="article.category || 'Thông báo'"
+      :breadcrumbs="[{ label: 'Trang chủ', to: '/' }, { label: 'Tin tức', to: '/news' }, { label: article.title }]"
+      :title="article.title"
+      :description="article.summary"
+    />
+
+    <main class="sess-container pt-8 pb-14 md:pt-10 md:pb-16">
+      <div v-if="loading" class="sess-card py-14 text-center">
+        <p class="text-sm text-[var(--sess-ink-muted)]">Đang tải tin tức...</p>
+      </div>
+      <div v-else-if="loadError" class="sess-card py-14 text-center">
+        <p class="text-sm text-[var(--sess-ink-muted)]">Hiện chưa thể tải tin tức. Vui lòng thử lại sau.</p>
+      </div>
+      <div v-else-if="!article" class="sess-card py-14 text-center">
+        <p class="text-sm text-[var(--sess-ink-muted)]">Không tìm thấy bài viết.</p>
+      </div>
+
+      <article v-else class="sess-card p-6 md:p-9 max-w-3xl mx-auto">
+        <img v-if="resolveMediaUrl(article.thumbnailUrl)" :src="resolveMediaUrl(article.thumbnailUrl)" :alt="article.title" class="w-full mb-6 rounded-xl overflow-hidden max-h-[380px] object-cover" />
+        <div class="pb-4 mb-6 border-b border-slate-200/80">
+          <div class="text-[11px] font-semibold tracking-[0.08em] text-slate-400 mb-2">
+            {{ article.category || 'Danh mục' }} · {{ formatDate(article.publishedAt || article.createdAt) }} · Ban Tổ chức SESS-CTUT
+          </div>
+        </div>
+        <div class="prose prose-slate max-w-none text-[15px] leading-7 text-slate-700 space-y-4" v-html="article.content || article.body || ''" />
+        <router-link to="/news" class="mt-8 inline-flex items-center text-[13px] font-medium text-slate-600 hover:text-[var(--sess-navy-900)] transition-colors">← Quay lại danh sách Tin tức</router-link>
+      </article>
+    </main>
+  </section>
+</template>
+
+<script setup>
+import { ref, onMounted } from 'vue';
+import { useRoute } from 'vue-router';
+import PublicPageHeader from '@/components/common/PublicPageHeader.vue';
+import { newsService } from '@/services/newsService';
+import { resolveMediaUrl } from '@/utils/media';
+
+const route = useRoute();
+const article = ref(null);
+const loading = ref(true);
+const loadError = ref(false);
+
+const formatDate = (date) => {
+  if (!date) return '';
+  try { return new Date(date).toLocaleDateString('vi-VN'); } catch { return ''; }
+};
+
+const extractArticle = (data) => {
+  if (data?.data) return data.data;
+  if (data?.item) return data.item;
+  return data;
+};
+
+const fetchArticle = async () => {
+  loading.value = true; loadError.value = false;
+  try {
+    const res = await newsService.getNewsById(route.params.id);
+    article.value = extractArticle(res);
+  } catch (error) {
+    loadError.value = true;
+    article.value = null;
+  } finally {
+    loading.value = false;
+  }
+};
+
+onMounted(fetchArticle);
+</script>
