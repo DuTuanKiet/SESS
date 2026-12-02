@@ -105,10 +105,11 @@ export function getCompetitionBannerUrl(comp) {
 
 export function getRoundSummaryLabel(comp) {
   const rounds = Array.isArray(comp?.rounds) ? comp.rounds : [];
-  if (!rounds.length) return '0 vòng';
+  const count = Math.max(rounds.length, Number(comp?.roundsCount) || 0);
+  if (!count) return '0 vòng';
   const openRound = rounds.find((round) => round.status === 'OPEN');
-  if (openRound) return `${rounds.length} vòng (Mở V${openRound.roundNumber})`;
-  return `${rounds.length} vòng`;
+  if (openRound) return `${count} vòng (Mở V${openRound.roundNumber})`;
+  return `${count} vòng`;
 }
 
 function extractItems(response) {
@@ -147,6 +148,7 @@ function normalizeRoundFromApi(raw = {}) {
 }
 
 function normalizeCompetitionFromApi(raw = {}) {
+  const hasDates = Boolean(raw.registrationOpenAt || raw.registrationCloseAt || raw.resultAnnouncedAt || raw.votingCloseAt || raw.startDate || raw.endDate);
   return {
     id: String(raw._id || raw.id),
     code: String(raw.code || '').toUpperCase(),
@@ -163,10 +165,11 @@ function normalizeCompetitionFromApi(raw = {}) {
     location: raw.location || '',
     maxTeamMembers: Number(raw.maxTeamMembers) || 5,
     estimatedPrizePool: raw.estimatedPrizePool || '',
-    startDate: isoToDdmmyyyy(raw.startDate) || '—',
-    endDate: isoToDdmmyyyy(raw.endDate) || '—',
-    registrationDeadline: isoToDdmmyyyy(raw.registrationDeadline) || '',
+    startDate: isoToDdmmyyyy(raw.startDate || raw.registrationOpenAt) || (hasDates ? '' : 'Chưa thiết lập lịch'),
+    endDate: isoToDdmmyyyy(raw.endDate || raw.resultAnnouncedAt || raw.votingCloseAt || raw.registrationCloseAt) || (hasDates ? '' : 'Chưa thiết lập lịch'),
+    registrationDeadline: isoToDdmmyyyy(raw.registrationDeadline || raw.registrationCloseAt) || (hasDates ? '' : 'Chưa thiết lập lịch'),
     projectCount: Number(raw.projectCount) || 0,
+    roundsCount: Number(raw.roundsCount ?? raw.rounds?.length ?? 0),
     guidelineFile: raw.guidelineFile || '',
     guidelineFileData: raw.guidelineFileData || '',
     guidelineFileSize: raw.guidelineFileSize || '',
@@ -465,6 +468,29 @@ export const useAdminCompetitionsStore = defineStore('adminCompetitions', () => 
     }
   }
 
+  async function loadCompetitionDetail(competitionId) {
+    isLoading.value = true;
+    try {
+      const res = await adminService.getCompetition(competitionId);
+      const data = res?.data || res;
+      const normalized = normalizeCompetitionFromApi(data);
+      // Cập nhật vào mảng competitions hoặc trả về để dùng trực tiếp
+      const idx = competitions.value.findIndex((c) => c.id === competitionId);
+      if (idx >= 0) {
+        competitions.value[idx] = normalized;
+      } else {
+        competitions.value.push(normalized);
+      }
+      return normalized;
+    } catch (error) {
+      const msg = error?.message || 'Không thể tải chi tiết cuộc thi.';
+      toastStore.add({ type: 'error', message: msg });
+      throw error;
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
   function selectCompetition(competitionId, initialTab = 'overview') {
     const target = competitions.value.find((c) => c.id === competitionId);
     if (!target) return false;
@@ -472,6 +498,10 @@ export const useAdminCompetitionsStore = defineStore('adminCompetitions', () => 
     viewMode.value = 'detail';
     detailTab.value = VALID_DETAIL_TABS.has(initialTab) ? initialTab : 'overview';
     projectsPagination.page = 1;
+    // Tải chi tiết đầy đủ (kèm rounds) nếu chưa có
+    if (!target.rounds || target.rounds.length === 0) {
+      loadCompetitionDetail(competitionId).catch(() => {});
+    }
     return true;
   }
 
@@ -1063,6 +1093,7 @@ export const useAdminCompetitionsStore = defineStore('adminCompetitions', () => 
     getCompetitionEvidenceTypes,
     formatCompetitionFacultiesSummary,
     loadCompetitions,
+    loadCompetitionDetail,
     selectCompetition,
     backToList,
     setDetailTab,

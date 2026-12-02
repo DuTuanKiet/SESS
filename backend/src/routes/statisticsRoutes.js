@@ -1,0 +1,14 @@
+const express = require('express');
+const { authenticate, checkRole } = require('../middlewares/authMiddleware');
+const { USER_ROLES } = require('../utils/constants');
+const c = require('../controllers/statisticsController');
+const router = express.Router();
+router.use(authenticate, checkRole(USER_ROLES.ADMIN));
+router.get('/overview', c.overview);
+router.get('/competitions', c.competitions);
+router.get('/students', c.students);
+router.get('/mentors', c.mentors);
+router.get('/judges', c.judges);
+router.get('/sponsors', c.sponsors);
+router.get('/export-excel', c.exportExcel);
+module.exports = router;

@@ -26,6 +26,14 @@
         >
           Sửa cuộc bình chọn
         </button>
+
+        <button
+          type="button"
+          class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-[#1E56D9] hover:text-[#1E56D9]"
+          @click="openVotersModal"
+        >
+          Danh sách Gmail bình chọn (Đối soát)
+        </button>
       </div>
     </div>
 
@@ -72,9 +80,9 @@
 
         <div class="rounded-md border border-slate-100 bg-[#F8FAFC] p-3.5">
           <p class="text-[11px] font-medium text-slate-500">Thời gian bình chọn</p>
-          <p class="mt-1 text-xs font-semibold leading-snug text-slate-800">
-            {{ campaign.startDate }} — {{ campaign.endDate }}
-          </p>
+            <p class="mt-1 text-xs font-semibold leading-snug text-slate-800">
+              {{ formatVnDate(campaign.startAt) }} — {{ formatVnDate(campaign.endAt) }}
+            </p>
           <p class="mt-0.5 text-[11px] font-medium" :class="timeRemainingClass">
             {{ timeRemainingLabel }}
           </p>
@@ -246,14 +254,125 @@
         @update:page-size="emit('update:pageSize', $event)"
       />
     </section>
+
+    <!-- Modal đối soát danh sách Gmail bình chọn -->
+    <AdminModal
+      v-if="votersModal"
+      :is-open="votersModal"
+      :title="`Danh sách Gmail bình chọn — ${campaignVoters.campaignTitle || campaign.title}`"
+      max-width="2xl"
+      :close-disabled="campaignVoters.loading"
+      @close="votersModal = false"
+    >
+      <div class="space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-xs font-semibold text-slate-700">
+            {{ campaignVoters.pagination.totalRecords }} lượt bình chọn ·
+            <span class="font-bold text-slate-900">{{ new Set(campaignVoters.items.map((v) => v.email)).size }} email duy nhất</span>
+          </p>
+          <input
+            v-model="campaignVoters.filters.keyword"
+            type="text"
+            placeholder="Tìm theo email hoặc dự án..."
+            class="w-64 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
+            @input="awardsStore.setCampaignVotersFilter($event.target.value)"
+          />
+          <button
+            type="button"
+            class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-[#1E56D9] hover:text-[#1E56D9] disabled:opacity-50"
+            :disabled="campaignVoters.loading"
+            @click="awardsStore.refreshCampaignVoters()"
+          >
+            {{ campaignVoters.loading ? 'Đang tải...' : 'Làm mới' }}
+          </button>
+          <button
+            type="button"
+            class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg border border-[#1E56D9] bg-[#1E56D9] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#1848b2] disabled:opacity-50"
+            :disabled="!campaignVoters.items.length || campaignVoters.loading"
+            @click="awardsStore.exportCampaignVotersExcel()"
+          >
+            Xuất Excel đối soát
+          </button>
+        </div>
+
+        <div v-if="campaignVoters.loading" class="px-4 py-8 text-center text-xs text-slate-400">
+          Đang tải danh sách người bình chọn...
+        </div>
+
+        <div v-else-if="!campaignVoters.items.length" class="px-4 py-8 text-center text-sm text-slate-400">
+          Chưa có lượt bình chọn nào trong cuộc này.
+        </div>
+
+        <div v-else class="overflow-x-auto">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class="gov-table-head">
+                <th class="whitespace-nowrap px-4 py-2.5 min-w-[80px] text-center">STT</th>
+                <th class="whitespace-nowrap px-4 py-2.5 min-w-[200px]">Email Gmail</th>
+                <th class="whitespace-nowrap px-4 py-2.5 min-w-[200px]">Dự án đã chọn</th>
+                <th class="whitespace-nowrap px-4 py-2.5 min-w-[160px]">Thời gian bình chọn</th>
+                <th class="whitespace-nowrap px-4 py-2.5 min-w-[100px]">Trạng thái</th>
+                <th class="whitespace-nowrap px-4 py-2.5 min-w-[120px] text-right">IP (hash)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="(v, idx) in campaignVoters.items"
+                :key="v.voteId"
+                class="border-b border-slate-100 last:border-0 hover:bg-[#F8FAFC]"
+              >
+                <td class="px-4 py-3 text-center align-middle text-xs font-semibold text-slate-500">
+                  {{ (campaignVoters.pagination.currentPage - 1) * 50 + idx + 1 }}
+                </td>
+                <td class="px-4 py-3 align-middle font-mono text-xs text-slate-700 truncate max-w-xs" :title="v.email">
+                  {{ v.email }}
+                </td>
+                <td class="px-4 py-3 align-middle text-xs text-slate-700">
+                  <p class="font-medium">{{ v.projectTitle }}</p>
+                  <p class="text-[10px] text-slate-400">{{ v.projectCode }}</p>
+                </td>
+                <td class="px-4 py-3 align-middle font-mono text-xs text-slate-500 whitespace-nowrap">
+                  {{ formatVnDate(v.votedAt) }}
+                </td>
+                <td class="px-4 py-3 align-middle">
+                  <AdminStatusBadge label="Hợp lệ" tone="green" />
+                </td>
+                <td class="px-4 py-3 align-middle font-mono text-[10px] text-slate-400 truncate max-w-xs" :title="v.ipHash">
+                  {{ v.ipHash }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div v-if="campaignVoters.pagination.totalPages > 1" class="flex justify-end">
+          <AdminPagination
+            :page="campaignVoters.pagination.currentPage"
+            :page-size="50"
+            :total="campaignVoters.pagination.totalRecords"
+            unit="lượt"
+            @update:page="(p) => { campaignVoters.pagination.currentPage = p; awardsStore.refreshCampaignVoters(); }"
+            @update:page-size="() => {}"
+          />
+        </div>
+      </div>
+    </AdminModal>
   </div>
 </template>
 
 <script setup>
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
+import { useToastStore } from '@/stores/toast';
+import { useAdminAwardsNewsStore } from '@/modules/administration/stores/useAdminAwardsNewsStore';
 import { VOTING_CAMPAIGN_STATUS } from '@/modules/administration/constants/adminConstants';
 import AdminPagination from '@/modules/administration/common/components/ui/AdminPagination.vue';
 import AdminStatusBadge from '@/modules/administration/common/components/ui/AdminStatusBadge.vue';
+import AdminModal from '@/modules/administration/common/components/ui/AdminModal.vue';
+
+const toastStore = useToastStore();
+const awardsStore = useAdminAwardsNewsStore();
+
+const campaignVoters = computed(() => awardsStore.campaignVoters);
 
 const props = defineProps({
   campaign: {
@@ -293,6 +412,8 @@ const emit = defineEmits([
   'update:pageSize',
 ]);
 
+const votersModal = ref(false);
+
 const statusBadge = computed(() => {
   const key = props.campaign.isPublic
     ? 'PUBLIC'
@@ -302,6 +423,23 @@ const statusBadge = computed(() => {
   const meta = VOTING_CAMPAIGN_STATUS[key];
   return { label: meta.detailLabel, tone: meta.tone };
 });
+
+const formatVnDate = (iso) => {
+  if (!iso) return '—';
+  try {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return String(iso);
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  } catch {
+    return String(iso);
+  }
+};
+
+const openVotersModal = async () => {
+  awardsStore.loadCampaignVoters(props.campaign.id, props.campaign.title);
+  votersModal.value = true;
+};
 
 const togglePublicLabel = computed(() => {
   if (props.campaign.isPublic) return 'Đóng bình chọn';

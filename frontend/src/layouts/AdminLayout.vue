@@ -20,42 +20,57 @@
 
         <div class="flex min-w-0 items-center gap-2.5">
           <span class="block text-[12px] font-semibold tracking-tight">SESS <span class="text-[#C89B3C]/90">·</span> CTUT</span>
-          <span class="block text-[10px] font-medium text-slate-400 leading-tight">Cổng Quản trị Khởi nghiệp Sinh viên</span>
+          <span class="hidden xl:inline block text-[10px] font-medium text-slate-400 leading-tight">Cổng Quản trị Khởi nghiệp Sinh viên</span>
         </div>
       </div>
 
-      <div class="flex shrink-0 items-center gap-2.5">
+      <div class="flex shrink-0 items-center gap-2">
         <a
           href="/"
           target="_blank"
           rel="noopener noreferrer"
-          class="hidden sm:inline-flex shrink-0 items-center gap-1 text-[12px] font-medium text-slate-300 hover:text-white transition underline underline-offset-4"
+          class="hidden md:inline-flex shrink-0 items-center gap-1 rounded-md border border-white/20 bg-white/10 px-2.5 py-1.5 text-[12px] font-medium text-slate-200 hover:bg-white/20 transition"
         >
-          Mở trang công khai
-          <svg class="h-3.5 w-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+          <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+          <span class="hidden md:inline">Trang công khai</span>
         </a>
 
         <button
           type="button"
-          class="shrink-0 inline-flex items-center gap-1 rounded-md border border-white/20 bg-white/12 hover:bg-white/20 text-white text-[13px] font-medium px-3 py-1.5 transition"
+          class="shrink-0 inline-flex items-center gap-1 rounded-md border border-white/20 bg-white/12 hover:bg-white/20 text-white text-[12px] font-medium px-2.5 py-1.5 transition"
           @click="dashboardStore.openBroadcastModal()"
         >
           <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M4 16c0-2.21 1.795-4 4-4m0 0a4 4 0 114 4 4 4 0 01-4-4zm0 4v2.5c0 .348.034.69.098 1.023a3 3 0 00-.453-.243A6 6 0 014 16zM16 5a4 4 0 01-4 4m0 0a4 4 0 01-4 4m4-8h.01M16 16v2.5c0 .348.034.69.098 1.023a3 3 0 00-.453-.243A6 6 0 0116 16zM7 11c0-2.21 1.795-4 4-4m0 0a4 4 0 114 4 4 4 0 01-4-4zm0 4v2.5c0 .348.034.69.098 1.023a3 3 0 00-.453-.243A6 6 0 017 11z"/></svg>
-          Phát thông báo
+          <span class="hidden sm:inline">Phát thông báo</span>
         </button>
 
-        <div class="hidden shrink-0 sm:flex flex-col items-end text-right">
-          <p class="text-[12.5px] font-semibold leading-tight">{{ displayName }}</p>
-          <p class="text-[10px] text-slate-300 leading-tight truncate max-w-[220px]">{{ displayEmail }}</p>
+        <div class="relative">
+          <button
+            type="button"
+            class="shrink-0 inline-flex items-center gap-2 rounded-md border border-white/20 bg-white/10 hover:bg-white/20 text-white text-[12px] font-medium px-2.5 py-1.5 transition"
+            @click="isAccountOpen = !isAccountOpen"
+          >
+            <span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#C89B3C] text-[#0B1F3A] text-[11px] font-bold">{{ (displayName || 'A').charAt(0).toUpperCase() }}</span>
+            <span class="hidden sm:inline max-w-[120px] truncate">{{ displayName }}</span>
+            <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div
+            v-if="isAccountOpen"
+            class="absolute right-0 mt-2 w-64 rounded-lg border border-slate-200 bg-white text-slate-800 shadow-lg z-50"
+          >
+            <div class="px-4 py-3 border-b border-slate-100">
+              <p class="text-sm font-semibold truncate">{{ displayName }}</p>
+              <p class="text-xs text-slate-500 truncate">{{ displayEmail }}</p>
+            </div>
+            <button
+              type="button"
+              class="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition"
+              @click="handleLogout(); isAccountOpen = false"
+            >
+              Đăng xuất
+            </button>
+          </div>
         </div>
-
-        <button
-          type="button"
-          class="shrink-0 inline-flex items-center rounded-md border border-white/20 hover:bg-white/10 text-white text-[13px] font-medium px-3 py-1.5 transition"
-          @click="handleLogout"
-        >
-          Đăng xuất
-        </button>
       </div>
     </header>
 
@@ -222,6 +237,7 @@ const authStore = useAuthStore();
 const dashboardStore = useAdminDashboardStore();
 const competitionsStore = useAdminCompetitionsStore();
 const isMobileSidebarOpen = ref(false);
+const isAccountOpen = ref(false);
 
 const sidebarGroups = computed(() => ADMIN_SIDEBAR_GROUPS);
 
@@ -246,11 +262,13 @@ const activeNavKey = computed(() => {
   if (path.startsWith('/admin/projects')) return 'projects';
   if (path.startsWith('/admin/rubrics')) return 'rubrics';
   if (path.startsWith('/admin/judge-assignments')) return 'judging';
+  if (path.startsWith('/admin/sponsors')) return 'sponsors';
+  if (path.startsWith('/admin/statistics')) return 'statistics';
   if (path.startsWith('/admin/audit-logs') || path.startsWith('/admin/reports')) return 'audit';
   return 'overview';
 });
 
-const currentCrumb = computed(() => ADMIN_NAV_CRUMBS[activeNavKey.value] || 'Tổng quan vận hành');
+const currentCrumb = computed(() => route.meta?.title || ADMIN_NAV_CRUMBS[activeNavKey.value] || 'Tổng quan vận hành');
 
 function handleSelectNav(item) {
   if (!item?.to) return;

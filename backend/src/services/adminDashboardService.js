@@ -14,7 +14,7 @@ const ContactMessage = require('../models/ContactMessage');
 const AuditLog = require('../models/AuditLog');
 const Mentor = require('../models/Mentor');
 const ProjectMember = require('../models/ProjectMember');
-const { PROJECT_STATUS, USER_ROLES, USER_STATUS, MILESTONE_STATUS } = require('../utils/constants');
+const { PROJECT_STATUS, USER_ROLES, USER_STATUS, MILESTONE_STATUS, ASSIGNMENT_STATUS } = require('../utils/constants');
 const { buildPagination, paged } = require('../utils/pagination');
 
 async function getSummary() {
@@ -77,6 +77,17 @@ async function getSummary() {
     byStatus[st] = await Project.countDocuments({ status: st }).catch(() => 0);
   }));
 
+  // Số liệu phụ trợ: dùng đúng enum thực tế trong DB (Assigned / OPEN / ACTIVE)
+  const [
+    mentorAssignedSlots,
+    openRounds,
+    activeVotingCampaigns,
+  ] = await Promise.all([
+    MentorAssignment.countDocuments({ status: ASSIGNMENT_STATUS.ASSIGNED }).catch(() => 0),
+    EvaluationRound.countDocuments({ status: 'OPEN' }).catch(() => 0),
+    VotingCampaign.countDocuments({ status: 'ACTIVE' }).catch(() => 0),
+  ]);
+
   let deviationCases = await Project.countDocuments({ needsAdminReview: true }).catch(() => 0);
   const groups = new Map();
   for (const e of submittedEvaluations) {
@@ -116,6 +127,9 @@ async function getSummary() {
     activeUsers: activeUserCount,
     mentorCount: mentorUserCount,
     judgeCount: judgeUserCount,
+    mentorAssignedSlots,
+    openRounds,
+    activeVotingCampaigns,
     openCompetitions: activeCompetitions,
     totalCompetitions,
     submittedEvaluations: submittedEvaluations.length,
@@ -148,10 +162,15 @@ async function listUsers(query = {}) {
     const re = new RegExp(String(term).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
     q.$or = [{ fullName: re }, { email: re }, { studentId: re }];
   }
-  const [items, total] = await Promise.all([
-    User.find(q).select('-password -passwordHash -refreshTokens').sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
-    User.countDocuments(q),
-  ]);
+    const [items, total] = await Promise.all([
+      User.find(q)
+        .select('+citizenId +bankAccountNumber +bankBranch +accountHolderName +extraFields +extraFieldLabels')
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+      User.countDocuments(q),
+    ]);
   return { items, pagination: buildPagination({ page, limit, total }) };
 }
 
@@ -308,9 +327,9 @@ async function listMemberChangeRequests(query = {}) {
   const [items, total] = await Promise.all([
     ProjectMemberChangeRequest.find(q)
       .populate('projectId', 'code title name status needsAdminReview')
-      .populate('requesterId', 'fullName email role')
-      .populate('targetUserId', 'fullName email role')
-      .populate('respondedBy', 'fullName email role')
+      .populate('requesterId', 'username fullName email role')
+      .populate('targetUserId', 'username fullName email role')
+      .populate('respondedBy', 'username fullName email role')
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit)

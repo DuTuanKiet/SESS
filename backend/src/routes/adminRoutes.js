@@ -2,6 +2,7 @@ const express = require('express');
 const multer = require('multer');
 const userController = require('../controllers/userController');
 const adminDashboardController = require('../controllers/adminDashboardController');
+const projectController = require('../controllers/projectController');
 const mentorController = require('../controllers/mentorController');
 const rewardClaimController = require('../controllers/rewardClaimController');
 const competitionController = require('../controllers/competitionController');
@@ -47,14 +48,17 @@ const adminExcelImportController = require('../controllers/adminExcelImportContr
 const adminExtraExportController = require('../controllers/adminExtraExportController');
 const newsController = require('../controllers/newsController');
 const judgingCouncilController = require('../controllers/judgingCouncilController');
-const {
-  listVotingCampaignsQuerySchema,
-  createVotingCampaignBodySchema,
-  updateVotingCampaignBodySchema,
-  updateVotingCampaignStatusBodySchema,
-  objectIdParamsSchema: votingCampaignIdParamsSchema,
-} = require('../validations/votingValidation');
+  const {
+    listVotingCampaignsQuerySchema,
+    createVotingCampaignBodySchema,
+    updateVotingCampaignBodySchema,
+    updateVotingCampaignStatusBodySchema,
+    objectIdParamsSchema: votingCampaignIdParamsSchema,
+    campaignVotersQuerySchema,
+  } = require('../validations/votingValidation');
 
+const sponsorRoutes = require('./sponsorRoutes');
+const healthController = require('../controllers/healthController');
 const router = express.Router();
 
 const upload = multer({
@@ -138,6 +142,12 @@ router.patch(
 // Quản lý hồ sơ / trạng thái Mentor (Admin)
 // ---------------------------------------------------------------------------
 router.get('/mentors', validate({ query: listMentorsQuerySchema }), mentorController.handleGetAdminMentors);
+router.post('/mentors', validate({ body: mentorController.createMentorBodySchema }), mentorController.handleCreateMentor);
+router.patch(
+  '/mentors/:id',
+  validate({ params: objectIdParamsSchema, body: mentorController.updateMentorBodySchema }),
+  mentorController.handleUpdateMentor,
+);
 router.patch(
   '/mentors/:id/status',
   validate({ params: objectIdParamsSchema, body: mentorController.updateMentorStatusBodySchema }),
@@ -170,6 +180,7 @@ router.patch(
 // ---------------------------------------------------------------------------
 router.get('/projects', validate({ query: listProjectsQuerySchema }), adminDashboardController.handleListProjects);
 router.patch('/projects/:id/award', adminDashboardController.handleSetProjectAward);
+router.patch('/projects/:id/round', projectController.handleUpdateProjectRound);
 router.get('/member-change-requests', validate({ query: listMemberChangeRequestsQuerySchema }), adminDashboardController.handleListMemberChangeRequests);
 
 // ---------------------------------------------------------------------------
@@ -215,6 +226,11 @@ router.post('/voting-campaigns', validate({ body: createVotingCampaignBodySchema
 router.put('/voting-campaigns/:id', validate({ params: votingCampaignIdParamsSchema, body: updateVotingCampaignBodySchema }), votingController.handleUpdateVotingCampaign);
 router.patch('/voting-campaigns/:id/status', validate({ params: votingCampaignIdParamsSchema, body: updateVotingCampaignStatusBodySchema }), votingController.handleUpdateVotingCampaignStatus);
 router.patch('/voting-campaigns/:id/projects/:projectId/lock', votingController.handleToggleProjectVoteLock);
+router.get(
+  '/voting-campaigns/:id/voters',
+  validate({ params: votingCampaignIdParamsSchema, query: campaignVotersQuerySchema }),
+  votingController.handleListCampaignVoters,
+);
 
 
 
@@ -269,5 +285,9 @@ router.delete('/judging-councils/:id', validate({ params: objectIdParamsSchema }
 // ---------------------------------------------------------------------------
 // Votes overview (Admin)
 router.get('/votes', validate({ query: listAuditLogsQuerySchema }), adminDashboardController.handleListVotes);
+
+router.use('/sponsors', sponsorRoutes);
+
+router.get('/health', healthController.health);
 
 module.exports = router;

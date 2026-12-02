@@ -1,4 +1,5 @@
 const { z } = require('zod');
+const { optionalEmailOrEmpty } = require('../utils/zodHelpers');
 
 /**
  * Zod validation schemas cho Catalog (danh mục hệ thống).
@@ -17,7 +18,7 @@ const typeParamSchema = z.preprocess(
 const listCatalogQuerySchema = z
   .object({
     page: z.string().optional().default('1').transform(Number).pipe(z.number().int().min(1)),
-    limit: z.string().optional().default('20').transform(Number).pipe(z.number().int().min(1).max(100)),
+    limit: z.string().optional().default('20').transform(Number).pipe(z.number().int().min(1).max(500)),
     isActive: z
       .string()
       .optional()
@@ -50,7 +51,10 @@ const createCatalogBodySchema = z
     // Các field bổ sung từ useAdminCatalogsStore.js
     competitionIds: z.array(z.string().regex(/^[0-9a-fA-F]{24}$/)).optional().default([]),
     isGlobal: z.boolean().optional().default(false),
-    contactEmail: z.string().email('Email không hợp lệ').optional(),
+    contactEmail: optionalEmailOrEmpty(),
+    scope: z.string().trim().optional(),
+    requiredLabel: z.string().trim().optional(),
+    formats: z.array(z.string().trim().min(1)).max(50).optional().default([]),
     evidenceConfig: z.object({
       required: z.boolean().optional(),
       maxFiles: z.number().int().min(1).optional(),
@@ -59,7 +63,7 @@ const createCatalogBodySchema = z
     }).optional(),
     facultyConfig: z.object({
       code: z.string().trim().optional(),
-      contactEmail: z.string().email('Email không hợp lệ').optional(),
+      contactEmail: optionalEmailOrEmpty(),
     }).optional(),
   })
   .strict()
@@ -85,7 +89,10 @@ const updateCatalogBodySchema = z
     // Các field bổ sung từ useAdminCatalogsStore.js
     competitionIds: z.array(z.string().regex(/^[0-9a-fA-F]{24}$/)).optional(),
     isGlobal: z.boolean().optional(),
-    contactEmail: z.string().email('Email không hợp lệ').optional(),
+    contactEmail: optionalEmailOrEmpty(),
+    scope: z.string().trim().optional(),
+    requiredLabel: z.string().trim().optional(),
+    formats: z.array(z.string().trim().min(1)).max(50).optional(),
     evidenceConfig: z.object({
       required: z.boolean().optional(),
       maxFiles: z.number().int().min(1).optional(),
@@ -94,7 +101,7 @@ const updateCatalogBodySchema = z
     }).optional(),
     facultyConfig: z.object({
       code: z.string().trim().optional(),
-      contactEmail: z.string().email('Email không hợp lệ').optional(),
+      contactEmail: optionalEmailOrEmpty(),
     }).optional(),
   })
   .strict();

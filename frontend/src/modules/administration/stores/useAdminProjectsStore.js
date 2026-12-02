@@ -101,30 +101,45 @@ function normalizeProjectFromApi(p = {}) {
 }
 
 function normalizeCancellationFromApi(r = {}) {
+  const evidenceFiles = Array.isArray(r.evidenceFiles) ? r.evidenceFiles : Array.isArray(r.evidences) ? r.evidences : [];
+  const projectObj = r.projectId && typeof r.projectId === 'object' ? r.projectId : r.project;
+  const byName = r.requestedBy?.fullName || r.requestedBy?.username || r.requesterId?.fullName || r.requesterId?.username || r.requestedBy?.email || r.requester?.fullName || r.requestedByName || '';
   return {
     id: String(r._id || r.id || ''),
-    project: r.projectCode || r.project?.code || '',
-    projectId: String(r.project?._id || r.projectId || r.project || ''),
+    project: projectObj?.code || r.projectCode || '',
+    projectTitle: projectObj?.title || r.projectTitle || '',
+    projectId: String(projectObj?._id || r.projectId || r.project || ''),
     reason: r.reason || '',
-    evidenceFiles: Array.isArray(r.evidenceFiles) ? r.evidenceFiles : [],
+    evidenceFiles,
+    file: evidenceFiles[0]?.fileName || '',
     status: r.status || 'PENDING',
     reviewNote: r.reviewNote || '',
-    requestedBy: r.requestedBy?.fullName || r.requestedByName || '',
+    by: byName,
+    requestedBy: byName,
+    date: r.createdAt ? new Date(r.createdAt).toLocaleDateString('vi-VN') : '',
     createdAt: r.createdAt || '',
   };
 }
 
 function normalizeChangeRequestFromApi(r = {}) {
+  const targetUser = r.targetUserId && typeof r.targetUserId === 'object' ? r.targetUserId : r.targetUser;
+  const projectObj = r.projectId && typeof r.projectId === 'object' ? r.projectId : r.project;
+  const requester = r.requesterId && typeof r.requesterId === 'object' ? r.requesterId : r.requester;
   return {
     id: String(r._id || r.id || ''),
-    project: r.projectCode || r.project?.code || '',
-    projectId: String(r.project?._id || r.projectId || r.project || ''),
+    project: projectObj?.code || r.projectCode || '',
+    projectTitle: projectObj?.title || r.projectTitle || '',
+    projectId: String(projectObj?._id || r.projectId || r.project || ''),
     type: r.type || 'ADD',
-    student: r.studentName || r.student?.fullName || r.student || '',
-    studentId: r.studentId || r.student?.studentId || '',
+    student: targetUser?.fullName || targetUser?.username || r.studentName || r.student?.fullName || targetUser?.email || r.student || '',
+    studentEmail: targetUser?.email || r.studentEmail || '',
+    studentId: targetUser?.studentId || r.studentId || r.student?.studentId || '',
+    requesterName: requester?.fullName || requester?.username || requester?.email || r.requesterName || '',
     reason: r.reason || '',
     status: r.status || 'PENDING',
     responseReason: r.responseReason || '',
+    date: r.createdAt ? new Date(r.createdAt).toLocaleDateString('vi-VN') : '',
+    createdAt: r.createdAt || '',
   };
 }
 

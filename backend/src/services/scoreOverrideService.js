@@ -10,6 +10,7 @@ const { assertRequired, assertObjectId } = require('../utils/validation');
 const { buildPagination } = require('../utils/pagination');
 const queueService = require('./queueService');
 const Notification = require('../models/Notification');
+const { computeRubricMaxTotal, normalizeTo10Scale, computeWeightedTotal } = require('../utils/rubricScore');
 
 /** Các role được phép thực hiện Score Override */
 const OVERRIDE_ALLOWED_ROLES = [USER_ROLES.ADMIN, USER_ROLES.JUDGE];
@@ -56,36 +57,6 @@ const findCriterionInRubric = (rubric, criterionId) => {
     throw ApiError.notFound('Không tìm thấy tiêu chí con trong bộ tiêu chí', 'CRITERION_NOT_FOUND');
   }
   return criterion;
-};
-
-/** Tính lại totalScore theo trọng số Rubric 100%: sum(score * weight / 100) */
-const computeTotalScore = (scores, rubric) => {
-  const criteriaMap = new Map();
-  for (const criterion of rubric.criteria || []) {
-    criteriaMap.set(String(criterion._id), Number(criterion.weight || 0));
-  }
-  let weightedSum = 0;
-  for (const scoreEntry of scores || []) {
-    const weight = criteriaMap.get(String(scoreEntry.criterionId)) ?? 0;
-    weightedSum += (Number(scoreEntry.score || 0) * weight) / 100;
-  }
-  return Math.round(weightedSum * 100) / 100;
-};
-
-/** Quy đổi điểm thang thô sang thang 10 chuẩn (làm tròn 2 chữ số, clamp 0..10). */
-const normalizeTo10Scale = (rawScore, maxTotal) => {
-  const score = Number(rawScore || 0);
-  if (!Number.isFinite(maxTotal) || maxTotal <= 10) return Math.round(score * 100) / 100;
-  const converted = (score / maxTotal) * 10;
-  return Math.round(Math.min(10, Math.max(0, converted)) * 100) / 100;
-};
-
-/** Lấy maxTotalScore từ rubric (tổng trọng số * điểm tối đa mỗi tiêu chí) */
-const getMaxTotalScore = (rubric) => {
-  if (!rubric || !rubric.criteria) return 10;
-  const maxPerCriterion = rubric.maxScorePerCriterion || 10;
-  const totalWeight = rubric.criteria.reduce((sum, c) => sum + Number(c.weight || 0), 0);
-  return (totalWeight / 100) * maxPerCriterion;
 };
 
 /** Kiểm tra điểm override có nằm trong [minScore, maxScore] của tiêu chí */
@@ -301,8 +272,8 @@ const createScoreOverride = async ({
   } else {
     evaluation.scores.push({ criterionId, score });
   }
-  const rawTotal = computeTotalScore(evaluation.scores, activeRubric);
-  const maxTotal = getMaxTotalScore(activeRubric);
+  const rawTotal = computeWeightedTotal(evaluation.scores, activeRubric);
+  const maxTotal = computeRubricMaxTotal(activeRubric);
   evaluation.totalScore = normalizeTo10Scale(rawTotal, maxTotal);
   await evaluation.save();
 
@@ -378,6 +349,8 @@ const getScoreOverrides = async ({ projectId, rubricId, status, page = 1, limit 
 
   const [overrides, total] = await Promise.all([
     ScoreOverride.find(query)
+      .populate('projectId', 'code title status level')
+      .populate('rubricId', 'name')
       .populate('overriddenBy', 'email fullName role')
       .populate('revokedBy', 'email fullName role')
       .populate('evaluationId', 'projectId evaluatorId status totalScore')
@@ -437,8 +410,8 @@ const revokeScoreOverride = async ({ overrideId, revokedBy, revokeReason, req, a
   } else {
     evaluation.scores.push({ criterionId: scoreOverride.criterionId, score: scoreOverride.originalScore });
   }
-  const rawTotal = computeTotalScore(evaluation.scores, activeRubric);
-  const maxTotal = getMaxTotalScore(activeRubric);
+  const rawTotal = computeWeightedTotal(evaluation.scores, activeRubric);
+  const maxTotal = computeRubricMaxTotal(activeRubric);
   evaluation.totalScore = normalizeTo10Scale(rawTotal, maxTotal);
   await evaluation.save();
 
@@ -510,6 +483,5 @@ module.exports = {
   revokeScoreOverride,
   assertOverridePermission,
   OVERRIDE_ALLOWED_ROLES,
-  computeTotalScore,
   normalizeTo10Scale,
 };

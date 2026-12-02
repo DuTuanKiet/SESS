@@ -141,6 +141,34 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
 
   const lastImportedCredentials = ref([]);
 
+  // ---- Hiển thị/ẩn cột bổ sung (extraFields) trong bảng tài khoản ----
+  const EXTRA_COLS_STORAGE_KEY = 'ctut_admin_extra_columns';
+  const extraColumnVisibility = reactive({});
+  function loadExtraColumnVisibility() {
+    try {
+      const raw = localStorage.getItem(EXTRA_COLS_STORAGE_KEY);
+      if (raw) Object.assign(extraColumnVisibility, JSON.parse(raw));
+    } catch { /* ignore */ }
+  }
+  function saveExtraColumnVisibility() {
+    try { localStorage.setItem(EXTRA_COLS_STORAGE_KEY, JSON.stringify(extraColumnVisibility)); } catch { /* ignore */ }
+  }
+  function isExtraColumnVisible(key) {
+    return extraColumnVisibility[key] !== false; // mặc định hiển thị
+  }
+  function setExtraColumnVisibility(key, visible) {
+    extraColumnVisibility[key] = Boolean(visible);
+    saveExtraColumnVisibility();
+  }
+  function toggleExtraColumn(key) {
+    extraColumnVisibility[key] = extraColumnVisibility[key] !== false;
+    saveExtraColumnVisibility();
+  }
+  function getVisibleExtraKeys(allKeys) {
+    return allKeys.filter((key) => isExtraColumnVisible(key));
+  }
+  loadExtraColumnVisibility();
+
   watch(accountFilters, () => {
     pagination.users.page = 1;
   });
@@ -491,6 +519,8 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
         title: p.title,
         status: p.status,
         level: p.level,
+        competitionId: p.competitionId || '',
+        competitionName: p.competitionName || '',
         roleInProject: p.roleInProject,
       }));
 
@@ -1186,13 +1216,13 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
       return 0;
     }
 
+    const cleanReason = String(reason || '').trim();
     isSubmitting.value = true;
     try {
       await Promise.all(
         eligible.map((m) => adminService.updateMentorStatus(m.id, { status: nextStatus, reason: cleanReason }))
       );
 
-      const cleanReason = String(reason || '').trim();
       eligible.forEach((mentor) => {
         mentor.status = nextStatus;
         appendAuditLog({
@@ -1394,6 +1424,8 @@ isSubmitting.value = true;
       await adminService.importUsers({
         duplicateMode: config.duplicateMode,
         rows: toProcess,
+        selectedExtraKeys: Array.isArray(config.selectedExtraKeys) ? config.selectedExtraKeys : [],
+        customLabels: config.customLabels && typeof config.customLabels === 'object' ? config.customLabels : {},
       });
 
         toProcess.forEach((r) => {
@@ -1467,6 +1499,8 @@ isSubmitting.value = true;
         });
         pagination.users.page = 1;
         notify(`Đã nhập ${created + updated} tài khoản từ ${config.fileName}.`, 'success');
+        // Tải lại danh sách để cột bổ sung (extraFields) từ BE được phản ánh trên bảng
+        await loadDirectory({ silent: true }).catch(() => {});
         return {
           created,
           updated,
@@ -1986,6 +2020,12 @@ isSubmitting.value = true;
     previewStudentWhitelistImport,
     downloadJudgeWhitelistImportTemplate,
     previewJudgeWhitelistImport,
+    previewJudgeWhitelistImport,
     syncFacultyRename,
+    isExtraColumnVisible,
+    setExtraColumnVisibility,
+    toggleExtraColumn,
+    getVisibleExtraKeys,
+    loadExtraColumnVisibility,
   };
 });

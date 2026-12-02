@@ -1,4 +1,5 @@
 ﻿const { z } = require('zod');
+const { flexibleDateRequired, flexibleDateOptional } = require('../utils/zodHelpers');
 
 const objectIdSchema = z
   .string()
@@ -39,8 +40,8 @@ const createVotingCampaignBodySchema = z
     projectIds: z.array(objectIdSchema).max(500).optional().default([]),
     voteType: z.enum(VOTE_TYPES).optional().default('PROJECT'),
     status: z.enum(VOTING_CAMPAIGN_STATUSES).optional().default('DRAFT'),
-    startAt: z.string().trim().datetime({ offset: true }),
-    endAt: z.string().trim().datetime({ offset: true }),
+    startAt: flexibleDateRequired({ endOfDay: false }),
+    endAt: flexibleDateRequired({ endOfDay: true }),
     maxVotesPerVoter: z.number().int().min(1).optional().default(1),
     showRealtimeResults: z.boolean().optional().default(true),
     isPublic: z.boolean().optional().default(true),
@@ -55,8 +56,8 @@ const updateVotingCampaignBodySchema = z
     competitionId: objectIdSchema.optional().nullable(),
     projectIds: z.array(objectIdSchema).max(500).optional(),
     voteType: z.enum(VOTE_TYPES).optional(),
-    startAt: z.string().trim().datetime({ offset: true }).optional(),
-    endAt: z.string().trim().datetime({ offset: true }).optional(),
+    startAt: flexibleDateOptional({ endOfDay: false }),
+    endAt: flexibleDateOptional({ endOfDay: true }),
     maxVotesPerVoter: z.number().int().min(1).optional(),
     showRealtimeResults: z.boolean().optional(),
     isPublic: z.boolean().optional(),
@@ -92,6 +93,12 @@ const votedStatusQuerySchema = z.object({
   voterKey: z.string().trim().min(1).optional(),
 });
 
+const campaignVotersQuerySchema = z.object({
+  page: z.string().optional().default('1').transform(Number).pipe(z.number().int().min(1)),
+  limit: z.string().optional().default('50').transform(Number).pipe(z.number().int().min(1).max(200)),
+  keyword: z.string().trim().optional(),
+}).passthrough();
+
 module.exports = {
   voteProjectParamsSchema,
   objectIdParamsSchema,
@@ -103,6 +110,7 @@ module.exports = {
   publicCampaignListQuerySchema,
   publicLeaderboardQuerySchema,
   votedStatusQuerySchema,
+  campaignVotersQuerySchema,
   VOTING_CAMPAIGN_STATUSES,
   VOTE_TYPES,
 };

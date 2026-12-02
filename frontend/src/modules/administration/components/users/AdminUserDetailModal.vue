@@ -13,7 +13,7 @@
 
     <div v-else-if="detailData?.user" class="space-y-4">
       <div
-        class="grid grid-cols-1 gap-3 rounded-md border border-slate-200 bg-[#F8FAFC] p-4 sm:grid-cols-2 lg:grid-cols-4"
+        class="grid grid-cols-1 gap-3 rounded-md border border-slate-200 bg-[#F8FAFC] p-4 sm:grid-cols-2 lg:grid-cols-6"
       >
         <div>
           <p class="text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">
@@ -60,6 +60,52 @@
           <p class="mt-0.5 text-[11px] text-slate-400">
             Đổi MK: {{ user.passwordUpdatedAt || '—' }}
           </p>
+        </div>
+
+        <div>
+          <p class="text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">
+            Định danh
+          </p>
+          <dl class="mt-2 space-y-1 text-slate-600">
+            <div class="flex justify-between gap-2">
+              <dt>Ngày sinh:</dt>
+              <dd class="font-medium text-slate-800">{{ user.dateOfBirth || '—' }}</dd>
+            </div>
+            <div class="flex justify-between gap-2">
+              <dt>Giới tính:</dt>
+              <dd class="font-medium text-slate-800">{{ user.gender || '—' }}</dd>
+            </div>
+            <div class="flex justify-between gap-2">
+              <dt>Căn cước:</dt>
+              <dd class="font-mono text-[11px] text-slate-800 truncate">{{ user.citizenId || '—' }}</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div>
+          <p class="text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">
+            Tài khoản ngân hàng
+          </p>
+          <dl class="mt-2 space-y-1 text-slate-600">
+            <div class="flex justify-between gap-2">
+              <dt>Số tài khoản:</dt>
+              <dd class="font-mono text-[11px] text-slate-800 truncate">
+                {{ user.bankAccountNumber || '—' }}
+              </dd>
+            </div>
+            <div class="flex justify-between gap-2">
+              <dt>Tên ngân hàng:</dt>
+              <dd class="font-medium text-slate-800">{{ user.bankName || '—' }}</dd>
+            </div>
+            <div class="flex justify-between gap-2">
+              <dt>Chi nhánh:</dt>
+              <dd class="font-medium text-slate-800">{{ user.bankBranch || '—' }}</dd>
+            </div>
+            <div class="flex justify-between gap-2">
+              <dt>Chủ tài khoản:</dt>
+              <dd class="font-medium text-slate-800">{{ user.accountHolderName || '—' }}</dd>
+            </div>
+          </dl>
         </div>
       </div>
 
@@ -123,6 +169,12 @@
             >
               <span class="min-w-0 truncate">
                 <strong class="font-mono text-[#1E56D9]">{{ rp.code }}</strong> — {{ rp.title }}
+                <span
+                  v-if="rp.competitionName"
+                  class="ml-1 text-[10px] font-semibold text-slate-400"
+                >
+                  [{{ rp.competitionName }}]
+                </span>
               </span>
               <AdminStatusBadge
                 :label="PROJECT_STATUS[rp.status]?.label || rp.status"
@@ -134,6 +186,36 @@
             </li>
           </ul>
         </div>
+      </div>
+
+      <div v-if="extraFields.value.length" class="rounded-md border border-slate-200 p-3.5 text-xs">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
+          Thông tin bổ sung (từ Excel)
+        </p>
+        <dl class="space-y-1.5 text-slate-600">
+          <div
+            v-for="item in extraFields.value"
+            :key="item.key"
+            class="flex items-center justify-between gap-3 px-2 py-1 rounded hover:bg-slate-50"
+          >
+            <span class="font-medium text-slate-800 truncate max-w-[150px]">
+              {{ item.label }}
+            </span>
+            <span class="truncate text-slate-700">
+              {{ item.value || '—' }}
+            </span>
+            <button
+              type="button"
+              class="text-[10px] text-rose-600 hover:text-rose-800 underline"
+              @click="emit('update-extra', { key: item.key, action: 'delete' })"
+            >
+              Xoá
+            </button>
+          </div>
+          <div v-if="extraFields.value.length === 0" class="text-slate-400">
+            Không có trường bổ sung
+          </div>
+        </dl>
       </div>
 
       <div class="rounded-md border border-slate-200 p-3.5 text-xs">
@@ -221,9 +303,19 @@ const props = defineProps({
   },
 });
 
-const emit = defineEmits(['close', 'edit', 'reset-password', 'toggle-status']);
+const emit = defineEmits(['close', 'edit', 'reset-password', 'toggle-status', 'update-extra']);
 
 const user = computed(() => props.detailData?.user || {});
+
+const extraFields = computed(() => {
+  const ef = user.value.extraFields || {};
+  const labels = user.value.extraFieldLabels || {};
+  return Object.entries(ef).map(([key, value]) => ({
+    key,
+    label: String(labels[key] || key),
+    value: value == null ? '' : String(value),
+  }));
+});
 
 const modalTitle = computed(() => {
   if (props.detailData?.isProtectedAdmin) return 'Tài khoản Quản trị viên';

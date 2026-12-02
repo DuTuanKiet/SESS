@@ -10,6 +10,7 @@ const { AUDIT_ACTIONS, AUDIT_ENTITIES, RUBRIC_STATUS, PROJECT_STATUS, USER_ROLES
 const Notification = require('../models/Notification');
 const projectStateMachine = require('../utils/projectStateMachine');
 const { assertNoJudgeConflictOfInterest } = require('./coiService');
+const { computeRubricMaxTotal, normalizeTo10Scale, computeWeightedTotal } = require('../utils/rubricScore');
 
 const DEVIATION_THRESHOLD = 2.5; // điểm trên thang 10 (đã quy đổi trọng số)
 
@@ -19,37 +20,6 @@ function isValidObjectId(id) {
 
 function round2(value) {
   return Math.round((Number(value) + Number.EPSILON) * 100) / 100;
-}
-
-/**
- * Tổng điểm tối đa có thể đạt được của rubric trên thang điểm thô.
- * Ưu tiên tổng trọng số các tiêu chí (maxScore × weight / 100), kế thẳng tổng maxScore,
- * cuối cùng fallback maxTotalScore của rubric, rồi mặc định là 10.
- */
-function computeRubricMaxTotal(rubric) {
-  const criteria = Array.isArray(rubric?.criteria) ? rubric.criteria : [];
-  let weightedMax = 0;
-  let rawMax = 0;
-  for (const criterion of criteria) {
-    const maxScore = Number(criterion.maxScore || 0);
-    const weight = Number(criterion.weight || 0);
-    weightedMax += (maxScore * weight) / 100;
-    rawMax += maxScore;
-  }
-  if (Number.isFinite(weightedMax) && weightedMax > 0) return round2(weightedMax);
-  if (Number.isFinite(rawMax) && rawMax > 0) return rawMax;
-  return Number(rubric?.maxTotalScore) || 10;
-}
-
-/**
- * Quy đổi điểm thang thô sang thang 10 chuẩn (làm tròn 2 chữ số, khám saturate 0..10).
- * Nếu rubric đang dùng thang > 10 (ví dụ maxTotal = 100) thì quy đổi theo tỉ lệ.
- */
-function normalizeTo10Scale(rawScore, maxTotal) {
-  const score = Number(rawScore || 0);
-  if (!Number.isFinite(maxTotal) || maxTotal <= 10) return round2(score);
-  const converted = (score / maxTotal) * 10;
-  return round2(Math.min(10, Math.max(0, converted)));
 }
 
 function assertJudgeAccess(evaluation, userId, isAdmin) {
@@ -76,16 +46,6 @@ function normalizeScores(rawScores) {
     score: item?.score === '' || item?.score === undefined || item?.score === null ? null : Number(item.score),
     comment: typeof item?.comment === 'string' ? item.comment.trim() : '',
   }));
-}
-
-function computeWeightedTotal(scores, criteriaById) {
-  let total = 0;
-  for (const scoreItem of scores) {
-    const criterion = criteriaById.get(scoreItem.criterionId);
-    if (!criterion || scoreItem.score == null) continue;
-    total += (scoreItem.score * Number(criterion.weight || 0)) / 100;
-  }
-  return round2(total);
 }
 
 async function computeDeviationWarning(evaluation, submittedTotal) {
@@ -309,9 +269,9 @@ async function submitEvaluation(evaluationId, body, userId, isAdmin, req) {
   }
 
   const normalizedScores = normalizeScores(body?.scores);
-  const { validated, criteriaById } = validateScoresAgainstRubric(normalizedScores, rubric, actionType);
+  const { validated } = validateScoresAgainstRubric(normalizedScores, rubric, actionType);
   const maxTotal = computeRubricMaxTotal(rubric);
-  const rawTotalScore = computeWeightedTotal(validated.filter((item) => item.score != null), criteriaById);
+  const rawTotalScore = computeWeightedTotal(validated.filter((item) => item.score != null), rubric);
   const totalScore = normalizeTo10Scale(rawTotalScore, maxTotal);
 
   const oldValues = {

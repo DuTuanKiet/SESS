@@ -108,6 +108,23 @@ const ACTION_LABEL_MAP = {
   REVIEW_ASSIGNMENT_CANCELLATION: { label: 'Xét duyệt hủy phân công', tone: 'info' },
   CREATE_HONOR_HISTORY: { label: 'Tạo hồ sơ vinh danh', tone: 'success' },
   REVIEW_REWARD_CLAIM: { label: 'Xét duyệt hồ sơ nhận giải', tone: 'info' },
+
+  LOCK_PROJECT_VOTE: { label: 'Khóa bình chọn dự án', tone: 'warning' },
+  UNLOCK_PROJECT_VOTE: { label: 'Mở khóa bình chọn dự án', tone: 'success' },
+
+  UPLOAD_COMPETITION_BANNER: { label: 'Tải lên banner cuộc thi', tone: 'info' },
+  REASSIGNED: { label: 'Đã điều chuyển', tone: 'info' },
+  REVERTED: { label: 'Đã hoàn tác', tone: 'info' },
+
+  CREATE_COMPETITION_ROUND: { label: 'Tạo vòng thi', tone: 'success' },
+  UPDATE_COMPETITION_ROUND: { label: 'Cập nhật vòng thi', tone: 'info' },
+  DELETE_COMPETITION_ROUND: { label: 'Xóa vòng thi', tone: 'danger' },
+  CREATE_COMPETITION_AWARD: { label: 'Tạo hạng giải', tone: 'success' },
+  UPDATE_COMPETITION_AWARD: { label: 'Cập nhật hạng giải', tone: 'info' },
+  DELETE_COMPETITION_AWARD: { label: 'Xóa hạng giải', tone: 'danger' },
+  CREATE_VOTING_CAMPAIGN: { label: 'Tạo chiến dịch bình chọn', tone: 'success' },
+  UPDATE_VOTING_CAMPAIGN: { label: 'Cập nhật chiến dịch bình chọn', tone: 'info' },
+  UPDATE_VOTING_CAMPAIGN_STATUS: { label: 'Thay đổi trạng thái chiến dịch bình chọn', tone: 'warning' },
 };
 
 const ENTITY_LABEL_MAP = {

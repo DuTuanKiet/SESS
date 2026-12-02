@@ -1,8 +1,8 @@
 <template>
-  <div class="font-sans bg-white min-h-[70vh]">
+  <div class="font-sans min-h-[70vh]">
     
     <!-- 1. HEADER TRANG ĐỀ TÀI -->
-    <section class="bg-[#F1F7FF] border-b border-[#E4ECF7] py-10 lg:py-12">
+    <section class="bg-gradient-to-r from-[#E2ECFE] via-[#EDF4FF] to-[#DFEAFC] border-b border-blue-200/80 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.06)] py-10 lg:py-12">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div class="space-y-2 max-w-2xl">
           <h1 class="text-2xl sm:text-3xl font-bold text-[#0B1F4b] tracking-tight">
@@ -96,7 +96,7 @@
           <article
             v-for="project in projects"
             :key="project._id"
-          class="bg-white rounded-2xl border border-[#E4ECF7] shadow-sm"
+          class="bg-white rounded-2xl border border-slate-200/95 border-t-[3px] border-t-blue-600 shadow-[0_8px_28px_-8px_rgba(15,23,42,0.10),0_2px_6px_-2px_rgba(15,23,42,0.05)]"
         >
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 p-6">
             <!-- Cột trái: Định danh đề tài -->
@@ -139,7 +139,7 @@
 
             <!-- Cột phải: Tóm tắt nhanh -->
             <div class="space-y-3.5">
-              <div class="p-3.5 rounded-xl border border-[#E4ECF7] bg-[#F8FBFF]">
+              <div class="p-3.5 rounded-xl border border-slate-200/90 bg-slate-50/90 shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:bg-white hover:border-blue-200/80 transition-colors">
                 <div class="flex items-center gap-2 mb-1">
                   <Trophy class="w-3.5 h-3.5 text-[#1E56D9] shrink-0" />
                   <span class="text-xs font-semibold text-[#0B1F4b]">Giảng viên cố vấn</span>
@@ -152,7 +152,7 @@
                 </p>
               </div>
 
-              <div class="p-3.5 rounded-xl border border-[#E4ECF7] bg-[#F8FBFF]">
+              <div class="p-3.5 rounded-xl border border-slate-200/90 bg-slate-50/90 shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:bg-white hover:border-blue-200/80 transition-colors">
                 <div class="flex items-center gap-2 mb-1">
                   <User class="w-3.5 h-3.5 text-[#1E56D9] shrink-0" />
                   <span class="text-xs font-semibold text-[#0B1F4b]">Thành viên nhóm</span>
@@ -160,7 +160,7 @@
                 <p class="text-sm font-semibold text-[#0B1F4b]">{{ project.memberCount || 0 }} thành viên</p>
               </div>
 
-              <div class="p-3.5 rounded-xl border border-[#E4ECF7] bg-[#F8FBFF]">
+              <div class="p-3.5 rounded-xl border border-slate-200/90 bg-slate-50/90 shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:bg-white hover:border-blue-200/80 transition-colors">
                 <div class="flex items-center gap-2 mb-1">
                   <Clock class="w-3.5 h-3.5 text-[#1E56D9] shrink-0" />
                   <span class="text-xs font-semibold text-[#0B1F4b]">Vòng hiện tại &amp; Hạn nộp</span>
@@ -173,7 +173,7 @@
                 </p>
               </div>
 
-              <div class="p-3.5 rounded-xl border border-[#E4ECF7] bg-[#F8FBFF]">
+              <div class="p-3.5 rounded-xl border border-slate-200/90 bg-slate-50/90 shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:bg-white hover:border-blue-200/80 transition-colors">
                 <div class="flex items-center justify-between mb-1">
                   <span class="text-xs font-semibold text-[#0B1F4b]">Tiến độ mốc</span>
                   <span class="text-[10px] font-bold text-[#1E56D9]">{{ project.progress?.percent || 0 }}%</span>
@@ -204,7 +204,7 @@
           <article
             v-for="project in projects"
             :key="project._id"
-          class="bg-white rounded-2xl border border-[#E4ECF7] hover:border-[#C7D7F5] p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group"
+          class="bg-white rounded-2xl border border-slate-200/95 hover:border-blue-200 border-t-[3px] border-t-blue-600 p-6 shadow-[0_8px_28px_-8px_rgba(15,23,42,0.10),0_2px_6px_-2px_rgba(15,23,42,0.05)] hover:shadow-[0_14px_34px_-10px_rgba(37,99,235,0.16)] transition-all duration-200 flex flex-col justify-between group"
         >
           <div class="space-y-3.5">
             <!-- Dòng 1: Cấp thi & Trạng thái -->

@@ -29,7 +29,7 @@ const newsController = {
 
       const [items, total] = await Promise.all([
         News.find(q)
-          .sort({ publishedAt: -1, createdAt: -1 })
+          .sort({ isPinned: -1, pinnedAt: -1, publishedAt: -1, createdAt: -1 })
           .skip((page - 1) * limit)
           .limit(limit)
           .lean(),
@@ -62,7 +62,7 @@ const newsController = {
 
       const [items, total] = await Promise.all([
         News.find(filter)
-          .sort({ publishedAt: -1, createdAt: -1 })
+          .sort({ isPinned: -1, pinnedAt: -1, publishedAt: -1, createdAt: -1 })
           .skip((page - 1) * limit)
           .limit(limit)
           .lean(),
@@ -125,9 +125,11 @@ const newsController = {
         thumbnailUrl: b.thumbnailUrl ? String(b.thumbnailUrl).trim() : '',
         category: b.category ? String(b.category).trim() : 'Thong bao',
         isPublished: b.isPublished === true,
+        isPinned: b.isPinned === true,
         authorId: (req.user && (req.user.id || req.user._id)) || null,
       };
       if (payload.isPublished) payload.publishedAt = b.publishedAt ? new Date(b.publishedAt) : new Date();
+      if (payload.isPinned) payload.pinnedAt = new Date();
 
       const item = await News.create(payload);
       await logAuditAction({
@@ -157,7 +159,7 @@ const newsController = {
       if (!item) throw ApiError.notFound('Khong tim thay tin tuc', 'NEWS_NOT_FOUND');
 
       const b = req.body || {};
-      const fields = ['title', 'slug', 'summary', 'content', 'thumbnailUrl', 'category', 'isPublished', 'publishedAt'];
+      const fields = ['title', 'slug', 'summary', 'content', 'thumbnailUrl', 'category', 'isPublished', 'publishedAt', 'isPinned'];
       for (const f of fields) {
         if (b[f] !== undefined) item[f] = b[f];
       }
@@ -166,6 +168,8 @@ const newsController = {
       }
       if (item.isPublished && !item.publishedAt) item.publishedAt = new Date();
       if (item.isPublished === false) item.publishedAt = null;
+      if (item.isPinned === true && !item.pinnedAt) item.pinnedAt = new Date();
+      if (item.isPinned === false) item.pinnedAt = null;
 
       await item.save();
       await logAuditAction({
@@ -204,6 +208,41 @@ const newsController = {
         severity: AUDIT_SEVERITY.WARNING,
       });
       return res.status(200).json({ success: true, message: 'Xoa tin tuc thanh cong.', data: { id: req.params.id } });
+    } catch (err) {
+      return next(err);
+    }
+  },
+
+  /**
+   * PATCH /api/v1/news/:id/pin  (Admin)
+   * Bật/tắt ghim tin tức lên đầu danh sách.
+   */
+  togglePin: async (req, res, next) => {
+    try {
+      const item = await News.findById(req.params.id);
+      if (!item) throw ApiError.notFound('Khong tim thay tin tuc', 'NEWS_NOT_FOUND');
+
+      item.isPinned = !item.isPinned;
+      if (item.isPinned) item.pinnedAt = new Date();
+      else item.pinnedAt = null;
+
+      await item.save();
+      await logAuditAction({
+        actor: req.user,
+        action: AUDIT_ACTIONS.UPDATE_NEWS,
+        targetEntity: AUDIT_ENTITIES.NEWS,
+        targetId: item._id,
+        oldValues: null,
+        newValues: { isPinned: item.isPinned, pinnedAt: item.pinnedAt },
+        req,
+        severity: AUDIT_SEVERITY.INFO,
+      });
+
+      return res.status(200).json({
+        success: true,
+        message: item.isPinned ? 'Đã ghim tin tức lên đầu.' : 'Đã bỏ ghim tin tức.',
+        data: item,
+      });
     } catch (err) {
       return next(err);
     }

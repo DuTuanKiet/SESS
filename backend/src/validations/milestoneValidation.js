@@ -1,4 +1,5 @@
 const { z } = require('zod');
+const { flexibleDateRequired, flexibleDateOptional } = require('../utils/zodHelpers');
 
 /**
  * Zod validation schemas cho chức năng Quản lý Milestone.
@@ -35,15 +36,11 @@ const createMilestoneBodySchema = z
       .trim(),
     description: z
       .string({ required_error: 'Mô tả milestone là bắt buộc.' })
-      .min(1, { message: 'Mô tả milestone không được để trống.' })
       .max(2000, { message: 'Mô tả milestone tối đa 2000 ký tự.' })
-      .trim(),
-    startDate: z
-      .string({ required_error: 'Ngày bắt đầu là bắt buộc.' })
-      .datetime({ message: 'Ngày bắt đầu không đúng định dạng ISO 8601.' }),
-    dueDate: z
-      .string({ required_error: 'Ngày kết thúc là bắt buộc.' })
-      .datetime({ message: 'Ngày kết thúc không đúng định dạng ISO 8601.' }),
+      .trim()
+      .optional(),
+    startDate: flexibleDateRequired({ endOfDay: false }),
+    dueDate: flexibleDateRequired({ endOfDay: true }),
   })
   .refine(
     (data) => new Date(data.startDate) >= getTodayVietnam(),
@@ -69,14 +66,8 @@ const updateMilestoneBodySchema = z
       .max(2000, { message: 'Mô tả milestone tối đa 2000 ký tự.' })
       .trim()
       .optional(),
-    startDate: z
-      .string()
-      .datetime({ message: 'Ngày bắt đầu không đúng định dạng ISO 8601.' })
-      .optional(),
-    dueDate: z
-      .string()
-      .datetime({ message: 'Ngày kết thúc không đúng định dạng ISO 8601.' })
-      .optional(),
+    startDate: flexibleDateOptional({ endOfDay: false }),
+    dueDate: flexibleDateOptional({ endOfDay: true }),
   })
   .refine(
     (data) => Object.values(data).some((v) => v !== undefined),

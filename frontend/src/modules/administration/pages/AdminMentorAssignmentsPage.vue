@@ -10,6 +10,7 @@
       </div>
 
       <div class="flex items-center gap-2">
+        <router-link to="/admin/statistics?tab=mentors" class="gov-btn-secondary">Xem bảng Vinh danh Giảng viên →</router-link>
         <button type="button" class="gov-btn-secondary" @click="importModal.isOpen = true">Nhập từ Excel</button>
         <button type="button" class="gov-btn-secondary" @click="exportExcel">Xuất Excel {{ exportButtonLabel }}</button>
         <button
@@ -91,18 +92,6 @@
         @update:page-size="mentorStore.setCancellationPageSize"
         @review="handleReviewCancellation"
         @load="loadCancellationRequests"
-      />
-    </div>
-
-    <div v-else-if="activeTab === 'honor'">
-      <AdminHonorHistoriesPanel
-        :is-loading="mentorStore.isLoadingHonor"
-        :page="mentorStore.honorPagination.page"
-        :page-size="mentorStore.honorPagination.pageSize"
-        @update:page="mentorStore.setHonorPage"
-        @update:page-size="mentorStore.setHonorPageSize"
-        @create="handleCreateHonor"
-        @load="loadHonorHistories"
       />
     </div>
 
@@ -195,7 +184,6 @@ const tabs = [
   { key: 'assignments', label: 'Phân công cố vấn' },
   { key: 'assigned', label: 'Dự án đã phân công' },
   { key: 'cancellation', label: 'Đơn xin hủy phân công' },
-  { key: 'honor', label: 'Lịch sử vinh danh' },
 ];
 
 const exportButtonLabel = computed(() => {

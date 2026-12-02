@@ -1,7 +1,7 @@
 <template>
-  <div class="font-sans bg-[#F4F6F9] min-h-[75vh]">
+  <div class="font-sans bg-[#F1F5F9] min-h-[75vh]">
     <!-- 1. ĐẦU TRANG GỌN (hàng tiêu đề phẳng) -->
-    <header class="bg-white border-b border-slate-200">
+    <header class="bg-gradient-to-r from-[#E2ECFE] via-[#EDF4FF] to-[#DFEAFC] border-b border-blue-200/80 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.06)]">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between gap-3">
         <div class="flex items-baseline gap-2.5 min-w-0">
           <h1 class="text-xl font-semibold text-[#0F2A4A] truncate">Thông báo</h1>

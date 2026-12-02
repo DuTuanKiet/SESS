@@ -51,7 +51,7 @@ const userSchema = new mongoose.Schema(
       ],
     },
     // `passwordHash` là cách gọi của FR05-FR08 - giữ lại để các projection cũ (passwordHash: 0) vẫn hợp lệ
-    passwordHash: { type: String, default: null },
+    passwordHash: { type: String, default: null, select: false },
     mustChangePassword: { type: Boolean, default: false },
     passwordChangedAt: { type: Date, default: null },
     // --- Hồ sơ ---
@@ -63,6 +63,19 @@ const userSchema = new mongoose.Schema(
     faculty: { type: String, trim: true, default: '' },
     /** Email Giảng viên cố vấn học tập (CVHT) của lớp */
     advisorEmail: { type: String, lowercase: true, trim: true, default: '' },
+
+    // --- Thong tin dinh danh & ke toan / vinh danh (Phase 2) ---
+    dateOfBirth: { type: Date, default: null },
+    gender: { type: String, enum: ['M', 'F', 'OTHER'], default: null },
+    citizenId: { type: String, trim: true, sparse: true, default: '' },
+    bankAccountNumber: { type: String, trim: true, default: '' },
+    bankName: { type: String, trim: true, default: '' },
+    bankBranch: { type: String, trim: true, default: '' },
+    accountHolderName: { type: String, trim: true, default: '' },
+
+    // --- Cot dong tu Excel ---
+    extraFields: { type: Map, of: mongoose.Schema.Types.Mixed, default: {} },
+    extraFieldLabels: { type: Map, of: String, default: {} },
 
     // --- Vai trò hệ thống (2 cách gọi của 2 nhánh, luôn đồng bộ 1 giá trị) ---
     // Không đặt default ở đây: giá trị mặc định được xử lý trong pre('validate') bên dưới
@@ -92,7 +105,7 @@ const userSchema = new mongoose.Schema(
       enum: Object.values(AUTH_PROVIDERS),
       default: AUTH_PROVIDERS.LOCAL,
     },
-    googleId: { type: String, trim: true, unique: true, sparse: true },
+    googleId: { type: String, trim: true, unique: true, sparse: true, select: false },
     lastLoginAt: { type: Date, default: null },
     refreshTokens: { type: [refreshTokenSchema], default: [], select: false },
 

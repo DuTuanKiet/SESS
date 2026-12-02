@@ -271,35 +271,52 @@ function computeDashboardMetrics(rawState, backendSummary = null) {
   const scoredEvals = submittedEvals.filter(
     (e) => e.score !== null && Number.isFinite(Number(e.score))
   );
-  const avgScore = scoredEvals.length
-    ? (scoredEvals.reduce((sum, e) => sum + Number(e.score), 0) / scoredEvals.length).toFixed(1)
-    : '-';
+  const backendScoreDist = backendSummary?.scoreDistribution || {};
+  const avgScore = backendSummary?.averageScore != null
+    ? Number(backendSummary.averageScore).toFixed(1)
+    : scoredEvals.length
+      ? (scoredEvals.reduce((sum, e) => sum + Number(e.score), 0) / scoredEvals.length).toFixed(1)
+      : '-';
   const evalRate = evaluations.length
     ? Math.round((submittedEvals.length / evaluations.length) * 100)
     : 0;
 
   const scoreBuckets = [
     { key: 'pending', label: 'Chờ chấm', count: evaluations.length - scoredEvals.length, color: '#94A3B8' },
-    { key: 'low', label: '< 7.0', count: scoredEvals.filter((e) => Number(e.score) < 7).length, color: '#E11D48' },
+    {
+      key: 'low',
+      label: '< 7.0',
+      count: backendScoreDist['< 7.0'] ?? scoredEvals.filter((e) => Number(e.score) < 7).length,
+      color: '#E11D48',
+    },
     {
       key: 'mid',
       label: '7.0-7.9',
-      count: scoredEvals.filter((e) => Number(e.score) >= 7 && Number(e.score) < 8).length,
+      count: backendScoreDist['7.0-7.9'] ?? scoredEvals.filter((e) => Number(e.score) >= 7 && Number(e.score) < 8).length,
       color: '#D97706',
     },
-    { key: 'high', label: '>= 8.0', count: scoredEvals.filter((e) => Number(e.score) >= 8).length, color: '#059669' },
+    {
+      key: 'high',
+      label: '>= 8.0',
+      count: backendScoreDist['>= 8.0'] ?? scoredEvals.filter((e) => Number(e.score) >= 8).length,
+      color: '#059669',
+    },
   ];
 
   const maxSlots = mentors.length * 2;
-  const usedSlots = mentors.reduce((sum, m) => sum + (m.active?.length || 0), 0);
+  const usedSlots = mentors.reduce((sum, m) => {
+    const ap = m.activeProjects;
+    const n = Array.isArray(ap) ? ap.length : Number(ap ?? m.active ?? 0) || 0;
+    return sum + n;
+  }, 0);
   const mentorRate = maxSlots ? Math.round((usedSlots / maxSlots) * 100) : 0;
 
-  const activeComps = competitions.filter((c) => c.status === 'OPEN').length;
-  const openRounds = competitions.reduce(
+  const activeComps = backendSummary?.openCompetitions ?? competitions.filter((c) => c.status === 'OPEN').length;
+  const openRounds = backendSummary?.openRounds ?? competitions.reduce(
     (sum, c) => sum + (c.rounds || []).filter((r) => r.status === 'OPEN').length,
     0
   );
-  const totalRounds = competitions.reduce((sum, c) => sum + (c.rounds || []).length, 0);
+  const totalRounds = backendSummary?.totals?.rounds ?? competitions.reduce((sum, c) => sum + (c.rounds || []).length, 0);
 
   const unreadNotifs = notifications.filter((n) => !n.isRead);
   const alertNotifs = notifications.filter((n) => n.type === 'warning' || n.type === 'error');
@@ -369,9 +386,9 @@ function computeDashboardMetrics(rawState, backendSummary = null) {
       scoreBuckets,
       quickCounters: {
         activeCompetitions: activeComps,
-        totalCompetitions: competitions.length,
-        pendingAwardsAndVotes: pendingRewards.length + watchVotes.length,
-        todayAuditCount: auditLogs.filter((l) => l.isToday).length,
+        totalCompetitions: backendSummary?.totalCompetitions ?? competitions.length,
+        pendingAwardsAndVotes: backendSummary?.activeVotingCampaigns ?? (pendingRewards.length + watchVotes.length),
+        todayAuditCount: backendSummary?.todayAuditLogs ?? auditLogs.filter((l) => l.isToday).length,
       },
     },
     queueItems,
@@ -527,13 +544,18 @@ export const useAdminDashboardStore = defineStore('adminDashboard', () => {
     }));
 
     const apiMentors = extractItems(mentorsRes);
-    baseState.mentors = apiMentors.map((m) => ({
-      id: String(m._id || m.id),
-      fullName: m.fullName || m.userId?.fullName || '',
-      email: m.email || m.userId?.email || '',
-      active: m.active || [],
-      maxProjects: m.maxProjects || 2,
-    }));
+    baseState.mentors = apiMentors.map((m) => {
+      const ap = m.activeProjects;
+      const activeCount = Array.isArray(ap) ? ap.length : Number(ap ?? m.active ?? 0) || 0;
+      return {
+        id: String(m._id || m.id),
+        fullName: m.fullName || m.userId?.fullName || '',
+        email: m.email || m.userId?.email || '',
+        active: m.active || [],
+        activeProjects: activeCount,
+        maxProjects: m.maxProjects || 2,
+      };
+    });
 
     const apiCompetitions = extractItems(competitionsRes);
     baseState.competitions = apiCompetitions.map((c) => ({
@@ -582,6 +604,20 @@ export const useAdminDashboardStore = defineStore('adminDashboard', () => {
       id: String(c._id || c.id),
       status: c.status || 'NEW',
     }));
+
+    try {
+      const auditRes = await adminService.getAuditLogs({ limit: 6 });
+      const auditList = Array.isArray(auditRes?.data?.items)
+        ? auditRes.data.items
+        : Array.isArray(auditRes?.data)
+          ? auditRes.data
+          : Array.isArray(auditRes?.items)
+            ? auditRes.items
+            : [];
+      baseState.auditLogs = auditList;
+    } catch {
+      baseState.auditLogs = [];
+    }
 
     rawState.value = baseState;
   }

@@ -34,8 +34,8 @@
       </div>
       <div class="cursor-pointer transition hover:opacity-80" @click="handleOverviewJump('projects', 'projects-list')">
         <div class="metric-label">Hồ sơ chờ xử lý</div>
-        <div class="metric-value">{{ metrics.pendingCounts.total }}<span class="text-base font-semibold text-slate-400">/{{ metrics.pendingCounts.activeGroups }}</span></div>
-        <div class="metric-subtext">{{ metrics.pendingCounts.activeGroups }} nhóm đang chờ duyệt</div>
+        <div class="metric-value">{{ metrics.pendingCounts.total }}</div>
+        <div class="metric-subtext">{{ metrics.pendingCounts.activeGroups }} nhóm nghiệp vụ đang chờ duyệt</div>
       </div>
       <div class="cursor-pointer transition hover:opacity-80" @click="handleOverviewJump('users')">
         <div class="metric-label">Nhân sự hệ thống</div>
@@ -161,11 +161,13 @@ const NAV_ROUTE_MAP = {
 async function fetchRecentAuditLogs() {
   try {
     const res = await adminService.getAuditLogs({ limit: 6 });
-    const list = Array.isArray(res?.data)
-      ? res.data
-      : Array.isArray(res?.items)
-        ? res.items
-        : [];
+    const list = Array.isArray(res?.data?.items)
+      ? res.data.items
+      : Array.isArray(res?.data)
+        ? res.data
+        : Array.isArray(res?.items)
+          ? res.items
+          : [];
     recentAuditLogs.value = list.slice(0, 6);
   } catch {
     recentAuditLogs.value = [];

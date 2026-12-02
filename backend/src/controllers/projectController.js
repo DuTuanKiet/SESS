@@ -2,8 +2,34 @@ const projectService = require('../services/projectService');
 const { logAuditAction } = require('../utils/audit');
 const { PROJECT_STATUS, AUDIT_ACTIONS, AUDIT_ENTITIES } = require('../utils/constants');
 const ApiError = require('../utils/apiError');
+const { z } = require('zod');
 
 const MAX_PAGE_LIMIT = 100;
+
+const updateProjectRoundSchema = z.object({
+  currentRound: z.number().int().min(1).optional(),
+  submissionRounds: z.array(z.object({
+    roundId: z.string().optional(),
+    roundNumber: z.number().int().min(1).optional(),
+    title: z.string().max(200).optional(),
+    status: z.string().max(50).optional(),
+    opensAt: z.string().datetime({ offset: true }).nullable().optional(),
+    closesAt: z.string().datetime({ offset: true }).nullable().optional(),
+    submittedAt: z.string().datetime({ offset: true }).nullable().optional(),
+    feedback: z.string().max(4000).optional(),
+    items: z.object({
+      reportFile: z.object({ url: z.string().url().optional(), fileName: z.string().optional(), fileSize: z.number().optional(), mimeType: z.string().optional(), objectKey: z.string().optional(), uploadedBy: z.string().optional(), updatedBy: z.string().optional(), updatedAt: z.string().datetime({ offset: true }).nullable().optional() }).optional(),
+      pitchDeck: z.object({ url: z.string().url().optional(), fileName: z.string().optional(), fileSize: z.number().optional(), mimeType: z.string().optional(), objectKey: z.string().optional(), uploadedBy: z.string().optional(), updatedBy: z.string().optional(), updatedAt: z.string().datetime({ offset: true }).nullable().optional() }).optional(),
+      poster: z.object({ url: z.string().url().optional(), fileName: z.string().optional(), fileSize: z.number().optional(), mimeType: z.string().optional(), objectKey: z.string().optional(), uploadedBy: z.string().optional(), updatedBy: z.string().optional(), updatedAt: z.string().datetime({ offset: true }).nullable().optional() }).optional(),
+      demoVideo: z.object({ url: z.string().url().optional(), fileName: z.string().optional(), fileSize: z.number().optional(), mimeType: z.string().optional(), objectKey: z.string().optional(), uploadedBy: z.string().optional(), updatedBy: z.string().optional(), updatedAt: z.string().datetime({ offset: true }).nullable().optional() }).optional(),
+      productImages: z.array(z.object({ url: z.string().url().optional(), fileName: z.string().optional(), fileSize: z.number().optional(), mimeType: z.string().optional(), objectKey: z.string().optional(), uploadedBy: z.string().optional(), updatedBy: z.string().optional(), updatedAt: z.string().datetime({ offset: true }).nullable().optional() })).optional(),
+      sourceCode: z.object({ url: z.string().url().optional(), fileName: z.string().optional(), fileSize: z.number().optional(), mimeType: z.string().optional(), objectKey: z.string().optional(), uploadedBy: z.string().optional(), updatedBy: z.string().optional(), updatedAt: z.string().datetime({ offset: true }).nullable().optional() }).optional(),
+      businessModel: z.object({ url: z.string().url().optional(), fileName: z.string().optional(), fileSize: z.number().optional(), mimeType: z.string().optional(), objectKey: z.string().optional(), uploadedBy: z.string().optional(), updatedBy: z.string().optional(), updatedAt: z.string().datetime({ offset: true }).nullable().optional() }).optional(),
+    }).optional(),
+    receipt: z.object({ hash: z.string().optional(), submittedAt: z.string().datetime({ offset: true }).nullable().optional(), submittedBy: z.string().optional() }).optional(),
+  })).optional(),
+  note: z.string().max(1000).optional(),
+}).strict();
 
 /** Validate pagination params: page >= 1, limit 1..100 integer.
  *  Applies defaults only when value is undefined (omitted).
@@ -256,6 +282,28 @@ const getProjectRevisions = async (req, res) => {
   });
 };
 
+/** PATCH /admin/projects/:id/round - cập nhật vòng thi của dự án (Admin) */
+const handleUpdateProjectRound = async (req, res, next) => {
+  try {
+    const { projectId } = req.params;
+    const { currentRound, submissionRounds, note } = updateProjectRoundSchema.parse(req.body || {});
+
+    const data = await projectService.updateProjectRound(projectId, { currentRound, submissionRounds, note }, {
+      adminId: req.user.id,
+      req,
+    });
+
+    return res.status(200).json({
+      success: true,
+      code: 'PROJECT_ROUND_UPDATED',
+      message: 'Cập nhật vòng thi dự án thành công.',
+      data: { project: data },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   // FR05-FR08
   handleGetUnassignedProjects,
@@ -268,4 +316,5 @@ module.exports = {
   updateProject,
   submitProject,
   getProjectRevisions,
+  handleUpdateProjectRound,
 };

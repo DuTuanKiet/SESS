@@ -26,6 +26,15 @@ const studentWhitelistSchema = new mongoose.Schema(
     phone: { type: String, trim: true, default: '' },
     /** Email Giảng viên cố vấn học tập (CVHT) của lớp */
     advisorEmail: { type: String, lowercase: true, trim: true, default: '' },
+    dateOfBirth: { type: Date, default: null },
+    gender: { type: String, enum: ['M', 'F', 'OTHER'], default: null },
+    citizenId: { type: String, trim: true, sparse: true, default: '' },
+    bankAccountNumber: { type: String, trim: true, default: '' },
+    bankName: { type: String, trim: true, default: '' },
+    bankBranch: { type: String, trim: true, default: '' },
+    accountHolderName: { type: String, trim: true, default: '' },
+    extraFields: { type: Map, of: mongoose.Schema.Types.Mixed, default: {} },
+    extraFieldLabels: { type: Map, of: String, default: {} },
     /** true nếu bản ghi được import từ file Excel của nhà trường */
     isImported: { type: Boolean, default: false },
     /** Thời điểm sinh viên lần đầu đăng nhập/kích hoạt tài khoản (do hệ thống đánh dấu). */

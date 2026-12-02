@@ -71,8 +71,20 @@
           <p class="text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">
             Thời gian diễn ra
           </p>
-          <p class="mt-1 text-xs font-semibold text-slate-800">
-            {{ competition.startDate }} – {{ competition.endDate }}
+          <p class="mt-1 text-xs font-semibold text-slate-800 flex items-center gap-1.5">
+            <span>{{ competition.startDate || '—' }}</span>
+            <span v-if="competition.startDate && competition.endDate">–</span>
+            <span>{{ competition.endDate || '—' }}</span>
+            <template v-if="!competition.startDate || !competition.endDate">
+              <button
+                type="button"
+                class="ml-1.5 text-[10px] text-blue-600 hover:underline"
+                @click="emit('edit', 'overview')"
+                title="Thiết lập lịch diễn ra"
+              >
+                (Chưa thiết lập lịch)
+              </button>
+            </template>
           </p>
         </div>
 
@@ -80,8 +92,18 @@
           <p class="text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">
             Hạn nộp hồ sơ
           </p>
-          <p class="mt-1 text-xs font-semibold text-slate-800">
-            {{ competition.registrationDeadline || '—' }}
+          <p class="mt-1 text-xs font-semibold text-slate-800 flex items-center gap-1.5">
+            <span>{{ competition.registrationDeadline || '—' }}</span>
+            <template v-if="!competition.registrationDeadline">
+              <button
+                type="button"
+                class="ml-1.5 text-[10px] text-blue-600 hover:underline"
+                @click="emit('edit', 'overview')"
+                title="Thiết lập hạn nộp"
+              >
+                (Chưa thiết lập lịch)
+              </button>
+            </template>
           </p>
         </div>
 

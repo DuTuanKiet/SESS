@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const crypto = require('crypto');
 const User = require('../models/User');
 const Mentor = require('../models/Mentor');
 const MentorAssignment = require('../models/MentorAssignment');
@@ -15,6 +16,7 @@ const {
   SYSTEM_ROLES,
   USER_ROLES,
   USER_STATUS,
+  AUTH_PROVIDERS,
   PROJECT_STATUS,
   ASSIGNMENT_STATUS,
   AUDIT_ACTIONS,
@@ -340,10 +342,10 @@ async function assignMentorToProject({ projectId, mentorId, adminId, note }) {
   if (activeProjectsCount >= MAX_PROJECTS_PER_MENTOR) {
     throw createError(
       `Mentor này đã đạt giới hạn tối đa dự án cố vấn.`,
-      422,
-      'MENTOR_CAPACITY_EXCEEDED');}
-  // Thực thi trong Transaction: tạo assignment, cập nhật project, ghi audit log
-  // Fallback chạy không transaction khi MongoDB standalone không hỗ trợ session
+      409,
+      'MENTOR_QUOTA_EXCEEDED'
+    );
+  }
   const runAssignTx = async (session) => {
     const now = new Date();
     const [assignment] = await MentorAssignment.create(
@@ -644,7 +646,14 @@ async function listMentorAssignments(query = {}) {
   const limit = Math.min(100, Math.max(1, Number(query.limit) || 20));
   const skip = (page - 1) * limit;
   const q = {};
-  if (query.status) q.status = String(query.status).toUpperCase();
+  if (query.status) {
+    const statusMap = {
+      'ASSIGNED': 'Assigned',
+      'REASSIGNED': 'ReAssigned',
+      'COMPLETED': 'Completed',
+    };
+    q.status = statusMap[String(query.status).toUpperCase()] || String(query.status);
+  }
   if (query.mentorId) q.mentorId = query.mentorId;
   if (query.projectId) q.projectId = query.projectId;
   const [items, total] = await Promise.all([
@@ -963,6 +972,112 @@ async function createHonorHistory({ mentorId, title, description, date, actor, r
   return honor;
 }
 
+/** Admin tạo mới giảng viên cố vấn: đồng bộ User (role mentor) + hồ sơ Mentor */
+async function createMentorByAdmin({ payload = {}, actor, req }) {
+  const email = String(payload.email || '').trim().toLowerCase();
+  const fullName = String(payload.fullName || '').trim();
+  const faculty = String(payload.faculty || '').trim();
+  if (!email || !fullName || !faculty) {
+    throw createError('Thiếu email, họ tên hoặc khoa/đơn vị.', 400, 'MISSING_FIELDS');
+  }
+
+  const existingMentor = await Mentor.findOne({ email });
+  if (existingMentor) {
+    throw createError('Email này đã có hồ sơ Mentor.', 409, 'MENTOR_EMAIL_EXISTS');
+  }
+
+  let user = await User.findOne({ email });
+  let createdUser = false;
+  if (user) {
+    if (user.role !== USER_ROLES.MENTOR) {
+      throw createError('Email đã được dùng cho tài khoản khác vai trò.', 409, 'EMAIL_ALREADY_EXISTS');
+    }
+  } else {
+    const password = payload.password || `Aa${crypto.randomBytes(6).toString('hex')}1`;
+    user = new User({
+      email,
+      password,
+      role: USER_ROLES.MENTOR,
+      systemRole: SYSTEM_ROLES.MENTOR,
+      fullName,
+      faculty,
+      status: USER_STATUS.ACTIVE,
+      authProvider: AUTH_PROVIDERS.LOCAL,
+      mustChangePassword: true,
+    });
+    await user.save();
+    createdUser = true;
+  }
+
+  const mentor = await Mentor.create({
+    userId: user._id,
+    email,
+    fullName,
+    staffCode: String(payload.staffCode || '').trim(),
+    faculty,
+    phone: String(payload.phone || '').trim(),
+    position: String(payload.position || '').trim(),
+    expertise: Array.isArray(payload.expertise) ? payload.expertise : [],
+    fields: Array.isArray(payload.fields) ? payload.fields : [],
+    maxProjects: payload.maxProjects,
+    bio: String(payload.bio || '').trim(),
+    availableTimeSlots: Array.isArray(payload.availableTimeSlots) ? payload.availableTimeSlots : [],
+    status: payload.status || MENTOR_STATUS.ACTIVE,
+  });
+
+  await createAuditLog({
+    userId: actor.id,
+    action: AUDIT_ACTIONS.CREATE_USER,
+    targetEntity: AUDIT_TARGETS.MENTOR,
+    targetId: mentor._id,
+    newValues: { email, fullName, faculty, createdUser },
+    req,
+  });
+
+  return mentor;
+}
+
+/** Admin cập nhật hồ sơ Mentor (tìm theo Mentor._id hoặc userId) đồng bộ sang User */
+async function updateMentorByAdmin({ mentorId, payload = {}, actor, req }) {
+  let mentor = await Mentor.findById(mentorId);
+  if (!mentor) mentor = await Mentor.findOne({ userId: mentorId });
+  if (!mentor) throw createError('Không tìm thấy hồ sơ Mentor', 404, 'MENTOR_NOT_FOUND');
+
+  const mentorFields = ['fullName', 'staffCode', 'faculty', 'phone', 'position', 'expertise', 'fields', 'maxProjects', 'bio', 'availableTimeSlots', 'status'];
+  const mentorUpdate = {};
+  for (const field of mentorFields) {
+    if (payload[field] !== undefined) mentorUpdate[field] = payload[field];
+  }
+  if (payload.email !== undefined) mentorUpdate.email = String(payload.email).trim().toLowerCase();
+
+  const userUpdate = {};
+  if (payload.fullName !== undefined) userUpdate.fullName = String(payload.fullName).trim();
+  if (payload.status !== undefined) {
+    userUpdate.status = payload.status === 'INACTIVE' ? USER_STATUS.INACTIVE : USER_STATUS.ACTIVE;
+  }
+  if (mentorUpdate.email) userUpdate.email = mentorUpdate.email;
+
+  const previousStatus = mentor.status;
+  Object.assign(mentor, mentorUpdate);
+  await mentor.save();
+
+  if (Object.keys(userUpdate).length) {
+    await User.findByIdAndUpdate(mentor.userId, { $set: userUpdate });
+  }
+
+  await createAuditLog({
+    userId: actor.id,
+    action: AUDIT_ACTIONS.UPDATE_USER_PROFILE,
+    targetEntity: AUDIT_TARGETS.MENTOR,
+    targetId: mentor._id,
+    oldValues: { status: previousStatus },
+    newValues: mentorUpdate,
+    req,
+  });
+
+  return mentor;
+}
+
 module.exports = {
   // --- FR-MENTOR-01 (FR01-FR04): hồ sơ Mentor ---
   ensureMentorProfile,
@@ -984,9 +1099,12 @@ module.exports = {
 
   // --- Quản trị hồ sơ Mentor ---
   getAdminMentors,
+  createMentorByAdmin,
+  updateMentorByAdmin,
   updateMentorStatus,
 
   // --- Quản trị vinh danh mentor ---
   listHonorHistories,
   createHonorHistory,
 };
+

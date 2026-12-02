@@ -482,6 +482,7 @@ const getEmergencyReassignments = async ({ projectId, status, page = 1, limit = 
 
   const [reassignments, total] = await Promise.all([
     EmergencyJudgeReassignment.find(query)
+      .populate('projectId', 'code title status level')
       .populate('originalJudgeId', 'email fullName role')
       .populate('replacementJudgeId', 'email fullName role')
       .populate('reassignedBy', 'email fullName role')

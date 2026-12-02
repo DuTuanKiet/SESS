@@ -191,6 +191,183 @@
           Tối thiểu 8 ký tự. Tài khoản mới sẽ được gắn cờ yêu cầu đổi mật khẩu lần đầu.
         </p>
       </div>
+
+      <!-- Thông tin Định danh, Học hàm/Học vị & Kế toán -->
+      <div class="rounded-lg border border-slate-200 bg-[#F8FAFC]">
+        <div
+          class="flex items-center justify-between px-3 py-2 cursor-pointer border-b border-slate-200 hover:bg-slate-50 transition"
+          @click="extraSectionOpen = !extraSectionOpen"
+        >
+          <span class="text-xs font-semibold text-slate-700">
+            Thông tin Định danh, Học hàm/Học vị &amp; Kế toán
+          </span>
+          <span
+            class="inline-flex items-center gap-1 text-[10px] text-slate-400 transition-transform"
+            :class="extraSectionOpen ? 'rotate-180' : ''"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </span>
+        </div>
+        <div
+          v-show="extraSectionOpen"
+          class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 px-3 pb-3 pt-1"
+        >
+          <div>
+            <label class="mb-1.5 block text-xs font-semibold text-slate-700">Ngày sinh</label>
+            <input
+              v-model="form.dateOfBirth"
+              type="date"
+              class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
+            />
+          </div>
+
+          <div>
+            <label class="mb-1.5 block text-xs font-semibold text-slate-700">Giới tính</label>
+            <select
+              v-model="form.gender"
+              class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
+            >
+              <option value="">— Chọn —</option>
+              <option value="Nam">Nam</option>
+              <option value="Nữ">Nữ</option>
+              <option value="Khác">Khác</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="mb-1.5 block text-xs font-semibold text-slate-700">Số Căn cước / CMND</label>
+            <input
+              v-model="form.citizenId"
+              type="text"
+              placeholder="VD: 001234567890"
+              class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono text-xs text-slate-700 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
+            />
+          </div>
+
+          <div>
+            <label class="mb-1.5 block text-xs font-semibold text-slate-700">Học hàm / Học vị</label>
+            <input
+              v-model="form.academicTitle"
+              type="text"
+              placeholder="VD: PGS.TS, Ths."
+              class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
+            />
+          </div>
+
+          <div>
+            <label class="mb-1.5 block text-xs font-semibold text-slate-700">Mã số thuế</label>
+            <input
+              v-model="form.taxCode"
+              type="text"
+              placeholder="VD: 0123456789"
+              class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono text-xs text-slate-700 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
+            />
+          </div>
+
+          <div class="sm:col-span-2 lg:col-span-3">
+            <label class="mb-1.5 block text-xs font-semibold text-slate-700">Tài khoản ngân hàng</label>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label class="mb-1 block text-[11px] font-medium text-slate-500 uppercase">
+                  Số tài khoản
+                </label>
+                <input
+                  v-model="form.bankAccountNumber"
+                  type="text"
+                  class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-700 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
+                />
+              </div>
+              <div>
+                <label class="mb-1 block text-[11px] font-medium text-slate-500 uppercase">
+                  Tên ngân hàng
+                </label>
+                <input
+                  v-model="form.bankName"
+                  type="text"
+                  class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
+                />
+              </div>
+              <div>
+                <label class="mb-1 block text-[11px] font-medium text-slate-500 uppercase">
+                  Chi nhánh
+                </label>
+                <input
+                  v-model="form.bankBranch"
+                  type="text"
+                  class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
+                />
+              </div>
+              <div>
+                <label class="mb-1 block text-[11px] font-medium text-slate-500 uppercase">
+                  Chủ tài khoản
+                </label>
+                <input
+                  v-model="form.accountHolderName"
+                  type="text"
+                  class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trường bổ sung phát sinh từ file Excel -->
+      <div class="rounded-lg border border-slate-200 bg-[#F8FAFC]">
+        <div
+          class="flex items-center justify-between px-3 py-2 cursor-pointer border-b border-slate-200 hover:bg-slate-50 transition"
+          @click="extraDynamicOpen = !extraDynamicOpen"
+        >
+          <span class="text-xs font-semibold text-slate-700">
+            Trường bổ sung (từ Excel)
+          </span>
+          <span
+            class="inline-flex items-center gap-1 text-[10px] text-slate-400 transition-transform"
+            :class="extraDynamicOpen ? 'rotate-180' : ''"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </span>
+        </div>
+        <div v-show="extraDynamicOpen" class="px-3 pb-3 pt-1 space-y-2">
+          <div
+            v-for="(field, idx) in extraFieldsList"
+            :key="idx"
+            class="flex flex-wrap items-center gap-2"
+          >
+            <input
+              v-model="field.key"
+              type="text"
+              placeholder="Tên trường"
+              class="flex-1 min-w-[120px] rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
+            />
+            <input
+              v-model="field.value"
+              type="text"
+              placeholder="Giá trị"
+              class="flex-1 min-w-[140px] rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 outline-none transition focus:border-[#1E56D9] focus:ring-2 focus:ring-[#1E56D9]/15"
+            />
+            <button
+              type="button"
+              class="text-[10px] text-rose-600 hover:text-rose-800 underline px-1"
+              @click="extraFieldsList.splice(idx, 1)"
+            >
+              Xoá
+            </button>
+          </div>
+          <button
+            type="button"
+            class="text-[10px] font-semibold text-[#1E56D9] hover:underline px-1"
+            @click="extraFieldsList.push({ key: '', value: '' })"
+          >
+            + Thêm trường bổ sung
+          </button>
+        </div>
+      </div>
+
     </div>
 
     <template #footer>
@@ -214,7 +391,7 @@
 </template>
 
 <script setup>
-import { computed, reactive, watch } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import { useToastStore } from '@/stores/toast';
 import {
   ASSIGNABLE_ROLES,
@@ -258,6 +435,10 @@ const props = defineProps({
 const emit = defineEmits(['close', 'submit']);
 const toastStore = useToastStore();
 
+const extraSectionOpen = ref(false);
+const extraDynamicOpen = ref(false);
+const extraFieldsList = reactive([]);
+
 const form = reactive({
   email: '',
   fullName: '',
@@ -267,6 +448,15 @@ const form = reactive({
   phone: '',
   password: '',
   autoAddWhitelist: true,
+  dateOfBirth: '',
+  gender: '',
+  citizenId: '',
+  academicTitle: '',
+  taxCode: '',
+  bankAccountNumber: '',
+  bankName: '',
+  bankBranch: '',
+  accountHolderName: '',
 });
 
 const isEditing = computed(() => Boolean(props.user));
@@ -347,6 +537,21 @@ function syncFormFromProps() {
     form.phone = props.user.phone || '';
     form.password = '';
     form.autoAddWhitelist = true;
+    form.dateOfBirth = props.user.dateOfBirth || '';
+    form.gender = props.user.gender || '';
+    form.citizenId = props.user.citizenId || '';
+    form.academicTitle = props.user.academicTitle || '';
+    form.taxCode = props.user.taxCode || '';
+    form.bankAccountNumber = props.user.bankAccountNumber || '';
+    form.bankName = props.user.bankName || '';
+    form.bankBranch = props.user.bankBranch || '';
+    form.accountHolderName = props.user.accountHolderName || '';
+    extraFieldsList.length = 0;
+    const ef = props.user.extraFields || {};
+    const labels = props.user.extraFieldLabels || {};
+    for (const key of Object.keys(ef)) {
+      extraFieldsList.push({ key, label: String(labels[key] || key), value: String(ef[key] ?? '') });
+    }
     return;
   }
 
@@ -417,6 +622,15 @@ function handleCopyPassword() {
 }
 
 function handleSubmit() {
+  const extraFields = {};
+  const extraFieldLabels = {};
+  for (const field of extraFieldsList) {
+    const key = String(field.key || '').trim();
+    if (!key) continue;
+    extraFields[key] = field.value;
+    extraFieldLabels[key] = String(field.label || key);
+  }
+
   emit('submit', {
     email: form.email,
     fullName: form.fullName,
@@ -426,6 +640,17 @@ function handleSubmit() {
     phone: form.phone,
     password: form.password,
     autoAddWhitelist: form.autoAddWhitelist,
+    dateOfBirth: form.dateOfBirth,
+    gender: form.gender,
+    citizenId: form.citizenId,
+    academicTitle: form.academicTitle,
+    taxCode: form.taxCode,
+    bankAccountNumber: form.bankAccountNumber,
+    bankName: form.bankName,
+    bankBranch: form.bankBranch,
+    accountHolderName: form.accountHolderName,
+    extraFields,
+    extraFieldLabels,
   });
 }
 </script>

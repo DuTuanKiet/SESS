@@ -111,7 +111,15 @@
               class="border-b border-slate-100 last:border-0 hover:bg-[#F8FAFC]"
             >
               <td class="px-4 py-3 align-middle max-w-xs">
-                <p class="text-xs font-medium text-slate-800 line-clamp-2">{{ item.title }}</p>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <p class="text-xs font-medium text-slate-800 line-clamp-2">{{ item.title }}</p>
+                  <span
+                    v-if="item.isPinned"
+                    class="inline-flex items-center rounded-md bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-[#1E56D9]"
+                  >
+                    Đã ghim
+                  </span>
+                </div>
                 <p v-if="item.summary" class="mt-0.5 text-[11px] text-slate-400 line-clamp-1">{{ item.summary }}</p>
               </td>
 
@@ -137,6 +145,13 @@
                     @click="openNewsModal(item)"
                   >
                     Xem chi tiết
+                  </button>
+                  <button
+                    type="button"
+                    class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-[#1E56D9] hover:text-[#1E56D9]"
+                    @click="toggleNewsPin(item)"
+                  >
+                    {{ item.isPinned ? 'Bỏ ghim' : 'Ghim' }}
                   </button>
                   <button
                     type="button"
@@ -199,6 +214,19 @@
             >
               <option v-for="cat in NEWS_CATEGORIES" :key="cat" :value="cat">{{ cat }}</option>
             </select>
+          </div>
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <input
+                id="news-is-pinned"
+                v-model="form.isPinned"
+                type="checkbox"
+                class="gov-checkbox rounded border-slate-300 text-[#1E56D9] focus:ring-[#1E56D9]"
+              />
+              <label for="news-is-pinned" class="text-xs font-medium text-slate-700 cursor-pointer">
+                Ghim lên đầu trang
+              </label>
+            </div>
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-700 mb-1">Trạng thái</label>
@@ -300,6 +328,7 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
 import { useToastStore } from '@/stores/toast';
+import { useAdminAwardsNewsStore } from '@/modules/administration/stores/useAdminAwardsNewsStore';
 import { adminService } from '@/modules/administration/services/adminService';
 import { NEWS_CATEGORIES } from '@/modules/administration/constants/adminConstants';
 import AdminPagination from '@/modules/administration/common/components/ui/AdminPagination.vue';
@@ -307,6 +336,7 @@ import AdminModal from '@/modules/administration/common/components/ui/AdminModal
 import { downloadAdminExcel } from '@/modules/administration/composables/useAdminExcelExport';
 
 const toastStore = useToastStore();
+const awardsStore = useAdminAwardsNewsStore();
 
 const NEWS_STATUS = {
   PUBLISHED: { label: 'Đang công khai', tone: 'green' },
@@ -328,7 +358,7 @@ const pagination = computed(() => ({ page: page.value, limit: limit.value, total
 const totalPages = computed(() => Math.ceil(total.value / limit.value) || 1);
 
 const modal = ref({ isOpen: false, item: null });
-const form = ref({ title: '', category: 'Thông báo', isPublished: true, summary: '', content: '', thumbnailUrl: '' });
+const form = ref({ title: '', category: 'Thông báo', isPublished: true, isPinned: false, summary: '', content: '', thumbnailUrl: '' });
 
 const deleteConfirm = ref({ isOpen: false, item: null });
 
@@ -402,6 +432,7 @@ function openNewsModal(item = null) {
     title: item ? item.title : '',
     category: item ? (item.category || 'Thông báo') : 'Thông báo',
     isPublished: item ? String(item.isPublished === true) : 'true',
+    isPinned: item ? Boolean(item.isPinned) : false,
     summary: item ? item.summary || '' : '',
     content: item ? item.content || '' : '',
     thumbnailUrl: item ? item.thumbnailUrl || '' : '',
@@ -412,6 +443,16 @@ function openNewsModal(item = null) {
 function closeNewsModal() {
   modal.value.isOpen = false;
   modal.value.item = null;
+}
+
+async function toggleNewsPin(item) {
+  try {
+    await adminService.pinNews(item._id || item.id);
+    toastStore.add({ message: item.isPinned ? 'Đã bỏ ghim tin tức.' : 'Đã ghim tin tức lên đầu trang.', type: 'success' });
+    await loadNews();
+  } catch (err) {
+    toastStore.add({ message: err.message || 'Thao tác ghim không thành công.', type: 'error' });
+  }
 }
 
 async function handleNewsSubmit() {
@@ -429,6 +470,7 @@ async function handleNewsSubmit() {
       thumbnailUrl: form.value.thumbnailUrl,
       category: form.value.category,
       isPublished: form.value.isPublished === 'true',
+      isPinned: Boolean(form.value.isPinned),
     };
     if (modal.value.item) {
       await adminService.updateNews(modal.value.item._id || modal.value.item.id, payload);

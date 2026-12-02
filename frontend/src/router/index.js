@@ -204,9 +204,10 @@ const routes = [
           return true;
         },
       },
-      { path: 'catalogs', name: 'admin-catalogs', component: () => import('@/modules/administration/pages/AdminCatalogsPage.vue') },
+      { path: 'statistics', name: 'admin-statistics', component: () => import('@/modules/administration/pages/AdminStatisticsPage.vue') },
       { path: 'awards-news', name: 'admin-awards-news', component: () => import('@/modules/administration/pages/AdminAwardsNewsPage.vue') },
       { path: 'rubrics', name: 'admin-rubrics', component: () => import('@/modules/administration/pages/AdminRubricsPage.vue') },
+      { path: 'sponsors', name: 'admin-sponsors', component: () => import('@/modules/administration/pages/AdminSponsorsPage.vue') },
       { path: 'judge-assignments', name: 'admin-judge-assignments', component: () => import('@/modules/administration/pages/AdminJudgeAssignmentsPage.vue'), meta: { title: 'Hội đồng & Chấm điểm' } },
       {
         path: 'projects',
@@ -232,6 +233,7 @@ const routes = [
       { path: 'reports', name: 'admin-reports', component: () => import('@/modules/administration/pages/AdminAuditLogsPage.vue') },
       { path: 'site-content', name: 'admin-site-content', component: () => import('@/modules/administration/pages/AdminSiteContentPage.vue') },
       { path: 'contacts', name: 'admin-contacts', component: () => import('@/modules/administration/pages/AdminContactsPage.vue') },
+      { path: 'catalogs', name: 'admin-catalogs', component: () => import('@/modules/administration/pages/AdminCatalogsPage.vue'), meta: { title: 'Danh mục hệ thống' } },
       { path: 'news', name: 'admin-news', component: () => import('@/modules/administration/pages/AdminNewsPage.vue') },
     ],
   },

@@ -37,6 +37,15 @@ router.put(
   newsController.updateNews,
 );
 
+/** PATCH /api/v1/news/:id/pin (Admin) - bật/tắt ghim tin tức */
+router.patch(
+  '/:id/pin',
+  authMiddleware,
+  checkRole(USER_ROLES.ADMIN),
+  validate({ params: newsIdParamsSchema }),
+  newsController.togglePin,
+);
+
 /** DELETE /api/v1/news/:id (Admin) */
 router.delete(
   '/:id',

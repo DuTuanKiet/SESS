@@ -70,6 +70,15 @@ export function normalizeUserFromApi(raw = {}) {
     mustChangePassword: Boolean(raw.mustChangePassword),
     passwordUpdatedAt: formatApiDate(raw.passwordUpdatedAt, true) || '—',
     ndaAccepted: Boolean(raw.ndaAccepted),
+    dateOfBirth: raw.dateOfBirth || '',
+    gender: raw.gender || '',
+    citizenId: raw.citizenId || '',
+    bankAccountNumber: raw.bankAccountNumber || '',
+    bankName: raw.bankName || '',
+    bankBranch: raw.bankBranch || '',
+    accountHolderName: raw.accountHolderName || '',
+    extraFields: raw.extraFields || {},
+    extraFieldLabels: raw.extraFieldLabels || {},
   };
 }
 

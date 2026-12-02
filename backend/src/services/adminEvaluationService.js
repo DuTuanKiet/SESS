@@ -262,7 +262,7 @@ const bulkAssignJudges = async ({
   if (!Array.isArray(projectIds) || !projectIds.length) {
     throw ApiError.badRequest('Thiếu danh sách projectIds.', 'MISSING_PROJECT_IDS');
   }
-  if (!Array.isArray(judgeIds) || !judgeIds.length) {
+  if (!Array.isArray(judgeIds) || (!judgeIds.length && !councilId)) {
     throw ApiError.badRequest('Thiếu danh sách judgeIds.', 'MISSING_JUDGE_IDS');
   }
 
@@ -326,6 +326,10 @@ const bulkAssignJudges = async ({
         }
       }
     }
+  }
+
+  if (!validJudges.length) {
+    throw ApiError.badRequest('Thiếu danh sách judgeIds.', 'MISSING_JUDGE_IDS');
   }
 
   const assigned = [];

@@ -204,8 +204,8 @@ const listCancellationRequests = async ({ status, projectId, page = 1, limit = 2
   const [requests, total] = await Promise.all([
     ProjectCancellationRequest.find(query)
       .populate('projectId', 'code title status level')
-      .populate('requestedBy', 'email fullName role')
-      .populate('reviewedBy', 'email fullName role')
+      .populate('requestedBy', 'username email fullName role')
+      .populate('reviewedBy', 'username email fullName role')
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limitNum)

@@ -185,29 +185,13 @@ watch(
   async function exportExcel() {
     try {
       const params = {};
-      
-      switch (activeTab.value) {
-        case 'judging-councils':
-          params.keyword = judgingStore.filters.keyword || undefined;
-          params.status = judgingStore.filters.status || undefined;
-          break;
-        case 'judging-assign':
-          params.councilId = judgingStore.filters.councilId || undefined;
-          params.roundId = judgingStore.filters.roundId || undefined;
-          params.keyword = judgingStore.filters.keyword || undefined;
-          break;
-        case 'judging-emergency':
-          params.councilId = judgingStore.filters.councilId || undefined;
-          params.keyword = judgingStore.filters.keyword || undefined;
-          params.status = judgingStore.filters.status || undefined;
-          break;
-        case 'judging-override':
-          params.councilId = judgingStore.filters.councilId || undefined;
-          params.keyword = judgingStore.filters.keyword || undefined;
-          params.status = judgingStore.filters.status || undefined;
-          break;
-      }
-      
+      const competitionId = judgingStore.filters.councilCompetitionId;
+      if (competitionId) params.competitionId = competitionId;
+      const roundKey = judgingStore.filters.assignmentsRoundKey;
+      if (roundKey && roundKey !== 'all') params.roundKey = roundKey;
+      if (judgingStore.filters.keyword) params.keyword = judgingStore.filters.keyword;
+      if (judgingStore.filters.status) params.status = judgingStore.filters.status;
+
       await downloadAdminExcel(() => adminService.exportJudgeAssignmentsExcel(params), `Phan_cong_giam_khao_${new Date().toISOString().slice(0, 10)}.xlsx`);
     } catch (err) {
       toastStore.add({ message: err?.response?.data?.message || err.message || 'Xuất phân công giám khảo ra Excel thất bại.', type: 'error' });

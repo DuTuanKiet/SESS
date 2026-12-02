@@ -52,6 +52,16 @@ export const useAdminAwardsNewsStore = defineStore('adminAwardsNews', () => {
 
   const voteProjectKeyword = ref('');
 
+  // Đối soát danh sách Gmail bình chọn
+  const campaignVoters = reactive({
+    campaignId: '',
+    campaignTitle: '',
+    items: [],
+    pagination: { currentPage: 1, totalPages: 1, totalRecords: 0 },
+    filters: { keyword: '' },
+    loading: false,
+  });
+
   const newsFilters = reactive({
     keyword: '',
     category: '',
@@ -688,6 +698,92 @@ export const useAdminAwardsNewsStore = defineStore('adminAwardsNews', () => {
     }
   }
 
+  async function loadCampaignVoters(campaignId, campaignTitle = '') {
+    campaignVoters.campaignId = campaignId;
+    campaignVoters.campaignTitle = campaignTitle;
+    campaignVoters.filters.keyword = '';
+    campaignVoters.pagination.currentPage = 1;
+    campaignVoters.loading = true;
+    try {
+      const res = await adminService.listCampaignVoters(campaignId, {
+        page: campaignVoters.pagination.currentPage,
+        limit: 50,
+      });
+      campaignVoters.items =
+        Array.isArray(res?.data?.items) ? res.data.items : Array.isArray(res?.items) ? res.items : [];
+      const pag = res?.data?.pagination || res?.pagination || {};
+      campaignVoters.pagination = {
+        currentPage: Number(pag.currentPage || 1),
+        totalPages: Number(pag.totalPages || 1),
+        totalRecords: Number(pag.totalRecords || 0),
+      };
+      return true;
+    } catch (error) {
+      notify(error?.message || 'Không tải được danh sách người bình chọn.', 'error');
+      return false;
+    } finally {
+      campaignVoters.loading = false;
+    }
+  }
+
+  function setCampaignVotersFilter(keyword) {
+    campaignVoters.filters.keyword = String(keyword || '');
+    campaignVoters.pagination.currentPage = 1;
+  }
+
+  async function refreshCampaignVoters() {
+    if (!campaignVoters.campaignId) return false;
+    campaignVoters.loading = true;
+    try {
+      const res = await adminService.listCampaignVoters(campaignVoters.campaignId, {
+        page: campaignVoters.pagination.currentPage,
+        limit: 50,
+        keyword: campaignVoters.filters.keyword || undefined,
+      });
+      campaignVoters.items =
+        Array.isArray(res?.data?.items) ? res.data.items : Array.isArray(res?.items) ? res.items : [];
+      const pag = res?.data?.pagination || res?.pagination || {};
+      campaignVoters.pagination = {
+        currentPage: Number(pag.currentPage || 1),
+        totalPages: Number(pag.totalPages || 1),
+        totalRecords: Number(pag.totalRecords || 0),
+      };
+      return true;
+    } catch (error) {
+      notify(error?.message || 'Không tải được danh sách người bình chọn.', 'error');
+      return false;
+    } finally {
+      campaignVoters.loading = false;
+    }
+  }
+
+  function exportCampaignVotersExcel() {
+    if (!campaignVoters.items.length) {
+      notify('Không có dữ liệu để xuất Excel.', 'warning');
+      return;
+    }
+    const XLSX = require('xlsx');
+    const wsData = [
+      ['STT', 'Email Gmail', 'Dự án đã chọn', 'Thời gian bình chọn', 'Trạng thái', 'IP'],
+    ];
+    campaignVoters.items.forEach((v, idx) => {
+      wsData.push([
+        idx + 1,
+        v.email || '',
+        v.projectTitle || '',
+        v.votedAt ? new Date(v.votedAt).toLocaleString('vi-VN') : '',
+        v.isValid ? 'Hợp lệ' : 'Không',
+        v.ipHash || '',
+      ]);
+    });
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.aoa_to_sheet(wsData);
+    XLSX.utils.book_append_sheet(wb, ws, 'Danh_sach_Gmail_binh_chon');
+    const filename = `Danh_sach_Gmail_binh_chon_${campaignVoters.campaignTitle || 'cuoc_binh_chon'}_${new Date().toISOString().slice(0, 10)}.xlsx`;
+    XLSX.writeFile(wb, filename);
+    notify('Đã xuất danh sách đối soát Gmail ra Excel.');
+  }
+
   async function saveNewsItem(newsId, payload = {}) {
     const title = String(payload.title || '').trim();
     if (!title) {
@@ -700,6 +796,7 @@ export const useAdminAwardsNewsStore = defineStore('adminAwardsNews', () => {
       category: String(payload.category || 'Thông báo'),
       summary: String(payload.summary || '').trim(),
       isPublished: String(payload.status || 'PUBLISHED') === 'PUBLISHED',
+      isPinned: Boolean(payload.isPinned),
     };
 
     isSubmitting.value = true;
@@ -738,13 +835,23 @@ export const useAdminAwardsNewsStore = defineStore('adminAwardsNews', () => {
     }
   }
 
-  function toggleNewsPin(newsId) {
+  async function toggleNewsPin(newsId) {
     const item = rawState.value.newsItems.find((n) => n.id === newsId);
     if (!item) return false;
 
-    item.isPinned = !item.isPinned;
-    notify(item.isPinned ? 'Đã ghim bản tin lên đầu cổng thông tin.' : 'Đã bỏ ghin bản tin.');
-    return true;
+    isSubmitting.value = true;
+    try {
+      await adminService.pinNews(newsId);
+      item.isPinned = !item.isPinned;
+      notify(item.isPinned ? 'Đã ghim bản tin lên đầu cổng thông tin.' : 'Đã bỏ ghim bản tin.');
+      await loadNews({ silent: true });
+      return true;
+    } catch (error) {
+      notify(error?.message || 'Không cập nhật được trạng thái ghim.', 'error');
+      return false;
+    } finally {
+      isSubmitting.value = false;
+    }
   }
 
   // Xuất Excel danh sách phúc khảo
@@ -775,6 +882,7 @@ export const useAdminAwardsNewsStore = defineStore('adminAwardsNews', () => {
     rewardFilters,
     voteFilters,
     voteProjectKeyword,
+    campaignVoters,
     newsFilters,
     appealFilters,
     pagination,
@@ -830,6 +938,10 @@ export const useAdminAwardsNewsStore = defineStore('adminAwardsNews', () => {
     saveNewsItem,
     deleteNewsItem,
     toggleNewsPin,
+    loadCampaignVoters,
+    setCampaignVotersFilter,
+    refreshCampaignVoters,
+    exportCampaignVotersExcel,
     exportAppealsExcel,
   };
 });

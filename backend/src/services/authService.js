@@ -224,7 +224,7 @@ const verifyOtp = async ({ email, otp, portalType, sessionMeta } = {}) => {
 
   // Audit log: đăng nhập thành công
   createAuditLog({
-    userId: user._id,
+    actor: user,
     action: AUDIT_ACTIONS.AUTH_LOGIN_SUCCESS,
     targetEntity: AUDIT_ENTITIES.USERS,
     targetId: user._id,
@@ -293,7 +293,7 @@ const login = async ({ email, identifier, emailOrStudentCode, password, portalTy
   if (!(await user.comparePassword(password))) {
     // Audit log: đăng nhập thất bại - invalid password
     createAuditLog({
-      userId: user._id,
+      actor: user,
       action: AUDIT_ACTIONS.AUTH_LOGIN_FAILED,
       targetEntity: AUDIT_ENTITIES.USERS,
       targetId: user._id,
@@ -353,7 +353,7 @@ const login = async ({ email, identifier, emailOrStudentCode, password, portalTy
 
   // Audit log: đăng nhập thành công
   createAuditLog({
-    userId: user._id,
+    actor: user,
     action: AUDIT_ACTIONS.AUTH_LOGIN_SUCCESS,
     targetEntity: AUDIT_ENTITIES.USERS,
     targetId: user._id,
@@ -482,7 +482,7 @@ const loginWithGoogle = async ({ idToken, portalType, sessionMeta } = {}) => {
 
   // Audit log: đăng nhập thành công
   createAuditLog({
-    userId: user._id,
+    actor: user,
     action: AUDIT_ACTIONS.AUTH_LOGIN_SUCCESS,
     targetEntity: AUDIT_ENTITIES.USERS,
     targetId: user._id,

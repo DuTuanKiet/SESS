@@ -21,6 +21,7 @@ const createNewsBodySchema = z.object({
   thumbnailUrl: z.string().trim().max(2000).optional(),
   category: z.string().trim().max(120).optional(),
   isPublished: z.boolean().optional(),
+  isPinned: z.boolean().optional(),
   publishedAt: z.union([z.string(), z.date()]).optional(),
 }).passthrough();
 
@@ -32,6 +33,7 @@ const updateNewsBodySchema = z.object({
   thumbnailUrl: z.string().trim().max(2000).optional(),
   category: z.string().trim().max(120).optional(),
   isPublished: z.boolean().optional(),
+  isPinned: z.boolean().optional(),
   publishedAt: z.union([z.string(), z.date(), z.null()]).optional(),
 }).passthrough().refine((d) => Object.keys(d).length > 0, {
   message: 'Cần có ít nhất một trường cần cập nhật.',

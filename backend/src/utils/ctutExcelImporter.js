@@ -237,3 +237,49 @@ module.exports = {
   ALLOWED_EXTS,
   ALLOWED_MIMES,
 };
+function sanitizeExtraKey(header) {
+  let s = String(header || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  s = s.replace(/[^a-zA-Z0-9]+/g, ' ').trim();
+  if (!s) return 'extraCol';
+  const parts = s.split(/\s+/);
+  const camel = parts.map((p, i) => i === 0 ? p.toLowerCase() : p.charAt(0).toUpperCase() + p.slice(1).toLowerCase()).join('');
+  return camel.replace(/[.$]/g, '') || 'extraCol';
+}
+
+function splitRowCoreAndExtra(rawRows, coreFieldMap) {
+  const aliasSet = new Set();
+  Object.values(coreFieldMap || {}).forEach((aliases) => { (aliases || []).forEach((a) => aliasSet.add(String(a).toLowerCase().trim())); });
+  const extraMap = new Map();
+  const rows = (rawRows || []).map((r) => {
+    const coreData = {};
+    const extraData = {};
+    const headerKeys = Object.keys(r.data || r || {});
+    headerKeys.forEach((h) => {
+      const val = (r.data || r)[h];
+      const clean = String(val || '').trim();
+      const lowerH = String(h).toLowerCase().trim();
+      let isCore = false;
+      for (const aliases of Object.values(coreFieldMap || {})) {
+        if ((aliases || []).some((a) => String(a).toLowerCase().trim() === lowerH)) { isCore = true; break; }
+      }
+      if (isCore) {
+        // find target core key
+        for (const [coreKey, aliases] of Object.entries(coreFieldMap || {})) {
+          if ((aliases || []).some((a) => String(a).toLowerCase().trim() === lowerH)) { coreData[coreKey] = clean; }
+        }
+      } else if (clean !== '') {
+        const key = sanitizeExtraKey(h);
+        extraData[key] = clean;
+        if (!extraMap.has(key)) extraMap.set(key, { key, label: h, sampleValues: [] });
+        const meta = extraMap.get(key);
+        if (meta.sampleValues.length < 3 && !meta.sampleValues.includes(clean)) meta.sampleValues.push(clean);
+      }
+    });
+    return { rowNumber: r.rowNumber, coreData, extraData };
+  });
+  return { rows, extraFields: [...extraMap.values()] };
+}
+
+module.exports.sanitizeExtraKey = sanitizeExtraKey;
+module.exports.splitRowCoreAndExtra = splitRowCoreAndExtra;
+

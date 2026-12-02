@@ -90,6 +90,8 @@ const competitionSchema = new mongoose.Schema(
     votingCloseAt: { type: Date, default: null, index: true },
     /** Thời gian công bố kết quả */
     resultAnnouncedAt: { type: Date, default: null, index: true },
+    /** Danh sách khoa tham gia */
+    participatingFaculties: { type: [String], default: [], index: true },
     /** Có công khai trên trang chủ hay không */
     isPublic: { type: Boolean, default: true, index: true },
     /** Banner URL */

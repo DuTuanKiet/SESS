@@ -1,4 +1,5 @@
 const { z } = require('zod');
+const { flexibleDateOptional } = require('../utils/zodHelpers');
 
 const objectIdSchema = z.string().regex(/^[0-9a-fA-F]{24}$/, 'ID không hợp lệ');
 
@@ -56,10 +57,10 @@ const createRoundBodySchema = z.object({
   status: z.enum(['OPEN','CLOSED']).optional(),
   stageType: z.enum(['PRELIM','SEMI','FINAL','OTHER']).optional(),
   description: z.string().optional(),
-  submissionOpenAt: z.string().datetime().nullable().optional().or(z.string().optional()),
-  submissionCloseAt: z.string().datetime().nullable().optional().or(z.string().optional()),
-  scoringOpenAt: z.string().datetime().nullable().optional().or(z.string().optional()),
-  scoringCloseAt: z.string().datetime().nullable().optional().or(z.string().optional()),
+  submissionOpenAt: flexibleDateOptional(),
+  submissionCloseAt: flexibleDateOptional(),
+  scoringOpenAt: flexibleDateOptional(),
+  scoringCloseAt: flexibleDateOptional(),
   isActive: z.boolean().optional(),
   isPublished: z.boolean().optional(),
 }).refine(roundDateFields, {
@@ -74,10 +75,10 @@ const updateRoundBodySchema = z.object({
   status: z.enum(['OPEN','CLOSED']).optional(),
   stageType: z.enum(['PRELIM','SEMI','FINAL','OTHER']).optional(),
   description: z.string().optional(),
-  submissionOpenAt: z.string().datetime().nullable().optional().or(z.string().optional()),
-  submissionCloseAt: z.string().datetime().nullable().optional().or(z.string().optional()),
-  scoringOpenAt: z.string().datetime().nullable().optional().or(z.string().optional()),
-  scoringCloseAt: z.string().datetime().nullable().optional().or(z.string().optional()),
+  submissionOpenAt: flexibleDateOptional(),
+  submissionCloseAt: flexibleDateOptional(),
+  scoringOpenAt: flexibleDateOptional(),
+  scoringCloseAt: flexibleDateOptional(),
   isActive: z.boolean().optional(),
   isPublished: z.boolean().optional(),
 }).refine((v)=>Object.keys(v).length>0,{message:'Khong co du lieu cap nhat'})

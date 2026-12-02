@@ -170,7 +170,7 @@
             <div class="space-y-2.5 rounded-md border border-slate-100 bg-[#F8FAFC] p-3 text-xs">
               <div class="text-slate-600">
                 <span class="block truncate font-medium text-slate-700">
-                  {{ vc.startDate }} — {{ vc.endDate }}
+                  {{ formatVnDate(vc.startAt) }} — {{ formatVnDate(vc.endAt) }}
                 </span>
               </div>
 
@@ -322,6 +322,18 @@ const emit = defineEmits([
   'update:project-page',
   'update:project-page-size',
 ]);
+
+function formatVnDate(iso) {
+  if (!iso) return '—';
+  try {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return String(iso);
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  } catch {
+    return String(iso);
+  }
+}
 
 function getCardStatusMeta(vc) {
   const key = vc.isPublic ? 'PUBLIC' : vc.status === 'CLOSED' ? 'CLOSED' : 'DRAFT';

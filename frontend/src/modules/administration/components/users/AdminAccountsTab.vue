@@ -32,6 +32,44 @@
         >
           Nhập từ Excel
         </button>
+        <div
+          class="relative inline-block"
+        >
+          <button
+            type="button"
+            class="gov-btn-secondary whitespace-nowrap flex items-center gap-1.5"
+            @click="extraDropdownOpen = !extraDropdownOpen"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18M3 18h18M7 10v8M11 10v8M15 10v8" />
+            </svg>
+            Cột bổ sung
+          </button>
+          <div
+            v-if="extraDropdownOpen && visibleExtraKeys.length"
+            class="absolute left-0 mt-2 w-56 rounded-md border border-slate-200 bg-white shadow-lg z-20 py-2"
+          >
+            <p class="px-3 py-1.5 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+              Hiển thị cột
+            </p>
+            <div class="py-1">
+              <label
+                v-for="key in visibleExtraKeys"
+                :key="key"
+                class="flex cursor-pointer items-center gap-2 px-3 py-2 text-xs"
+                @click.stop
+              >
+                <input
+                  type="checkbox"
+                  :checked="isExtraColumnVisible(key)"
+                  @change="toggleExtraColumn(key)"
+                  class="h-3.5 w-3.5 accent-[#1E56D9]"
+                />
+                <span class="truncate">{{ labelFor(key) }}</span>
+              </label>
+            </div>
+          </div>
+        </div>
         <button
           type="button"
           class="gov-btn-primary whitespace-nowrap"
@@ -157,6 +195,15 @@
             <th class="whitespace-nowrap px-4 py-2.5">Khoa / Đơn vị</th>
             <th class="whitespace-nowrap px-4 py-2.5">Vai trò</th>
             <th class="whitespace-nowrap px-4 py-2.5">Trạng thái</th>
+            <th
+              v-for="key in visibleExtraKeys"
+              :key="key"
+              class="whitespace-nowrap px-4 py-2.5 min-w-[120px] max-w-[200px]"
+            >
+              <div class="text-xs font-medium text-slate-700 truncate" :title="labelFor(key)">
+                {{ labelFor(key) }}
+              </div>
+            </th>
             <th class="whitespace-nowrap px-4 py-2.5 text-right">Thao tác</th>
           </tr>
         </thead>
@@ -215,6 +262,13 @@
                 />
               </div>
             </td>
+            <td
+              v-for="key in visibleExtraKeys"
+              :key="key"
+              class="px-4 py-3 align-middle text-xs text-slate-600 truncate max-w-[160px]"
+            >
+              {{ (user.extraFields || {})[key] || '-' }}
+            </td>
             <td class="whitespace-nowrap px-4 py-3 text-right align-middle">
               <button
                 type="button"
@@ -227,7 +281,10 @@
           </tr>
 
           <tr v-if="!rows.length">
-            <td colspan="6" class="px-4 py-10 text-center text-sm text-slate-400">
+            <td
+              :colspan="6 + visibleExtraKeys.length"
+              class="px-4 py-10 text-center text-sm text-slate-400"
+            >
               Không tìm thấy tài khoản phù hợp với điều kiện lọc.
               <button
                 v-if="hasFilters"
@@ -255,15 +312,41 @@
 </template>
 
 <script setup>
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import {
   ASSIGNABLE_ROLES,
   ROLES,
   ROLE_META,
 } from '@/modules/administration/constants/adminConstants';
+import { useAdminUsersStore } from '@/modules/administration/stores/useAdminUsersStore';
 import AdminAvatarBadge from '@/modules/administration/common/components/ui/AdminAvatarBadge.vue';
 import AdminStatusBadge from '@/modules/administration/common/components/ui/AdminStatusBadge.vue';
 import AdminPagination from '@/modules/administration/common/components/ui/AdminPagination.vue';
+
+const usersStore = useAdminUsersStore();
+const extraDropdownOpen = ref(false);
+
+const allExtraKeys = computed(() => {
+  const keys = [];
+  const seen = new Set();
+  for (const row of props.rows) {
+    const ef = row.extraFields || {};
+    for (const key of Object.keys(ef)) {
+      if (!seen.has(key)) {
+        seen.add(key);
+        keys.push(key);
+      }
+    }
+  }
+  return keys;
+});
+const visibleExtraKeys = computed(() => usersStore.getVisibleExtraKeys(allExtraKeys.value));
+const labelFor = (key) => {
+  const row = props.rows.find((r) => (r.extraFieldLabels || {})[key]);
+  return row ? String((row.extraFieldLabels || {})[key]) : key;
+};
+const isExtraColumnVisible = (key) => usersStore.isExtraColumnVisible(key);
+const toggleExtraColumn = (key) => usersStore.toggleExtraColumn(key);
 
 const props = defineProps({
   rows: {

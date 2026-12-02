@@ -29,8 +29,15 @@ const createUserBodySchema = z.object({
   email: z.string().trim().toLowerCase().email('Email không hợp lệ.'),
   password: z.string().min(8, '"password" phải có tối thiểu 8 ký tự'),
   role: z.enum(allUserRoles, { message: `Vai trò không hợp lệ. Chỉ chấp nhận: ${allUserRoles.join(', ')}` }).optional().default(USER_ROLES.STUDENT),
-  fullName: z.string().trim().optional().default(''),
-  studentId: z.string().trim().optional().default(''),
+  fullName: z.string().trim().max(200).optional().default(''),
+  studentId: z.string().trim().max(50).optional().default(''),
+  dateOfBirth: z.string().trim().optional().default(''),
+  gender: z.enum(['M', 'F', 'OTHER']).optional(),
+  citizenId: z.string().trim().max(50).optional().default(''),
+  bankAccountNumber: z.string().trim().max(100).optional().default(''),
+  bankName: z.string().trim().max(200).optional().default(''),
+  bankBranch: z.string().trim().max(200).optional().default(''),
+  accountHolderName: z.string().trim().max(200).optional().default(''),
   isEmailVerified: z.boolean().optional().default(false),
 }).strict();
 
@@ -79,6 +86,15 @@ const updateUserBodySchema = z.object({
   advisorEmail: z.string().trim().toLowerCase().email('Email cố vấn không hợp lệ.').optional().or(z.literal('')),
   code: z.string().trim().max(50).optional(),
   phone: z.string().trim().max(40).optional(),
+  dateOfBirth: z.string().trim().optional(),
+  gender: z.enum(['M', 'F', 'OTHER']).optional(),
+  citizenId: z.string().trim().max(50).optional(),
+  bankAccountNumber: z.string().trim().max(100).optional(),
+  bankName: z.string().trim().max(200).optional(),
+  bankBranch: z.string().trim().max(200).optional(),
+  accountHolderName: z.string().trim().max(200).optional(),
+  extraFields: z.record(z.any()).optional(),
+  extraFieldLabels: z.record(z.string()).optional(),
 }).strict().transform((data) => {
   if (data.code && !data.studentId) data.studentId = data.code;
   if (data.phone && !data.phoneNumber) data.phoneNumber = data.phone;

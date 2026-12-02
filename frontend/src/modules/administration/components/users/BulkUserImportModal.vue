@@ -398,6 +398,47 @@
         </div>
       </div>
 
+      <!-- Cột bổ sung phát hiện từ Excel -->
+      <div v-if="extraFields.length > 0" class="rounded-md border border-slate-200 bg-white p-4">
+        <div class="flex items-center justify-between mb-3">
+          <p class="text-sm font-semibold text-slate-900">
+            Phát hiện <span class="text-[#1E56D9] font-bold">{{ extraFields.length }}</span> cột bổ sung từ file Excel
+          </p>
+          <p class="text-[11px] text-slate-500">
+            Chọn cột cần lưu và sửa tên hiển thị (mẫu giá trị từ file).
+          </p>
+        </div>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div
+            v-for="ef in extraFields"
+            :key="ef.key"
+            class="rounded-lg border border-slate-200 p-3"
+          >
+            <div class="flex items-center justify-between mb-2">
+              <label class="flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  v-model="selectedExtraKeysMap[ef.key]"
+                  class="h-3.5 w-3.5 accent-[#1E56D9]"
+                />
+                <span class="text-xs font-semibold text-slate-700 truncate">
+                  {{ ef.label || ef.key }}
+                </span>
+              </label>
+            </div>
+            <label class="block text-[11px] text-slate-500 mb-1">Tên hiển thị</label>
+            <input
+              v-model="customLabels[ef.key]"
+              type="text"
+              class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 outline-none focus:border-[#1E56D9]"
+            />
+            <p class="mt-1.5 text-[10.5px] text-slate-400">
+              Mẫu: {{ (ef.sampleValues || []).join(', ') }}
+            </p>
+          </div>
+        </div>
+      </div>
+
       <!-- Filter Tabs -->
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap gap-1.5">
@@ -781,6 +822,7 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useToastStore } from '@/stores/toast';
 import { ASSIGNABLE_ROLES } from '@/modules/administration/constants/adminConstants';
+import { adminService } from '@/modules/administration/services/adminService';
 import {
   IMPORT_PROFILES,
   analyzeImportRows,
@@ -836,11 +878,19 @@ const props = defineProps({
   },
 });
 
-const emit = defineEmits(['close', 'submit', 'export-credentials', 'export-template']);
+const emit = defineEmits(['close', 'submit', 'export-credentials', 'export-template', 'export-errors']);
 
 const toastStore = useToastStore();
 const isDragOver = ref(false);
 const currentStep = ref(1);
+
+// Cột bổ sung (extraFields) phát hiện từ BE ở bước xem trước
+const extraFields = ref([]);
+const customLabels = reactive({});
+const selectedExtraKeysMap = reactive({});
+const selectedExtraKeys = computed(() =>
+  Object.keys(selectedExtraKeysMap).filter((key) => selectedExtraKeysMap[key]),
+);
 
 const wizard = reactive({
   file: null,
@@ -992,6 +1042,9 @@ function resetWizardState() {
   wizard.autoGenerateStaffCode = true;
   wizard.loadError = '';
   wizard.analyzed = null;
+  extraFields.value = [];
+  Object.keys(customLabels).forEach((k) => delete customLabels[k]);
+  Object.keys(selectedExtraKeysMap).forEach((k) => delete selectedExtraKeysMap[k]);
 }
 
 watch(
@@ -1065,6 +1118,7 @@ async function processSelectedFile(file) {
   wizard.statusFilter = 'all';
   wizard.sharedPassword = generateTempPassword();
   reanalyzeRows();
+  await fetchExtraFieldsFromPreview();
 }
 
 async function handleSheetChange(sheetName) {
@@ -1074,13 +1128,14 @@ async function handleSheetChange(sheetName) {
     toastStore.add({ message: result.errorMessage, type: 'error' });
     return;
   }
+
   wizard.activeSheet = result.activeSheet;
   wizard.headers = result.headers;
   wizard.rawRows = result.rawRows;
   wizard.mapping = detectColumnMapping(result.headers, selectedTarget.value);
   reanalyzeRows();
+  await fetchExtraFieldsFromPreview();
 }
-
 function handleMappingChange(fieldKey, colValue) {
   wizard.mapping[fieldKey] = Number(colValue);
   reanalyzeRows();
@@ -1103,6 +1158,36 @@ function reanalyzeRows() {
       mentorWhitelist: props.mentorWhitelist,
     }
   );
+}
+
+async function fetchExtraFieldsFromPreview() {
+  if (!wizard.headers.length || !wizard.rawRows.length) {
+    extraFields.value = [];
+    return;
+  }
+  const rows = wizard.rawRows.map((cols) => {
+    const obj = {};
+    wizard.headers.forEach((h, i) => {
+      obj[String(h || '')] = String(cols[i] ?? '');
+    });
+    return obj;
+  });
+  try {
+    const res = await adminService.previewUsersImport(rows);
+    const payload = res?.data?.data || res?.data || res || {};
+    const ef = Array.isArray(payload.extraFields) ? payload.extraFields : [];
+    extraFields.value = ef;
+    Object.keys(customLabels).forEach((k) => delete customLabels[k]);
+    Object.keys(selectedExtraKeysMap).forEach((k) => delete selectedExtraKeysMap[k]);
+    ef.forEach((f) => {
+      const key = String(f.key || '');
+      if (!key) return;
+      customLabels[key] = String(f.label || key);
+      selectedExtraKeysMap[key] = true;
+    });
+  } catch {
+    extraFields.value = [];
+  }
 }
 
 function getRowStatusLabel(row) {
@@ -1151,6 +1236,9 @@ function resetFile() {
   wizard.mapping = {};
   wizard.analyzed = null;
   wizard.loadError = '';
+  extraFields.value = [];
+  Object.keys(customLabels).forEach((k) => delete customLabels[k]);
+  Object.keys(selectedExtraKeysMap).forEach((k) => delete selectedExtraKeysMap[k]);
 }
 
 function goToStep(step) {
@@ -1181,6 +1269,8 @@ async function confirmImport() {
     autoSyncWhitelist: wizard.autoSyncWhitelist,
     autoCreateMentor: wizard.autoCreateMentor,
     autoGenerateStaffCode: wizard.autoGenerateStaffCode,
+    selectedExtraKeys: Object.keys(selectedExtraKeysMap).filter((key) => selectedExtraKeysMap[key]),
+    customLabels: { ...customLabels },
   };
 
   emit('submit', importConfig);

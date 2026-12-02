@@ -35,10 +35,72 @@ const {
   assertOptionalUrl,
   assertOptionalPhone,
 } = require('../utils/validation');
+const { splitRowCoreAndExtra } = require('../utils/ctutExcelImporter');
 
 /** Chuẩn hoá vai trò/trạng thái nhận từ client (SRS dùng MENTOR/ACTIVE, DB lưu chữ thường) */
 const normalizeRoleInput = (role) => String(role ?? '').trim().toLowerCase();
 const normalizeStatusInput = (status) => String(status ?? '').trim().toUpperCase();
+
+/** Bản đồ cột chính (core) của file nhập tài khoản và cácalias tiêu đề tiếng Việt / mã cột */
+const CORE_FIELD_LABELS = {
+  email: 'Email',
+  role: 'Vai trò',
+  password: 'Mật khẩu',
+  fullName: 'Họ và tên',
+  studentId: 'MSSV / Mã số',
+  faculty: 'Khoa / Đơn vị',
+  className: 'Lớp',
+  dateOfBirth: 'Ngày sinh',
+  gender: 'Giới tính',
+  citizenId: 'Căn cước / CMND',
+  bankAccountNumber: 'Số tài khoản ngân hàng',
+  bankName: 'Tên ngân hàng',
+  bankBranch: 'Chi nhánh ngân hàng',
+  accountHolderName: 'Chủ tài khoản',
+};
+
+const CORE_FIELD_MAP = {
+  email: ['email', 'email đăng nhập', 'địa chỉ email', 'mail'],
+  role: ['role', 'vai trò', 'chức vụ', 'quyền'],
+  password: ['password', 'mật khẩu', 'mật khẩu tạm', 'pass'],
+  fullName: ['fullname', 'full name', 'họ tên', 'họ và tên', 'tên người dùng', 'tên'],
+  studentId: ['studentid', 'student id', 'mssv', 'mã số sinh viên', 'mã sv', 'mã số'],
+  faculty: ['faculty', 'khoa', 'khoa chuyên môn', 'đơn vị', 'khoa / đơn vị', 'bộ môn'],
+  className: ['classname', 'class', 'lớp', 'lớp sinh hoạt', 'tên lớp'],
+  dateOfBirth: ['dateofbirth', 'ngày sinh', 'ngày/tháng/năm sinh', 'sinh nhật'],
+  gender: ['gender', 'giới tính'],
+  citizenId: ['citizenid', 'căn cước', 'căn cước công dân', 'chứng minh thư', 'cccd', 'cmnd'],
+  bankAccountNumber: ['bankaccountnumber', 'số tài khoản', 'số tk', 'stk', 'tài khoản ngân hàng'],
+  bankName: ['bankname', 'tên ngân hàng', 'ngân hàng'],
+  bankBranch: ['bankbranch', 'chi nhánh', 'chi nhánh ngân hàng'],
+  accountHolderName: ['accountholdername', 'chủ tài khoản', 'tên chủ tài khoản'],
+};
+
+/** Ngày tháng kiểu VN (dd/mm/yyyy) hoặc số seri Excel -> Date */
+function parseVnDate(value) {
+  if (value === null || value === undefined) return null;
+  const s = String(value).trim();
+  if (!s) return null;
+  // Số seri Excel
+  if (/^\d+(\.\d+)?$/.test(s)) {
+    const serial = Number(s);
+    if (serial > 0) return new Date((serial - 25569) * 86400 * 1000);
+    return null;
+  }
+  const m = s.match(/^(\d{1,2})[/\-](\d{1,2})[/\-](\d{4})$/);
+  if (m) {
+    const date = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+    if (
+      date.getFullYear() === Number(m[3]) &&
+      date.getMonth() === Number(m[2]) - 1 &&
+      date.getDate() === Number(m[1])
+    ) {
+      return date;
+    }
+  }
+  const iso = new Date(s);
+  return !isNaN(iso.getTime()) ? iso : null;
+}
 
 /** Admin khoá / mở khoá tài khoản (có ghi AuditLog - FR14) */
 const updateStatus = async ({ targetUserId, status, actor, req, reason = '', force = false }) => {
@@ -127,6 +189,10 @@ const updateRole = async ({ targetUserId, role, actor, req, reason = '', force =
   const normalizedRole = normalizeRoleInput(role);
   assertEnum(normalizedRole, Object.values(USER_ROLES), 'role');
 
+  if (normalizedRole === USER_ROLES.ADMIN) {
+    throw ApiError.forbidden('Không được phép nâng quyền lên ADMIN qua API này', 'ADMIN_ROLE_NOT_ALLOWED');
+  }
+
   const user = await User.findById(targetUserId);
   if (!user) throw ApiError.notFound('Không tìm thấy người dùng cần cập nhật', 'USER_NOT_FOUND');
 
@@ -209,6 +275,9 @@ const createUser = async ({ payload = {}, actor, req }) => {
   const role = payload.role
     ? assertEnum(normalizeRoleInput(payload.role), Object.values(USER_ROLES), 'role')
     : USER_ROLES.STUDENT;
+  if (role === USER_ROLES.ADMIN) {
+    throw ApiError.forbidden('Không được phép tạo tài khoản ADMIN qua API này', 'ADMIN_ROLE_NOT_ALLOWED');
+  }
   const password = assertRequired(payload.password, 'password');
   if (password.length < 8) {
     throw ApiError.badRequest('"password" phải có tối thiểu 8 ký tự', 'INVALID_PASSWORD');
@@ -231,6 +300,14 @@ const createUser = async ({ payload = {}, actor, req }) => {
     fullName: payload.fullName?.trim() ?? '',
     studentId: payload.studentId?.trim() || undefined,
     faculty,
+    dateOfBirth: parseVnDate(payload.dateOfBirth),
+    gender: payload.gender || null,
+    citizenId: String(payload.citizenId ?? '').trim(),
+    bankAccountNumber: String(payload.bankAccountNumber ?? '').trim(),
+    bankName: String(payload.bankName ?? '').trim(),
+    bankBranch: String(payload.bankBranch ?? '').trim(),
+    accountHolderName: String(payload.accountHolderName ?? '').trim(),
+    className: String(payload.className ?? '').trim(),
     status: USER_STATUS.ACTIVE,
     authProvider: AUTH_PROVIDERS.LOCAL,
     isEmailVerified: Boolean(payload.isEmailVerified),
@@ -260,6 +337,10 @@ const createUser = async ({ payload = {}, actor, req }) => {
 const resetUserPassword = async ({ targetUserId, actor, req, newPassword, mustChangePassword = false, sendEmail = false, reason = '' }) => {
   const user = await User.findById(targetUserId);
   if (!user) throw ApiError.notFound('Không tìm thấy người dùng cần đặt lại mật khẩu', 'USER_NOT_FOUND');
+
+  if (user.role === USER_ROLES.ADMIN || user.systemRole === USER_ROLES.ADMIN) {
+    throw ApiError.forbidden('Không được phép đặt lại mật khẩu tài khoản Admin được bảo vệ', 'PROTECTED_ADMIN');
+  }
 
   let resetLink = null;
   if (newPassword) {
@@ -315,7 +396,7 @@ const getUserDetail = async (targetUserId) => {
           { ownerId: user._id },
           { 'members.userId': user._id },
         ],
-      }).select('_id code title status level').lean();
+      }).select('_id code title status level competitionId competitionTitle').lean();
 
       const memberProjects = await ProjectMember.find({ userId: user._id, status: 'ACCEPTED' })
         .select('projectId')
@@ -323,7 +404,7 @@ const getUserDetail = async (targetUserId) => {
       const memberProjectIds = memberProjects.map((m) => String(m.projectId));
       for (const pid of memberProjectIds) {
         if (!projects.some((p) => String(p._id) === pid)) {
-          const p = await Project.findById(pid).select('_id code title status level').lean();
+          const p = await Project.findById(pid).select('_id code title status level competitionId competitionTitle').lean();
           if (p) projects.push(p);
         }
       }
@@ -334,7 +415,7 @@ const getUserDetail = async (targetUserId) => {
       const mentorProjectIds = mentorAssignments.map((m) => String(m.projectId));
       for (const pid of mentorProjectIds) {
         if (!projects.some((p) => String(p._id) === pid)) {
-          const p = await Project.findById(pid).select('_id code title status level').lean();
+          const p = await Project.findById(pid).select('_id code title status level competitionId competitionTitle').lean();
           if (p) projects.push(p);
         }
       }
@@ -346,17 +427,19 @@ const getUserDetail = async (targetUserId) => {
        const judgeProjectIds = judgeEvals.map((e) => String(e.projectId));
        for (const pid of judgeProjectIds) {
          if (!projects.some((p) => String(p._id) === pid)) {
-           const p = await Project.findById(pid).select('_id code title status level').lean();
+           const p = await Project.findById(pid).select('_id code title status level competitionId competitionTitle').lean();
            if (p) projects.push(p);
          }
        }
 
        return projects.map((p) => ({
-         _id: p._id,
-         code: p.code,
-         title: p.title,
-         status: p.status,
-         level: p.level,
+          _id: p._id,
+          code: p.code,
+          title: p.title,
+          status: p.status,
+          level: p.level,
+          competitionId: p.competitionId || '',
+          competitionName: p.competitionTitle || '',
          roleInProject: p.ownerId && String(p.ownerId) === String(user._id)
            ? 'Trưởng nhóm'
            : (mentorAssignments.some((m) => String(m.projectId) === String(p._id)) ? 'Giảng viên cố vấn'
@@ -533,7 +616,23 @@ const updateUserProfile = async ({ targetUserId, payload = {}, actor, req }) => 
   if (!user) throw ApiError.notFound('Không tìm thấy người dùng', 'USER_NOT_FOUND');
 
   // Chỉ cho phép cập nhật các trường quản lý bởi nhà trường
-  const allowedFields = ['fullName', 'studentId', 'className', 'faculty', 'phoneNumber', 'advisorEmail'];
+  const allowedFields = [
+    'fullName',
+    'studentId',
+    'className',
+    'faculty',
+    'phoneNumber',
+    'advisorEmail',
+    'dateOfBirth',
+    'gender',
+    'citizenId',
+    'bankAccountNumber',
+    'bankName',
+    'bankBranch',
+    'accountHolderName',
+    'extraFields',
+    'extraFieldLabels',
+  ];
   const updates = {};
   for (const field of allowedFields) {
     if (payload[field] !== undefined) {
@@ -555,21 +654,48 @@ const updateUserProfile = async ({ targetUserId, payload = {}, actor, req }) => 
   Object.assign(user, updates);
   await user.save();
 
-  // Đồng bộ sang StudentWhitelist (theo email, case-insensitive)
-  const whitelistStudent = await StudentWhitelist.findOne({ email: user.email });
-  if (whitelistStudent) {
-    const whitelistUpdates = {};
-    if (updates.fullName !== undefined) whitelistUpdates.fullName = updates.fullName;
-    if (updates.studentId !== undefined) whitelistUpdates.studentId = updates.studentId;
-    if (updates.className !== undefined) whitelistUpdates.className = updates.className;
-    if (updates.faculty !== undefined) whitelistUpdates.faculty = updates.faculty;
-    if (updates.phoneNumber !== undefined) whitelistUpdates.phone = updates.phoneNumber;
-    if (updates.advisorEmail !== undefined) whitelistUpdates.advisorEmail = updates.advisorEmail.toLowerCase();
-
-    if (Object.keys(whitelistUpdates).length) {
-      Object.assign(whitelistStudent, whitelistUpdates);
-      await whitelistStudent.save();
+  // Đồng bộ sang StudentWhitelist / JudgeWhitelist (theo email, case-insensitive)
+  const whitelistUpdates = {};
+  const whitelistIdentityFields = [
+    'fullName',
+    'studentId',
+    'className',
+    'faculty',
+    'phoneNumber',
+    'advisorEmail',
+    'dateOfBirth',
+    'gender',
+    'citizenId',
+    'bankAccountNumber',
+    'bankName',
+    'bankBranch',
+    'accountHolderName',
+  ];
+  for (const field of whitelistIdentityFields) {
+    if (updates[field] !== undefined) {
+      const value = updates[field];
+      whitelistUpdates[field] = field === 'phoneNumber' ? value : field === 'advisorEmail' ? String(value).toLowerCase() : value;
     }
+  }
+  if (updates.extraFields !== undefined) whitelistUpdates.extraFields = updates.extraFields;
+  if (updates.extraFieldLabels !== undefined) whitelistUpdates.extraFieldLabels = updates.extraFieldLabels;
+
+  const [whitelistStudent, whitelistJudge] = await Promise.all([
+    StudentWhitelist.findOne({ email: user.email }),
+    JudgeWhitelist.findOne({ email: user.email }),
+  ]);
+
+  if (whitelistStudent && Object.keys(whitelistUpdates).length) {
+    Object.assign(whitelistStudent, whitelistUpdates);
+    await whitelistStudent.save();
+  }
+  if (whitelistJudge && Object.keys(whitelistUpdates).length) {
+    const judgeUpdates = { ...whitelistUpdates };
+    delete judgeUpdates.studentId;
+    delete judgeUpdates.className;
+    delete judgeUpdates.advisorEmail;
+    Object.assign(whitelistJudge, judgeUpdates);
+    await whitelistJudge.save();
   }
 
   // Đồng bộ sang UserProfile (upsert: true theo userId)
@@ -634,12 +760,11 @@ const acceptNda = async (user, version = '') => {
   return targetUser;
 };
 
-/** Vai trò hợp lệ khi import tài khoản hàng loạt */
+/** Vai trò hợp lệ khi import tài khoản hàng loạt — TUYỆT ĐỐI KHÔNG bao gồm ADMIN */
 const IMPORTABLE_ROLES = Object.freeze([
   USER_ROLES.STUDENT,
   USER_ROLES.MENTOR,
   USER_ROLES.JUDGE,
-  USER_ROLES.ADMIN,
 ]);
 
 /** Sinh mật khẩu tạm mạnh ngẫu nhiên (có hoa/thường/số, đủ 8+ ký tự) */
@@ -705,18 +830,38 @@ const notifyNewImportedAccount = (user, plainPassword, actor) => {
 };
 
 /** Admin import tài khoản hàng loạt từ rows Excel/CSV (kèm đồng bộ whitelist Zero-Trust) */
-const importUsersFromRows = async (rows, { actor, req, dryRun = false } = {}) => {
+const importUsersFromRows = async (
+  rows,
+  { actor, req, dryRun = false, selectedExtraKeys = [], customLabels = {} } = {},
+) => {
   const list = Array.isArray(rows) ? rows : [];
-  const result = { totalRows: list.length, createdCount: 0, skippedCount: 0, errors: [], dryRun };
+  const result = {
+    totalRows: list.length,
+    createdCount: 0,
+    skippedCount: 0,
+    errors: [],
+    dryRun,
+    coreFields: Object.entries(CORE_FIELD_MAP).map(([key]) => ({
+      key,
+      label: CORE_FIELD_LABELS[key] || key,
+    })),
+    extraFields: [],
+    rows: [],
+  };
 
-  for (let index = 0; index < list.length; index += 1) {
-    const raw = list[index] || {};
-    const rowNo = index + 1;
-    const emailRaw = raw.email ?? raw.Email ?? raw.email;
+  const { rows: splitRows, extraFields } = splitRowCoreAndExtra(list, CORE_FIELD_MAP);
+  result.extraFields = extraFields;
+
+  const selectedExtraKeySet = new Set((selectedExtraKeys || []).filter(Boolean));
+
+  for (let index = 0; index < splitRows.length; index += 1) {
+    const { rowNumber, coreData, extraData } = splitRows[index] || {};
+    const emailRaw = coreData.email;
+    const rowNo = rowNumber || index + 1;
     try {
       const email = assertEmail(emailRaw);
 
-      const role = normalizeRoleInput(raw.role ?? raw['Vai trò'] ?? raw['vai trò'] ?? '');
+      const role = normalizeRoleInput(coreData.role ?? '');
       if (!IMPORTABLE_ROLES.includes(role)) {
         throw ApiError.badRequest(
           `"role" không hợp lệ. Chỉ chấp nhận: ${IMPORTABLE_ROLES.join(', ')}`,
@@ -731,34 +876,87 @@ const importUsersFromRows = async (rows, { actor, req, dryRun = false } = {}) =>
         continue;
       }
 
-      let password = String(raw.password ?? raw.Password ?? '').trim();
+      let password = String(coreData.password ?? '').trim();
       if (password && password.length < 8) {
         throw ApiError.badRequest('"password" phải có tối thiểu 8 ký tự', 'INVALID_PASSWORD');
       }
       if (!password) password = generateTempPassword();
 
-      if (dryRun) {
-        result.createdCount += 1;
-        continue;
+      const extraToSave = {};
+      const extraLabelsToSave = {};
+      for (const key of selectedExtraKeySet) {
+        if (Object.prototype.hasOwnProperty.call(extraData, key)) {
+          extraToSave[key] = extraData[key];
+          extraLabelsToSave[key] = String(customLabels?.[key] ?? key);
+        }
       }
 
-      const user = new User({
+      const userPayload = {
         email,
         password,
         role,
-        fullName: String(raw.fullName ?? raw['Họ tên'] ?? raw['họ tên'] ?? '').trim(),
-        studentId: String(raw.studentId ?? raw.MSSV ?? '').trim() || undefined,
-        faculty: String(raw.faculty ?? raw['Khoa'] ?? raw.khoa ?? '').trim(),
-        className: String(raw.className ?? raw['Lớp'] ?? raw.lop ?? '').trim(),
+        fullName: String(coreData.fullName ?? '').trim(),
+        studentId: String(coreData.studentId ?? '').trim() || undefined,
+        faculty: String(coreData.faculty ?? '').trim(),
+        className: String(coreData.className ?? '').trim(),
+        dateOfBirth: parseVnDate(coreData.dateOfBirth),
+        gender: coreData.gender || null,
+        citizenId: String(coreData.citizenId ?? '').trim(),
+        bankAccountNumber: String(coreData.bankAccountNumber ?? '').trim(),
+        bankName: String(coreData.bankName ?? '').trim(),
+        bankBranch: String(coreData.bankBranch ?? '').trim(),
+        accountHolderName: String(coreData.accountHolderName ?? '').trim(),
         status: USER_STATUS.ACTIVE,
         authProvider: AUTH_PROVIDERS.LOCAL,
-      });
+      };
+      if (Object.keys(extraToSave).length) {
+        userPayload.extraFields = extraToSave;
+        userPayload.extraFieldLabels = extraLabelsToSave;
+      }
+
+      if (dryRun) {
+        result.createdCount += 1;
+        result.rows.push({
+          rowNumber,
+          email,
+          role,
+          coreData,
+          extraData,
+          selectedExtra: Object.fromEntries(
+            Object.entries(extraData).filter(([key]) => selectedExtraKeySet.has(key)),
+          ),
+        });
+        continue;
+      }
+
+      const user = new User(userPayload);
       await user.save();
 
       try {
         await syncWhitelistForImport(user);
       } catch (whitelistError) {
         console.error(`[ImportUsers] Lỗi đồng bộ whitelist cho ${email}: ${whitelistError.message}`);
+      }
+
+      // Đồng bộ cột bổ sung sang whitelist theo vai trò
+      if (Object.keys(extraToSave).length) {
+        try {
+          if (role === USER_ROLES.STUDENT) {
+            await StudentWhitelist.findOneAndUpdate(
+              { email },
+              { $set: { extraFields: extraToSave, extraFieldLabels: extraLabelsToSave } },
+              { upsert: false },
+            );
+          } else if (role === USER_ROLES.JUDGE) {
+            await JudgeWhitelist.findOneAndUpdate(
+              { email },
+              { $set: { extraFields: extraToSave, extraFieldLabels: extraLabelsToSave } },
+              { upsert: false },
+            );
+          }
+        } catch (wlError) {
+          console.error(`[ImportUsers] Lỗi đồng bộ extraFields whitelist cho ${email}: ${wlError.message}`);
+        }
       }
 
       notifyNewImportedAccount(user, password, actor);
@@ -776,7 +974,12 @@ const importUsersFromRows = async (rows, { actor, req, dryRun = false } = {}) =>
       action: AUDIT_ACTIONS.IMPORT_USERS,
       targetEntity: AUDIT_TARGETS.USER,
       targetId: null,
-      newValues: { totalRows: result.totalRows, created: result.createdCount, skipped: result.skippedCount },
+      newValues: {
+        totalRows: result.totalRows,
+        created: result.createdCount,
+        skipped: result.skippedCount,
+        extraFields: result.extraFields.length,
+      },
       req,
     });
   }

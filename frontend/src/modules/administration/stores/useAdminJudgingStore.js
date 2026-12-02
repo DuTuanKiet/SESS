@@ -270,20 +270,25 @@ export const useAdminJudgingStore = defineStore('adminJudging', () => {
   function mapOverrides(list) {
     return (list || []).map((o) => {
       const scoreOverride = o.scoreOverride || o;
-      const project = scoreOverride.project || {};
+      const project = scoreOverride.project || scoreOverride.projectId || {};
+      const overriddenBy = scoreOverride.overriddenBy;
+      const byName = (overriddenBy && typeof overriddenBy === 'object')
+        ? (overriddenBy.fullName || overriddenBy.username || overriddenBy.email || '')
+        : (scoreOverride.by || 'Quản trị viên');
+      const status = scoreOverride.status === 'APPLIED' ? 'ACTIVE' : scoreOverride.status;
       return {
         id: String(scoreOverride._id || scoreOverride.id || o.id || ''),
         competitionId: 'GLOBAL',
         roundNumber: Number(scoreOverride.roundNumber || 1),
         projectId: String(project._id || project.id || scoreOverride.projectId || ''),
         project: String(project.code || scoreOverride.project || ''),
-        criterion: String(scoreOverride.criterion || scoreOverride.criterionId || 'Tổng điểm đánh giá'),
+        criterion: String(scoreOverride.criterionName || scoreOverride.criterion || scoreOverride.criterionId || 'Tổng điểm đánh giá'),
         from: Number(scoreOverride.originalScore ?? scoreOverride.from ?? 0),
         to: Number(scoreOverride.overriddenScore ?? scoreOverride.newScore ?? scoreOverride.to ?? 0),
         reason: String(scoreOverride.reason || ''),
-        by: String(scoreOverride.overriddenBy || scoreOverride.by || 'Quản trị viên'),
+        by: String(byName),
         date: String(scoreOverride.createdAt || scoreOverride.date || formatTodayDate()),
-        status: scoreOverride.status || 'ACTIVE',
+        status,
       };
     });
   }
@@ -291,16 +296,24 @@ export const useAdminJudgingStore = defineStore('adminJudging', () => {
   function mapEmergencies(list) {
     return (list || []).map((e) => {
       const project = e.project || {};
+      const originalJudge = e.originalJudgeId;
+      const replacementJudge = e.replacementJudgeId;
+      const fromName = (originalJudge && typeof originalJudge === 'object')
+        ? (originalJudge.fullName || originalJudge.username || originalJudge.email || '')
+        : (e.originalJudge || e.from || '');
+      const toName = (replacementJudge && typeof replacementJudge === 'object')
+        ? (replacementJudge.fullName || replacementJudge.username || replacementJudge.email || '')
+        : (e.replacementJudge || e.to || '');
       return {
         id: String(e._id || e.id || ''),
         competitionId: 'GLOBAL',
         roundNumber: Number(e.roundNumber || 1),
         projectId: String(project._id || project.id || e.projectId || ''),
         project: String(project.code || e.project || ''),
-        fromEmail: String(e.originalJudgeEmail || e.fromEmail || ''),
-        toEmail: String(e.replacementJudgeEmail || e.toEmail || ''),
-        from: String(e.originalJudge || e.from || ''),
-        to: String(e.replacementJudge || e.to || ''),
+        fromEmail: String(originalJudge?.email || e.originalJudgeEmail || e.fromEmail || ''),
+        toEmail: String(replacementJudge?.email || e.replacementJudgeEmail || e.toEmail || ''),
+        from: fromName,
+        to: toName,
         reason: String(e.reason || ''),
         date: String(e.createdAt || e.date || formatTodayDate()),
         status: e.status || 'PENDING',

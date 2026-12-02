@@ -231,6 +231,7 @@ const competitionService = {
       Competition.countDocuments(filter),
     ]);
 
+    for (const c of items) { c.roundsCount = await EvaluationRound.countDocuments({ competitionId: c._id }); c.projectsCount = await Project.countDocuments({ competitionId: String(c._id) }); }
     return { items, pagination: buildPagination({ page, limit, total }) };
   },
 

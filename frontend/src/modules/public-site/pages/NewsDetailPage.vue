@@ -22,8 +22,9 @@
       <article v-else class="sess-card p-6 md:p-9 max-w-3xl mx-auto">
         <img v-if="resolveMediaUrl(article.thumbnailUrl)" :src="resolveMediaUrl(article.thumbnailUrl)" :alt="article.title" class="w-full mb-6 rounded-xl overflow-hidden max-h-[380px] object-cover" />
         <div class="pb-4 mb-6 border-b border-slate-200/80">
-          <div class="text-[11px] font-semibold tracking-[0.08em] text-slate-400 mb-2">
+          <div class="text-[11px] font-semibold tracking-[0.08em] text-slate-400 mb-2 flex items-center gap-1.5">
             {{ article.category || 'Danh mục' }} · {{ formatDate(article.publishedAt || article.createdAt) }} · Ban Tổ chức SESS-CTUT
+            <span v-if="article.isPinned" class="inline-flex items-center rounded-md bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-[#1E56D9]">Đã ghim</span>
           </div>
         </div>
         <div class="prose prose-slate max-w-none text-[15px] leading-7 text-slate-700 space-y-4" v-html="article.content || article.body || ''" />

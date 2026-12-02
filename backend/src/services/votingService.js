@@ -3,6 +3,7 @@ const env = require('../config/env');
 const VotingCampaign = require('../models/VotingCampaign');
 const ProjectVote = require('../models/ProjectVote');
 const Project = require('../models/Project');
+const User = require('../models/User');
 const Competition = require('../models/Competition');
 const ApiError = require('../utils/apiError');
 const { buildPagination } = require('../utils/pagination');
@@ -96,6 +97,10 @@ const castVote = async ({ projectId, voterKey, option, comment, recaptchaScore, 
   const normalizedOption = String(option).trim();
   const normalizedComment = assertOptionalString(comment, 'comment', 1000) ?? '';
 
+  // Xác định người dùng đã đăng nhập (nếu có) để liên kết email Gmail vào phiếu
+  const voterUserId = req?.user?.id ? req.user.id : null;
+  const voterUserEmail = voterUserId ? (req.user.email || '') : '';
+
   // Chống vote trùng: unique index (projectId + voterKey)
   const existingVote = await ProjectVote.findOne({ projectId, voterKey }).lean();
   if (existingVote) {
@@ -110,6 +115,8 @@ const castVote = async ({ projectId, voterKey, option, comment, recaptchaScore, 
     vote = await ProjectVote.create({
       projectId,
       voterKey,
+      userId: voterUserId || undefined,
+      voterEmail: voterUserEmail || '',
       option: normalizedOption,
       comment: normalizedComment,
       recaptchaScore: recaptchaScore ?? 0,
@@ -249,7 +256,47 @@ const listAdminVotingCampaigns = async (query = {}) => {
     VotingCampaign.countDocuments(filter),
   ]);
 
-  return { items, pagination: buildPagination({ page, limit, total }) };
+  // Đảm bảo trường số người tham gia & tổng phiếu luôn có giá trị nhất quán (đánh distinct theo định danh
+  // Gmail/User: ưu tiên voterEmail, sau đó userId, cuối cùng voterKey -> tránh sai sót "0 người vs 57 phiếu").
+  const enriched = await Promise.all(
+    items.map(async (campaign) => {
+      const projectIds = (campaign.projectIds || []).map((id) => id._id || id);
+      let totalVoters = 0;
+      let totalVotes = 0;
+      if (projectIds.length) {
+        const voteStats = await ProjectVote.aggregate([
+          { $match: { projectId: { $in: projectIds } } },
+          {
+            $group: {
+              _id: null,
+              totalVotes: { $sum: 1 },
+              uniqueVoters: {
+                $addToSet: {
+                  $cond: [
+                    { $ne: ['$voterEmail', ''] },
+                    '$voterEmail',
+                    { $cond: [{ $ne: ['$userId', null] }, { $toString: '$userId' }, '$voterKey'] },
+                  ],
+                },
+              },
+            },
+          },
+        ]);
+        if (voteStats[0]) {
+          totalVotes = voteStats[0].totalVotes || 0;
+          totalVoters = Array.isArray(voteStats[0].uniqueVoters) ? voteStats[0].uniqueVoters.length : 0;
+        }
+      }
+      return {
+        ...campaign,
+        totalVoters,
+        totalVotes,
+        votes24h: 0,
+      };
+    }),
+  );
+
+  return { items: enriched, pagination: buildPagination({ page, limit, total }) };
 };
 
 const createVotingCampaign = async (payload = {}, actor) => {
@@ -608,6 +655,70 @@ const toggleProjectVoteLock = async ({ campaignId, projectId, locked, actor } = 
   return { campaignId, projectId, locked: shouldLock };
 };
 
+/** Lấy danh sách người đã bình chọn trong 1 chiến dịch (Admin đối soát minh bạch) */
+const getCampaignVoters = async (campaignId, { page = 1, limit = 50, keyword = '' } = {}) => {
+  assertObjectId(campaignId, 'campaignId');
+  const campaign = await VotingCampaign.findById(campaignId).lean();
+  if (!campaign) throw ApiError.notFound('Không tìm thấy chiến dịch bình chọn', 'VOTING_CAMPAIGN_NOT_FOUND');
+
+  const projectIds = (campaign.projectIds || []).map((id) => (id._id ? id._id : id));
+  const pageNum = Math.max(1, parseInt(page, 10));
+  const limitNum = Math.max(1, Math.min(200, parseInt(limit, 10)));
+  const skip = (pageNum - 1) * limitNum;
+
+  const projectMap = new Map();
+  let totalRecords = 0;
+  let items = [];
+
+  if (projectIds.length) {
+    const projects = await Project.find({ _id: { $in: projectIds } }).select('code title name').lean();
+    projects.forEach((p) => projectMap.set(String(p._id), p));
+
+    const match = { projectId: { $in: projectIds } };
+    if (keyword) {
+      const rx = new RegExp(escapeRegex(keyword), 'i');
+      match.$or = [{ voterEmail: rx }];
+    }
+
+    const [votes, totalRecordsRaw] = await Promise.all([
+      ProjectVote.find(match).sort({ createdAt: -1 }).skip(skip).limit(limitNum).lean(),
+      ProjectVote.countDocuments(match),
+    ]);
+    totalRecords = totalRecordsRaw;
+
+    const userIds = [...new Set(votes.filter((v) => v.userId).map((v) => String(v.userId)))];
+    const userMap = new Map();
+    if (userIds.length) {
+      const users = await User.find({ _id: { $in: userIds } }).select('email fullName').lean();
+      users.forEach((u) => userMap.set(String(u._id), u));
+    }
+
+    items = votes.map((v) => {
+      const user = v.userId ? userMap.get(String(v.userId)) : null;
+      const email = v.voterEmail || (user ? user.email : '') || 'Ẩn danh';
+      const project = projectMap.get(String(v.projectId));
+      return {
+        voteId: String(v._id),
+        email: String(email),
+        projectCode: project ? project.code : '',
+        projectTitle: project ? (project.title || project.name || '') : '',
+        votedAt: v.createdAt,
+        ipHash: v.ipHash || '',
+        isValid: true,
+      };
+    });
+  }
+
+  return {
+    items,
+    pagination: {
+      currentPage: pageNum,
+      totalPages: Math.ceil(totalRecords / limitNum) || 1,
+      totalRecords,
+    },
+  };
+};
+
 module.exports = {
   castVote,
   getVoteSummary,
@@ -624,4 +735,5 @@ module.exports = {
   getPublicCampaignDetail,
   getVotedStatus,
   getPublicLeaderboard,
+  getCampaignVoters,
 };

@@ -43,18 +43,18 @@
       </button>
     </div>
 
-    <div class="overflow-x-auto">
-<table class="w-full text-sm table-fixed">
+    <div class="overflow-x-auto w-full">
+      <table class="w-full text-sm">
         <thead>
           <tr
             class="gov-table-head"
           >
-            <th class="whitespace-nowrap px-4 py-2.5 w-[220px]">Dự án & Hạng giải</th>
-            <th class="whitespace-nowrap px-4 py-2.5 w-[180px]">Người nhận thưởng</th>
-            <th class="whitespace-nowrap px-4 py-2.5 w-[200px]">Ngân hàng & Số tài khoản</th>
-            <th class="whitespace-nowrap px-4 py-2.5 w-[140px]">CCCD / MST</th>
-            <th class="whitespace-nowrap px-4 py-2.5 w-[130px]">Trạng thái</th>
-            <th class="whitespace-nowrap px-4 py-2.5 w-[100px] text-right">Thao tác</th>
+            <th class="whitespace-nowrap px-4 py-2.5 min-w-[220px]">Dự án & Hạng giải</th>
+            <th class="whitespace-nowrap px-4 py-2.5 min-w-[180px]">Người nhận thưởng</th>
+            <th class="whitespace-nowrap px-4 py-2.5 min-w-[200px]">Ngân hàng & Số tài khoản</th>
+            <th class="whitespace-nowrap px-4 py-2.5 min-w-[140px]">CCCD / MST</th>
+            <th class="whitespace-nowrap px-4 py-2.5 min-w-[130px]">Trạng thái</th>
+            <th class="whitespace-nowrap px-4 py-2.5 min-w-[100px] text-right">Thao tác</th>
           </tr>
         </thead>
 
@@ -66,12 +66,12 @@
           >
             <td class="px-4 py-3 align-middle">
               <p class="font-mono text-xs font-semibold text-[#1E56D9]">{{ claim.projectCode }}</p>
-              <p class="mt-0.5 text-xs font-medium text-slate-800">
-                {{ claim.awardRank }}{{ claim.prizeName ? ' — ' + claim.prizeName : '' }}
-              </p>
-              <p class="mt-0.5 text-xs text-[#1E56D9] font-medium" v-if="claim.cashAmount">
-                {{ claim.cashAmount.toLocaleString('vi-VN') }} ₫
-              </p>
+               <p class="mt-0.5 text-xs font-medium text-slate-800 break-words line-clamp-2" :title="(claim.awardRank || claim.project?.award?.rank) || 'Chưa cập nhật hạng giải'">
+                 {{ (claim.awardRank || claim.project?.award?.rank) ? ((claim.awardRank || claim.project?.award?.rank) + ((claim.prizeName || claim.project?.award?.prizeName) ? ' — ' + (claim.prizeName || claim.project?.award?.prizeName) : '')) : 'Chưa cập nhật hạng giải' }}
+               </p>
+               <p class="mt-0.5 text-xs text-[#1E56D9] font-medium" v-if="claim.cashAmount ?? claim.project?.award?.cashAmount">
+                 {{ (claim.cashAmount ?? claim.project?.award?.cashAmount)?.toLocaleString('vi-VN') }} ₫
+               </p>
               <p class="mt-0.5 text-[10px] text-slate-400" v-if="claim.decisionNumber">
                 QĐ: {{ claim.decisionNumber }}
               </p>

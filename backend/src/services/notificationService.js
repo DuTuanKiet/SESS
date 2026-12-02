@@ -328,7 +328,7 @@ const getNotifications = async ({ userId, status = 'all', page = 1, limit = 20 }
   const skip = (page - 1) * limit;
   const [notifications, totalItems, unreadCount] = await Promise.all([
     Notification.find(filter)
-      .select('title message type isRead actionUrl metadata createdAt')
+      .select('title content type isRead link metadata createdAt')
       .sort({ createdAt: -1, _id: -1 })
       .skip(skip)
       .limit(limit)

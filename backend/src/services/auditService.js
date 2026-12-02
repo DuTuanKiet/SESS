@@ -6,17 +6,21 @@ const { logAuditAction } = require('../utils/audit');
  * Hỗ trợ Mongoose session cho transaction.
  *
  * @param {object} params
- * @param {string|object} params.userId        ID hoặc document người thực hiện
- * @param {string} params.action               Mã hành động
+ * @param {object|string} params.actor         User document (hoặc id) thực hiện hành động - ưu tiên object đầy đủ để lấy email/role
+ * @param {string} params.action               Mã hành động, VD: CHANGE_PROJECT_STATUS
  * @param {string} params.targetEntity         Thực thể bị tác động
- * @param {string|object} params.targetId      ID thực thể
+ * @param {object|string} params.targetId      ID thực thể
  * @param {object} [params.oldValues]
  * @param {object} [params.newValues]
  * @param {object} [params.session]            Mongoose session (transaction)
  * @param {object} [params.req]                Express request (lấy IP)
+ * @param {string} [params.reason]             Lý do thay đổi (VD: đổi vai trò, khóa tài khoản)
+ * @param {string} [params.actorRole]          Vai trò của người thực hiện (student/mentor/admin/judge)
+ * @param {string} [params.severity]           INFO | WARNING | CRITICAL
  */
 async function createAuditLog({
-  userId,
+  actor,
+  userId, // backward compatibility
   action,
   targetEntity,
   targetId,
@@ -24,9 +28,14 @@ async function createAuditLog({
   newValues = null,
   session = null,
   req,
-}) {
+  reason,
+  actorRole,
+  severity,
+} = {}) {
+  // Hỗ trợ cả actor (object User đầy đủ) và userId (string) để tương thích ngược
+  const effectiveActor = actor ?? userId;
   return logAuditAction({
-    actor: userId,
+    actor: effectiveActor,
     action,
     targetEntity,
     targetId,
@@ -34,6 +43,9 @@ async function createAuditLog({
     newValues,
     session,
     req,
+    reason,
+    actorRole,
+    severity,
   });
 }
 

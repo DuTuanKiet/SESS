@@ -156,14 +156,41 @@ const importUsersExcel = async (req, res) => {
     throw ApiError.badRequest('Thiếu file Excel/CSV hoặc danh sách rows', 'MISSING_EXCEL_FILE');
   }
 
-  const result = await userService.importUsersFromRows(rows, { actor: req.user, req });
+  const parseJsonField = (value) => {
+    if (value === undefined || value === null) return undefined;
+    if (typeof value === 'object') return value;
+    try {
+      return JSON.parse(String(value));
+    } catch {
+      return String(value);
+    }
+  };
+
+  const selectedExtraKeys = Array.isArray(parseJsonField(req.body?.selectedExtraKeys))
+    ? parseJsonField(req.body.selectedExtraKeys)
+    : [];
+  const customLabels =
+    typeof parseJsonField(req.body?.customLabels) === 'object' && parseJsonField(req.body.customLabels) !== null
+      ? parseJsonField(req.body.customLabels)
+      : {};
+
+  const result = await userService.importUsersFromRows(rows, {
+    actor: req.user,
+    req,
+    selectedExtraKeys,
+    customLabels,
+  });
 
   res.status(201).json({
     success: true,
     message: `Import thành công ${result.createdCount}/${result.totalRows} tài khoản${
       result.skippedCount ? `, bỏ qua ${result.skippedCount}` : ''
-    }.`,
-    data: result,
+    }${result.extraFields?.length ? ` (phát hiện ${result.extraFields.length} cột bổ sung)` : ''}.`,
+    data: {
+      ...result,
+      extraFields: result.extraFields,
+      coreFields: result.coreFields,
+    },
   });
 };
 

@@ -11,6 +11,7 @@ const { buildPagination } = require('../utils/pagination');
 const projectMemberService = require('./projectMemberService');
 const queueService = require('./queueService');
 const Notification = require('../models/Notification');
+const { computeRubricMaxTotal, normalizeTo10Scale, computeWeightedTotal } = require('../utils/rubricScore');
 
 const APPEAL_CLOSED_STATUSES = ['APPROVED', 'REJECTED', 'RESOLVED'];
 
@@ -18,36 +19,6 @@ const isValidTransition = (from, to) => {
   if (from === 'PENDING') return ['IN_REVIEW', 'APPROVED', 'REJECTED'].includes(to);
   if (from === 'IN_REVIEW') return ['APPROVED', 'REJECTED', 'RESOLVED'].includes(to);
   return false;
-};
-
-/** Tính lại totalScore theo trọng số Rubric 100%: sum(score * weight / 100) */
-const computeTotalScore = (scores, rubric) => {
-  const criteriaMap = new Map();
-  for (const criterion of rubric.criteria || []) {
-    criteriaMap.set(String(criterion._id), Number(criterion.weight || 0));
-  }
-  let weightedSum = 0;
-  for (const scoreEntry of scores || []) {
-    const weight = criteriaMap.get(String(scoreEntry.criterionId)) ?? 0;
-    weightedSum += (Number(scoreEntry.score || 0) * weight) / 100;
-  }
-  return Math.round(weightedSum * 100) / 100;
-};
-
-/** Quy đổi điểm thang thô sang thang 10 chuẩn (làm tròn 2 chữ số, clamp 0..10). */
-const normalizeTo10Scale = (rawScore, maxTotal) => {
-  const score = Number(rawScore || 0);
-  if (!Number.isFinite(maxTotal) || maxTotal <= 10) return Math.round(score * 100) / 100;
-  const converted = (score / maxTotal) * 10;
-  return Math.round(Math.min(10, Math.max(0, converted)) * 100) / 100;
-};
-
-/** Lấy maxTotalScore từ rubric (tổng trọng số * điểm tối đa mỗi tiêu chí) */
-const getMaxTotalScore = (rubric) => {
-  if (!rubric || !rubric.criteria) return 10;
-  const maxPerCriterion = rubric.maxScorePerCriterion || 10;
-  const totalWeight = rubric.criteria.reduce((sum, c) => sum + Number(c.weight || 0), 0);
-  return (totalWeight / 100) * maxPerCriterion;
 };
 
 /** Ghi thông báo in-app + đẩy job Email (không làm hỏng luồng nghiệp vụ) */
@@ -195,9 +166,13 @@ async function reviewAppeal({ appealId, status, adminResponse, actor, req, adjus
           rubric = await EvaluationRubric.findById(round.rubricId).lean();
         }
       }
-      maxTotal = getMaxTotalScore(rubric);
+      maxTotal = computeRubricMaxTotal(rubric);
     }
     
+    if (criterionAdjustments && !rubric) {
+      throw ApiError.notFound('Khong tim thay bo tieu chi danh gia de tinh lai diem.', 'RUBRIC_NOT_FOUND');
+    }
+
     // Validate criterionAdjustments
     if (rubric) {
       validateCriterionAdjustments(criterionAdjustments, rubric);
@@ -215,7 +190,6 @@ async function reviewAppeal({ appealId, status, adminResponse, actor, req, adjus
   appeal.adminResponse = String(adminResponse).trim();
   appeal.reviewedBy = actor.id || actor._id;
   appeal.reviewedAt = new Date();
-  await appeal.save();
 
   // Khi Admin duyet APPROVED (hoac RESOLVED): cap nhat diem / mo lai phieu chiam neu co yeu cau
   let evaluationResults = [];
@@ -259,7 +233,7 @@ async function reviewAppeal({ appealId, status, adminResponse, actor, req, adjus
         evaluation.totalScore = n;
         changed = true;
       } else if (changed && criterionAdjustments && rubric) {
-        evaluation.totalScore = computeTotalScore(evaluation.scores, rubric);
+        evaluation.totalScore = computeWeightedTotal(evaluation.scores, rubric);
       }
 
       // Quy đổi totalScore về thang 10
@@ -308,6 +282,8 @@ async function reviewAppeal({ appealId, status, adminResponse, actor, req, adjus
       metadata: { projectId: appeal.projectId, appealId: appeal.id, status, evaluationResults },
     });
   }
+
+  await appeal.save();
 
   await logAuditAction({
     actor,

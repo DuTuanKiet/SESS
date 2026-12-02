@@ -266,10 +266,20 @@ async function handleExportResultsExcel(req, res, next) {
 // Hội đồng giám khảo / Phân công chấm
 async function handleExportJudgeAssignmentsExcel(req, res, next) {
   try {
-    const { status, competitionId, keyword } = req.query;
+    const { status, keyword } = req.query;
+    const competitionId = req.query.competitionId || req.query.councilCompetitionId;
+    const roundKey = req.query.roundKey || req.query.evaluationRoundId;
     const q = {};
     if (status && status !== 'ALL') q.status = status;
     if (competitionId) q.competitionId = competitionId;
+    if (roundKey && roundKey !== 'all') {
+      const parts = String(roundKey).split(':');
+      if (parts.length === 2) {
+        const [roundCompetitionId, roundNumber] = parts;
+        if (roundCompetitionId) q.competitionId = roundCompetitionId;
+        if (roundNumber && !Number.isNaN(Number(roundNumber))) q.roundNumber = Number(roundNumber);
+      }
+    }
     if (keyword) q.$or = [
       { name: { $regex: keyword, $options: 'i' } },
       { decisionNumber: { $regex: keyword, $options: 'i' } },

@@ -228,11 +228,13 @@ const createMilestone = async () => {
   if (!selectedProjectId.value) return
   creating.value = true
   try {
+    const toStart = (v) => (v ? `${v}T00:00:00+07:00` : null)
+    const toEnd = (v) => (v ? `${v}T23:59:59+07:00` : null)
     await mentorService.createMilestone(selectedProjectId.value, {
       title: newMilestone.value.title,
       description: newMilestone.value.description,
-      startDate: newMilestone.value.startDate || null,
-      dueDate: newMilestone.value.dueDate,
+      startDate: toStart(newMilestone.value.startDate),
+      dueDate: toEnd(newMilestone.value.dueDate),
     })
     openCreateModal.value = false
     newMilestone.value = { title: "", description: "", startDate: "", dueDate: "" }

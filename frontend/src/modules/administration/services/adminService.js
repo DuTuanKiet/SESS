@@ -72,6 +72,7 @@ export const adminService = {
   updateUserStatus: (id, status, payload = {}) => request({ method: 'PATCH', url: `/admin/users/${id}/status`, data: { status, ...payload } }),
   resetUserPassword: (id, payload) => request({ method: 'POST', url: `/admin/users/${id}/reset-password`, data: payload }),
   importUsers: (payload) => request({ method: 'POST', url: '/admin/users/import', data: payload }),
+  previewUsersImport: (rows) => request({ method: 'POST', url: '/admin/users/import/preview', data: { rows } }),
   // Mentors (giảng viên cố vấn)
   createMentor: (payload) => request({ method: 'POST', url: '/admin/mentors', data: payload }),
   updateMentor: (id, payload) => request({ method: 'PATCH', url: `/admin/mentors/${id}`, data: payload }),
@@ -180,12 +181,15 @@ export const adminService = {
   createNews: (payload) => request({ method: 'POST', url: '/news', data: payload }),
   updateNews: (id, payload) => request({ method: 'PUT', url: `/news/${id}`, data: payload }),
   deleteNews: (id) => request({ method: 'DELETE', url: `/news/${id}` }),
+  pinNews: (id) => request({ method: 'PATCH', url: `/admin/news/${id}/pin` }),
 
   // Voting admin campaigns
   listVotingCampaigns: (params = {}) => request({ method: 'GET', url: '/admin/voting-campaigns', params }),
   createVotingCampaign: (payload) => request({ method: 'POST', url: '/admin/voting-campaigns', data: payload }),
   updateVotingCampaign: (id, payload) => request({ method: 'PUT', url: `/admin/voting-campaigns/${id}`, data: payload }),
   updateVotingCampaignStatus: (id, payload) => request({ method: 'PATCH', url: `/admin/voting-campaigns/${id}/status`, data: payload }),
+  listCampaignVoters: (campaignId, params = {}) =>
+    request({ method: 'GET', url: `/admin/voting-campaigns/${campaignId}/voters`, params }),
 
   // Site Content (CMS)
   getAllSiteContent: () => request({ method: 'GET', url: '/admin/site-content', headers: { 'Cache-Control': 'no-store' } }),

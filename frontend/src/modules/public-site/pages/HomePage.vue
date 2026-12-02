@@ -126,7 +126,10 @@
                     {{ formatDate(item.publishedAt || item.createdAt) }}
                   </span>
                 </div>
-                <h3 class="text-xs sm:text-sm font-semibold text-[var(--sess-navy-900)] leading-tight line-clamp-1 hover:text-[var(--sess-accent)] transition-colors">{{ item.title }}</h3>
+                <h3 class="text-xs sm:text-sm font-semibold text-[var(--sess-navy-900)] leading-tight line-clamp-1 hover:text-[var(--sess-accent)] transition-colors">
+                  {{ item.title }}
+                  <span v-if="item.isPinned" class="ml-1.5 inline-flex items-center rounded-md bg-blue-50 px-2 py-0.5 text-[9px] font-semibold text-[#1E56D9]">Đã ghim</span>
+                </h3>
               </div>
             </article>
 

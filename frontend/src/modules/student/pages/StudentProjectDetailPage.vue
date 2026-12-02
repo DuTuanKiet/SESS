@@ -1,5 +1,5 @@
 <template>
-  <div class="font-sans bg-white min-h-[70vh]">
+  <div class="font-sans min-h-[70vh]">
     <!-- 1. LOADING / LỖI TẢI LẠI (không bao giờ im lặng render form rỗng) -->
     <div v-if="isLoading" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 flex flex-col items-center justify-center min-h-[60vh]">
       <div class="w-full max-w-md text-center space-y-4">
@@ -29,7 +29,7 @@
 
     <div v-else>
       <!-- 1. HEADER ĐỀ TÀI (chỉ hiển thị sau khi tải thành công) -->
-      <section class="bg-[#F1F7FF] border-b border-[#E4ECF7] py-8 lg:py-10">
+      <section class="bg-gradient-to-r from-[#E2ECFE] via-[#EDF4FF] to-[#DFEAFC] border-b border-blue-200/80 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.06)] py-8 lg:py-10">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
         <!-- Dòng trên: Liên kết quay lại & Nút Đăng ký / Hủy -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -119,7 +119,7 @@
       </div>
 
       <!-- 2. THANH CHUYỂN MỤC -->
-      <div class="flex items-center gap-6 border-b border-[#E4ECF7] overflow-x-auto no-scrollbar">
+      <div class="flex items-center gap-6 border border-slate-200/90 bg-white shadow-sm rounded-xl p-1.5 overflow-x-auto no-scrollbar">
         <button
           type="button"
           @click="activeTab = 'PROPOSAL'"

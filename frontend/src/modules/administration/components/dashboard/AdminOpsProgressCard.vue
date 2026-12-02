@@ -105,7 +105,7 @@
           class="cursor-pointer px-1 py-0.5 transition hover:text-[#1E56D9]"
           @click="emit('navigate', { targetNav: 'awards', targetSub: 'awards-claims' })"
         >
-          <p class="text-[11px] text-slate-500">Giải &amp; Bình chọn</p>
+          <p class="text-[11px] text-slate-500">Giải & Bình chọn</p>
           <p
             class="mt-0.5 font-mono text-sm font-bold tabular-nums"
             :class="stats.quickCounters.pendingAwardsAndVotes ? 'text-amber-700' : 'text-[#0B1F4B]'"

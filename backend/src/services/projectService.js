@@ -11,6 +11,7 @@ const HumanEvaluation = require('../models/HumanEvaluation');
 const User = require('../models/User');
 const StudentWhitelist = require('../models/StudentWhitelist');
 const MentorAssignment = require('../models/MentorAssignment');
+const Competition = require('../models/Competition');
 const auditService = require('./auditService');
 const projectMemberService = require('./projectMemberService');
 const digitalReceiptService = require('./digitalReceiptService');
@@ -31,7 +32,6 @@ const {
   PROJECT_LOCKED_MESSAGE,
   MENTORSHIP_ELIGIBLE_STATUSES,
   FINISHED_PROJECT_STATUSES,
-  MAX_ACTIVE_PROJECTS,
   PROJECT_CANCELLATION_STATUS,
   MEMBER_CHANGE_REQUEST_STATUS,
   MEMBER_CHANGE_REQUEST_TYPE,
@@ -1060,8 +1060,8 @@ const getProjects = async ({ userId, page = 1, limit = 10, status, keyword, year
   const activeProjectCount = await quotaQuery;
   const quota = {
     activeProjectCount,
-    maxActiveProjects: MAX_ACTIVE_PROJECTS,
-    remaining: Math.max(0, MAX_ACTIVE_PROJECTS - activeProjectCount),
+     maxActiveProjects: 2,
+     remaining: Math.max(0, 2 - activeProjectCount),
   };
 
   if (!projectIds.length) {
@@ -1106,13 +1106,13 @@ const getProjects = async ({ userId, page = 1, limit = 10, status, keyword, year
   };
 };
 
-/** Láº¥y chi tiáº¿t dá»± Ã¡n. Quyá»n Ä‘á»c chuáº©n: Admin, GiÃ¡m kháº£o Ä‘Æ°á»£c phÃ¢n cÃ´ng, Mentor phá»¥ trÃ¡ch,
- *  Chá»§ Ä‘á» tÃ i / thÃ nh viÃªn Ä‘Ã£ cháº¥p nháº­n (full); sinh viÃªn Ä‘Æ°á»£c má»i Ä‘ang chá» (basic - chá»‰ thÃ´ng tin cÆ¡ báº£n). */
+/** Lấy chi tiết dự án. Quyền đọc chuẩn: Admin, Giám khảo được phân công, Mentor phụ trách,
+ *  Chủ đề tài / thành viên đã chấp nhận (full); sinh viên được mời đang chờ (basic - chỉ thông tin cơ bản). */
 const getProject = async ({ projectId, user }) => {
   const project = await getProjectById(projectId);
   const access = await assertProjectReadAccess(project, user);
 
-  // Sinh viÃªn Ä‘Æ°á»£c má»i (pending): chá»‰ tráº£ thÃ´ng tin cÆ¡ báº£n Ä‘á»ƒ nháº­n lá»i má»i, khÃ´ng lá»™ dá»¯ liá»‡u nháº¡y cáº£m.
+  // Sinh viên được mời (pending): chỉ trả thông tin cơ bản để nhận lời mời, không lộ dữ liệu nhạy cảm.
   if (access.scope === 'basic') {
     return {
       project: {
@@ -1129,10 +1129,10 @@ const getProject = async ({ projectId, user }) => {
     };
   }
 
-  // Äá»“ng bá»™ danh sÃ¡ch thÃ nh viÃªn tá»« báº£ng ProjectMember (nguá»“n dá»¯ liá»‡u chÃ­nh thá»©c FR04)
-  // vÃ o trÆ°á»ng members cá»§a object project tráº£ vá», Ä‘áº£m báº£o API khÃ´ng bao giá» tráº£ máº£ng rá»—ng khi DB cÃ³ dá»¯ liá»‡u.
+  // Đồng bộ danh sách thành viên từ bảng ProjectMember (nguồn dữ liệu chính thức FR04)
+  // vào trường members của object project trả về, đảm bảo API không bao giờ trả mảng rỗng khi DB có dữ liệu.
   const projectMembers = await ProjectMember.find({ projectId: project._id, status: PROJECT_MEMBER_STATUS.ACCEPTED })
-    .populate('userId', 'fullName email studentId')
+    .populate('userId', 'fullName email studentId phoneNumber')
     .lean();
   if (projectMembers.length) {
     project.members = projectMembers.map((pm) => ({
@@ -1142,11 +1142,12 @@ const getProject = async ({ projectId, user }) => {
       email: pm.userId ? pm.userId.email : (pm.email || ''),
       studentId: pm.userId ? pm.userId.studentId : '',
       studentCode: pm.userId ? pm.userId.studentId : '',
+      phone: pm.userId ? (pm.userId.phoneNumber || '') : '',
       role: pm.role,
       status: pm.status,
     }));
   } else if (Array.isArray(project.members)) {
-    // Giá»¯ nguyÃªn máº£ng members nhÃºng sáºµn trong document Project khi ProjectMember trá»‘ng
+    // Giữ nguyên mảng members sẵn trong document Project khi ProjectMember trống
     project.members = project.members.map((m) => ({
       _id: m._id || m.userId,
       userId: m.userId || m._id,
@@ -1154,12 +1155,13 @@ const getProject = async ({ projectId, user }) => {
       email: m.email || (m.userId && m.userId.email) || '',
       studentId: m.studentId || (m.userId && m.userId.studentId) || m.studentCode || '',
       studentCode: m.studentCode || m.studentId || (m.userId && m.userId.studentId) || '',
+      phone: m.phone || (m.userId && m.userId.phoneNumber) || '',
       role: m.role || '',
       status: m.status || '',
     }));
   }
 
-  // Enrich NhÃ³m trÆ°á»Ÿng tá»« collection users hoáº·c student_whitelists dá»±a trÃªn leaderEmail
+  // Enrich Nhóm trưởng từ collection users hoặc student_whitelists dựa trên leaderEmail
   if (project.leaderEmail) {
     let leaderDoc = await User.findOne({ email: project.leaderEmail }).select('fullName email studentId phoneNumber role').lean();
     if (!leaderDoc) {
@@ -1173,12 +1175,93 @@ const getProject = async ({ projectId, user }) => {
         studentId: leaderDoc.studentId || '',
         studentCode: leaderDoc.studentId || '',
         phone: leaderDoc.phoneNumber || leaderDoc.phone || '',
-        role: leaderDoc.role || 'ThÃ nh viÃªn',
+        role: leaderDoc.role || 'Thành viên',
       };
     }
   }
 
+  // Fetch evaluation rounds of the competition
+  let evaluationRounds = [];
+  let evaluationsByRound = {};
+  let projectMilestones = [];
+
+  if (project.competitionId) {
+    evaluationRounds = await EvaluationRound.find({ competitionId: project.competitionId, isActive: true })
+      .sort({ roundNumber: 1 })
+      .lean();
+
+    const projectEvaluations = await HumanEvaluation.find({ projectId: project._id, status: 'SUBMITTED' })
+      .select('evaluationRoundId totalScore evaluatorId submittedAt')
+      .lean();
+
+    evaluationsByRound = projectEvaluations.reduce((acc, eval) => {
+      const roundId = String(eval.evaluationRoundId);
+      if (!acc[roundId]) acc[roundId] = [];
+      acc[roundId].push({
+        evaluatorId: eval.evaluatorId,
+        totalScore: eval.totalScore,
+        submittedAt: eval.submittedAt,
+      });
+      return acc;
+    }, {});
+  }
+
+  projectMilestones = await ProjectMilestone.find({ projectId: project._id })
+    .sort({ startDate: 1 })
+    .lean();
+
   const [enrichedProject] = await enrichProjectsForUser({ projects: [project], userId: user?.id ?? user?._id });
+
+  // Merge evaluation data into enrichedProject
+  enrichedProject.evaluationRounds = evaluationRounds.map((round) => {
+    const evals = evaluationsByRound[String(round._id)] || [];
+    const avgScore = evals.length ? Math.round((evals.reduce((sum, e) => sum + Number(e.totalScore || 0), 0) / evals.length) * 100) / 100 : null;
+    return {
+      _id: round._id,
+      roundNumber: round.roundNumber,
+      roundName: round.roundName,
+      stageType: round.stageType,
+      status: round.status,
+      submissionOpenAt: round.submissionOpenAt,
+      submissionCloseAt: round.submissionCloseAt,
+      scoringOpenAt: round.scoringOpenAt,
+      scoringCloseAt: round.scoringCloseAt,
+      evaluations: evals,
+      averageScore: avgScore,
+      evaluatorCount: evals.length,
+    };
+  });
+
+  enrichedProject.projectMilestones = projectMilestones.map((m) => ({
+    _id: m._id,
+    title: m.title,
+    description: m.description,
+    startDate: m.startDate,
+    dueDate: m.dueDate,
+    status: m.status,
+    evidence: m.evidence,
+  }));
+
+  // Ensure submittedAt is populated (fallback to createdAt)
+  if (!enrichedProject.submittedAt) {
+    enrichedProject.submittedAt = enrichedProject.lastSubmittedAt || enrichedProject.createdAt;
+  }
+
+  // Ensure leaderInfo has phone
+  if (enrichedProject.leaderInfo && !enrichedProject.leaderInfo.phone) {
+    enrichedProject.leaderInfo.phone = project.leader?.phone || '';
+  }
+
+  // Ensure advisorInfo has phone
+  if (enrichedProject.advisorInfo && !enrichedProject.advisorInfo.phone) {
+    const assignment = await MentorAssignment.findOne({ projectId: project._id, status: ASSIGNMENT_STATUS.ASSIGNED })
+      .populate('mentorId', 'phoneNumber phone')
+      .lean();
+    if (assignment?.mentorId) {
+      enrichedProject.advisorInfo.phone = assignment.mentorId.phoneNumber || assignment.mentorId.phone || '';
+    }
+  }
+
   return {
     project: enrichedProject,
     membership: {
@@ -1199,7 +1282,7 @@ const getProjectEvaluationSummary = async ({ projectId, user }) => {
   await assertProjectReadAccess(project, user);
 
   const evaluations = await HumanEvaluation.find({ projectId: project._id })
-    .select('totalScore generalFeedback status submittedAt evaluatorId')
+    .select('totalScore generalFeedback status submittedAt evaluatorId evaluationRoundId')
     .lean();
   const submitted = evaluations.filter((e) => e.status === 'SUBMITTED');
   const finalScore = Number(project.finalScore || 0);
@@ -1290,5 +1373,42 @@ module.exports = {
   createProjectWithGeneratedCode: createWithGeneratedCode,
   setProjectAward,
   getProjectEvaluationSummary,
+  updateProjectRound: async function (projectId, { currentRound, submissionRounds, note } = {}, { adminId, req } = {}) {
+    const project = await Project.findById(projectId);
+    if (!project) {
+      throw ApiError.notFound('Không tìm thấy dự án', 'PROJECT_NOT_FOUND');
+    }
+
+    const oldValues = {
+      currentRound: project.currentRound,
+      submissionRounds: project.submissionRounds,
+    };
+
+    if (typeof currentRound === 'number' && currentRound >= 1) {
+      project.currentRound = currentRound;
+    }
+
+    if (Array.isArray(submissionRounds)) {
+      project.submissionRounds = submissionRounds;
+    }
+
+    await project.save();
+
+    await auditService.createAuditLog({
+      userId: adminId,
+      action: AUDIT_ACTIONS.UPDATE_PROJECT,
+      targetEntity: AUDIT_ENTITIES.PROJECTS,
+      targetId: project._id,
+      oldValues,
+      newValues: {
+        currentRound: project.currentRound,
+        submissionRounds: project.submissionRounds,
+        note: note || '',
+      },
+      req,
+    });
+
+    return project;
+  },
 };
 

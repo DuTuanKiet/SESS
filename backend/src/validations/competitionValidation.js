@@ -1,4 +1,5 @@
 const { z } = require('zod');
+const { flexibleDateOptional } = require('../utils/zodHelpers');
 
 /** Schema query cho GET /admin/competitions */
 const listCompetitionsQuerySchema = z
@@ -47,10 +48,10 @@ const competitionRoundBodySchema = z
     roundName: z.string().trim().min(1, 'Ten vong thi bat buoc').max(200),
     stageType: z.enum(['PRELIM', 'SEMI', 'FINAL', 'OTHER']).optional().default('OTHER'),
     status: z.enum(['OPEN', 'UPCOMING', 'CLOSED']).optional().default('UPCOMING'),
-    submissionOpenAt: z.string().datetime().optional().nullable(),
-    submissionCloseAt: z.string().datetime().optional().nullable(),
-    scoringOpenAt: z.string().datetime().optional().nullable(),
-    scoringCloseAt: z.string().datetime().optional().nullable(),
+    submissionOpenAt: flexibleDateOptional(),
+    submissionCloseAt: flexibleDateOptional({ endOfDay: true }),
+    scoringOpenAt: flexibleDateOptional(),
+    scoringCloseAt: flexibleDateOptional({ endOfDay: true }),
     rubricName: z.string().trim().max(200).optional().default(''),
     requiredDocs: z.string().trim().optional().default(''),
     description: z.string().trim().optional().default(''),
@@ -67,10 +68,10 @@ const competitionRoundUpdateBodySchema = z
     roundName: z.string().trim().min(1).max(200).optional(),
     stageType: z.enum(['PRELIM', 'SEMI', 'FINAL', 'OTHER']).optional(),
     status: z.enum(['OPEN', 'UPCOMING', 'CLOSED']).optional(),
-    submissionOpenAt: z.string().datetime().optional().nullable(),
-    submissionCloseAt: z.string().datetime().optional().nullable(),
-    scoringOpenAt: z.string().datetime().optional().nullable(),
-    scoringCloseAt: z.string().datetime().optional().nullable(),
+    submissionOpenAt: flexibleDateOptional(),
+    submissionCloseAt: flexibleDateOptional({ endOfDay: true }),
+    scoringOpenAt: flexibleDateOptional(),
+    scoringCloseAt: flexibleDateOptional({ endOfDay: true }),
     rubricName: z.string().trim().max(200).optional(),
     requiredDocs: z.string().trim().optional(),
     description: z.string().trim().optional(),
@@ -114,11 +115,11 @@ const createCompetitionBodySchema = z
       .enum(['DRAFT', 'UPCOMING', 'OPEN', 'JUDGING', 'COMPLETED', 'ARCHIVED'])
       .optional()
       .default('DRAFT'),
-    registrationOpenAt: z.string().trim().datetime().optional().default(null),
-    registrationCloseAt: z.string().trim().datetime().optional().default(null),
-    votingOpenAt: z.string().trim().datetime().optional().default(null),
-    votingCloseAt: z.string().trim().datetime().optional().default(null),
-    resultAnnouncedAt: z.string().trim().datetime().optional().default(null),
+    registrationOpenAt: flexibleDateOptional(),
+    registrationCloseAt: flexibleDateOptional({ endOfDay: true }),
+    votingOpenAt: flexibleDateOptional(),
+    votingCloseAt: flexibleDateOptional({ endOfDay: true }),
+    resultAnnouncedAt: flexibleDateOptional({ endOfDay: true }),
     isPublic: z.boolean().optional().default(true),
     bannerUrl: z.string().trim().max(2048).optional().refine(v => v === '' || v.startsWith('/uploads/') || /^https?:\/\//.test(v), 'URL anh khong hop le').default(''),
   })
@@ -144,13 +145,13 @@ const updateCompetitionBodySchema = z
         }),
       )
       .optional(),
-    registrationOpenAt: z.string().trim().datetime().optional().nullable(),
-    registrationCloseAt: z.string().trim().datetime().optional().nullable(),
-    votingOpenAt: z.string().trim().datetime().optional().nullable(),
-    votingCloseAt: z.string().trim().datetime().optional().nullable(),
-    resultAnnouncedAt: z.string().trim().datetime().optional().nullable(),
+    registrationOpenAt: flexibleDateOptional(),
+    registrationCloseAt: flexibleDateOptional({ endOfDay: true }),
+    votingOpenAt: flexibleDateOptional(),
+    votingCloseAt: flexibleDateOptional({ endOfDay: true }),
+    resultAnnouncedAt: flexibleDateOptional({ endOfDay: true }),
     isPublic: z.boolean().optional(),
-    bannerUrl: z.string().trim().max(2048).optional().refine(v => v === '' || v.startsWith('/uploads/') || /^https?:\/\//.test(v), 'URL anh khong hop le'),
+    bannerUrl: z.string().trim().max(2048).nullable().optional().refine((v) => v === undefined || v === null || v === '' || v.startsWith('/uploads/') || /^https?:\/\//.test(v), 'URL anh khong hop le'),
   })
   .passthrough();
 

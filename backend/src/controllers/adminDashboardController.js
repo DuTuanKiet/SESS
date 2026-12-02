@@ -249,7 +249,20 @@ async function handleExportUsersExcel(req, res, next) {
       { email: { $regex: keyword, $options: 'i' } },
       { studentId: { $regex: keyword, $options: 'i' } },
     ];
-    const users = await User.find(q).select('fullName email role studentId faculty className status createdAt').lean();
+    const users = await User.find(q).select('+citizenId +bankAccountNumber +bankBranch +accountHolderName').lean();
+
+    const MAX_EXPORT_ROWS = 50000;
+    if (users.length > MAX_EXPORT_ROWS) {
+      return res.status(400).json({ success: false, message: `Vượt quá giới hạn export ${MAX_EXPORT_ROWS} dòng` });
+    }
+
+    // Gom các key extraFields xuất hiện
+    const extraKeys = [...new Set(users.flatMap((u) => Object.keys(u.extraFields || {})))];
+    const extraColumns = extraKeys.map((k) => ({
+      header: (users.find((u) => u.extraFieldLabels?.[k])?.extraFieldLabels?.[k]) || k,
+      key: `extra_${k}`,
+      align: 'left',
+    }));
 
     const columns = [
       { header: 'STT', key: 'stt', align: 'center', width: 8 },
@@ -260,17 +273,22 @@ async function handleExportUsersExcel(req, res, next) {
       { header: 'Khoa/Lớp', key: 'facultyClass', align: 'left' },
       { header: 'Trạng thái', key: 'status', align: 'center', map: (v) => localize(v, USER_STATUS_LABELS) },
       { header: 'Ngày tạo', key: 'createdAt', align: 'center' },
+      ...extraColumns,
     ];
-    const rows = users.map((u, idx) => ({
-      stt: idx + 1,
-      fullName: u.fullName || '',
-      email: u.email || '',
-      role: u.role || '',
-      studentId: u.studentId || '',
-      facultyClass: `${u.faculty || ''} ${u.className || ''}`.trim(),
-      status: u.status || '',
-      createdAt: fmtDate(u.createdAt),
-    }));
+    const rows = users.map((u, idx) => {
+      const row = {
+        stt: idx + 1,
+        fullName: u.fullName || '',
+        email: u.email || '',
+        role: u.role || '',
+        studentId: u.studentId || '',
+        facultyClass: `${u.faculty || ''} ${u.className || ''}`.trim(),
+        status: u.status || '',
+        createdAt: fmtDate(u.createdAt),
+      };
+      extraKeys.forEach((k) => { row[`extra_${k}`] = (u.extraFields || {})[k] ?? ''; });
+      return row;
+    });
 
     let title = 'DANH SÁCH TÀI KHOẢN HỆ THỐNG';
     let prefix = 'Tai_khoan';

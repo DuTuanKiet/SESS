@@ -15,6 +15,36 @@ const updateMentorStatusBodySchema = z.object({
   status: z.enum(['ACTIVE', 'INACTIVE']),
 }).strict();
 
+const createMentorBodySchema = z.object({
+  fullName: z.string().trim().min(1).max(255),
+  email: z.string().trim().email(),
+  staffCode: z.string().trim().max(50).optional(),
+  phone: z.string().trim().max(30).optional(),
+  faculty: z.string().trim().min(1).max(200),
+  position: z.string().trim().max(200).optional(),
+  expertise: z.array(z.string().trim()).optional(),
+  fields: z.array(z.string().trim()).optional(),
+  maxProjects: z.number().int().min(1).optional(),
+  bio: z.string().trim().max(4000).optional(),
+  availableTimeSlots: z.array(z.string().trim()).optional(),
+  status: z.enum(['ACTIVE', 'INACTIVE']).optional(),
+}).strict();
+
+const updateMentorBodySchema = z.object({
+  fullName: z.string().trim().min(1).max(255).optional(),
+  email: z.string().trim().email().optional(),
+  staffCode: z.string().trim().max(50).optional(),
+  phone: z.string().trim().max(30).optional(),
+  faculty: z.string().trim().min(1).max(200).optional(),
+  position: z.string().trim().max(200).optional(),
+  expertise: z.array(z.string().trim()).optional(),
+  fields: z.array(z.string().trim()).optional(),
+  maxProjects: z.number().int().min(1).optional(),
+  bio: z.string().trim().max(4000).optional(),
+  availableTimeSlots: z.array(z.string().trim()).optional(),
+  status: z.enum(['ACTIVE', 'INACTIVE']).optional(),
+}).strict();
+
 const createHonorHistoryBodySchema = z.object({
   mentorId: objectIdSchema,
   title: z.string().trim().min(1).max(200),
@@ -387,6 +417,22 @@ async function handleCreateHonorHistory(req, res, next) {
   } catch (error) { next(error); }
 }
 
+/** POST /admin/mentors - Admin tạo mới giảng viên cố vấn (User + Mentor) */
+async function handleCreateMentor(req, res, next) {
+  try {
+    const data = await mentorService.createMentorByAdmin({ payload: req.body, actor: req.user, req });
+    return res.status(201).json({ success: true, message: 'Đã tạo giảng viên cố vấn.', data });
+  } catch (error) { next(error); }
+}
+
+/** PATCH /admin/mentors/:id - Admin cập nhật hồ sơ giảng viên cố vấn */
+async function handleUpdateMentor(req, res, next) {
+  try {
+    const data = await mentorService.updateMentorByAdmin({ mentorId: req.params.id, payload: req.body, actor: req.user, req });
+    return res.status(200).json({ success: true, message: 'Đã cập nhật giảng viên cố vấn.', data });
+  } catch (error) { next(error); }
+}
+
 async function handleListMentorAssignments(req, res, next) {
   try {
     const data = await mentorService.listMentorAssignments(req.query || {});
@@ -412,10 +458,14 @@ module.exports = {
   handleListAssignmentCancellationRequests,
   handleReviewAssignmentCancellation,
   handleGetAdminMentors,
+  handleCreateMentor,
+  handleUpdateMentor,
   handleUpdateMentorStatus,
   handleListHonorHistories,
   handleCreateHonorHistory,
   reviewCancellationBodySchema,
   updateMentorStatusBodySchema,
+  createMentorBodySchema,
+  updateMentorBodySchema,
   createHonorHistoryBodySchema,
 };

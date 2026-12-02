@@ -32,6 +32,7 @@ const evaluationRoutes = require('./evaluationRoutes');
 const evaluatorRoutes = require('./evaluatorRoutes');
 const queueService = require('../services/queueService');
 
+const statisticsRoutes = require('./statisticsRoutes');
 const router = express.Router();
 
 /** Health check c?a API v1 (liveness) */
@@ -89,6 +90,7 @@ router.use('/auth', authRoutes);
 router.use('/users', userRoutes);
 router.use('/admin/evaluations', adminEvaluationRoutes);
 router.use('/admin', adminRoutes);
+router.use('/admin/statistics', statisticsRoutes);
 router.use('/admin', siteContentRoutes);
 router.use('/admin/judge-whitelist', judgeWhitelistRoutes);
 router.use('/admin/student-whitelist', studentWhitelistRoutes);

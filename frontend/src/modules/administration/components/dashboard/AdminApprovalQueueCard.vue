@@ -145,7 +145,7 @@ const filterTabs = [
   { key: 'CHANGE', label: 'Đổi thành viên' },
   { key: 'MENTOR', label: 'Cố vấn' },
   { key: 'JUDGING', label: 'Chấm điểm' },
-    { key: 'AWARD_VOTE', label: 'Giải &amp; Bình chọn' },
+    { key: 'AWARD_VOTE', label: 'Giải & Bình chọn' },
 ];
 
 const tagClassMap = {

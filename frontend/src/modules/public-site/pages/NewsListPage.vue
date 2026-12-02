@@ -37,7 +37,10 @@
                 <div>
                   <p class="text-[11px] font-semibold uppercase tracking-[0.15em] text-[var(--sess-gold-500)] mb-2">{{ newsList[0].category || 'Thông báo' }} · {{ formatDate(newsList[0].publishedAt || newsList[0].createdAt) }}</p>
                   <router-link :to="{ name: 'news-detail', params: { id: newsList[0].slug || newsList[0]._id || newsList[0].id } }" class="block">
-                    <h2 class="text-xl md:text-2xl font-bold text-[var(--sess-navy-900)] leading-snug mb-3 hover:text-[var(--sess-gold-500)]">{{ newsList[0].title }}</h2>
+                    <h2 class="text-xl md:text-2xl font-bold text-[var(--sess-navy-900)] leading-snug mb-3 hover:text-[var(--sess-gold-500)]">
+                    {{ newsList[0].title }}
+                    <span v-if="newsList[0].isPinned" class="ml-2 inline-flex items-center rounded-md bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-[#1E56D9]">Đã ghim</span>
+                  </h2>
                   </router-link>
                   <p v-if="newsList[0].summary" class="line-clamp-3 text-sm text-[var(--sess-ink-muted)] leading-relaxed">{{ newsList[0].summary }}</p>
                 </div>
@@ -60,7 +63,10 @@
               <div class="p-5">
                 <p class="text-[11px] font-semibold uppercase tracking-[0.15em] text-[var(--sess-gold-500)] mb-1">{{ item.category || 'Thông báo' }} · {{ formatDate(item.publishedAt || item.createdAt) }}</p>
                 <router-link :to="{ name: 'news-detail', params: { id: item.slug || item._id || item.id } }" class="block">
-                  <h3 class="text-base font-bold line-clamp-2 text-[var(--sess-navy-900)] leading-snug hover:text-[var(--sess-gold-500)]">{{ item.title }}</h3>
+                  <h3 class="text-base font-bold line-clamp-2 text-[var(--sess-navy-900)] leading-snug hover:text-[var(--sess-gold-500)]">
+                    {{ item.title }}
+                    <span v-if="item.isPinned" class="ml-2 inline-flex items-center rounded-md bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-[#1E56D9]">Đã ghim</span>
+                  </h3>
                 </router-link>
                 <p v-if="item.summary" class="mt-2 text-[13.5px] line-clamp-2 text-slate-600">{{ item.summary }}</p>
                 <router-link :to="{ name: 'news-detail', params: { id: item.slug || item._id || item.id } }" class="mt-3 inline-flex items-center text-sm font-semibold text-[var(--sess-gold-500)] hover:underline">Đọc tiếp →</router-link>

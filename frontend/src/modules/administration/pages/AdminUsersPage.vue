@@ -188,6 +188,7 @@
       @edit="handleDetailEdit"
       @reset-password="handleDetailResetPassword"
       @toggle-status="handleDetailToggleStatus"
+      @update-extra="handleDetailUpdateExtra"
     />
 
     <AdminUserResetPasswordModal
@@ -481,6 +482,23 @@ function openResetPassword(userId) {
 function handleDetailResetPassword(userId) {
   viewingUserId.value = '';
   openResetPassword(userId);
+}
+
+async function handleDetailUpdateExtra({ key, action }) {
+  if (!viewingUserId.value || action !== 'delete') return;
+  const current = detailModalContext.value?.user;
+  if (!current) return;
+  const extraFields = { ...(current.extraFields || {}) };
+  const extraFieldLabels = { ...(current.extraFieldLabels || {}) };
+  delete extraFields[key];
+  delete extraFieldLabels[key];
+  const isSuccess = await usersStore.updateUser(String(viewingUserId.value), {
+    extraFields,
+    extraFieldLabels,
+  });
+  if (isSuccess) {
+    detailModalContext.value = await usersStore.getUserDetailContext(String(viewingUserId.value));
+  }
 }
 
 async function handleResetPasswordSubmit(payload) {

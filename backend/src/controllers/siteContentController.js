@@ -109,8 +109,8 @@ async function updateSiteContent(req, res, next) {
       { key },
       {
         $set: {
-          title: titleResult.data ?? '',
-          subtitle: subtitleResult.data ?? '',
+          ...(titleResult.data !== undefined ? { title: titleResult.data } : {}),
+          ...(subtitleResult.data !== undefined ? { subtitle: subtitleResult.data } : {}),
           sections: mergedSections,
           updatedBy: req.user._id,
         },

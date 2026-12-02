@@ -1,5 +1,5 @@
 <template>
-  <div class="font-sans bg-[#F8FAFC] min-h-[75vh]">
+  <div class="font-sans bg-[#F1F5F9] min-h-[75vh]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
       <p v-if="isLoadingProfile" class="mb-4 text-sm text-slate-500" role="status">
         Đang tải hồ sơ sinh viên...

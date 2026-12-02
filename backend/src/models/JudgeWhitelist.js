@@ -38,6 +38,17 @@ const judgeWhitelistSchema = new mongoose.Schema(
     phone: { type: String, trim: true, default: '', maxlength: 20 },
     /** Khoa / đơn vị 소속 */
     faculty: { type: String, trim: true, default: '', maxlength: 100 },
+    academicTitle: { type: String, trim: true, default: '' },
+    academicDegree: { type: String, trim: true, default: '' },
+    specialization: { type: String, trim: true, default: '' },
+    honorariumRate: { type: Number, default: 0 },
+    taxCode: { type: String, trim: true, default: '' },
+    bankAccountNumber: { type: String, trim: true, default: '' },
+    bankName: { type: String, trim: true, default: '' },
+    bankBranch: { type: String, trim: true, default: '' },
+    accountHolderName: { type: String, trim: true, default: '' },
+    extraFields: { type: Map, of: mongoose.Schema.Types.Mixed, default: {} },
+    extraFieldLabels: { type: Map, of: String, default: {} },
     /** true nếu bản ghi được import từ file Excel của nhà trường */
     isImported: { type: Boolean, default: false },
     importedAt: { type: Date, default: null },

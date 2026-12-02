@@ -47,7 +47,7 @@ async function listCatalogItems(typeSlug, { page = 1, limit = 20, isActive, keyw
   }
 
   const pageNum = Math.max(1, Number(page) || 1);
-  const limitNum = Math.min(100, Math.max(1, Number(limit) || 20));
+  const limitNum = Math.min(500, Math.max(1, Number(limit) || 20));
   const skip = (pageNum - 1) * limitNum;
 
   const [items, total] = await Promise.all([
@@ -59,6 +59,40 @@ async function listCatalogItems(typeSlug, { page = 1, limit = 20, isActive, keyw
     CatalogItem.countDocuments(query),
   ]);
 
+  // Tính projectCount không phân biệt hoa/thường theo cả code lẫn name
+  const norm = (v) => String(v || '').trim().toLowerCase().replace(/^khoa\s+/i, '');
+  if (type === 'PROJECT_CATEGORY' || type === 'FACULTY') {
+    const field = type === 'PROJECT_CATEGORY' ? 'category' : 'faculty';
+    const norm = (v) => String(v || '').trim().toLowerCase().replace(/^khoa\s+/i, '');
+    const rows = await Project.aggregate([{ $group: { _id: `$${field}`, n: { $sum: 1 } } }]);
+    const counts = new Map();
+    for (const r of rows) {
+      const k = norm(r._id);
+      if (!k) continue;
+      counts.set(k, (counts.get(k) || 0) + r.n);
+    }
+    for (const it of items) {
+      const keys = [norm(it.code), norm(it.name)];
+      it.projectCount = keys.reduce((sum, k) => sum + (counts.get(k) || 0), 0);
+    }
+  }
+
+  if (type === 'FACULTY') {
+    const UserProfile = require('../models/UserProfile');
+    const StudentWhitelist = require('../models/StudentWhitelist');
+    const upRows = await UserProfile.aggregate([{ $group: { _id: '$faculty', n: { $sum: 1 } } }]);
+    const swRows = await StudentWhitelist.aggregate([{ $group: { _id: '$faculty', n: { $sum: 1 } } }]);
+    const scounts = new Map();
+    for (const r of [...upRows, ...swRows]) {
+      const k = norm(r._id);
+      if (!k) continue;
+      scounts.set(k, (scounts.get(k) || 0) + r.n);
+    }
+    for (const it of items) {
+      const keys = [norm(it.code), norm(it.name)];
+      it.studentCount = keys.reduce((sum, k) => sum + (scounts.get(k) || 0), 0);
+    }
+  }
   return { items, pagination: buildPagination({ page: pageNum, limit: limitNum, total }) };
 }
 

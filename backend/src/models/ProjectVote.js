@@ -37,6 +37,12 @@ const projectVoteSchema = new mongoose.Schema(
 
     /** IP đã hash (không lưu IP thô) */
     ipHash: { type: String, trim: true, default: '', maxlength: 128 },
+
+    /** ID người dùng đã đăng nhập (nếu có) - dùng để đối soát email Gmail */
+    userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null, index: true },
+
+    /** Email Gmail người bình chọn (nếu đã đăng nhập, lấy từ User.email; nếu khách để trống) */
+    voterEmail: { type: String, trim: true, lowercase: true, default: '', index: true },
   },
   {
     timestamps: true,

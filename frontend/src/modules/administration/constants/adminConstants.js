@@ -294,38 +294,37 @@ export const PROJECT_STAGE_GROUPS = [
 // Tên gọn gàng, tiếng Việt, KHÔNG dấu ngoặc đơn thừa, KHÔNG bị cắt chữ (...)
 export const ADMIN_SIDEBAR_GROUPS = [
   {
-    title: 'TỔNG QUAN',
-    items: [{ key: 'overview', label: 'Tổng quan vận hành', to: '/admin' }],
+    title: 'ĐIỀU HÀNH & BÁO CÁO',
+    items: [
+      { key: 'overview', label: 'Tổng quan vận hành', to: '/admin' },
+      { key: 'statistics', label: 'Thống kê & Báo cáo', to: '/admin/statistics' },
+    ],
   },
   {
-    title: 'CHUYÊN MÔN & THI ĐUA',
+    title: 'CUỘC THI & CHUYÊN MÔN',
     items: [
       { key: 'competitions', label: 'Cuộc thi & Mùa giải', to: '/admin/competitions' },
       { key: 'projects', label: 'Hồ sơ dự án', to: '/admin/projects' },
-      { key: 'mentor-assignments', label: 'Phân công cố vấn', to: '/admin/mentor-assignments' },
+      { key: 'mentor-assignments', label: 'Điều phối cố vấn', to: '/admin/mentor-assignments' },
       { key: 'rubrics', label: 'Bộ tiêu chí chấm điểm', to: '/admin/rubrics' },
       { key: 'catalogs', label: 'Danh mục hệ thống', to: '/admin/catalogs' },
     ],
   },
   {
-    title: 'BÌNH CHỌN & KẾT QUẢ',
+    title: 'CHẤM ĐIỂM & TRAO GIẢI',
     items: [
-      { key: 'awards', label: 'Trao giải & Phúc khảo', to: '/admin/awards-news' },
       { key: 'judging', label: 'Hội đồng & Chấm điểm', to: '/admin/judge-assignments' },
+      { key: 'awards', label: 'Trao giải & Phúc khảo', to: '/admin/awards-news' },
     ],
   },
   {
-    title: 'CỔNG THÔNG TIN',
-    items: [
-      { key: 'site-content', label: 'Biên tập nội dung cổng', to: '/admin/site-content' },
-      { key: 'news', label: 'Tin tức & Thông báo', to: '/admin/news' },
-      { key: 'contacts', label: 'Hộp thư liên hệ', to: '/admin/contacts' },
-    ],
-  },
-  {
-    title: 'QUẢN TRỊ HỆ THỐNG',
+    title: 'NHÂN SỰ, ĐỐI TÁC & HỆ THỐNG',
     items: [
       { key: 'users', label: 'Quản lý tài khoản', to: '/admin/users' },
+      { key: 'sponsors', label: 'Nhà tài trợ', to: '/admin/sponsors' },
+      { key: 'news', label: 'Tin tức & Thông báo', to: '/admin/news' },
+      { key: 'site-content', label: 'Biên tập cổng thông tin', to: '/admin/site-content' },
+      { key: 'contacts', label: 'Hộp thư liên hệ', to: '/admin/contacts' },
       { key: 'audit', label: 'Nhật ký tác nghiệp', to: '/admin/audit-logs' },
     ],
   },
@@ -345,6 +344,8 @@ export const ADMIN_NAV_CRUMBS = {
   news: 'Tin tức & Thông báo',
   contacts: 'Hộp thư liên hệ',
   audit: 'Nhật ký tác nghiệp',
+  statistics: 'Thống kê & Báo cáo',
+  sponsors: 'Nhà tài trợ',
 };
 
 export function buildSvgBannerDataUri(

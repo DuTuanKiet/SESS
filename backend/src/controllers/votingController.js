@@ -221,6 +221,26 @@ const handleToggleProjectVoteLock = async (req, res, next) => {
   }
 };
 
+/** GET /api/v1/admin/voting-campaigns/:id/voters - Danh sách người bình chọn (Admin đối soát) */
+const handleListCampaignVoters = async (req, res, next) => {
+  try {
+    assertObjectId(req.params.id, 'id');
+    const data = await votingService.getCampaignVoters(req.params.id, {
+      page: req.query.page,
+      limit: req.query.limit,
+      keyword: req.query.keyword,
+    });
+    return res.status(200).json({
+      success: true,
+      code: 'CAMPAIGN_VOTERS_FETCHED',
+      message: 'Lấy danh sách người bình chọn thành công.',
+      data,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   handleCastVote,
   handleGetVoteSummary,
@@ -233,4 +253,5 @@ module.exports = {
   handleUpdateVotingCampaign,
   handleUpdateVotingCampaignStatus,
   handleToggleProjectVoteLock,
+  handleListCampaignVoters,
 };

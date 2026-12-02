@@ -32,20 +32,22 @@ function normalizeCategoryFromApi(raw = {}) {
     code: String(raw.code || ''),
     name: raw.name || '',
     description: raw.description || '',
-    competitionIds: Array.isArray(raw.competitionIds) ? raw.competitionIds.map(String) : [],
+    projectCount: Number(raw.projectCount) || 0,
+    competitionIds: Array.isArray(raw.competitionIds) ? raw.competitionIds.map(String) : (Array.isArray((raw.metadata||{}).competitionIds) ? raw.metadata.competitionIds.map(String) : []),
     isGlobal: raw.isGlobal ?? (raw.competitionIds?.length === 0),
     isActive: raw.isActive ?? true,
   };
 }
 
 function normalizeEvidenceFromApi(raw = {}) {
+  const meta = raw.metadata || {};
   return {
     id: String(raw._id || raw.id),
     code: String(raw.code || ''),
     name: raw.name || '',
-    scope: raw.scope || 'ROUND',
-    requiredLabel: raw.requiredLabel || 'Tùy chọn',
-    formats: raw.formats || '.pdf',
+    scope: raw.scope || meta.scope || 'ROUND',
+    requiredLabel: raw.requiredLabel || meta.requiredLabel || 'Tùy chọn',
+    formats: raw.formats || meta.formats || '.pdf',
     maxSizeMb: Number(raw.maxSizeMb) || 10,
     competitionIds: Array.isArray(raw.competitionIds) ? raw.competitionIds.map(String) : [],
     description: raw.description || '',
@@ -54,11 +56,15 @@ function normalizeEvidenceFromApi(raw = {}) {
 }
 
 function normalizeFacultyFromApi(raw = {}) {
+  const meta = raw.metadata || {};
   return {
     id: String(raw._id || raw.id),
     code: String(raw.code || '').toUpperCase(),
     name: raw.name || '',
-    contactEmail: raw.contactEmail || '',
+    description: raw.description || '',
+    projectCount: Number(raw.projectCount) || 0,
+    contactEmail: raw.contactEmail || meta.contactEmail || '',
+    phone: raw.phone || meta.phone || '',
     isActive: raw.isActive ?? true,
   };
 }
@@ -220,11 +226,14 @@ export const useAdminCatalogsStore = defineStore('adminCatalogs', () => {
     const map = new Map();
     const projects = resolveProjectsStore().projects || [];
     const compId = categoryFilters.competitionId;
+    const norm = (v) => String(v || '').trim().toLowerCase();
 
     projectCategories.value.forEach((cat) => {
-      const count = projects.filter(
-        (proj) => proj.category === cat.name && (!compId || proj.competitionId === compId)
+      const keys = new Set([norm(cat.name), norm(cat.code)]);
+      const local = projects.filter(
+        (proj) => keys.has(norm(proj.category)) && (!compId || proj.competitionId === compId)
       ).length;
+      const count = Number(cat.projectCount) || local;
       map.set(cat.id, count);
     });
     return map;
@@ -235,17 +244,21 @@ export const useAdminCatalogsStore = defineStore('adminCatalogs', () => {
     const competitions = competitionOptions.value;
     const projects = resolveProjectsStore().projects || [];
     const studentWhitelist = resolveUsersStore().studentWhitelist || [];
+    const normalizeFacultyKey = (v) => String(v || "").trim().toLowerCase().replace(/^khoa\s+/i, "");
+    const norm = normalizeFacultyKey;
 
     faculties.value.forEach((fac) => {
-      const projectCount = projects.filter((proj) => proj.faculty === fac.name).length;
-      const studentCount = studentWhitelist.filter((sv) => sv.faculty === fac.name).length;
+      const keys = new Set([norm(fac.name), norm(fac.code)]);
+      const localProjects = projects.filter((proj) => keys.has(norm(proj.faculty))).length;
+      const projectCount = Number(fac.projectCount) || localProjects;
+      const studentCount = Number(fac.studentCount) || studentWhitelist.filter((sv) => keys.has(norm(sv.faculty))).length;
       const hostedCount = competitions.filter(
-        (comp) => comp.level === 'FACULTY' && comp.hostFaculty === fac.name
+        (comp) => comp.level === 'FACULTY' && keys.has(norm(comp.hostFaculty))
       ).length;
       const joinedComps = competitions.filter(
         (comp) =>
           Array.isArray(comp.participatingFaculties) &&
-          comp.participatingFaculties.includes(fac.name)
+          comp.participatingFaculties.some((f) => keys.has(norm(f)))
       );
 
       map.set(fac.id, {
@@ -414,9 +427,9 @@ export const useAdminCatalogsStore = defineStore('adminCatalogs', () => {
     errorMessage.value = '';
     try {
       const [catsRes, evsRes, facsRes] = await Promise.allSettled([
-          adminService.listCatalogCategories({ limit: 500 }),
-          adminService.listCatalogEvidenceTypes({ limit: 500 }),
-          adminService.listCatalogFaculties({ limit: 500 }),
+          adminService.listCatalogCategories({ limit: 200 }),
+          adminService.listCatalogEvidenceTypes({ limit: 200 }),
+          adminService.listCatalogFaculties({ limit: 200 }),
         ]);
 
         if (catsRes.status === 'fulfilled') {
@@ -621,7 +634,8 @@ export const useAdminCatalogsStore = defineStore('adminCatalogs', () => {
 
     isSubmitting.value = true;
     try {
-      const apiPayload = { code, name, contactEmail };
+      const apiPayload = { code, name };
+      if (contactEmail) apiPayload.contactEmail = contactEmail;
       if (existing) {
           const res = await adminService.updateCatalogItem('faculties', existing.id, apiPayload);
           Object.assign(existing, normalizeFacultyFromApi(res?.data || res));
