@@ -367,6 +367,7 @@ import {
   X,
   Loader2,
   Video,
+  CheckCircle2,
 } from 'lucide-vue-next';
 import { useToastStore } from '@/stores/toast';
 import { useAuthStore } from '@/stores/authStore';
@@ -400,7 +401,8 @@ const toastStore = useToastStore();
 const authStore = useAuthStore();
 
 /** Trạng thái cửa sổ nộp bài: 'OPEN' (Đang mở nộp), 'CLOSED' (Thời gian nộp bài đã kết thúc), 'PASSED' (Đã qua vòng) */
-const windowStatus = ref('OPEN');
+const windowStatus = ref('CLOSED');
+const canEdit = ref(false);
 const isSaving = ref(false);
 const openRoundId = ref(null);
 
@@ -422,15 +424,13 @@ const currentRound = ref({
  * Trạng thái form có được phép chỉnh sửa hay không:
  * - Đang trong trạng thái 'OPEN' (cửa sổ nộp mở) hoặc 'PASSED' (được mở khóa để hoàn thiện cho vòng kế tiếp)
  */
-const isEditable = computed(() => {
-  return windowStatus.value === 'OPEN' || windowStatus.value === 'PASSED';
-});
+const isEditable = computed(() => canEdit.value && windowStatus.value === 'OPEN');
 
 /** Dữ liệu hồ sơ sản phẩm duy nhất của dự án */
 const submissionForm = ref({
-  reportFile: { name: '', size: '', sizeBytes: 0, uploadedAt: '', url: '', objectKey: '' },
-  posterFile: { name: '', size: '', sizeBytes: 0, uploadedAt: '', previewUrl: '', url: '', objectKey: '' },
-  videoFile: { name: '', size: '', sizeBytes: 0, uploadedAt: '', previewUrl: '', url: '', objectKey: '' },
+  reportFile: null,
+  posterFile: null,
+  videoFile: null,
   productImages: [],
 });
 
@@ -481,24 +481,13 @@ function startCountdownTimer() {
 
 // Đọc dữ liệu nộp bài từ Backend và LocalStorage (fail-safe)
 async function loadSubmissionData() {
-  // 1. Đọc từ localStorage trước
-  try {
-    const key = `sess_submissions_${props.projectId}`;
-    const saved = localStorage.getItem(key);
-    if (saved) {
-      const data = JSON.parse(saved);
-      if (data.form) submissionForm.value = { ...submissionForm.value, ...data.form };
-      if (data.receipt) submissionReceipt.value = data.receipt;
-    }
-  } catch {
-    // Không để lỗi đọc local chặn tiếp tục
-  }
-
-  // 2. Tải từ Backend API
   try {
     const response = await projectService.getProjectSubmissions(props.projectId);
     const data = response?.data;
+    canEdit.value = data?.canEdit === true;
     if (data) {
+      submissionForm.value = { reportFile: null, posterFile: null, videoFile: null, productImages: [] };
+      submissionReceipt.value = { hash: '', timestamp: '', submittedBy: '' };
       // Cập nhật thông tin vòng thi
       allRounds.value = data.rounds || [];
       openRound.value = data.openRound || null;
@@ -507,7 +496,7 @@ async function loadSubmissionData() {
       // Xác định windowStatus dựa trên openRound thực tế
       if (openRound.value?.isOpen) {
         windowStatus.value = 'OPEN';
-      } else if (data.rounds?.some(r => r.status === 'PASSED' || (r.submittedAt && !r.isOpen))) {
+      } else if (data.rounds?.some(r => r.status === 'PASSED')) {
         windowStatus.value = 'PASSED';
       } else {
         windowStatus.value = 'CLOSED';
@@ -534,7 +523,7 @@ async function loadSubmissionData() {
       // Load submission items from current open round (or last round)
       const items = data.items || {};
       if (items.reportFile?.url || items.pitchDeck?.url) {
-        const rep = items.reportFile || items.pitchDeck;
+        const rep = items.reportFile?.url ? items.reportFile : items.pitchDeck;
         submissionForm.value.reportFile = {
           name: rep.fileName || '',
           size: rep.fileSize ? `${(rep.fileSize / (1024 * 1024)).toFixed(1)} MB` : 'Đã lưu',
@@ -571,6 +560,7 @@ async function loadSubmissionData() {
           sizeBytes: img.fileSize || 0,
           previewUrl: img.url,
           url: img.url,
+          objectKey: img.objectKey,
         }));
       }
       if (data.receipt?.hash) {
@@ -584,7 +574,8 @@ async function loadSubmissionData() {
       }
     }
   } catch (error) {
-    console.warn('Lỗi đọc submissions từ server, sử dụng dữ liệu cục bộ:', error?.message);
+    canEdit.value = false;
+    toastStore.add({ message: error?.response?.data?.message || error.message, type: 'error' });
   }
 }
 
@@ -617,16 +608,9 @@ async function handleUploadReport(e) {
       objectKey: uploaded.objectKey,
     };
     toastStore.add({ message: `Đã tải lên tệp báo cáo "${file.name}"`, type: 'info' });
-  } catch {
-    // Fallback nếu storage chưa kết nối
-    submissionForm.value.reportFile = {
-      name: file.name,
-      size: (file.size / (1024 * 1024)).toFixed(1) + ' MB',
-      sizeBytes: file.size,
-      uploadedAt: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ', Hôm nay',
-      url: '',
-    };
-    toastStore.add({ message: `Đã chọn tệp báo cáo "${file.name}"`, type: 'info' });
+  } catch (error) {
+    e.target.value = '';
+    toastStore.add({ message: error.response?.data?.message || error.message || 'Không tải được tệp báo cáo.', type: 'error' });
   }
 }
 
@@ -644,7 +628,6 @@ async function handleUploadPoster(e) {
     return;
   }
 
-  const previewUrl = URL.createObjectURL(file);
   try {
     const uploaded = await cloudUploadService.uploadProjectFile({
       projectId: props.projectId,
@@ -656,21 +639,14 @@ async function handleUploadPoster(e) {
       size: (file.size / (1024 * 1024)).toFixed(1) + ' MB',
       sizeBytes: file.size,
       uploadedAt: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ', Hôm nay',
-      previewUrl,
+      previewUrl: uploaded.url,
       url: uploaded.url,
       objectKey: uploaded.objectKey,
     };
     toastStore.add({ message: `Đã tải lên poster "${file.name}"`, type: 'info' });
-  } catch {
-    submissionForm.value.posterFile = {
-      name: file.name,
-      size: (file.size / (1024 * 1024)).toFixed(1) + ' MB',
-      sizeBytes: file.size,
-      uploadedAt: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ', Hôm nay',
-      previewUrl,
-      url: '',
-    };
-    toastStore.add({ message: `Đã chọn poster "${file.name}"`, type: 'info' });
+  } catch (error) {
+    toastStore.add({ message: error?.response?.data?.message || 'Không thể tải poster. Vui lòng thử lại.', type: 'error' });
+    return;
   }
 }
 
@@ -704,16 +680,9 @@ async function handleUploadVideo(e) {
       objectKey: uploaded.objectKey,
     };
     toastStore.add({ message: `Đã tải lên video thuyết minh "${file.name}"`, type: 'info' });
-  } catch {
-    submissionForm.value.videoFile = {
-      name: file.name,
-      size: (file.size / (1024 * 1024)).toFixed(1) + ' MB',
-      sizeBytes: file.size,
-      uploadedAt: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ', Hôm nay',
-      previewUrl: '',
-      url: '',
-    };
-    toastStore.add({ message: `Đã chọn video thuyết minh "${file.name}"`, type: 'info' });
+  } catch (error) {
+    toastStore.add({ message: error?.response?.data?.message || 'Không thể tải video. Vui lòng thử lại.', type: 'error' });
+    return;
   }
 }
 
@@ -737,7 +706,6 @@ async function handleAddProductImage(e) {
     return;
   }
 
-  const previewUrl = URL.createObjectURL(file);
   try {
     const uploaded = await cloudUploadService.uploadProjectFile({
       projectId: props.projectId,
@@ -747,17 +715,13 @@ async function handleAddProductImage(e) {
     submissionForm.value.productImages.push({
       name: file.name,
       sizeBytes: file.size,
-      previewUrl,
+      previewUrl: uploaded.url,
       url: uploaded.url,
       objectKey: uploaded.objectKey,
     });
-  } catch {
-    submissionForm.value.productImages.push({
-      name: file.name,
-      sizeBytes: file.size,
-      previewUrl,
-      url: previewUrl,
-    });
+  } catch (error) {
+    toastStore.add({ message: error?.response?.data?.message || 'Không thể tải ảnh sản phẩm. Vui lòng thử lại.', type: 'error' });
+    return;
   }
 
   toastStore.add({
@@ -772,46 +736,35 @@ function removeProductImage(idx) {
 
 // Lưu & Cập nhật toàn bộ hồ sơ sản phẩm
 async function handleSaveSubmission() {
-  if (!submissionForm.value.reportFile) {
-    toastStore.add({ message: 'Vui lòng tải lên Cuốn Báo cáo Dự án (File Word/PDF)', type: 'warning' });
-    return;
-  }
-  if (!submissionForm.value.posterFile) {
-    toastStore.add({ message: 'Vui lòng tải lên Poster giới thiệu dự án', type: 'warning' });
-    return;
-  }
-  if (!submissionForm.value.videoFile) {
-    toastStore.add({ message: 'Vui lòng tải lên Video Demo dự án từ máy tính (dưới 500MB)', type: 'warning' });
-    return;
-  }
+  if (!isEditable.value || isSaving.value) return;
 
   isSaving.value = true;
 
   // Chuẩn bị payload gửi lên backend
   const itemsToSave = {
     reportFile: {
-      url: submissionForm.value.reportFile.url || '',
-      fileName: submissionForm.value.reportFile.name,
-      fileSize: submissionForm.value.reportFile.sizeBytes || null,
-      objectKey: submissionForm.value.reportFile.objectKey || '',
+      url: submissionForm.value.reportFile?.url || '',
+      fileName: submissionForm.value.reportFile?.name,
+      fileSize: submissionForm.value.reportFile?.sizeBytes || null,
+      objectKey: submissionForm.value.reportFile?.objectKey || '',
     },
     pitchDeck: {
-      url: submissionForm.value.reportFile.url || '',
-      fileName: submissionForm.value.reportFile.name,
-      fileSize: submissionForm.value.reportFile.sizeBytes || null,
-      objectKey: submissionForm.value.reportFile.objectKey || '',
+      url: submissionForm.value.reportFile?.url || '',
+      fileName: submissionForm.value.reportFile?.name,
+      fileSize: submissionForm.value.reportFile?.sizeBytes || null,
+      objectKey: submissionForm.value.reportFile?.objectKey || '',
     },
     poster: {
-      url: submissionForm.value.posterFile.url || submissionForm.value.posterFile.previewUrl || '',
-      fileName: submissionForm.value.posterFile.name,
-      fileSize: submissionForm.value.posterFile.sizeBytes || null,
-      objectKey: submissionForm.value.posterFile.objectKey || '',
+      url: submissionForm.value.posterFile?.url || submissionForm.value.posterFile?.previewUrl || '',
+      fileName: submissionForm.value.posterFile?.name,
+      fileSize: submissionForm.value.posterFile?.sizeBytes || null,
+      objectKey: submissionForm.value.posterFile?.objectKey || '',
     },
     demoVideo: {
-      url: submissionForm.value.videoFile.url || '',
-      fileName: submissionForm.value.videoFile.name,
-      fileSize: submissionForm.value.videoFile.sizeBytes || null,
-      objectKey: submissionForm.value.videoFile.objectKey || '',
+      url: submissionForm.value.videoFile?.url || '',
+      fileName: submissionForm.value.videoFile?.name,
+      fileSize: submissionForm.value.videoFile?.sizeBytes || null,
+      objectKey: submissionForm.value.videoFile?.objectKey || '',
     },
     productImages: submissionForm.value.productImages.map((img) => ({
       url: img.url || img.previewUrl || '',
@@ -840,21 +793,6 @@ async function handleSaveSubmission() {
     isSaving.value = false;
     toastStore.add({ message: error?.response?.data?.message || error?.message || 'Không lưu được hồ sơ. Vui lòng thử lại.', type: 'error' });
     return;
-  }
-
-  // Lưu vào localStorage thống nhất
-  try {
-    const key = `sess_submissions_${props.projectId}`;
-    localStorage.setItem(
-      key,
-      JSON.stringify({
-        form: submissionForm.value,
-        receipt: submissionReceipt.value,
-        currentRound: currentRound.value,
-      })
-    );
-  } catch {
-    // Fail-safe
   }
 
   isSaving.value = false;

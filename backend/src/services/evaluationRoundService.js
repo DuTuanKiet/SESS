@@ -34,6 +34,7 @@ async function createRound(payload, actor, req) {
     status: payload.status || 'OPEN',
     stageType: payload.stageType || 'OTHER',
     description: payload.description || '',
+    requiredSubmissionFiles: payload.requiredSubmissionFiles,
     submissionOpenAt: times.submissionOpenAt,
     submissionCloseAt: times.submissionCloseAt,
     scoringOpenAt: toDateOrNull(payload.scoringOpenAt),
@@ -64,7 +65,7 @@ async function updateRound(roundId, payload, actor, req) {
     if (dup) throw ApiError.conflict('roundNumber da ton tai', 'ROUND_NUMBER_DUPLICATE');
   }
   const old = round.toObject();
-  const fields = ['roundName','rubricId','status','stageType','description','isActive','isPublished'];
+  const fields = ['roundName','rubricId','status','stageType','description','isActive','isPublished','requiredSubmissionFiles'];
   for (const f of fields) if (payload[f] !== undefined) round[f] = payload[f];
   if (payload.isPublished === true && !round.publishedAt) round.publishedAt = new Date();
   if (payload.isPublished === false) round.publishedAt = null;
@@ -96,7 +97,8 @@ async function listRounds(query = {}) {
   if (query.status) q.status = query.status;
   if (query.stageType) q.stageType = query.stageType;
   if (query.isActive !== undefined) q.isActive = String(query.isActive) === 'true';
-  return EvaluationRound.find(q).sort({ roundNumber: -1, createdAt: -1 }).lean();
+  return EvaluationRound.find(q).populate('competitionId', 'code name')
+    .sort({ roundNumber: -1, createdAt: -1 }).lean();
 }
 
 async function publishRound(roundId, actor, req) {
@@ -117,9 +119,9 @@ async function publishRound(roundId, actor, req) {
   for (const [projectId, scores] of byProject) {
     if (!scores.length) continue;
     const finalScore = round2(scores.reduce((sum, score) => sum + score, 0) / scores.length);
-    const project = await Project.findByIdAndUpdate(
-      projectId,
-      { $set: { finalScore } },
+    const project = await Project.findOneAndUpdate(
+      { _id: projectId, ...(round.competitionId ? { competitionId: round.competitionId } : {}) },
+      { $set: { finalScore, publishedScoreRoundId: round._id } },
       { new: true, select: 'code title ownerId' }
     ).lean();
     if (!project) continue;
@@ -153,8 +155,20 @@ async function publishRound(roundId, actor, req) {
   return round;
 }
 
+async function refreshPublishedScore(projectId, evaluationRoundId) {
+  if (!evaluationRoundId) return;
+  const round = await EvaluationRound.findOne({ _id: evaluationRoundId, isPublished: true }).select('_id').lean();
+  if (!round) return;
+  const evaluations = await HumanEvaluation.find({ projectId, evaluationRoundId, status: 'SUBMITTED' })
+    .select('totalScore').lean();
+  const update = evaluations.length
+    ? { $set: { finalScore: round2(evaluations.reduce((sum, row) => sum + Number(row.totalScore || 0), 0) / evaluations.length) } }
+    : { $unset: { finalScore: 1 } };
+  await Project.updateOne({ _id: projectId, publishedScoreRoundId: evaluationRoundId }, update);
+}
+
 async function closeRound(roundId, actor, req) {
   return updateRound(roundId, { status: 'CLOSED', isPublished: false, isActive: false }, actor, req);
 }
 
-module.exports = { createRound, updateRound, listRounds, publishRound, closeRound };
+module.exports = { createRound, updateRound, listRounds, publishRound, closeRound, refreshPublishedScore };

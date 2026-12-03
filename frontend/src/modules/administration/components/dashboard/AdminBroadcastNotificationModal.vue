@@ -96,6 +96,9 @@
             </div>
 
             <div>
+              <label class="mb-2 flex items-center gap-2 text-xs">
+                <input v-model="form.isPinned" type="checkbox" /> Ghim trong hộp thông báo người nhận
+              </label>
               <label for="broadcastMessage" class="mb-1.5 block text-xs font-semibold text-slate-700">
                 Nội dung chi tiết <span class="text-rose-500">*</span>
               </label>
@@ -131,6 +134,18 @@
               </div>
             </div>
 
+            <section aria-label="Đợt phát gần đây" class="space-y-2 rounded border border-slate-200 p-3">
+              <h4 class="text-sm font-semibold text-[#0B2545]">Đợt phát gần đây</h4>
+              <p v-if="broadcastError" role="alert" class="text-sm text-red-700">{{ broadcastError }}</p>
+              <p v-else-if="broadcastLoading" role="status" class="text-sm text-slate-600">Đang tải đợt phát…</p>
+              <p v-else-if="!broadcasts.length" class="text-sm text-slate-600">Chưa có đợt phát mới để quản lý.</p>
+              <div v-for="item in broadcasts" :key="item._id" class="flex items-center justify-between gap-2 border-t border-slate-100 pt-2 text-sm">
+                <span>{{ item.title }} · {{ item.recipientCount }} người nhận</span>
+                <button type="button" class="gov-btn-secondary shrink-0" :disabled="Boolean(pinning)" @click="toggleBroadcastPin(item)">
+                  {{ item.isPinned ? 'Bỏ ghim' : 'Ghim' }}
+                </button>
+              </div>
+            </section>
             <div class="flex justify-end gap-2 border-t border-slate-100 bg-[#F8FAFC] -mx-6 -mb-5 px-6 py-3">
               <button
                 type="button"
@@ -155,7 +170,8 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, reactive, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
+import { adminService } from '../../services/adminService';
 
 const props = defineProps({
   isOpen: {
@@ -173,6 +189,37 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['close', 'submit']);
+const broadcasts = ref([]);
+const broadcastLoading = ref(false);
+const broadcastError = ref('');
+const pinning = ref('');
+
+async function loadBroadcasts() {
+  broadcastLoading.value = true;
+  broadcastError.value = '';
+  try {
+    const result = await adminService.listNotificationBroadcasts();
+    broadcasts.value = result?.data ?? [];
+  } catch {
+    broadcastError.value = 'Không tải được danh sách đợt phát.';
+  } finally {
+    broadcastLoading.value = false;
+  }
+}
+
+async function toggleBroadcastPin(item) {
+  if (pinning.value) return;
+  pinning.value = item._id;
+  broadcastError.value = '';
+  try {
+    await adminService.setNotificationBroadcastPin(item._id, !item.isPinned);
+    await loadBroadcasts();
+  } catch {
+    broadcastError.value = 'Không lưu được trạng thái ghim của đợt phát.';
+  } finally {
+    pinning.value = '';
+  }
+}
 
 const categoryOptions = [
   { value: 'general', label: 'Thông báo chung' },
@@ -238,6 +285,7 @@ const form = reactive({
   severity: 'normal',
   issuer: 'Ban Tổ chức Cuộc thi SESS-CTUT',
   recipientRole: 'ALL',
+  isPinned: false,
   title: '',
   message: '',
 });
@@ -269,10 +317,12 @@ watch(
       form.severity = 'normal';
       form.issuer = 'Ban Tổ chức Cuộc thi SESS-CTUT';
       form.recipientRole = 'ALL';
+      form.isPinned = false;
       form.title = '';
       form.message = '';
+      loadBroadcasts();
     }
-  },
+  }, { immediate: true },
 );
 
 function applyTemplate(tpl) {
@@ -293,6 +343,7 @@ function handleSubmit() {
   if (!cleanTitle || !cleanMessage) return;
   emit('submit', {
     recipientRole: form.recipientRole,
+    isPinned: form.isPinned,
     title: cleanTitle,
     message: cleanMessage,
     type: severityToType[form.severity] || 'info',

@@ -61,7 +61,7 @@ export function normalizeProjectRevisionFromBackend(revision = {}) {
   return {
     ...revision,
     versionNumber: Number(revision.versionNumber ?? revision.version ?? 0),
-    submittedAt: revision.submittedAt ?? revision.createdAt ?? null,
+    submittedAt: revision.submittedAt ?? null,
     snapshotData: {
       ...snapshot,
       title: snapshot.title ?? snapshot.name ?? '',
@@ -450,9 +450,15 @@ export async function getProjectEvaluationApi(projectId) {
   return response.data;
 }
 
+async function getProjectFeedbacks(projectId) {
+  const response = await httpClient.get(`/projects/${projectId}/feedbacks`);
+  return response.data.data;
+}
+
 export const projectService = {
   getProjects: getProjectsApi,
   getProjectById: getProjectByIdApi,
+  getProjectFeedbacks,
   createProject: createProjectApi,
   updateProject: updateProjectApi,
   submitProject: submitProjectApi,

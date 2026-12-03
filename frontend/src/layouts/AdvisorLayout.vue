@@ -4,6 +4,7 @@
     <div class="pl-64 min-h-screen flex flex-col flex-1">
       <MentorHeader />
       <main class="flex-1 max-w-[1440px] w-full mx-auto px-6 lg:px-8 py-7">
+        <PinnedNewsBanner />
         <router-view v-slot="{ Component, route }">
           <transition name="fade" mode="out-in">
             <component :is="Component" :key="route.fullPath" />
@@ -16,6 +17,7 @@
 </template>
 
 <script setup>
+import PinnedNewsBanner from '@/components/common/PinnedNewsBanner.vue';
 import MentorSidebar from "@/modules/mentoring/common/components/layout/MentorSidebar.vue"
 import MentorHeader from "@/modules/mentoring/common/components/layout/MentorHeader.vue"
 import MentorFooter from "@/modules/mentoring/common/components/layout/MentorFooter.vue"

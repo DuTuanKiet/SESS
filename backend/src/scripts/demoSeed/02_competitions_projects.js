@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const ProjectRevision = require('../../models/ProjectRevision');
 const Competition = require('../../models/Competition');
 const EvaluationRound = require('../../models/EvaluationRound');
 const EvaluationRubric = require('../../models/EvaluationRubric');
@@ -426,6 +427,14 @@ async function seedCompetitionsProjects(ctx) {
       { upsert: true, new: true, setDefaultsOnInsert: true },
     );
     projects.push(project);
+    if (pd.status !== 'DRAFT') {
+      const year = Number(pd.code.match(/20\d{2}/)?.[0]);
+      const submittedAt = project.lastSubmittedAt || new Date(Date.UTC(year, 6, 1));
+      await Project.updateOne({ _id: project._id, lastSubmittedAt: null }, { $set: { lastSubmittedAt: submittedAt } });
+      await ProjectRevision.updateOne({ projectId: project._id, versionNumber: 1 }, {
+        $setOnInsert: { submittedAt, submittedBy: owner._id, snapshotData: { title: project.title, status: project.status } },
+      }, { upsert: true });
+    }
 
     for (const m of members) {
       await ProjectMember.findOneAndUpdate(

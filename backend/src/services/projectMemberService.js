@@ -13,6 +13,7 @@ const {
   USER_STATUS,
   PROJECT_MEMBER_ROLES,
   PROJECT_MEMBER_STATUS,
+  PROJECT_STATUS,
   MEMBER_CHANGE_REQUEST_STATUS,
   MEMBER_CHANGE_REQUEST_TYPE,
   EDITABLE_PROJECT_STATUSES,
@@ -31,6 +32,45 @@ const { logAuditAction } = require('../utils/audit');
 
 const { OWNER, MEMBER } = PROJECT_MEMBER_ROLES;
 const { INVITED, ACCEPTED, REJECTED: MEMBER_REJECTED } = PROJECT_MEMBER_STATUS;
+const { createHash } = require('node:crypto');
+
+const registrationTitle = (title) => String(title || '').normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
+
+async function registrationIdentity(project, { additionalUserId, session } = {}) {
+  const title = registrationTitle(project.title);
+  if (!project.competitionId || !title) return null;
+  const query = ProjectMember.find({ projectId: project._id, status: ACCEPTED }).select('userId');
+  if (session) query.session(session);
+  const members = (await query.lean()).map((member) => String(member.userId));
+  const team = [...new Set([...members, project.ownerId, additionalUserId].filter(Boolean).map(String))].sort();
+  if (!team.length) return null;
+  const key = createHash('sha256').update(JSON.stringify([String(project.competitionId), title, team])).digest('hex');
+  return { key, team, title };
+}
+
+function duplicateRegistration() {
+  return ApiError.conflict('Đã có hồ sơ dự thi cùng tên và cùng nhóm trong cuộc thi này.', 'DUPLICATE_PROJECT_REGISTRATION');
+}
+
+async function assertDistinctRegistration(project, { additionalUserId, session } = {}) {
+  const identity = await registrationIdentity(project, { additionalUserId, session });
+  if (!identity) return null;
+  const membership = ProjectMember.find({ userId: identity.team[0], status: ACCEPTED }).select('projectId');
+  if (session) membership.session(session);
+  const memberProjects = await membership.lean();
+  const candidates = Project.find({
+    _id: { $ne: project._id }, competitionId: project.competitionId,
+    status: { $nin: [PROJECT_STATUS.DRAFT, PROJECT_STATUS.REJECTED] },
+    $or: [{ _id: { $in: memberProjects.map((entry) => entry.projectId) } }, { ownerId: identity.team[0] }],
+  }).select('title ownerId competitionId');
+  if (session) candidates.session(session);
+  for (const existing of await candidates.lean()) {
+    if (registrationTitle(existing.title) !== identity.title) continue;
+    const existingIdentity = await registrationIdentity(existing, { session });
+    if (existingIdentity?.key === identity.key) throw duplicateRegistration();
+  }
+  return identity.key;
+}
 const { PENDING, APPROVED, REJECTED: CHANGE_REQUEST_REJECTED } = MEMBER_CHANGE_REQUEST_STATUS;
 const { ADD: CHANGE_REQUEST_ADD, REMOVE: CHANGE_REQUEST_REMOVE } = MEMBER_CHANGE_REQUEST_TYPE;
 
@@ -380,14 +420,17 @@ const respondInvitation = async ({ invitationId, userId, response }) => {
       );
     }
 
-    if (response === ACCEPTED) await assertCanJoinActiveProject({ userId, session });
+    let project = await Project.findById(invitation.projectId).session(session);
+    if (!project) throw ApiError.notFound('Không tìm thấy dự án', 'PROJECT_NOT_FOUND');
+    if (response === ACCEPTED) {
+      await assertCanJoinActiveProject({ userId, session });
+      await assertDistinctRegistration(project, { additionalUserId: userId, session });
+    }
 
     invitation.status = response;
     invitation.joinedAt = response === ACCEPTED ? new Date() : null;
     await invitation.save({ session });
 
-    let project = await Project.findById(invitation.projectId).session(session);
-    if (!project) throw ApiError.notFound('Không tìm thấy dự án', 'PROJECT_NOT_FOUND');
     if (response === ACCEPTED) {
       project = await syncProjectEmbeddedMembers({ projectId: project._id, session });
     }
@@ -1073,6 +1116,8 @@ module.exports = {
   assertProjectEditable,
   assertCanJoinActiveProject,
   assertNoActiveProject,
+  assertDistinctRegistration,
+  duplicateRegistration,
   syncProjectEmbeddedMembers,
   inviteMember,
   cancelInvitation,

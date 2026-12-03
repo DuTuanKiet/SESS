@@ -29,10 +29,11 @@ const summary = ref(null);
 
 const evaluation = computed(() => evaluatorStore.currentEvaluation);
 const project = computed(() => evaluatorStore.currentProject);
+const projectRevision = computed(() => evaluatorStore.currentMeta?.projectRevision);
 const rubric = computed(() => evaluatorStore.currentRubric);
 const criteria = computed(() => rubric.value?.criteria || []);
 const isSubmitted = computed(() => evaluation.value?.status === 'SUBMITTED');
-const disabled = computed(() => isSubmitted.value);
+const disabled = computed(() => isSubmitted.value || evaluatorStore.currentMeta?.canEdit !== true);
 const loading = computed(() => evaluatorStore.loading || isLoading.value);
 const storeError = computed(() => evaluatorStore.error);
 const canViewPeerStats = computed(() => isSubmitted.value && (summary.value?.averageScore != null || summary.value?.submittedCount != null));
@@ -44,14 +45,14 @@ const criteriaMap = computed(() => {
 });
 
 const totalScore = computed(() => {
-  let total = 0;
-  for (const s of scores.value) {
-    const c = criteriaMap.value.get(String(s.criterionId));
-    if (c && s.score != null && s.score !== '') {
-      total += (Number(s.score) * Number(c.weight || 0)) / 100;
-    }
-  }
-  return Math.round(total * 100) / 100;
+  if (isSubmitted.value) return evaluation.value.totalScore ?? 0;
+  const max = criteria.value.reduce((sum, criterion) => sum + Number(criterion.maxScore) * Number(criterion.weight) / 100, 0);
+  const raw = scores.value.reduce((sum, item) => {
+    const criterion = criteriaMap.value.get(String(item.criterionId));
+    return sum + (criterion && item.score != null ? Number(item.score) * Number(criterion.weight) / 100 : 0);
+  }, 0);
+  const normalized = max > 0 ? Math.min(10, Math.max(0, raw / max * 10)) : raw;
+  return Math.round((normalized + Number.EPSILON) * 100) / 100;
 });
 
 function initScores(criteriaList) {
@@ -149,36 +150,25 @@ async function acceptNda() {
 function handleScoreUpdate(nextScores) { scores.value = nextScores; }
 function handleFeedbackUpdate(value) { generalFeedback.value = value; }
 
-function isConflictError(e) {
-  const status = e?.response?.status;
-  const code = e?.response?.data?.code;
-  return status === 409 || code === 'CONFLICT';
-}
-
-async function handleConflict(e, fallbackMessage) {
-  const msg = e?.response?.data?.message || fallbackMessage || 'Phiếu chấm điểm bị thay đổi từ phía khác (phiên khác).';
-   toastStore.add({ message: msg + ' Hệ thống sẽ tải lại dữ liệu mới nhất.', type: 'warning', duration: 7000 });
-  await loadWorkspace();
-}
-
 async function handleSaveDraft() {
+  if (disabled.value || submitLoading.value) return;
   submitLoading.value = true;
   try {
     validateForDraft();
     await evaluatorStore.submitEvaluation(evaluationId.value, {
-      scores: scores.value.filter((s) => s.score != null && s.score !== ''),
+      scores: scores.value,
       generalFeedback: generalFeedback.value,
       actionType: 'DRAFT',
     });
     toastStore.add({ message: 'Đã lưu nháp phiếu chấm điểm.', type: 'success', duration: 4000 });
     await loadSummary();
   } catch (e) {
-    if (isConflictError(e)) return await handleConflict(e, 'Lưu nháp thất bại do xung đột phiên (409).');
     toastStore.add({ message: e?.response?.data?.message || e?.message || 'Lưu nháp thất bại.', type: 'error', duration: 5000 });
   } finally { submitLoading.value = false; }
 }
 
 async function handleConfirmSubmit() {
+  if (disabled.value || submitLoading.value) return;
   confirmOpen.value = false;
   submitLoading.value = true;
   try {
@@ -187,7 +177,6 @@ async function handleConfirmSubmit() {
     toastStore.add({ message: 'Đã nộp phiếu chấm điểm chính thức. Phiếu chấm đã được khóa.', type: 'success', duration: 5000 });
     await loadSummary();
   } catch (e) {
-    if (isConflictError(e)) return await handleConflict(e, 'Nộp phiếu thất bại do xung đột phiên (409).');
     toastStore.add({ message: e?.response?.data?.message || e?.message || 'Nộp phiếu thất bại.', type: 'error', duration: 5000 });
   } finally { submitLoading.value = false; }
 }
@@ -212,6 +201,7 @@ watch(evaluationId, loadWorkspace);
         <div class="min-w-0 flex-1">
           <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Không gian chấm điểm</p>
           <h1 class="truncate text-base font-bold tracking-tight text-[#0f172a] sm:text-lg">{{ project?.title || project?.name || 'Đang tải thông tin dự án...' }}</h1>
+          <p v-if="projectRevision" class="text-xs text-slate-600">Phiên bản hồ sơ chấm: {{ projectRevision.versionNumber }}</p>
         </div>
         <span class="inline-flex items-center rounded-md px-3 py-1.5 text-[11px] font-semibold ring-1 ring-inset" :class="statusVariant(evaluation?.status)">{{ statusLabel(evaluation?.status) }}</span>
       </div>

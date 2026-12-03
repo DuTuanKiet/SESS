@@ -58,6 +58,7 @@ async function request(config) {
 
 export const adminService = {
   // Dashboard & audit
+  getHealth: () => request({ method: 'GET', url: '/admin/health' }),
   getDashboardSummary: () => request({ method: 'GET', url: '/admin/dashboard/summary' }),
   getAuditLogs: (params = {}) => request({ method: 'GET', url: '/admin/audit-logs', params }),
   exportAuditLogs: (params = {}) => request({ method: 'GET', url: '/admin/audit-logs/export', params, responseType: 'blob' }),
@@ -181,7 +182,7 @@ export const adminService = {
   createNews: (payload) => request({ method: 'POST', url: '/news', data: payload }),
   updateNews: (id, payload) => request({ method: 'PUT', url: `/news/${id}`, data: payload }),
   deleteNews: (id) => request({ method: 'DELETE', url: `/news/${id}` }),
-  pinNews: (id) => request({ method: 'PATCH', url: `/admin/news/${id}/pin` }),
+  pinNews: (id) => request({ method: 'PATCH', url: `/news/${id}/pin` }),
 
   // Voting admin campaigns
   listVotingCampaigns: (params = {}) => request({ method: 'GET', url: '/admin/voting-campaigns', params }),
@@ -218,6 +219,8 @@ export const adminService = {
   // System notification (Admin)
   createSystemNotification: (payload) => request({ method: 'POST', url: '/notifications', data: payload }),
   broadcastNotification: (payload) => request({ method: 'POST', url: '/notifications/broadcast', data: payload }),
+  listNotificationBroadcasts: () => request({ method: 'GET', url: '/notifications/broadcast' }),
+  setNotificationBroadcastPin: (id, isPinned) => request({ method: 'PATCH', url: `/notifications/broadcast/${id}/pin`, data: { isPinned } }),
 
   // Judges / mentors / rounds lookups for dropdowns
   listJudges: (params = {}) => request({ method: 'GET', url: '/admin/users', params: { role: 'JUDGE', limit: 100, ...params } }),

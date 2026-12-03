@@ -62,14 +62,14 @@
             </button>
 
             <button
-              v-if="canEditProject && (project.status === 'DRAFT' || project.status === 'NEED_REVISION') && !hasPendingCancellationRequest"
+              v-if="isOwner && (project.status === 'DRAFT' || project.status === 'NEED_REVISION' || project.canSubmitAdvancedRound) && !hasPendingCancellationRequest"
               type="button"
               @click="handleOpenSubmitChecklistModal"
               :disabled="isSubmitting"
               class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-[#1E56D9] hover:bg-[#1d4ed8] text-white shadow-sm transition-all active:scale-95 cursor-pointer disabled:opacity-50"
             >
               <Send class="w-3.5 h-3.5" />
-              <span>Nộp hồ sơ chính thức</span>
+              <span>{{ project.canSubmitAdvancedRound ? 'Nộp hồ sơ vòng ' + project.currentRound : 'Nộp hồ sơ chính thức' }}</span>
             </button>
           </div>
         </div>
@@ -243,6 +243,18 @@
         @open-reward-claim="isRewardClaimOpen = true"
       />
     </div>
+    <section v-if="activeTab === 'MILESTONES'" class="mt-6 rounded-lg border border-slate-200 bg-white p-5">
+      <h2 class="mb-3 font-semibold text-slate-900">Góp ý của cố vấn</h2>
+      <p v-if="feedbackError" role="alert" class="text-sm text-red-700">{{ feedbackError }}</p>
+      <p v-else-if="feedbacks === null" role="status" class="text-sm text-slate-600">Đang tải góp ý…</p>
+      <p v-else-if="feedbacks.length === 0" class="text-sm text-slate-600">Chưa có góp ý nào.</p>
+      <ul v-else class="divide-y divide-slate-100">
+        <li v-for="feedback in feedbacks" :key="feedback._id" class="py-3">
+          <p class="text-sm font-medium text-slate-900">{{ feedback.mentor?.fullName || 'Cố vấn' }}</p>
+          <p class="whitespace-pre-wrap break-words text-sm text-slate-700">{{ feedback.content }}</p>
+        </li>
+      </ul>
+    </section>
   </div>
 
     <!-- 3. MODAL KIỂM TRA TRƯỚC KHI NỘP HỒ SƠ CHÍNH THỨC -->
@@ -307,11 +319,26 @@ const projectCompetition = computed(() => getProjectCompetitionMeta(project.valu
 // Dữ liệu Đề tài
 const project = ref({});
 const milestones = ref([]);
+const feedbacks = ref(null);
+const feedbackError = ref('');
+
+watch([projectId, activeTab], async ([id, tab], _, onCleanup) => {
+  if (tab !== 'MILESTONES') return;
+  let current = true;
+  onCleanup(() => { current = false; });
+  feedbacks.value = null;
+  feedbackError.value = '';
+  try {
+    const items = await projectService.getProjectFeedbacks(id);
+    if (current) feedbacks.value = items;
+  } catch {
+    if (current) feedbackError.value = 'Không thể tải góp ý của cố vấn.';
+  }
+}, { immediate: true });
 const revisions = ref([]);
 const members = ref([]);
 const isOwner = ref(false);
 const hasLostProjectAccess = ref(false);
-const canEditProject = computed(() => ['OWNER', 'MEMBER'].includes(String(project.value.userRole || '').toUpperCase()));
 
 // Trạng thái đơn xin rời nhóm của thành viên
 const hasPendingLeaveRequest = ref(false);
@@ -424,9 +451,8 @@ async function fetchMembers() {
   }
 }
 
-function handleProposalSaved(updatedFields) {
-  if (updatedFields?._id || updatedFields?.id) project.value = updatedFields;
-  else Object.assign(project.value, updatedFields);
+function handleProposalSaved() {
+  return fetchProjectDetails();
 }
 
 function handleOwnershipTransferred(updatedProject) {
@@ -472,6 +498,14 @@ async function handleConfirmFinalSubmit() {
       await fetchRevisions();
     }
   } catch (error) {
+    if (error.response?.data?.code === 'DUPLICATE_PROJECT_REGISTRATION') {
+      isSubmitChecklistModalOpen.value = false;
+      toastStore.add({
+        message: 'Đội đã đăng ký đề tài trùng tên trong cuộc thi này. Bản nháp vẫn được lưu. Hãy xem danh sách đề tài hoặc liên hệ Ban tổ chức.',
+        type: 'warning',
+      });
+      return;
+    }
     const errorMsg = error.response?.data?.message || error.message || 'Lỗi nộp bài';
     toastStore.add({ message: errorMsg, type: 'error' });
   } finally {

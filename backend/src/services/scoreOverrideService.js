@@ -1,3 +1,4 @@
+const { refreshPublishedScore } = require('./evaluationRoundService');
 const ScoreOverride = require('../models/ScoreOverride');
 const HumanEvaluation = require('../models/HumanEvaluation');
 const EvaluationRubric = require('../models/EvaluationRubric');
@@ -122,14 +123,6 @@ const assertRoundNotClosed = async (evaluationRoundId, allowClosedRoundOverride 
   return round;
 };
 
-/** Tính lại finalScore của Project dựa trên các HumanEvaluation đã SUBMITTED */
-const recalculateProjectFinalScore = async (projectId) => {
-  const evaluations = await HumanEvaluation.find({ projectId, status: 'SUBMITTED' }).select('totalScore').lean();
-  if (!evaluations.length) return;
-  const avg = evaluations.reduce((sum, e) => sum + (Number(e.totalScore) || 0), 0) / evaluations.length;
-  await Project.updateOne({ _id: projectId }, { finalScore: Math.round(avg * 100) / 100 });
-};
-
 /** Tạo Score Override (Admin / Judge điều chỉnh điểm trên phiếu chấm thực) */
 const createScoreOverride = async ({
   rubricId,
@@ -184,6 +177,10 @@ const createScoreOverride = async ({
     if (String(evaluation.projectId) !== String(projectId)) {
       throw ApiError.badRequest('Phiếu chấm không thuộc dự án này', 'EVALUATION_PROJECT_MISMATCH');
     }
+    if ((evaluationRoundId && String(evaluation.evaluationRoundId) !== String(evaluationRoundId)) ||
+        (evaluatorId && String(evaluation.evaluatorId) !== String(evaluatorId))) {
+      throw ApiError.badRequest('Vòng thi hoặc giám khảo không khớp phiếu chấm.', 'EVALUATION_SCOPE_MISMATCH');
+    }
   } else {
     assertObjectId(evaluationRoundId, 'evaluationRoundId');
     const effEvaluatorId =
@@ -211,7 +208,7 @@ const createScoreOverride = async ({
   }
 
   // Chốt trạng thái cuối: không cho phép thao tác trên round đã CLOSED (trừ khi admin bypass)
-  await assertRoundNotClosed(evaluation.evaluationRoundId, allowClosedRoundOverride);
+  await assertRoundNotClosed(evaluation.evaluationRoundId, actor.role === USER_ROLES.ADMIN && allowClosedRoundOverride);
 
   // Lấy originalScore trực tiếp từ điểm tiêu chí đang lưu trong DB (không tin client gửi)
   const scoreEntry = findScoreEntry(evaluation.scores, criterionId);
@@ -278,7 +275,7 @@ const createScoreOverride = async ({
   await evaluation.save();
 
   // Tính lại Project.finalScore
-  await recalculateProjectFinalScore(projectId);
+  await refreshPublishedScore(projectId, evaluation.evaluationRoundId);
 
   await logAuditAction({
     actor,
@@ -337,8 +334,12 @@ const createScoreOverride = async ({
 };
 
 /** Lấy danh sách override của dự án (hoặc theo rubric) */
-const getScoreOverrides = async ({ projectId, rubricId, status, page = 1, limit = 20 }) => {
+const getScoreOverrides = async ({ projectId, rubricId, status, page = 1, limit = 20, requestedBy }) => {
   const query = {};
+  if (requestedBy) {
+    const actor = await assertOverridePermission(requestedBy);
+    if (actor.role === USER_ROLES.JUDGE) query.evaluatorId = actor._id;
+  }
   if (projectId) query.projectId = projectId;
   if (rubricId) query.rubricId = rubricId;
   if (status) query.status = status;
@@ -398,7 +399,7 @@ const revokeScoreOverride = async ({ overrideId, revokedBy, revokeReason, req, a
   }
 
   // Chốt trạng thái cuối: không cho phép thu hồi trên round đã CLOSED (trừ khi admin bypass)
-  await assertRoundNotClosed(evaluation.evaluationRoundId, allowClosedRoundOverride);
+  await assertRoundNotClosed(evaluation.evaluationRoundId, actor.role === USER_ROLES.ADMIN && allowClosedRoundOverride);
 
   const oldScores = JSON.parse(JSON.stringify(evaluation.scores));
   const oldTotalScore = evaluation.totalScore;
@@ -416,7 +417,7 @@ const revokeScoreOverride = async ({ overrideId, revokedBy, revokeReason, req, a
   await evaluation.save();
 
   // Tính lại Project.finalScore
-  await recalculateProjectFinalScore(scoreOverride.projectId);
+  await refreshPublishedScore(scoreOverride.projectId, evaluation.evaluationRoundId);
 
   scoreOverride.status = 'REVOKED';
   scoreOverride.revokedBy = actor._id;

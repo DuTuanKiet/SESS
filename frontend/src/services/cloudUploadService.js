@@ -52,19 +52,26 @@ export async function uploadProjectFile({ projectId, file, fileType }) {
   const headers = Object.fromEntries(
     Object.entries(presign.headers || {}).filter(([, value]) => value !== undefined && value !== null && value !== ''),
   );
-  let uploadResponse;
-  try {
-    uploadResponse = await fetch(presign.uploadUrl, {
-      method: presign.method || 'PUT',
-      headers,
-      body: file,
-      credentials: 'omit',
-    });
-  } catch (error) {
-    throw createUploadError(error?.message || 'Không thể tải tệp lên kho lưu trữ.', 'STORAGE_UPLOAD_FAILED');
-  }
-  if (!uploadResponse.ok) {
-    throw createUploadError(`Kho lưu trữ từ chối tệp (HTTP ${uploadResponse.status}).`, 'STORAGE_UPLOAD_FAILED');
+  const api = new URL(httpClient.defaults.baseURL, window.location.origin);
+  const uploadUrl = new URL(presign.uploadUrl, api);
+  const apiPath = api.pathname.replace(/\/$/, '');
+  if (uploadUrl.origin === api.origin && uploadUrl.pathname.startsWith(apiPath + '/cloud-upload/dev-mock/')) {
+    await httpClient.put(uploadUrl.pathname.slice(apiPath.length), file, { headers });
+  } else {
+    let uploadResponse;
+    try {
+      uploadResponse = await fetch(presign.uploadUrl, {
+        method: presign.method || 'PUT',
+        headers,
+        body: file,
+        credentials: 'omit',
+      });
+    } catch (error) {
+      throw createUploadError(error?.message || 'Không thể tải tệp lên kho lưu trữ.', 'STORAGE_UPLOAD_FAILED');
+    }
+    if (!uploadResponse.ok) {
+      throw createUploadError(`Kho lưu trữ từ chối tệp (HTTP ${uploadResponse.status}).`, 'STORAGE_UPLOAD_FAILED');
+    }
   }
 
   const confirmResponse = await httpClient.post('/cloud-upload/confirm', {

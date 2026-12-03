@@ -8,6 +8,7 @@ const mongoose = require('mongoose');
 const projectRevisionSchema = new mongoose.Schema(
   {
     projectId: { type: mongoose.Schema.Types.ObjectId, ref: 'Project', required: true, index: true, immutable: true },
+    evaluationRoundId: { type: mongoose.Schema.Types.ObjectId, ref: 'EvaluationRound', default: null, immutable: true },
     versionNumber: { type: Number, required: true, min: 1, immutable: true },
     /** Toàn bộ dữ liệu dự án tại thời điểm nộp */
     snapshotData: { type: mongoose.Schema.Types.Mixed, required: true, immutable: true },

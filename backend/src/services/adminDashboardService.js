@@ -32,7 +32,7 @@ async function getSummary() {
     pendingMemberChanges,
     pendingCancellations,
     pendingAppeals,
-    submittedEvaluations,
+    evaluations,
     activeCompetitions,
     totalCompetitions,
     totalVotes,
@@ -41,8 +41,6 @@ async function getSummary() {
     pendingContactMessages,
     completedMilestones,
     totalMilestones,
-    scoreDistribution,
-    avgScoreResult,
   ] = await Promise.all([
     User.countDocuments({}),
     User.countDocuments({ status: USER_STATUS.ACTIVE }),
@@ -53,7 +51,7 @@ async function getSummary() {
     ProjectMemberChangeRequest.countDocuments({ status: 'PENDING' }).catch(() => 0),
     ProjectCancellationRequest.countDocuments({ status: 'PENDING' }).catch(() => 0),
     Appeal.countDocuments({ status: { $in: ['PENDING', 'SUBMITTED', 'IN_REVIEW'] } }).catch(() => 0),
-    HumanEvaluation.find({ status: 'SUBMITTED' }).select('projectId evaluationRoundId totalScore scores').lean().catch(() => []),
+    HumanEvaluation.find({}).select('status projectId evaluationRoundId totalScore').lean(),
     Competition.countDocuments({ status: 'OPEN' }),
     Competition.countDocuments({}),
     ProjectVote.countDocuments({}),
@@ -62,14 +60,6 @@ async function getSummary() {
     ContactMessage.countDocuments({ status: 'NEW' }),
     ProjectMilestone.countDocuments({ status: 'Completed' }),
     ProjectMilestone.countDocuments({}),
-    HumanEvaluation.aggregate([
-      { $match: { status: 'SUBMITTED' } },
-      { $group: { _id: null, buckets: { $push: '$totalScore' } } },
-    ]).catch(() => []),
-    HumanEvaluation.aggregate([
-      { $match: { status: 'SUBMITTED' } },
-      { $group: { _id: null, avgScore: { $avg: '$totalScore' }, count: { $sum: 1 } } },
-    ]).catch(() => []),
   ]);
 
   const byStatus = {};
@@ -89,8 +79,10 @@ async function getSummary() {
   ]);
 
   let deviationCases = await Project.countDocuments({ needsAdminReview: true }).catch(() => 0);
+  const submittedEvaluations = evaluations.filter((evaluation) => evaluation.status === 'SUBMITTED');
+  const scoredEvaluations = submittedEvaluations.filter(({ totalScore }) => Number.isFinite(totalScore));
   const groups = new Map();
-  for (const e of submittedEvaluations) {
+  for (const e of scoredEvaluations) {
     const k = `${e.projectId}:${e.evaluationRoundId}`;
     if (!groups.has(k)) groups.set(k, []);
     groups.get(k).push(Number(e.totalScore || 0));
@@ -101,18 +93,14 @@ async function getSummary() {
     if (scores.some((s) => Math.abs(s - avg) >= 2.5)) deviationCases += 1;
   }
 
-  let scoreBuckets = { '< 7.0': 0, '7.0-7.9': 0, '>= 8.0': 0 };
-  if (scoreDistribution.length && scoreDistribution[0].buckets) {
-    for (const score of scoreDistribution[0].buckets) {
-      const s = Number(score);
-      if (s < 7) scoreBuckets['< 7.0']++;
-      else if (s < 8) scoreBuckets['7.0-7.9']++;
-      else scoreBuckets['>= 8.0']++;
-    }
+  const scoreBuckets = { '< 7.0': 0, '7.0-7.9': 0, '>= 8.0': 0 };
+  for (const { totalScore } of scoredEvaluations) {
+    if (totalScore < 7) scoreBuckets['< 7.0']++;
+    else if (totalScore < 8) scoreBuckets['7.0-7.9']++;
+    else scoreBuckets['>= 8.0']++;
   }
-
-  const averageScore = avgScoreResult.length && avgScoreResult[0].avgScore
-    ? Math.round(avgScoreResult[0].avgScore * 100) / 100
+  const averageScore = scoredEvaluations.length
+    ? Math.round(scoredEvaluations.reduce((sum, item) => sum + item.totalScore, 0) / scoredEvaluations.length * 100) / 100
     : null;
 
   return {
@@ -133,7 +121,9 @@ async function getSummary() {
     openCompetitions: activeCompetitions,
     totalCompetitions,
     submittedEvaluations: submittedEvaluations.length,
-    totalAssignedEvaluations: submittedEvaluations.length,
+    totalAssignedEvaluations: evaluations.length,
+    pendingEvaluations: evaluations.length - submittedEvaluations.length,
+    unscoredSubmittedEvaluations: submittedEvaluations.length - scoredEvaluations.length,
     completedMilestones,
     totalMilestones,
     averageScore,

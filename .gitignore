@@ -27,3 +27,4 @@ AGENTS.md
 # Database snapshots
 db-snapshot/
 backend/db-snapshot/
+/.sess-demo/

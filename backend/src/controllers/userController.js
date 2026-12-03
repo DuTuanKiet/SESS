@@ -97,7 +97,7 @@ const resetUserPassword = async (req, res) => {
     message: resetLink
       ? 'Đã gửi liên kết đặt lại mật khẩu qua email và thu hồi toàn bộ phiên đăng nhập.'
       : 'Đã đặt lại mật khẩu và thu hồi toàn bộ phiên đăng nhập.',
-    data: { user, resetLink },
+    data: { user },
   });
 };
 
@@ -141,20 +141,25 @@ const updateUser = async (req, res) => {
   });
 };
 
-/** POST /admin/users/import - import tài khoản hàng loạt từ Excel/CSV (chỉ Admin) */
-const importUsersExcel = async (req, res) => {
-  let rows;
+function readUserImportRows(req) {
   if (req.file) {
     const XLSX = require('xlsx');
-    const workbook = XLSX.read(req.file.buffer, { type: 'buffer' });
+    const workbook = XLSX.read(req.file.buffer, { type: 'buffer', raw: true });
     const sheetName = workbook.SheetNames[0];
     const worksheet = workbook.Sheets[sheetName];
-    rows = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
-  } else if (Array.isArray(req.body?.rows) || Array.isArray(req.body?.users)) {
-    rows = req.body.rows || req.body.users;
-  } else {
-    throw ApiError.badRequest('Thiếu file Excel/CSV hoặc danh sách rows', 'MISSING_EXCEL_FILE');
+    if (!worksheet) throw ApiError.badRequest('Tệp không có trang dữ liệu.', 'MISSING_EXCEL_FILE');
+    const hasTitle = worksheet['!merges']?.some(({ s, e }) => s.r === 0 && s.c === 0 && e.r === 0 && e.c > 0);
+    return XLSX.utils.sheet_to_json(worksheet, { defval: '', raw: false, range: hasTitle ? 1 : 0 })
+      .map((row) => Object.fromEntries(Object.entries(row).map(([key, value]) => [key.replace(/\s*\(\*\)$/, ''), value])));
   }
+  const rows = req.body?.rows || req.body?.users;
+  if (Array.isArray(rows)) return rows;
+  throw ApiError.badRequest('Thiếu file Excel/CSV hoặc danh sách rows', 'MISSING_EXCEL_FILE');
+}
+
+/** POST /admin/users/import - import tài khoản hàng loạt từ Excel/CSV (chỉ Admin) */
+const importUsersExcel = async (req, res) => {
+  const rows = readUserImportRows(req);
 
   const parseJsonField = (value) => {
     if (value === undefined || value === null) return undefined;
@@ -196,10 +201,7 @@ const importUsersExcel = async (req, res) => {
 
 /** POST /admin/users/import/preview - xem trước kết quả import (không ghi DB) */
 const previewUsersImport = async (req, res) => {
-  const rows = req.body?.rows || req.body?.users;
-  if (!Array.isArray(rows)) {
-    throw ApiError.badRequest('Thiếu danh sách rows cần xem trước.', 'MISSING_ROWS');
-  }
+  const rows = readUserImportRows(req);
   const result = await userService.importUsersFromRows(rows, { actor: req.user, req, dryRun: true });
   res.status(200).json({
     success: true,

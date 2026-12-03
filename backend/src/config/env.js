@@ -32,6 +32,8 @@ const env = {
   port: toInt(process.env.PORT, 5000),
   corsOrigin: process.env.CORS_ORIGIN || (isProduction ? '' : '*'),
   trustProxy: parseTrustProxy(process.env.TRUST_PROXY),
+  uploadsDir: path.resolve(process.env.UPLOADS_DIR || path.resolve(__dirname, '../../uploads')),
+  privateUploadsDir: path.resolve(process.env.PRIVATE_UPLOADS_DIR || path.resolve(__dirname, '../../private-uploads')),
 
   // Hỗ trợ cả 2 nhánh: MONGO_URI (FR01-FR04) và MONGODB_URI (FR05-FR08)
   mongoUri: process.env.MONGO_URI || process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/sess_db',
@@ -55,8 +57,6 @@ const env = {
     maxAttempts: toInt(process.env.OTP_MAX_ATTEMPTS, 3),
     // Chống spam: phải chờ đủ số giây này mới được yêu cầu gửi lại OTP
     resendCooldownSeconds: toInt(process.env.OTP_RESEND_COOLDOWN_SECONDS, 60),
-    // CHỈ dùng cho dev: trả OTP trong response để test nhanh. Production luôn false.
-    exposeInResponse: !isProduction && toBool(process.env.EXPOSE_OTP_IN_DEV, true),
   },
 
   rateLimit: {
@@ -68,6 +68,7 @@ const env = {
   // Redis (BullMQ + Rate Limiting). Thiếu REDIS_URL -> dùng host/port mặc định.
   // Ở development, nếu Redis không chạy thì hệ thống tự fallback sang chế độ không Redis.
   redis: {
+    enabled: toBool(process.env.REDIS_ENABLED, true),
     url: process.env.REDIS_URL || '',
     host: process.env.REDIS_HOST || '127.0.0.1',
     port: toInt(process.env.REDIS_PORT, 6379),

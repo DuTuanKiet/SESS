@@ -12,12 +12,14 @@
     <div class="px-5 py-4">
       <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
         <AdminDonutStat
+          v-if="stats.evalProgress.rate != null"
           :percent="stats.evalProgress.rate"
           color="#1E56D9"
           label="Phiếu chấm"
           :subtext="`${stats.evalProgress.submitted}/${stats.evalProgress.total} đã nộp`"
           @select="emit('navigate', { targetNav: 'judging', targetSub: 'judging-override' })"
         />
+        <p v-else class="px-3 py-2 text-xs text-slate-600">Chưa tải được số liệu phiếu chấm.</p>
         <AdminDonutStat
           :percent="stats.mentorProgress.rate"
           color="#0D9488"

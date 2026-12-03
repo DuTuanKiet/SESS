@@ -59,7 +59,7 @@ router.get(
 
 // FR03 - Quản lý dự án & lịch sử phiên bản
 router.get('/', validate({ query: listProjectsQuerySchema }), projectController.getProjects);
-router.post('/', validate({ body: createProjectBodySchema }), projectController.createProject);
+router.post('/', authorizeRoles(SYSTEM_ROLES.STUDENT), validate({ body: createProjectBodySchema }), projectController.createProject);
 router.get('/invitations/me', projectMemberController.getMyInvitations);
 // Giữ route cũ cho các client chưa chuyển sang /invitations/me.
 router.get('/invitations', projectMemberController.getMyInvitations);

@@ -12,7 +12,7 @@ const {
   STORAGE_PROVIDER,
 } = require('../utils/constants');
 
-const DEV_STORAGE_ROOT = path.resolve(__dirname, '../../uploads/dev');
+const DEV_STORAGE_ROOT = path.join(require('../config/env').uploadsDir, 'dev');
 
 function getUserRole(user) {
   return String(user?.systemRole || user?.role || '').toLowerCase();
@@ -173,12 +173,12 @@ function resolveDevObjectPath(objectKey) {
   return resolved;
 }
 
-async function prepareDevelopmentUpload(objectKey) {
+async function prepareDevelopmentUpload(objectKey, userId) {
   assertDevelopmentStorageEnabled();
   if (!objectKey.startsWith('projects/') && !objectKey.startsWith('uploads/projects/')) {
     throw ApiError.badRequest('objectKey không thuộc thư mục upload của dự án.', 'INVALID_OBJECT_KEY');
   }
-  const fileRecord = await CloudFileUpload.findOne({ objectKey });
+  const fileRecord = await CloudFileUpload.findOne({ objectKey, uploadedBy: userId });
   if (!fileRecord || fileRecord.status !== 'pending') {
     throw ApiError.notFound('Không tìm thấy bản ghi upload còn hiệu lực.', 'FILE_RECORD_NOT_FOUND');
   }

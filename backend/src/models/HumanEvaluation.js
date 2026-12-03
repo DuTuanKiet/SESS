@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 const scoreSchema = new mongoose.Schema(
   {
     criterionId: { type: mongoose.Schema.Types.ObjectId, required: true },
-    score: { type: Number, required: true },
+    score: { type: Number, default: null },
     comment: { type: String, default: '', trim: true },
   },
   { _id: false }
@@ -23,6 +23,7 @@ const humanEvaluationSchema = new mongoose.Schema(
   {
     evaluationRoundId: { type: mongoose.Schema.Types.ObjectId, ref: 'EvaluationRound', required: true, index: true },
     projectId: { type: mongoose.Schema.Types.ObjectId, ref: 'Project', required: true, index: true },
+    projectRevisionId: { type: mongoose.Schema.Types.ObjectId, ref: 'ProjectRevision', default: null, immutable: true },
     evaluatorId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
     rubricVersionId: { type: mongoose.Schema.Types.ObjectId, ref: 'EvaluationRubric', required: true },
     scores: [scoreSchema],

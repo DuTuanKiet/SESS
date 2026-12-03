@@ -16,7 +16,7 @@
           <p class="mt-2 text-sm text-[var(--sess-ink-muted)]">Hệ thống Hỗ trợ Sinh viên Khởi nghiệp của Trường Đại học Kỹ thuật - Công nghệ Cần Thơ (CTUT).</p>
         </header>
         <div class="px-6 md:px-8 pb-6 md:pb-7 text-sm sm:text-base text-[var(--sess-ink-muted)] leading-relaxed space-y-3">
-          <p v-for="(p, idx) in paragraphs(content?.sections?.intro)" :key="idx" v-html="p"></p>
+          <div v-for="(p, idx) in paragraphs(content?.sections?.intro)" :key="idx" v-html="safeHtml(p)"></div>
         </div>
       </section>
 
@@ -169,6 +169,7 @@
 
 <script setup>
 import { computed } from 'vue';
+import { sanitizeRichText as safeHtml } from '@/utils/richText';
 import { useSiteContent } from '@/modules/public/composables/useSiteContent';
 import PublicPageHeader from '@/components/common/PublicPageHeader.vue';
 
@@ -188,10 +189,6 @@ function toParagraphs(val) {
 
 function paragraphs(val) {
   return toParagraphs(val);
-}
-
-function safeHtml(html) {
-  return String(html || '');
 }
 
 function valuesList(val) {

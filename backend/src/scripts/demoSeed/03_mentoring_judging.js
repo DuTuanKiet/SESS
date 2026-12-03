@@ -93,13 +93,12 @@ async function seedMentoringJudging(ctx) {
     const assignment = assignments.find(a => a.projectId.toString() === ms.projectId.toString());
     if (!assignment) continue;
     await MilestoneComment.findOneAndUpdate(
-      { milestoneId: ms._id, createdBy: assignment.mentorId },
+      { milestoneId: ms._id, authorId: assignment.mentorId },
       {
         $setOnInsert: {
           milestoneId: ms._id,
-          createdBy: assignment.mentorId,
+          authorId: assignment.mentorId,
           content: `Mốc "${ms.title}" đã hoàn thành tốt. Nhóm tuân thủ tiến độ, code sạch, tài liệu đầy đủ. Đề xuất: bổ sung unit test cho module auth và tối ưu query DB. Tiếp tục duy trì chất lượng ở mốc tới.`,
-          isMentorComment: true,
         },
       },
       { upsert: true, new: true, setDefaultsOnInsert: true },
@@ -132,13 +131,14 @@ async function seedMentoringJudging(ctx) {
     );
   }
 
+  const competition2026 = competitions.find(competition => competition.code === 'SESS-2026');
   const council1 = await JudgingCouncil.findOneAndUpdate(
-    { decisionNumber: '842/QD-DHKTCN', competitionId: projects.find(p => p.code === 'SESS-2026')._id, roundNumber: 3 },
+    { decisionNumber: '842/QD-DHKTCN', competitionId: competition2026._id, roundNumber: 3 },
     {
       $setOnInsert: {
         name: 'Hội đồng Công nghệ & Chuyển đổi số',
         decisionNumber: '842/QD-DHKTCN',
-        competitionId: projects.find(p => p.code === 'SESS-2026')._id,
+        competitionId: competition2026._id,
         roundNumber: 3,
         chairEmail: judgeUsers[0].email,
         secretaryEmail: judgeUsers[1].email,
@@ -153,12 +153,12 @@ async function seedMentoringJudging(ctx) {
   );
 
   const council2 = await JudgingCouncil.findOneAndUpdate(
-    { decisionNumber: '843/QD-DHKTCN', competitionId: projects.find(p => p.code === 'SESS-2026')._id, roundNumber: 2 },
+    { decisionNumber: '843/QD-DHKTCN', competitionId: competition2026._id, roundNumber: 2 },
     {
       $setOnInsert: {
         name: 'Hội đồng Nông nghiệp & Kinh tế Xanh',
         decisionNumber: '843/QD-DHKTCN',
-        competitionId: projects.find(p => p.code === 'SESS-2026')._id,
+        competitionId: competition2026._id,
         roundNumber: 2,
         chairEmail: judgeUsers[2].email,
         secretaryEmail: judgeUsers[3].email,

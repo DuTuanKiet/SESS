@@ -73,7 +73,12 @@ async function listAdminRewardClaims({ page = 1, limit = 20, status } = {}) {
     RewardClaim.countDocuments(q),
   ]);
   return {
-    records: items,
+    records: items.map((claim) => ({
+      ...claim,
+      awardRank: claim.awardRank || claim.projectId?.award?.rank || '',
+      prizeName: claim.prizeName || claim.projectId?.award?.prizeName || '',
+      cashAmount: claim.cashAmount ?? claim.projectId?.award?.cashAmount ?? null,
+    })),
     pagination: {
       currentPage: pageNum,
       totalPages: Math.ceil(total / limitNum),

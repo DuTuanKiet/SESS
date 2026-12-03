@@ -50,11 +50,16 @@ const teamName = computed(() => props.project?.team?.name || props.project?.team
     </div>
 
     <div class="mt-4 border-t border-slate-100/80 pt-4">
+      <ul v-if="project?.documents?.length" class="mb-3 space-y-1">
+        <li v-for="(file, index) in project.documents" :key="index">
+          <a :href="file.url" target="_blank" rel="noopener noreferrer" class="break-all text-sm text-indigo-700 underline">{{ file.label }} <span v-if="file.fileName">({{ file.fileName }})</span></a>
+        </li>
+      </ul>
       <div v-if="project?.attachmentUrl || project?.pitchDeckUrl || project?.documentUrl" class="space-y-1.5">
         <div class="flex items-center gap-2"><ExternalLink class="h-4 w-4 text-slate-400" /><span class="text-[11px] font-semibold uppercase tracking-wider text-slate-600">Tài liệu / Pitch deck</span></div>
         <a :href="project.attachmentUrl || project.pitchDeckUrl || project.documentUrl" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 break-all text-sm font-semibold text-indigo-700 underline decoration-indigo-200 underline-offset-4 transition hover:text-indigo-600">Mở tài liệu dự án <span aria-hidden="true">↗</span></a>
       </div>
-      <p v-else class="text-xs text-slate-400">Chưa có liên kết tài liệu/pitch deck.</p>
+      <p v-else-if="!project?.documents?.length" class="text-xs text-slate-400">Chưa có liên kết tài liệu/pitch deck.</p>
     </div>
   </section>
 </template>

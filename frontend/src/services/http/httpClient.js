@@ -6,19 +6,28 @@ const httpClient = axios.create({
   timeout: 15000,
 });
 
-let isRefreshing = false;
-let failedQueue = [];
+let pendingRefresh;
 
-const processQueue = (error, token = null) => {
-  failedQueue.forEach((prom) => {
-    if (error) {
-      prom.reject(error);
-    } else {
-      prom.resolve(token);
+async function refreshAccess(refreshToken, userId) {
+  try {
+    const { data } = await axios.post(`${httpClient.defaults.baseURL}/auth/refresh-token`, { refreshToken }, { timeout: 15000 });
+    const payload = data?.data;
+    const accessToken = payload?.accessToken || data?.accessToken || payload?.tokens?.accessToken;
+    const nextRefresh = payload?.tokens?.refreshToken || payload?.refreshToken || data?.refreshToken;
+    if (getRefreshToken() !== refreshToken || getSessionUserId() !== userId || hasSessionConflict()) {
+      throw new axios.CanceledError('Session changed during refresh');
     }
-  });
-  failedQueue = [];
-};
+    if (!accessToken) throw new Error('No access token in refresh response');
+    setAccessToken(accessToken);
+    if (nextRefresh) setRefreshToken(nextRefresh);
+  } catch (error) {
+    if (getRefreshToken() === refreshToken && getSessionUserId() === userId && !hasSessionConflict()) {
+      clearSessionAuth();
+      if (typeof window !== 'undefined') window.location.href = '/auth/login';
+    }
+    throw error;
+  }
+}
 
 const isAuthEndpoint = (url) => {
   if (!url) return false;
@@ -42,6 +51,7 @@ httpClient.interceptors.request.use((config) => {
     config.headers.Authorization = `Bearer ${token}`;
   }
   const userId = getSessionUserId();
+  config._sessionUserId = userId;
   if (userId) {
     config.headers = config.headers || {};
     config.headers['X-User-Id'] = userId;
@@ -50,7 +60,12 @@ httpClient.interceptors.request.use((config) => {
 });
 
 httpClient.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    if (response.config._sessionUserId !== getSessionUserId()) {
+      throw new axios.CanceledError('Session changed before response');
+    }
+    return response;
+  },
   async (error) => {
     const originalRequest = error.config || {};
 
@@ -63,47 +78,25 @@ httpClient.interceptors.response.use(
     if (error.response?.status === 401 && !originalRequest._retry && !isAuthEndpoint(originalRequest.url)) {
       originalRequest._retry = true;
 
-      if (isRefreshing) {
-        return new Promise((resolve, reject) => {
-          failedQueue.push({ resolve, reject });
-        })
-          .then((token) => {
-            originalRequest.headers = originalRequest.headers || {};
-            originalRequest.headers.Authorization = `Bearer ${token}`;
-            return httpClient(originalRequest);
-          })
-          .catch((err) => Promise.reject(err));
-      }
-
-      isRefreshing = true;
-
+      const userId = getSessionUserId();
+      if (originalRequest._sessionUserId !== userId) throw new axios.CanceledError('Session changed before refresh');
       const refreshToken = getRefreshToken();
       if (refreshToken) {
-        try {
-          const res = await axios.post(`${httpClient.defaults.baseURL}/auth/refresh-token`, {
-            refreshToken,
-          });
-          const accessToken = res.data?.data?.accessToken || res.data?.accessToken || res.data?.data?.tokens?.accessToken;
-          const newRefreshToken = res.data?.data?.tokens?.refreshToken || res.data?.data?.refreshToken || res.data?.refreshToken;
-          if (accessToken) {
-            setAccessToken(accessToken);
-            if (newRefreshToken) setRefreshToken(newRefreshToken);
-            processQueue(null, accessToken);
-            originalRequest.headers = originalRequest.headers || {};
-            originalRequest.headers.Authorization = `Bearer ${accessToken}`;
-            return httpClient(originalRequest);
+        const sentAuthorization = originalRequest.headers?.Authorization;
+        const currentToken = getAccessToken();
+        if (!currentToken || !sentAuthorization || sentAuthorization === `Bearer ${currentToken}`) {
+          if (pendingRefresh?.token !== refreshToken) {
+            const entry = { token: refreshToken };
+            entry.promise = refreshAccess(refreshToken, userId).finally(() => {
+              if (pendingRefresh === entry) pendingRefresh = undefined;
+            });
+            pendingRefresh = entry;
           }
-          throw new Error('No access token in refresh response');
-        } catch (refreshError) {
-          processQueue(refreshError, null);
-          clearSessionAuth();
-          if (typeof window !== 'undefined') window.location.href = '/auth/login';
-          return Promise.reject(refreshError);
-        } finally {
-          isRefreshing = false;
+          await pendingRefresh.promise;
         }
+        if (!getAccessToken() || getSessionUserId() !== userId) throw new axios.CanceledError('Session changed before retry');
+        return httpClient(originalRequest);
       } else {
-        isRefreshing = false;
         clearSessionAuth();
       }
     }

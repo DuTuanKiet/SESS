@@ -74,7 +74,9 @@ export function normalizeAdminProject(raw = {}) {
     level: raw.level || 'FACULTY',
     status: raw.status || 'DRAFT',
     currentRound: raw.currentRound || 'Chưa cập nhật',
-    submittedAt: raw.submittedAt ? formatProjectTimestamp(raw.submittedAt) : '—',
+    submittedAt: (raw.lastSubmittedAt || raw.submittedAt)
+      ? formatProjectTimestamp(raw.lastSubmittedAt || raw.submittedAt)
+      : String(raw.status).toUpperCase() === 'DRAFT' && Number(raw.version ?? 1) <= 1 ? 'Chưa nộp hồ sơ' : 'Chưa có mốc nộp',
     ms: Array.isArray(raw.ms) ? raw.ms : [completedCount, milestones.length],
     needsAdminReview: Boolean(raw.needsAdminReview),
     leaderInfo: raw.leaderInfo || null,

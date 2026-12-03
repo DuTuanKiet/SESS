@@ -34,3 +34,4 @@ test/
 scripts/smoke-test.js
 src/scripts/
 uploads/
+/private-uploads/

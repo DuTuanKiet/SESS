@@ -192,7 +192,7 @@ const scopeDisplay = computed(() => {
   return baseLabel;
 });
 
-const roundsCount = computed(() => (props.competition.rounds || []).length);
+const roundsCount = computed(() => Math.max(props.competition.rounds?.length ?? 0, Number(props.competition.roundsCount) || 0));
 const openRound = computed(() =>
   (props.competition.rounds || []).find((round) => round.status === 'OPEN')
 );

@@ -143,11 +143,12 @@ async function readRowsFromBuffer(buffer, originalname = '') {
   const sheet = workbook.worksheets[0];
   if (!sheet) return [];
   const rows = [];
+  const headerNumber = sheet.getCell(1, 2).isMerged ? 2 : 1;
   sheet.eachRow((row, rowNumber) => {
-    if (rowNumber === 1) return; // tiêu đề
+    if (rowNumber <= headerNumber) return;
     const obj = {};
     row.eachCell((cell, colNumber) => {
-      const header = cleanCell(sheet.getRow(1).getCell(colNumber).value);
+      const header = cleanCell(sheet.getRow(headerNumber).getCell(colNumber).value).replace(/\s*\(\*\)$/, '');
       if (header) obj[header] = cleanCell(cell.value);
     });
     const hasData = Object.values(obj).some((v) => v !== '');

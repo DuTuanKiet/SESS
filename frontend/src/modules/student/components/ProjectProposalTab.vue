@@ -88,7 +88,7 @@
 
       <!-- 2. PHẦN 1: THÔNG TIN CƠ BẢN (THEO PHỤ LỤC 1 - TÁCH THÀNH COMPONENT DÙNG CHUNG) -->
       <ProposalAdvisorLeaderSection
-        :advisorInfo="isEditingProposal ? proposalForm.advisorInfo : (project.advisorInfo || {})"
+        :advisorInfo="isEditingProposal ? proposalForm.advisorInfo : (project.assignedAdvisor || project.advisorInfo || {})"
         :leaderInfo="isEditingProposal ? proposalForm.leaderInfo : (project.leaderInfo || {})"
         :isEditing="isEditingProposal"
         :showAutoFillHint="false"

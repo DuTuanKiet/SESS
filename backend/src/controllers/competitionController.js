@@ -23,7 +23,7 @@ const {
   resolveFacultiesText,
 } = require('../utils/excelHumanizer');
 
-const UPLOADS_DIR = path.join(__dirname, '..', 'uploads');
+const UPLOADS_DIR = require('../config/env').uploadsDir;
 const UPLOADS_COMPETITIONS_DIR = path.join(UPLOADS_DIR, 'competitions');
 fs.mkdirSync(UPLOADS_COMPETITIONS_DIR, { recursive: true });
 

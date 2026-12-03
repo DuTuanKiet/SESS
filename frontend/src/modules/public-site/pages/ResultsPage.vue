@@ -113,7 +113,7 @@
                   </div>
                   <div>
                     <dt class="text-[10px] uppercase tracking-wider text-[var(--sess-ink-muted)] mb-1">Điểm hội đồng</dt>
-                    <dd class="text-sm font-bold text-[#0F2342]">{{ featuredWinner.finalScore > 0 ? featuredWinner.finalScore : '—' }} / 10</dd>
+                    <dd class="text-sm font-bold text-[#0F2342]">{{ featuredWinner.finalScore != null ? featuredWinner.finalScore : '—' }} / 10</dd>
                   </div>
                   <div>
                     <dt class="text-[10px] uppercase tracking-wider text-[var(--sess-ink-muted)] mb-1">Lượt bình chọn</dt>
@@ -145,7 +145,7 @@
                 <dl class="sess-well mt-5 grid grid-cols-2 gap-3 px-4 py-3">
                   <div>
                     <dt class="text-[10px] uppercase tracking-wider text-[var(--sess-ink-muted)] mb-1">Điểm hội đồng</dt>
-                    <dd class="text-sm font-semibold text-[var(--sess-navy-900)]">{{ w.finalScore > 0 ? w.finalScore : '—' }} / 10</dd>
+                    <dd class="text-sm font-semibold text-[var(--sess-navy-900)]">{{ w.finalScore != null ? w.finalScore : '—' }} / 10</dd>
                   </div>
                   <div>
                     <dt class="text-[10px] uppercase tracking-wider text-[var(--sess-ink-muted)] mb-1">Lượt bình chọn</dt>

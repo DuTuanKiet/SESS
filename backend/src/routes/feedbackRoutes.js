@@ -6,7 +6,8 @@ const authorizeProjectAccess = require('../middlewares/projectAccessMiddleware')
 const { SYSTEM_ROLES } = require('../utils/constants');
 const { handleCreateFeedback, handleGetFeedbacks } = require('../controllers/feedbackController');
 
-router.get('/', authMiddleware, authorizeProjectAccess(), handleGetFeedbacks);
-router.post('/', authMiddleware, authorizeRoles(SYSTEM_ROLES.MENTOR, SYSTEM_ROLES.TEACHER), handleCreateFeedback);
+const requireProjectAccess = authorizeProjectAccess({ allowInvitation: false });
+router.get('/', authMiddleware, requireProjectAccess, handleGetFeedbacks);
+router.post('/', authMiddleware, authorizeRoles(SYSTEM_ROLES.MENTOR, SYSTEM_ROLES.TEACHER), requireProjectAccess, handleCreateFeedback);
 
 module.exports = router;

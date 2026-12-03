@@ -68,25 +68,16 @@ export const useEvaluatorStore = defineStore('evaluator', {
     },
 
     async submitEvaluation(evaluationId, payload) {
-      this.loading = true;
-      this.clearError();
-      try {
-        // BR06: optimistic concurrency – send current evaluation version with save/submit
-        const versionPayload = { ...payload };
-        if (this.currentEvaluation && (versionPayload.expectedVersion ?? versionPayload.__v ?? versionPayload.evaluationVersion) == null) {
-          if (this.currentEvaluation.__v != null) versionPayload.__v = this.currentEvaluation.__v;
-          if (this.currentEvaluation.updatedAt) versionPayload.lastKnownUpdatedAt = this.currentEvaluation.updatedAt;
-        }
-        const res = await evaluatorService.submitEvaluation(evaluationId, versionPayload);
-        this.currentEvaluation = res?.data || res;
-        this.ndaRequired = false;
-        return res;
-      } catch (e) {
-        this.setError(e?.response?.data?.message || e.message || 'Không lưu được phiếu chấm điểm.');
-        throw e;
-      } finally {
-        this.loading = false;
+      // BR06: optimistic concurrency – send current evaluation version with save/submit
+      const versionPayload = { ...payload };
+      if (this.currentEvaluation && (versionPayload.expectedVersion ?? versionPayload.__v ?? versionPayload.evaluationVersion) == null) {
+        if (this.currentEvaluation.__v != null) versionPayload.__v = this.currentEvaluation.__v;
+        if (this.currentEvaluation.updatedAt) versionPayload.lastKnownUpdatedAt = this.currentEvaluation.updatedAt;
       }
+      const res = await evaluatorService.submitEvaluation(evaluationId, versionPayload);
+      this.currentEvaluation = res?.data || res;
+      this.ndaRequired = false;
+      return res;
     },
 
     resetWorkspace() {

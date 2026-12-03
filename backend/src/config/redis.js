@@ -58,6 +58,7 @@ const getRedisClient = () => {
 
 /** Kiểm tra Redis có sẵn sàng hay không (PING với timeout ngắn) */
 const isRedisAvailable = async () => {
+  if (!env.redis.enabled) return false;
   if (redisStatus === 'connected') return true;
   if (redisStatus === 'unavailable') return false;
 

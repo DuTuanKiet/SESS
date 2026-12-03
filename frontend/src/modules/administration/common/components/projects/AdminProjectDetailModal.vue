@@ -44,7 +44,7 @@
             <AdminStatusBadge :label="statusMeta.label" :tone="statusMeta.tone" />
           </div>
           <p class="mt-1 text-[11px] text-slate-400">
-            Nộp {{ project.submittedAt || '—' }}
+            {{ project.submittedAt || 'Chưa có mốc nộp' }}
           </p>
         </div>
       </div>
@@ -256,6 +256,20 @@
       </div>
     </div>
 
+    <section v-if="project" class="mt-4 space-y-2 rounded-lg border border-slate-200 bg-white p-4" aria-label="Lịch sử nộp hồ sơ">
+      <h3 class="text-sm font-semibold text-[#0B2545]">Lịch sử nộp hồ sơ</h3>
+      <p v-if="historyLoading" role="status" class="text-sm text-slate-600">Đang tải lịch sử…</p>
+      <p v-else-if="historyError" role="alert" class="text-sm text-red-700">{{ historyError }}</p>
+      <p v-else-if="!revisions.length" class="text-sm text-slate-600">Chưa có phiên bản nộp được ghi nhận.</p>
+      <details v-for="(revision, index) in revisions" :key="revision._id || revision.versionNumber"
+        :open="index === 0" class="rounded border border-slate-200 p-2">
+        <summary class="cursor-pointer text-sm font-medium">
+          Phiên bản {{ revision.versionNumber }} · {{ submissionDate(revision.submittedAt) }}
+        </summary>
+        <p class="mt-2 text-sm font-semibold">{{ revision.snapshotData?.title || 'Chưa ghi nhận tên đề tài' }}</p>
+        <p class="whitespace-pre-wrap text-sm text-slate-700">{{ revision.snapshotData?.abstract || 'Chưa ghi nhận tóm tắt' }}</p>
+      </details>
+    </section>
     <template #footer>
       <button
         type="button"
@@ -269,7 +283,8 @@
 </template>
 
 <script setup>
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
+import projectService from '@/services/projectService';
 import { LEVELS, PROJECT_STATUS } from '@/modules/administration/constants/adminConstants';
 import AdminModal from '@/modules/administration/common/components/ui/AdminModal.vue';
 import AdminStatusBadge from '@/modules/administration/common/components/ui/AdminStatusBadge.vue';
@@ -295,6 +310,30 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['close', 'open-attachment', 'download-deliverable', 'trigger-action']);
+const revisions = ref([]);
+const historyLoading = ref(false);
+const historyError = ref('');
+const dateFormat = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short' });
+function submissionDate(value) {
+  const date = value ? new Date(value) : null;
+  return date && Number.isFinite(date.getTime()) ? dateFormat.format(date) : 'Chưa ghi nhận thời điểm nộp';
+}
+watch(() => props.isOpen && (props.project?._id || props.project?.id), async (id, _, onCleanup) => {
+  revisions.value = [];
+  historyError.value = '';
+  historyLoading.value = Boolean(id);
+  if (!id) return;
+  let active = true;
+  onCleanup(() => { active = false; });
+  try {
+    const result = await projectService.getProjectRevisions(id);
+    if (active) revisions.value = result?.data?.revisions || [];
+  } catch {
+    if (active) historyError.value = 'Không tải được lịch sử nộp hồ sơ.';
+  } finally {
+    if (active) historyLoading.value = false;
+  }
+}, { immediate: true });
 
 const statusMeta = computed(() => {
   const status = props.project?.status;

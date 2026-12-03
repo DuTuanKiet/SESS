@@ -1,6 +1,8 @@
 import { computed, ref } from 'vue';
 import { defineStore } from 'pinia';
 import { notificationService } from '@/services/notificationService';
+import httpClient from '@/services/http/httpClient';
+import { getSessionUserId } from '@/stores/sessionAuth';
 
 const DEFAULT_PAGE_SIZE = 20;
 
@@ -46,16 +48,18 @@ export const useNotificationStore = defineStore('notification', () => {
   });
   const hasMore = computed(() => pagination.value.page < pagination.value.totalPages);
 
-  async function fetchNotifications({ page = 1, append = false } = {}) {
+  async function fetchNotifications({ page = 1, append = false, background = false } = {}) {
     const fetchId = ++latestFetchId;
-    isLoading.value = true;
-    error.value = null;
+    if (!background) { isLoading.value = true; error.value = null; }
 
     try {
+      const priorPage = pagination.value.page;
+      const priorLimit = pagination.value.limit;
+      const limit = background ? Math.min(100, priorPage * priorLimit) : priorLimit;
       const response = await notificationService.getNotifications({
         status: activeFilter.value,
         page,
-        limit: pagination.value.limit,
+        limit,
       });
       if (fetchId !== latestFetchId) return notifications.value;
 
@@ -74,7 +78,9 @@ export const useNotificationStore = defineStore('notification', () => {
           ...fetchedNotifications.filter((item) => !existingIds.has(item.id)),
         ];
       } else {
-        notifications.value = fetchedNotifications;
+        notifications.value = background && priorPage * priorLimit > limit
+          ? [...fetchedNotifications, ...notifications.value.slice(limit).filter(item => !fetchedNotifications.some(fresh => fresh.id === item.id))]
+          : fetchedNotifications;
       }
 
       const resolvedUnread = payload?.unreadCount ?? response?.unreadCount;
@@ -84,12 +90,12 @@ export const useNotificationStore = defineStore('notification', () => {
 
       const pageMeta = payload?.pagination ?? response?.pagination ?? {};
       const totalItems = Number(pageMeta.totalItems ?? payload?.total ?? fetchedNotifications.length);
-      const limitVal = Number(pageMeta.limit ?? DEFAULT_PAGE_SIZE);
+      const limitVal = background ? priorLimit : Number(pageMeta.limit ?? DEFAULT_PAGE_SIZE);
       pagination.value = {
-        page: Number(pageMeta.page ?? page),
+        page: background ? Math.min(priorPage, Math.max(1, Math.ceil(totalItems / limitVal))) : Number(pageMeta.page ?? page),
         limit: limitVal,
         totalItems,
-        totalPages: Number(pageMeta.totalPages ?? (fetchedNotifications.length ? 1 : 0)),
+        totalPages: background ? Math.ceil(totalItems / limitVal) : Number(pageMeta.totalPages ?? (fetchedNotifications.length ? 1 : 0)),
       };
       return notifications.value;
     } catch (requestError) {
@@ -227,6 +233,80 @@ export const useNotificationStore = defineStore('notification', () => {
     }
   }
 
+  function startRealtime(userId) {
+    const controller = new AbortController();
+    const sessionMatches = () => !controller.signal.aborted && getSessionUserId() === userId;
+    let refreshTimer;
+    let retryTimer;
+    let fallbackTimer;
+    let retryDelay = 1000;
+    let lastEventId = '';
+    const refresh = () => {
+      if (!sessionMatches() || refreshTimer) return;
+      refreshTimer = setTimeout(() => {
+        refreshTimer = undefined;
+        if (!sessionMatches()) return;
+        if (isLoading.value || isUpdating.value) refresh();
+        else void fetchNotifications({ background: true });
+      }, 250);
+    };
+
+    async function connect() {
+      if (!sessionMatches()) return;
+      try {
+        const response = await httpClient.get('/notifications/events', {
+          adapter: 'fetch', responseType: 'stream', timeout: 0, signal: controller.signal,
+        });
+        if (!sessionMatches()) return;
+        clearInterval(fallbackTimer);
+        fallbackTimer = undefined;
+        retryDelay = 1000;
+        refresh();
+        const reader = response.data.pipeThrough(new TextDecoderStream()).getReader();
+        let pending = '';
+        try {
+          while (sessionMatches()) {
+            const { done, value } = await reader.read();
+            if (done || !sessionMatches()) break;
+            pending += value;
+            let end = pending.indexOf('\n\n');
+            while (end !== -1) {
+              const frame = pending.slice(0, end);
+              pending = pending.slice(end + 2);
+              if (frame.includes('event: notifications.changed')) {
+                const id = frame.split('\n').find(line => line.startsWith('id: '))?.slice(4);
+                if (!id || id !== lastEventId) refresh();
+                lastEventId = id;
+              }
+              end = pending.indexOf('\n\n');
+            }
+            if (pending.length > 8192) break;
+          }
+        } finally {
+          await reader.cancel().catch(() => {});
+        }
+      } catch (requestError) {
+        if (requestError.response?.status === 403 && sessionMatches()) clear();
+      }
+      if (!sessionMatches()) return;
+      if (!fallbackTimer) fallbackTimer = setInterval(refresh, 20_000);
+      retryTimer = setTimeout(connect, retryDelay);
+      retryDelay = Math.min(retryDelay * 2, 20_000);
+    }
+
+    window.addEventListener('focus', refresh);
+    window.addEventListener('online', refresh);
+    void connect();
+    return () => {
+      controller.abort();
+      clearTimeout(refreshTimer);
+      clearTimeout(retryTimer);
+      clearInterval(fallbackTimer);
+      window.removeEventListener('focus', refresh);
+      window.removeEventListener('online', refresh);
+    };
+  }
+
   return {
     notifications,
     unreadCount,
@@ -244,5 +324,6 @@ export const useNotificationStore = defineStore('notification', () => {
     markAllAsRead,
     clear,
     syncUserSession,
+    startRealtime,
   };
 });

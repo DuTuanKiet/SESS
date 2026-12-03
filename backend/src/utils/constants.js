@@ -193,6 +193,7 @@ const AUDIT_ACTIONS = Object.freeze({
   ASSIGN_PROJECT_JUDGE: 'ASSIGN_PROJECT_JUDGE',
   ASSIGN_JUDGE_EVALUATION: 'ASSIGN_JUDGE_EVALUATION',
   SUBMIT_EVALUATION_SCORE: 'SUBMIT_EVALUATION_SCORE',
+  SAVE_EVALUATION_DRAFT: 'SAVE_EVALUATION_DRAFT',
   PUBLISH_ROUND_RESULTS: 'PUBLISH_ROUND_RESULTS',
   MIGRATE_EVALUATION_SUBMISSION: 'MIGRATE_EVALUATION_SUBMISSION',
   SCORE_OUTLIER_DETECTED: 'SCORE_OUTLIER_DETECTED',
@@ -424,7 +425,10 @@ const GLOBAL_TEST_EMAIL = 'hlmquynhktpm2311024@student.ctuet.edu.vn';
 /** MSSV tương ứng với GLOBAL_TEST_EMAIL */
 const GLOBAL_TEST_STUDENT_ID = 'KTPM2311024';
 
+const SUBMISSION_FILE_TYPES = Object.freeze({ reportFile: 'document', pitchDeck: 'document', poster: 'poster', demoVideo: 'video', sourceCode: 'document', businessModel: 'document', productImages: 'image' });
+
 module.exports = {
+  SUBMISSION_FILE_TYPES,
   // Vai trò & trạng thái người dùng
   USER_ROLES,
   SYSTEM_ROLES,

@@ -27,7 +27,7 @@
             <span v-if="article.isPinned" class="inline-flex items-center rounded-md bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-[#1E56D9]">Đã ghim</span>
           </div>
         </div>
-        <div class="prose prose-slate max-w-none text-[15px] leading-7 text-slate-700 space-y-4" v-html="article.content || article.body || ''" />
+        <div class="prose prose-slate max-w-none text-[15px] leading-7 text-slate-700 space-y-4" v-html="sanitizeRichText(article.content || article.body)" />
         <router-link to="/news" class="mt-8 inline-flex items-center text-[13px] font-medium text-slate-600 hover:text-[var(--sess-navy-900)] transition-colors">← Quay lại danh sách Tin tức</router-link>
       </article>
     </main>
@@ -35,10 +35,11 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { sanitizeRichText } from '@/utils/richText';
+import { ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import PublicPageHeader from '@/components/common/PublicPageHeader.vue';
-import { newsService } from '@/services/newsService';
+import { newsService, usePublicNewsRefresh } from '@/services/newsService';
 import { resolveMediaUrl } from '@/utils/media';
 
 const route = useRoute();
@@ -57,18 +58,29 @@ const extractArticle = (data) => {
   return data;
 };
 
-const fetchArticle = async () => {
-  loading.value = true; loadError.value = false;
+let requestId = 0;
+async function fetchArticle() {
+  const request = ++requestId;
+  const id = route.params.id;
+  if (!id) return;
+  if (!article.value) loading.value = true;
   try {
-    const res = await newsService.getNewsById(route.params.id);
-    article.value = extractArticle(res);
-  } catch (error) {
+    const response = await newsService.getNewsById(id);
+    if (request !== requestId) return;
+    article.value = extractArticle(response);
+    loadError.value = false;
+  } catch {
+    if (request !== requestId) return;
     loadError.value = true;
     article.value = null;
   } finally {
-    loading.value = false;
+    if (request === requestId) loading.value = false;
   }
-};
+}
 
-onMounted(fetchArticle);
+watch(() => route.params.id, () => {
+  article.value = null;
+  void fetchArticle();
+});
+usePublicNewsRefresh(fetchArticle);
 </script>

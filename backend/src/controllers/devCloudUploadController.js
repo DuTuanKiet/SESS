@@ -7,7 +7,7 @@ const ApiError = require('../utils/apiError');
 
 async function uploadDevelopmentFile(req, res) {
   const objectKey = req.params[0];
-  const { fileRecord, filePath } = await cloudUploadWorkflowService.prepareDevelopmentUpload(objectKey);
+  const { fileRecord, filePath } = await cloudUploadWorkflowService.prepareDevelopmentUpload(objectKey, req.user.id);
   const contentLength = req.headers['content-length'];
   if (contentLength !== undefined && Number(contentLength) !== fileRecord.fileSize) {
     throw ApiError.badRequest('Kích thước file không khớp với yêu cầu upload.', 'UPLOAD_SIZE_MISMATCH');

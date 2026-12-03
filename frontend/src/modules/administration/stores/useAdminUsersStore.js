@@ -142,16 +142,21 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
   const lastImportedCredentials = ref([]);
 
   // ---- Hiển thị/ẩn cột bổ sung (extraFields) trong bảng tài khoản ----
-  const EXTRA_COLS_STORAGE_KEY = 'ctut_admin_extra_columns';
+  const extraColumnsStorageKey = computed(() => currentAdminUserId.value
+    ? 'ctut_admin_extra_columns:' + currentAdminUserId.value
+    : null);
   const extraColumnVisibility = reactive({});
   function loadExtraColumnVisibility() {
+    Object.keys(extraColumnVisibility).forEach((key) => delete extraColumnVisibility[key]);
+    if (!extraColumnsStorageKey.value) return;
     try {
-      const raw = localStorage.getItem(EXTRA_COLS_STORAGE_KEY);
+      const raw = localStorage.getItem(extraColumnsStorageKey.value);
       if (raw) Object.assign(extraColumnVisibility, JSON.parse(raw));
     } catch { /* ignore */ }
   }
   function saveExtraColumnVisibility() {
-    try { localStorage.setItem(EXTRA_COLS_STORAGE_KEY, JSON.stringify(extraColumnVisibility)); } catch { /* ignore */ }
+    if (!extraColumnsStorageKey.value) return;
+    try { localStorage.setItem(extraColumnsStorageKey.value, JSON.stringify(extraColumnVisibility)); } catch { /* ignore */ }
   }
   function isExtraColumnVisible(key) {
     return extraColumnVisibility[key] !== false; // mặc định hiển thị
@@ -161,13 +166,12 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
     saveExtraColumnVisibility();
   }
   function toggleExtraColumn(key) {
-    extraColumnVisibility[key] = extraColumnVisibility[key] !== false;
-    saveExtraColumnVisibility();
+    setExtraColumnVisibility(key, !isExtraColumnVisible(key));
   }
   function getVisibleExtraKeys(allKeys) {
     return allKeys.filter((key) => isExtraColumnVisible(key));
   }
-  loadExtraColumnVisibility();
+  watch(extraColumnsStorageKey, loadExtraColumnVisibility, { immediate: true, flush: 'sync' });
 
   watch(accountFilters, () => {
     pagination.users.page = 1;
@@ -1397,7 +1401,7 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
 
     const toProcess = analyzed.rows.filter(
       (r) =>
-        r.status === 'valid' || (config.duplicateMode === 'update' && r.status === 'duplicate')
+        r.status === 'valid' || (config.kind !== 'users' && config.duplicateMode === 'update' && r.status === 'duplicate')
     );
     if (!toProcess.length) {
       notify('Chưa có dòng dữ liệu hợp lệ để nhập.', 'error');
@@ -1413,102 +1417,36 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
         return null;
       }
 
-isSubmitting.value = true;
-    try {
-      let created = 0;
-      let updated = 0;
-      let syncedWhitelists = 0;
-      let createdMentors = 0;
-      const issuedCredentials = [];
-
-      await adminService.importUsers({
-        duplicateMode: config.duplicateMode,
-        rows: toProcess,
-        selectedExtraKeys: Array.isArray(config.selectedExtraKeys) ? config.selectedExtraKeys : [],
-        customLabels: config.customLabels && typeof config.customLabels === 'object' ? config.customLabels : {},
-      });
-
-        toProcess.forEach((r) => {
-          if (!ASSIGNABLE_ROLES[r.role]) return;
-          const existing = users.value.find((u) => u.email.toLowerCase() === r.email);
-          if (existing) {
-            if (isProtectedAdmin(existing)) return;
-            existing.name = r.fullName;
-            existing.unit = r.unit || existing.unit;
-            if (r.code) existing.code = r.code;
-            if (r.phone) existing.phone = r.phone;
-            existing.role = r.role;
-            existing.status = r.userStatus;
-            updated += 1;
-            if (config.autoCreateMentor && ensureMentorProfileByUser(existing)) {
-              createdMentors += 1;
-            }
-          } else {
-            const tempPass =
-              config.passwordMode === 'shared'
-                ? String(config.sharedPassword).trim()
-                : config.passwordMode === 'from_file' && r.password
-                  ? r.password
-                  : generateTempPassword();
-            const newUser = createLocalUserRecord({
-              code: r.code || `NV${String(users.value.length + 1).padStart(4, '0')}`,
-              name: r.fullName,
-              email: r.email,
-              unit: r.unit || 'Công nghệ thông tin',
-              role: r.role,
-              status: r.userStatus,
-              phone: r.phone || '',
-              mustChangePassword: config.forceChangePassword,
-            });
-            users.value.unshift(newUser);
-            created += 1;
-            issuedCredentials.push(
-              createIssuedCredentialEntry({
-                name: newUser.name,
-                code: newUser.code,
-                email: newUser.email,
-                role: newUser.role,
-                unit: newUser.unit,
-                tempPassword: tempPass,
-              })
-            );
-            if (config.autoCreateMentor && ensureMentorProfileByUser(newUser)) {
-              createdMentors += 1;
-            }
-          }
-
-          if (config.autoSyncWhitelist) {
-            const synced = syncWhitelistForUser({
-              role: r.role,
-              email: r.email,
-              fullName: r.fullName,
-              code: r.code,
-              unit: r.unit,
-              phone: r.phone,
-              isImported: true,
-            });
-            if (synced) syncedWhitelists += 1;
-          }
+      isSubmitting.value = true;
+      try {
+        const rows = toProcess.map((row) => {
+          const values = Object.fromEntries((config.headers || []).map((header, index) => [header, row.rawCols?.[index] ?? '']));
+          const password = config.passwordMode === 'shared' ? String(config.sharedPassword).trim()
+            : config.passwordMode === 'from_file' ? row.password : '';
+          return { ...values, email: row.email, role: row.role, fullName: row.fullName, password };
         });
-
-        lastImportedCredentials.value = issuedCredentials;
-        appendAuditLog({
-          action: 'IMPORT_USERS',
-          targetId: config.fileName || 'Excel Import',
-          summary: `Nhập từ Excel: cấp mới ${created}, cập nhật ${updated} tài khoản (${config.fileName || 'Excel'})`,
+        const response = await adminService.importUsers({
+          rows,
+          selectedExtraKeys: Array.isArray(config.selectedExtraKeys) ? config.selectedExtraKeys : [],
+          customLabels: config.customLabels || {},
         });
+        const result = response?.data || {};
+        const created = result.createdCount ?? 0;
+        const skipped = analyzed.rows.length - toProcess.length + (result.skippedCount ?? 0);
+        const serverErrors = result.errors || [];
+        const rejectedRows = analyzed.rows.filter(row => row.status !== 'valid');
+        const duplicates = rejectedRows.filter(row => row.status === 'duplicate').length +
+          serverErrors.filter(error => error.reason === 'Email already exists').length;
+        const failed = skipped - duplicates;
+        const errors = [
+          ...rejectedRows.map(row => ({ row: row.rowNumber, email: row.email, reason: row.note })),
+          ...serverErrors,
+        ];
+        lastImportedCredentials.value = [];
         pagination.users.page = 1;
-        notify(`Đã nhập ${created + updated} tài khoản từ ${config.fileName}.`, 'success');
-        // Tải lại danh sách để cột bổ sung (extraFields) từ BE được phản ánh trên bảng
-        await loadDirectory({ silent: true }).catch(() => {});
-        return {
-          created,
-          updated,
-          skipped: analyzed.rows.length - toProcess.length,
-          syncedWhitelists,
-          createdMentors,
-          issuedCredentials,
-        };
+        await loadDirectory({ silent: true });
+        notify(`Đã tạo ${created} tài khoản, bỏ qua ${skipped} dòng.`, created > 0 ? 'success' : 'warning');
+        return { created, updated: 0, valid: toProcess.length, skipped, duplicates, failed, issuedCredentials: [], errors };
       } catch (error) {
         notify(error?.message || 'Nhập danh sách tài khoản thất bại.', 'error');
         return null;
@@ -2019,7 +1957,6 @@ isSubmitting.value = true;
     downloadStudentWhitelistImportTemplate,
     previewStudentWhitelistImport,
     downloadJudgeWhitelistImportTemplate,
-    previewJudgeWhitelistImport,
     previewJudgeWhitelistImport,
     syncFacultyRename,
     isExtraColumnVisible,

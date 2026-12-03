@@ -6,6 +6,7 @@ const { connectDatabase, disconnectDatabase } = require('./src/config/database')
 const connectLegacyDB = require('./src/config/db');
 const { startAllWorkers, stopAllWorkers } = require('./src/workers');
 const { closeRedis } = require('./src/config/redis');
+const { closeStreams } = require('./src/services/publicNewsEvents');
 
 const PORT = env.port;
 
@@ -41,6 +42,7 @@ const startServer = async () => {
   // Tắt server an toàn: đóng kết nối HTTP rồi mới ngắt MongoDB/Redis/Worker
   const shutdown = (signal) => {
     console.log(`\n[Server] Nhận tín hiệu ${signal}, đang tắt...`);
+    closeStreams();
     server.close(async () => {
       if (!useLegacyConnection) await disconnectDatabase();
       await stopAllWorkers();

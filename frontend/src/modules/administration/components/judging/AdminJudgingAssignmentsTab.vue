@@ -238,10 +238,10 @@ const selectedEvaluation = computed(() =>
 const selectedRound = computed(() => {
   const key = store.filters.assignmentsRoundKey;
   if (!key || key === 'all') return null;
-  const [, roundNumber] = String(key).split(':');
+  const [competitionId, roundNumber] = String(key).split(':');
   return (
     store.competitions
-      .flatMap((competition) => competition.rounds || [])
+      .find((competition) => competition.id === competitionId)?.rounds
       .find((round) => Number(round.roundNumber) === Number(roundNumber)) || null
   );
 });

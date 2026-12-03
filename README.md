@@ -67,7 +67,6 @@ node scripts/seed-user.js --role=student --email=110122002@student.ctuet.edu.vn 
 | `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` | (dev fallback) | **Bắt buộc đổi ở production** - env.js sẽ throw nếu thiếu |
 | `JWT_ACCESS_EXPIRES_IN` / `JWT_REFRESH_EXPIRES_IN` | `15m` / `7d` | |
 | `OTP_LENGTH`, `OTP_EXPIRES_MINUTES`, `OTP_MAX_ATTEMPTS` | `6`, `5`, `5` | |
-| `EXPOSE_OTP_IN_DEV` | `true` | **CHỈ DEV**: trả OTP trong response để test nhanh; production luôn tắt |
 | `STUDENT_EMAIL` / `STUDENT_ID` | `dtkietktpm2311025@student.ctuet.edu.vn` / `KTPM2311025` | Tài khoản test/seed toàn cục (hằng `GLOBAL_TEST_EMAIL` trong `src/utils/constants.js`) |
 | `REDIS_HOST` / `REDIS_PORT` / `REDIS_URL` | `127.0.0.1` / `6379` / (trống) | **Không có Redis ⇒ tự chuyển sang inline-fallback**, app không sập |
 | `REDIS_QUEUE_ENABLED` | `true` | `false` ⇒ mọi job BullMQ chạy inline, không cần Redis |
@@ -183,6 +182,6 @@ node scripts/seed-user.js --role=student --email=110122002@student.ctuet.edu.vn 
    - `4. Google OAuth` – cần `GOOGLE_CLIENT_ID` + `idToken` thật ở biến `{{googleIdToken}}`.
    - `5. Negative Cases` – các lỗi 400/401/404 tiêu biểu (`/auth/register` đã bị loại bỏ ⇒ 404).
 4. Các biến `{{otp}}`, `{{accessToken}}`, `{{refreshToken}}`, `{{userId}}`, `{{adminAccessToken}}`, `{{adminUserId}}` được **set tự động** bởi test "Set Env Variable" sau mỗi request. Nếu bản Thunder Client của bạn không chạy loại test này, chỉ cần copy giá trị từ response và dán vào biến môi trường tương ứng (Env tab) rồi chạy lại.
-5. Ở dev, OTP được in ra console server (`[MAIL:DEV]`) và trả kèm trong `errors.devOtp` của response 403 để tiện test.
+5. Nhận OTP qua hộp thư đã cấu hình hoặc SMTP sink. Bộ nghiệm thu local lấy OTP từ JSON transport trong tiến trình test. OTP không xuất hiện trong response hoặc nội dung nhật ký email.
 
 

@@ -167,14 +167,13 @@ const verifyOtp = async ({ email, otp, portalType, sessionMeta } = {}) => {
     throw ApiError.badRequest('Không tìm thấy mã xác thực cho email này, vui lòng đăng ký lại', 'OTP_NOT_FOUND');
   }
   if (record.isExpired) {
-    await record.deleteOne();
+    await Otp.deleteOne({ _id: record._id, codeHash: record.codeHash, expiresAt: record.expiresAt });
     throw ApiError.badRequest(
       `Mã xác thực đã hết hạn (${env.otp.expiresInMinutes} phút), vui lòng lấy mã mới`,
       'OTP_EXPIRED',
     );
   }
   if (record.attempts >= env.otp.maxAttempts) {
-    await record.deleteOne();
     throw ApiError.tooManyRequests(
       `Bạn đã nhập sai mã xác minh ${env.otp.maxAttempts} lần nên mã đã bị huỷ. Vui lòng đăng nhập lại để nhận mã mới.`,
       'OTP_MAX_ATTEMPTS',
@@ -182,12 +181,21 @@ const verifyOtp = async ({ email, otp, portalType, sessionMeta } = {}) => {
   }
 
   // Tăng số lần thử trước khi kiểm tra để tránh brute-force
-  record.attempts += 1;
-  await record.save();
+  const activeCode = {
+    _id: record._id,
+    codeHash: record.codeHash,
+    expiresAt: { $eq: record.expiresAt, $gt: new Date() },
+  };
+  const attempt = await Otp.findOneAndUpdate(
+    { ...activeCode, attempts: { $lt: env.otp.maxAttempts } },
+    { $inc: { attempts: 1 } },
+    { returnDocument: 'after' },
+  );
+  if (!attempt) throw ApiError.badRequest('Mã xác thực không còn hiệu lực.', 'OTP_NOT_AVAILABLE');
 
   if (!safeEqual(sha256(code), record.codeHash)) {
     throw ApiError.badRequest(
-      `Mã xác thực không chính xác (còn ${env.otp.maxAttempts - record.attempts} lần thử)`,
+      `Mã xác thực không chính xác (còn ${env.otp.maxAttempts - attempt.attempts} lần thử)`,
       'OTP_INVALID',
     );
   }
@@ -207,14 +215,13 @@ const verifyOtp = async ({ email, otp, portalType, sessionMeta } = {}) => {
     );
   }
   assertPortalAccess({ user, portalType });
+  await assertJudgeEligible(user);
 
+  const consumed = await Otp.deleteOne(activeCode);
+  if (!consumed.deletedCount) throw ApiError.badRequest('Mã xác thực không còn hiệu lực.', 'OTP_NOT_AVAILABLE');
   user.isEmailVerified = true;
   user.lastLoginAt = new Date();
   await user.save();
-  await record.deleteOne();
-
-  // Nếu tài khoản có vai trò JUDGE, bắt buộc phải có trong danh sách trắng BGK
-  await assertJudgeEligible(user);
 
   // Email thông báo "xác thực & đăng nhập thành công" (kèm thông tin phiên đăng nhập)
   await sendLoginNotification(user);
@@ -312,12 +319,8 @@ const login = async ({ email, identifier, emailOrStudentCode, password, portalTy
   }
   assertPortalAccess({ user, portalType });
   if (!user.isEmailVerified) {
-    const { code } = await issueOtp(user.email, user);
-    // devOtp chỉ xuất hiện khi EXPOSE_OTP_IN_DEV=true (môi trường dev) để test nhanh
-    const details = {
-      email: user.email,
-      ...(env.otp.exposeInResponse ? { devOtp: code, expiresInMinutes: env.otp.expiresInMinutes } : {}),
-    };
+    await issueOtp(user.email, user);
+    const details = { email: user.email };
 
     throw new ApiError(
       403,
@@ -503,8 +506,8 @@ const refreshSession = async ({ refreshToken, sessionMeta } = {}) => {
 /** Thu hồi refresh token hiện tại, hoặc toàn bộ phiên nếu allSessions = true */
 const logout = async ({ refreshToken, allSessions = false } = {}) => {
   assertRequired(refreshToken, 'refreshToken');
-  await tokenService.revokeSession(refreshToken.trim(), { allSessions: Boolean(allSessions) });
-  return { revokedAll: Boolean(allSessions) };
+  const actorId = await tokenService.revokeSession(refreshToken.trim(), { allSessions: Boolean(allSessions) });
+  return { revokedAll: Boolean(allSessions), actorId };
 };
 
 /** Change the local password without revoking active sessions. */

@@ -237,6 +237,7 @@
     />
 
     <AdminMentorDetailModal
+      v-if="viewingMentorDetail"
       :is-open="Boolean(viewingMentorId)"
       :mentor="viewingMentorDetail"
       @close="viewingMentorId = ''"

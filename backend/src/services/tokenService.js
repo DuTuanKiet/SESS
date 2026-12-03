@@ -58,6 +58,7 @@ const storeRefreshToken = (userId, refreshToken, sessionMeta = {}) =>
               createdAt: new Date(),
             },
           ],
+          $sort: { createdAt: 1 },
           $slice: -env.sessions.maxActive,
         },
       },
@@ -95,20 +96,35 @@ const rotateTokens = async (refreshToken, sessionMeta = {}) => {
     );
   }
 
-  await User.updateOne({ _id: user._id }, { $pull: { refreshTokens: { tokenHash } } });
-  const tokens = await issueTokens(user, sessionMeta);
-  return { user, tokens };
+  const newRefreshToken = signRefreshToken(user);
+  const rotation = await User.updateOne({
+    _id: user._id,
+    status: USER_STATUS.ACTIVE,
+    'refreshTokens.tokenHash': tokenHash,
+  }, {
+    $set: {
+      'refreshTokens.$.tokenHash': sha256(newRefreshToken),
+      'refreshTokens.$.userAgent': sessionMeta.userAgent ?? '',
+      'refreshTokens.$.ip': sessionMeta.ip ?? '',
+      'refreshTokens.$.createdAt': new Date(),
+    },
+  });
+  if (!rotation.modifiedCount) {
+    throw ApiError.unauthorized('Phiên đăng nhập không tồn tại hoặc đã bị thu hồi', 'SESSION_REVOKED');
+  }
+  return { user, tokens: toTokenResponse(signAccessToken(user), newRefreshToken) };
 };
 
 /** Thu hồi 1 phiên (logout) hoặc toàn bộ phiên (allSessions) */
 const revokeSession = async (refreshToken, { allSessions = false } = {}) => {
   const payload = verifyRefreshToken(refreshToken);
 
-  if (allSessions) {
-    await User.updateOne({ _id: payload.sub }, { $set: { refreshTokens: [] } });
-    return;
-  }
-  await User.updateOne({ _id: payload.sub }, { $pull: { refreshTokens: { tokenHash: sha256(refreshToken) } } });
+  const tokenHash = sha256(refreshToken);
+  const update = allSessions
+    ? { $set: { refreshTokens: [] } }
+    : { $pull: { refreshTokens: { tokenHash } } };
+  const result = await User.updateOne({ _id: payload.sub, 'refreshTokens.tokenHash': tokenHash }, update);
+  return result.modifiedCount ? payload.sub : null;
 };
 
 /** Dùng khi tài khoản bị SUSPENDED - cắt toàn bộ phiên đăng nhập */

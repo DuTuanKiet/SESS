@@ -50,6 +50,17 @@ const normalizeActorRole = (role) => {
  * @param {string} [params.actorRole]          Vai trò của người thực hiện (student/mentor/admin/judge)
  * @param {string} [params.severity]           INFO | WARNING | CRITICAL
  */
+const omitSensitiveAuditValues = (value) => {
+  if (Array.isArray(value)) return value.map(omitSensitiveAuditValues);
+  if (!value || ![Object.prototype, null].includes(Object.getPrototypeOf(value))) return value;
+  return Object.fromEntries(Object.entries(value)
+    .filter(([key]) => {
+      const name = key.toLowerCase().replace(/[^a-z0-9]/g, '');
+      return !/^(password|passwordhash|token|tokenhash|accesstoken|refreshtokens?|resetpasswordtoken|otp|otphash|citizenid|cccd|dateofbirth|birthdate|bankname|bankbranch|bankaccountnumber|accountnumber|accountholder|accountholdername|stk|taxcode|taxid|mst|extrafields|extrafieldlabels)$/.test(name);
+    })
+    .map(([key, item]) => [key, omitSensitiveAuditValues(item)]));
+};
+
 const logAuditAction = async ({
   actor,
   action,
@@ -80,13 +91,14 @@ const logAuditAction = async ({
         {
           actorId,
           actorEmail,
+          actorName: actor?.fullName ?? '',
           actorRole: resolvedRole,
           userId: actorId,
           action,
           targetEntity: normalizeTargetEntity(targetEntity),
           targetId: targetId ?? null,
-          oldValues: oldValues ?? null,
-          newValues: newValues ?? null,
+          oldValues: omitSensitiveAuditValues(oldValues ?? null),
+          newValues: omitSensitiveAuditValues(newValues ?? null),
           ipAddress: ipAddress || getClientIp(activeReq),
           userAgent: userAgent || activeReq?.get?.('user-agent') || activeReq?.headers?.['user-agent'] || '',
           requestId: requestId ?? (activeReq?.requestId ?? ''),
@@ -123,4 +135,4 @@ const logAuditActions = async (entries = []) => {
   }
 };
 
-module.exports = { logAuditAction, logAuditActions, normalizeTargetEntity };
+module.exports = { logAuditAction, logAuditActions, normalizeTargetEntity, omitSensitiveAuditValues };

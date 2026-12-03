@@ -10,5 +10,6 @@ router.get('/students', c.students);
 router.get('/mentors', c.mentors);
 router.get('/judges', c.judges);
 router.get('/sponsors', c.sponsors);
+router.get('/sponsor-ranking', c.sponsorRanking);
 router.get('/export-excel', c.exportExcel);
 module.exports = router;

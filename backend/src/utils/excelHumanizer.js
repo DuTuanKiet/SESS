@@ -104,6 +104,7 @@ const ACTION_LABELS = {
   ASSIGN_PROJECT_JUDGE: 'Phân công BGK dự án',
   ASSIGN_JUDGE_EVALUATION: 'Phân công chấm điểm BGK',
   SUBMIT_EVALUATION_SCORE: 'Nộp điểm đánh giá',
+  SAVE_EVALUATION_DRAFT: 'Lưu nháp phiếu chấm',
   MIGRATE_EVALUATION_SUBMISSION: 'Di chuyển bản nộp đánh giá',
   SCORE_OUTLIER_DETECTED: 'Phát hiện điểm ngoại lai',
   CREATE_APPEAL: 'Tạo đơn phúc khảo',

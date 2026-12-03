@@ -1,4 +1,5 @@
 const Project = require('../models/Project');
+const ProjectRevision = require('../models/ProjectRevision');
 const User = require('../models/User');
 const EvaluationRound = require('../models/EvaluationRound');
 const EvaluationRubric = require('../models/EvaluationRubric');
@@ -128,6 +129,9 @@ async function assertAssignableProject(project) {
 }
 
 async function createEvaluationAssignment({ round, project, evaluator, rubric, req, adminUser }) {
+  if (round.competitionId && String(round.competitionId) !== String(project.competitionId)) {
+    throw ApiError.badRequest('Vòng chấm không thuộc cuộc thi của dự án.', 'EVALUATION_COMPETITION_MISMATCH');
+  }
   await assertNoJudgeConflictOfInterest({ projectId: project._id, judgeId: evaluator._id, actor: adminUser, req, logAudit: logAuditAction });
 
   let evaluation = await HumanEvaluation.findOne({
@@ -139,10 +143,16 @@ async function createEvaluationAssignment({ round, project, evaluator, rubric, r
   let created = false;
   let auditOldValues = null;
   if (!evaluation) {
+    const revision = await ProjectRevision.findOne({ projectId: project._id, evaluationRoundId: round._id, submittedAt: { $type: 'date' } })
+      .sort({ versionNumber: -1 }).select('_id').lean();
+    if (!revision) {
+      throw ApiError.conflict('Chưa có hồ sơ đã nộp có thể xác minh cho vòng chấm này.', 'EVALUATION_ROUND_REVISION_REQUIRED');
+    }
     try {
       evaluation = await HumanEvaluation.create({
         evaluationRoundId: round._id,
         projectId: project._id,
+        projectRevisionId: revision._id,
         evaluatorId: evaluator._id,
         rubricVersionId: rubric._id,
         scores: [],
@@ -485,7 +495,7 @@ const listEvaluations = async ({
     HumanEvaluation.find(q)
       .populate({ path: 'projectId', select: 'title name code status' })
       .populate({ path: 'evaluatorId', select: 'fullName email role systemRole' })
-      .populate({ path: 'evaluationRoundId', select: 'roundNumber roundName status' })
+      .populate({ path: 'evaluationRoundId', select: 'competitionId roundNumber roundName status' })
       .populate({ path: 'rubricVersionId', select: 'name version' })
       .sort({ updatedAt: -1 })
       .skip(skip)

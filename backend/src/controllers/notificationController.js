@@ -1,4 +1,6 @@
 const Notification = require('../models/Notification');
+const User = require('../models/User');
+const { publishNotification } = require('../services/publicNewsEvents');
 const ApiError = require('../utils/apiError');
 const notificationService = require('../services/notificationService');
 const { logAuditAction } = require('../utils/audit');
@@ -7,6 +9,32 @@ const { AUDIT_ACTIONS, AUDIT_ENTITIES } = require('../utils/constants');
 const BROADCAST_ROLES = ['ALL', 'STUDENT', 'MENTOR', 'JUDGE'];
 
 const notificationController = {
+  listBroadcasts: async (_req, res) => {
+    const data = await Notification.aggregate([
+      { $match: { broadcastId: { $type: 'objectId' } } },
+      { $group: { _id: '$broadcastId', title: { $first: '$title' }, isPinned: { $first: '$isPinned' },
+        createdAt: { $min: '$createdAt' }, recipientCount: { $sum: 1 } } },
+      { $sort: { createdAt: -1, _id: -1 } },
+      { $limit: 20 },
+    ]);
+    res.json({ success: true, data });
+  },
+
+  setBroadcastPin: async (req, res) => {
+    const { id } = req.params;
+    const { isPinned } = req.body;
+    if (!/^[0-9a-f]{24}$/i.test(id) || typeof isPinned !== 'boolean') {
+      throw ApiError.badRequest('Trạng thái ghim hoặc mã thông báo không hợp lệ.');
+    }
+    const result = await Notification.updateMany({ broadcastId: id }, { $set: { isPinned } });
+    if (!result.matchedCount) throw ApiError.notFound('Không tìm thấy đợt phát thông báo.');
+    if (result.modifiedCount) {
+      const recipients = await Notification.find({ broadcastId: id }).select('recipientId recipientRole').lean();
+      for (const notice of recipients) publishNotification(notice.recipientId, notice.recipientRole);
+    }
+    res.json({ success: true, data: { isPinned, recipientCount: result.matchedCount } });
+  },
+
   /**
    * GET /api/v1/notifications
    * Lấy danh sách thông báo của người dùng hiện tại (theo recipientId + role).
@@ -39,8 +67,8 @@ const notificationController = {
 
     const [notifications, totalItems] = await Promise.all([
       Notification.find(filter)
-        .select('title content message type isRead link actionUrl metadata createdAt')
-        .sort({ createdAt: -1, _id: -1 })
+        .select('title content message type isRead isPinned link actionUrl metadata createdAt')
+        .sort({ isPinned: -1, createdAt: -1, _id: -1 })
         .skip(skip)
         .limit(limitNum)
         .lean(),
@@ -85,6 +113,7 @@ const notificationController = {
     notification.isRead = true;
     notification.read = true;
     await notification.save();
+    publishNotification(userId, notification.recipientRole);
 
     return res.status(200).json({
       success: true,
@@ -102,7 +131,7 @@ const notificationController = {
     const userRole = (req.user.role || req.user.systemRole || 'judge').toLowerCase();
 
     const userObjId = new (require('mongoose')).Types.ObjectId(userId);
-    await Notification.updateMany(
+    const result = await Notification.updateMany(
       {
         $or: [{ recipientId: userObjId }, { userId: userObjId }],
         recipientRole: userRole,
@@ -112,6 +141,7 @@ const notificationController = {
       { isRead: true, read: true },
     );
 
+    if (result.modifiedCount) publishNotification(userId, userRole);
     return res.status(200).json({
       success: true,
       message: 'Đã đánh dấu tất cả thông báo là đã đọc.',
@@ -142,9 +172,15 @@ const notificationController = {
       );
     }
 
+    const recipient = await User.findById(recipientId).select('role systemRole').lean();
+    if (!recipient) throw ApiError.notFound('Không tìm thấy người nhận.');
+    const resolvedRole = String(recipient.role || recipient.systemRole).toLowerCase();
+    if (String(recipientRole).toLowerCase() !== resolvedRole) {
+      throw ApiError.badRequest('Vai trò người nhận không khớp.', 'RECIPIENT_ROLE_MISMATCH');
+    }
     const notification = await Notification.create({
       recipientId,
-      recipientRole,
+      recipientRole: resolvedRole,
       title,
       content,
       type,
@@ -153,6 +189,7 @@ const notificationController = {
       relatedProjectId: relatedProjectId || null,
     });
 
+    publishNotification(recipientId, resolvedRole);
     return res.status(201).json({
       success: true,
       message: 'Tạo thông báo thành công.',
@@ -166,7 +203,7 @@ const notificationController = {
    * Body: { recipientRole: 'ALL'|'STUDENT'|'MENTOR'|'JUDGE', title, message, type?, link? }
    */
   broadcastNotification: async (req, res) => {
-    const { recipientRole = 'ALL', title, content, message, type = 'info', link } = req.body;
+    const { recipientRole = 'ALL', title, content, message, type = 'info', link, isPinned } = req.body;
     const cleanTitle = String(title || '').trim();
     const cleanMessage = String(content || message || '').trim();
     const normalizedRole = String(recipientRole || 'ALL').toUpperCase();
@@ -184,6 +221,7 @@ const notificationController = {
       message: cleanMessage,
       type,
       actionUrl: link || '',
+      isPinned: isPinned === true,
     });
 
     await logAuditAction({

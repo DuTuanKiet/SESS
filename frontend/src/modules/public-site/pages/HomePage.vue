@@ -206,7 +206,7 @@
               </div>
               <div>
                 <span class="text-[11px] text-[var(--sess-ink-muted)] block">Hạn nhận hồ sơ:</span>
-                <span class="font-bold text-[var(--sess-accent)] mt-0.5 block">{{ comp.milestones?.proposal || '30/10/2026' }}</span>
+                <span class="font-bold text-[var(--sess-accent)] mt-0.5 block">{{ comp.milestones?.proposal || 'Chưa thiết lập lịch' }}</span>
               </div>
             </div>
           </div>
@@ -224,18 +224,37 @@
       </div>
     </div>
   </section>
+  <section v-if="sponsors.length" class="mx-auto max-w-7xl px-4 py-8">
+    <h2 class="mb-4 text-xl font-bold text-slate-900">Đơn vị tài trợ và đồng hành</h2>
+    <ul class="flex flex-wrap gap-4">
+      <li v-for="sponsor in sponsors" :key="sponsor._id" class="flex items-center gap-3 rounded border border-slate-200 p-3">
+        <SponsorAvatar :sponsor="sponsor" />
+        <div>
+          <a v-if="/^https?:\/\//i.test(sponsor.website)" :href="sponsor.website" target="_blank" rel="noopener noreferrer" class="font-semibold hover:underline">{{ sponsor.name }}</a>
+          <span v-else class="font-semibold">{{ sponsor.name }}</span>
+          <p v-if="tierLabels[sponsor.highestTier]" class="text-xs text-slate-600">{{ tierLabels[sponsor.highestTier] }}</p>
+        </div>
+      </li>
+    </ul>
+  </section>
+  <p v-else-if="sponsorError" class="mx-auto max-w-7xl px-4 text-sm text-slate-600">Không tải được danh sách đơn vị tài trợ.</p>
 </template>
 
 <script setup>
 import { ref, onMounted } from 'vue';
-import { newsService } from '@/services/newsService';
+import { newsService, usePublicNewsRefresh } from '@/services/newsService';
+import { siteContentService } from '@/modules/public/services/siteContentService';
 import { resolveMediaUrl } from '@/utils/media';
+import SponsorAvatar from '@/components/common/SponsorAvatar.vue';
 import { useSiteContent } from '@/modules/public/composables/useSiteContent';
 import HomeShowcaseCarousel from '@/modules/public/components/HomeShowcaseCarousel.vue';
 import { competitionsService } from '@/modules/competitions/services/competitionsService';
 
 const { data: site } = useSiteContent('home');
 
+const sponsors = ref([]);
+const sponsorError = ref(false);
+const tierLabels = { DIAMOND: 'Kim cương', GOLD: 'Vàng', SILVER: 'Bạc', BRONZE: 'Đồng', MEDIA: 'Truyền thông', IN_KIND: 'Hiện vật', SCHOLARSHIP: 'Học bổng' };
 const newsList = ref([]);
 const newsLoading = ref(true);
 const newsLoadError = ref(false);
@@ -264,7 +283,9 @@ const formatDate = (date) => {
   }
 };
 
-onMounted(async () => {
+let newsRequest = 0;
+usePublicNewsRefresh(async () => {
+  const request = ++newsRequest;
   try {
     const data = await newsService.getNews({ limit: 3, page: 1 });
     let fetched = [];
@@ -277,15 +298,19 @@ onMounted(async () => {
     } else if (Array.isArray(data?.news)) {
       fetched = data.news;
     }
+    if (request !== newsRequest) return;
     newsList.value = fetched.slice(0, 3);
     newsLoadError.value = false;
-  } catch (error) {
-    newsList.value = [];
-    newsLoadError.value = true;
+  } catch {
+    if (request === newsRequest) newsLoadError.value = true;
   } finally {
-    newsLoading.value = false;
+    if (request === newsRequest) newsLoading.value = false;
   }
+});
 
+onMounted(async () => {
+  siteContentService.getSponsors().then((rows) => { sponsors.value = rows; })
+    .catch(() => { sponsorError.value = true; });
   // Load open competitions for public display
   competitionsLoading.value = true;
   try {

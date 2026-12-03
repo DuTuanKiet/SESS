@@ -129,6 +129,26 @@
       />
     </div>
 
+    <fieldset class="grid grid-cols-2 gap-2">
+      <legend class="text-xs font-semibold text-slate-700">Thời gian phúc khảo (giờ Việt Nam)</legend>
+      <label class="text-xs">Mở
+        <input v-model="form.appealOpenLocal" type="datetime-local" class="block w-full rounded border px-2 py-1" />
+      </label>
+      <label class="text-xs">Đóng
+        <input v-model="form.appealCloseLocal" type="datetime-local" :min="form.appealOpenLocal" class="block w-full rounded border px-2 py-1" />
+      </label>
+    </fieldset>
+
+    <fieldset class="space-y-2">
+      <legend class="text-xs font-semibold text-slate-700">Tệp bắt buộc khi nộp chính thức</legend>
+      <div class="grid grid-cols-2 gap-2">
+        <label v-for="(label, key) in submissionFiles" :key="key" class="flex items-center gap-2 text-xs">
+          <input v-model="form.requiredSubmissionFiles" type="checkbox" :value="key" />
+          {{ label }}
+        </label>
+      </div>
+    </fieldset>
+
     <div>
       <label class="mb-1.5 block text-xs font-semibold text-slate-700">
         Minh chứng / Tài liệu yêu cầu nộp trong vòng thi
@@ -229,7 +249,22 @@ const form = reactive({
   rubricName: '',
   description: '',
   requiredEvidenceCodes: [],
+  requiredSubmissionFiles: [],
+  appealOpenLocal: '',
+  appealCloseLocal: '',
 });
+
+const submissionFiles = {
+  reportFile: 'Báo cáo',
+  poster: 'Poster',
+  demoVideo: 'Video demo',
+  productImages: 'Ảnh sản phẩm',
+};
+
+const toVietnamLocal = (value) => value
+  ? new Date(new Date(value).getTime() + 7 * 60 * 60 * 1000).toISOString().slice(0, 16)
+  : '';
+const toVietnamIso = (value) => value ? value + ':00+07:00' : null;
 
 const isEdit = computed(() => Boolean(props.round));
 
@@ -261,6 +296,9 @@ watch(
         rubricName: existing.rubricName || '',
         description: existing.description || '',
         requiredEvidenceCodes: [...(existing.requiredEvidenceCodes || [])],
+        requiredSubmissionFiles: [...(existing.requiredSubmissionFiles || [])],
+        appealOpenLocal: toVietnamLocal(existing.appealOpenAt),
+        appealCloseLocal: toVietnamLocal(existing.appealCloseAt),
       });
     } else {
       const rounds = props.competition.rounds || [];
@@ -279,12 +317,15 @@ watch(
         rubricName: props.rubricOptions[0]?.value || '',
         description: '',
         requiredEvidenceCodes: [],
+        requiredSubmissionFiles: [],
+        appealOpenLocal: '',
+        appealCloseLocal: '',
       });
     }
   }
 );
 
 function handleSubmit() {
-  emit('submit', { ...form });
+  emit('submit', { ...form, appealOpenAt: toVietnamIso(form.appealOpenLocal), appealCloseAt: toVietnamIso(form.appealCloseLocal) });
 }
 </script>

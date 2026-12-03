@@ -136,31 +136,10 @@
                 </div>
               </div>
 
-              <div class="mt-3 grid grid-cols-1 sm:grid-cols-4 gap-3">
-                <div>
-                  <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Cập nhật trạng thái</label>
-                  <select :value="milestoneEdits.value[m._id]?.status || m.status" @input="setMilestoneEdit(m._id, 'status', $event.target.value)" class="w-full rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs outline-none transition focus:border-[#1e3a8a]">
-                    <option value="Pending">Sắp tới</option>
-                    <option value="InProgress">Đang thực hiện</option>
-                    <option value="Completed">Hoàn thành</option>
-                    <option value="Overdue">Quá hạn</option>
-                    <option value="NotComplete">Không hoàn thành</option>
-                  </select>
-                </div>
-                <button
-                  v-if="milestoneEdits[m._id]?.status && milestoneEdits[m._id].status !== m.status"
-                  @click="updateMilestoneStatus(m)"
-                  :disabled="milestoneUpdating[m._id]"
-                  class="col-span-1 sm:col-span-2 rounded-md bg-[#1e3a8a] px-2.5 py-1.5 text-xs font-medium text-white transition hover:bg-[#172554] disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  {{ milestoneUpdating[m._id] ? 'Đang lưu…' : 'Lưu trạng thái' }}
-                </button>
-              </div>
-
               <div class="mt-3">
                 <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Gửi nhận xét cho cột mốc</label>
                 <div class="flex gap-2">
-                  <input :value="milestoneEdits.value[m._id]?.comment || ''" @input="setMilestoneEdit(m._id, 'comment', $event.target.value)" placeholder="Nhận xét của bạn..." class="flex-1 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs outline-none transition focus:border-[#1e3a8a]" />
+                  <input :value="milestoneEdits[m._id]?.comment || ''" @input="setMilestoneEdit(m._id, 'comment', $event.target.value)" placeholder="Nhận xét của bạn..." class="flex-1 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs outline-none transition focus:border-[#1e3a8a]" />
                   <button
                     @click="addMilestoneComment(m)"
                     :disabled="commenting[m._id] || !milestoneEdits[m._id]?.comment?.trim()"
@@ -261,7 +240,6 @@ const submissions = ref([])
 const submissionsLoading = ref(false)
 const submissionsError = ref("")
 const milestoneEdits = ref({})
-const milestoneUpdating = ref({})
 const commenting = ref({})
 const commentStatus = ref({})
 const cancelReason = ref("")
@@ -376,22 +354,6 @@ const fetchSubmissions = async () => {
   }
 }
 
-const updateMilestoneStatus = async (m) => {
-  const pid = projectId.value
-  const nextStatus = milestoneEdits.value[m._id]?.status
-  if (!pid || !nextStatus || nextStatus === m.status || milestoneUpdating.value[m._id]) return
-  milestoneUpdating.value[m._id] = true
-  try {
-    await mentorService.updateMilestone(pid, m._id, { status: nextStatus })
-    milestoneEdits.value[m._id] = {}
-    await fetchMilestones()
-  } catch (e) {
-    milestonesError.value = e.response?.data?.message || "Cập nhật trạng thái cột mốc thất bại"
-  } finally {
-    milestoneUpdating.value[m._id] = false
-  }
-}
-
 const addMilestoneComment = async (m) => {
   const pid = projectId.value
   const content = String(milestoneEdits.value[m._id]?.comment || '').trim()
@@ -485,7 +447,6 @@ const downloadFile = (url, fileName) => {
   window.location.assign(url)
 }
 
-const milestoneEditField = (id, field) => (milestoneEdits.value[id] || {})[field]
 
 const setMilestoneEdit = (id, field, value) => {
   milestoneEdits.value[id] = { ...(milestoneEdits.value[id] || {}), [field]: value }

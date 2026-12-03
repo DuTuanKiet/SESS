@@ -43,6 +43,7 @@ const competitionSchema = new mongoose.Schema(
     /** Danh mục dự án tham gia (mảng chuỗi) */
     categories: { type: [String], default: [], trim: true, index: true },
     /** Giải thưởng - mảng object (đồng dạng prizes, dùng cho tab Giải thưởng của admin) */
+    estimatedPrizePool: { type: Number, min: 0, default: null },
     awards: {
       type: [
         {
@@ -81,6 +82,9 @@ const competitionSchema = new mongoose.Schema(
       index: true,
     },
     /** Thời gian mở đăng ký */
+    startDate: { type: Date, default: null },
+    endDate: { type: Date, default: null },
+    location: { type: String, trim: true, default: '' },
     registrationOpenAt: { type: Date, default: null, index: true },
     /** Thời gian đóng đăng ký */
     registrationCloseAt: { type: Date, default: null, index: true },

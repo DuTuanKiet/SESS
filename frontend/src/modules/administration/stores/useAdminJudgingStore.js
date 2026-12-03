@@ -223,7 +223,7 @@ export const useAdminJudgingStore = defineStore('adminJudging', () => {
       code: String(p.code || ''),
       title: String(p.title || p.name || ''),
       faculty: String(p.faculty || ''),
-      competitionId: 'GLOBAL',
+      competitionId: String(p.competitionId?._id || p.competitionId || 'GLOBAL'),
       status: p.status || 'ACTIVE',
       currentRound: String(p.currentRound || ''),
     }));
@@ -237,7 +237,7 @@ export const useAdminJudgingStore = defineStore('adminJudging', () => {
       const rubric = e.rubricVersionId || {};
       return {
         id: String(e._id || e.id || ''),
-        competitionId: 'GLOBAL',
+        competitionId: String(round.competitionId?._id || round.competitionId || 'GLOBAL'),
         roundNumber: Number(round.roundNumber || 1),
         projectId: String(project._id || project.id || e.projectId || ''),
         project: String(project.code || ''),
@@ -252,19 +252,27 @@ export const useAdminJudgingStore = defineStore('adminJudging', () => {
   }
 
   function mapCompetitions(rounds) {
-    const competition = {
-      id: 'GLOBAL',
-      code: 'TAT_CA',
-      title: 'Tất cả đợt thi',
-      rounds: (rounds || []).map((r) => ({
+    const competitionsById = new Map();
+    for (const r of rounds || []) {
+      const source = r.competitionId;
+      const id = String(source?._id || source || 'GLOBAL');
+      if (!competitionsById.has(id)) {
+        competitionsById.set(id, {
+          id,
+          code: source?.code || id,
+          title: source?.name || 'Đợt chấm chưa liên kết cuộc thi',
+          rounds: [],
+        });
+      }
+      competitionsById.get(id).rounds.push({
         roundNumber: Number(r.roundNumber || 1),
         roundName: String(r.roundName || `Vòng ${r.roundNumber || 1}`),
         status: r.status || 'OPEN',
         isPublished: r.isPublished === true,
         id: String(r._id || r.id || ''),
-      })),
-    };
-    return [competition];
+      });
+    }
+    return [...competitionsById.values()];
   }
 
   function mapOverrides(list) {
@@ -466,7 +474,8 @@ export const useAdminJudgingStore = defineStore('adminJudging', () => {
     const judgeEmails = [...new Set(payload?.judgeEmails || [])];
     const projectIds = [...new Set(payload?.projectIds || [])];
     const rubric = rubrics.value.find((item) => item.id === payload.rubricId);
-    const round = competitions.value.flatMap((c) => c.rounds || []).find(
+    const competition = competitions.value.find((item) => item.id === payload.competitionId);
+    const round = competition?.rounds.find(
       (r) => Number(r.roundNumber) === roundNumber
     );
 
@@ -489,7 +498,7 @@ export const useAdminJudgingStore = defineStore('adminJudging', () => {
         rubricVersionId: rubric.id,
         councilId: payload.councilId || undefined,
       });
-      filters.value.assignmentsRoundKey = `GLOBAL:${roundNumber}`;
+      filters.value.assignmentsRoundKey = `${competition.id}:${roundNumber}`;
       pages.value.evaluations = 1;
       addAuditLog('ASSIGN_ROUND', round.id, `Tạo ${result.totalAssigned || 0} phiếu chấm.`);
       await loadJudgingData();

@@ -1,3 +1,4 @@
+const { refreshPublishedScore } = require('./evaluationRoundService');
 const Appeal = require('../models/Appeal');
 const HumanEvaluation = require('../models/HumanEvaluation');
 const Project = require('../models/Project');
@@ -5,7 +6,7 @@ const EvaluationRound = require('../models/EvaluationRound');
 const EvaluationRubric = require('../models/EvaluationRubric');
 const User = require('../models/User');
 const { logAuditAction } = require('../utils/audit');
-const { AUDIT_ACTIONS, AUDIT_ENTITIES, PROJECT_STATUS } = require('../utils/constants');
+const { AUDIT_ACTIONS, AUDIT_ENTITIES } = require('../utils/constants');
 const ApiError = require('../utils/apiError');
 const { buildPagination } = require('../utils/pagination');
 const projectMemberService = require('./projectMemberService');
@@ -72,14 +73,6 @@ const validateCriterionAdjustments = (criterionAdjustments, rubric) => {
   }
 };
 
-/** Tính lại finalScore của Project dựa trên các HumanEvaluation đã SUBMITTED */
-const recalculateProjectFinalScore = async (projectId) => {
-  const evaluations = await HumanEvaluation.find({ projectId, status: 'SUBMITTED' }).select('totalScore').lean();
-  if (!evaluations.length) return;
-  const avg = evaluations.reduce((sum, e) => sum + (Number(e.totalScore) || 0), 0) / evaluations.length;
-  await Project.updateOne({ _id: projectId }, { finalScore: Math.round(avg * 100) / 100 });
-};
-
 async function createAppeal({ projectId, evaluationRoundId, roundId, reason, evidenceUrls, evidenceFiles, actor, req }) {
   if (!reason || String(reason).trim().length < 10) {
     throw ApiError.badRequest('Ly do phuc khao toi thieu 10 ky tu.', 'APPEAL_REASON_TOO_SHORT');
@@ -87,10 +80,19 @@ async function createAppeal({ projectId, evaluationRoundId, roundId, reason, evi
   await projectMemberService.assertProjectOwner(projectId, actor.id);
   const project = await Project.findById(projectId).lean();
   if (!project) throw ApiError.notFound('Khong tim thay du an', 'PROJECT_NOT_FOUND');
-  const publishedRound = await EvaluationRound.findOne({ isPublished: true }).select('_id').lean().catch(() => null);
-  const allowed = [PROJECT_STATUS.EVALUATED, PROJECT_STATUS.COMPLETED, PROJECT_STATUS.APPROVED, PROJECT_STATUS.REJECTED].includes(project.status) || !!publishedRound;
-  if (!allowed) {
-    throw ApiError.badRequest('Chi duoc gui phuc khao khi du an da duoc danh gia hoac vong thi da cong bo ket qua.', 'APPEAL_NOT_ALLOWED');
+  const selectedRoundId = evaluationRoundId || roundId;
+  const selectedRound = await EvaluationRound.findOne({
+    _id: selectedRoundId,
+    competitionId: project.competitionId || null,
+  }).select('isPublished appealOpenAt appealCloseAt').lean();
+  if (!selectedRound) throw ApiError.badRequest('Vòng phúc khảo không thuộc cuộc thi của dự án.', 'APPEAL_ROUND_MISMATCH');
+  const submitted = await HumanEvaluation.exists({ projectId, evaluationRoundId: selectedRoundId, status: 'SUBMITTED' });
+  if (!submitted || !selectedRound.isPublished) {
+    throw ApiError.badRequest('Chỉ được gửi phúc khảo cho kết quả đã công bố của dự án.', 'APPEAL_NOT_ALLOWED');
+  }
+
+  if (!EvaluationRound.isAppealWindowOpen(selectedRound)) {
+    throw ApiError.badRequest('Đã ngoài thời gian tiếp nhận phúc khảo của vòng thi.', 'APPEAL_WINDOW_CLOSED');
   }
 
   const appeal = await Appeal.create({
@@ -144,6 +146,12 @@ async function reviewAppeal({ appealId, status, adminResponse, actor, req, adjus
   // Chặn chuyển trạng thái không theo quy tắc
   if (!isValidTransition(appeal.status, status)) {
     throw ApiError.conflict('Chuyen trang thai phuc khao khong hop le.', 'INVALID_APPEAL_TRANSITION');
+  }
+
+  const canChangeEvaluation = ['APPROVED', 'RESOLVED'].includes(status) &&
+    (reopenEvaluation === true || criterionAdjustments || adjustedScore !== undefined);
+  if (canChangeEvaluation && !appeal.evaluationRoundId) {
+    throw ApiError.conflict('Cần xác định vòng thi trước khi điều chỉnh phiếu chấm.', 'APPEAL_ROUND_REQUIRED');
   }
 
   // Nếu APPROVED/RESOLVED và có điều chỉnh điểm: validate TRƯỚC KHI lưu appeal
@@ -230,16 +238,12 @@ async function reviewAppeal({ appealId, status, adminResponse, actor, req, adjus
 
       if (adjustedScore !== undefined) {
         const n = Number(adjustedScore);
-        evaluation.totalScore = n;
+        evaluation.totalScore = evaluation.status === 'SUBMITTED' ? normalizeTo10Scale(n, maxTotal) : n;
         changed = true;
       } else if (changed && criterionAdjustments && rubric) {
-        evaluation.totalScore = computeWeightedTotal(evaluation.scores, rubric);
+        evaluation.totalScore = normalizeTo10Scale(computeWeightedTotal(evaluation.scores, rubric), maxTotal);
       }
 
-      // Quy đổi totalScore về thang 10
-      if (changed && evaluation.status === 'SUBMITTED') {
-        evaluation.totalScore = normalizeTo10Scale(evaluation.totalScore, maxTotal);
-      }
 
       if (changed) {
         await evaluation.save();
@@ -267,7 +271,7 @@ async function reviewAppeal({ appealId, status, adminResponse, actor, req, adjus
     }
 
     // Tính lại Project.finalScore sau khi cập nhật các phiếu chấm
-    await recalculateProjectFinalScore(appeal.projectId);
+    if (canChangeEvaluation) await refreshPublishedScore(appeal.projectId, appeal.evaluationRoundId);
 
     // Thông báo kết quả phúc khảo cho sinh viên
     const projectLabel = project ? (project.title || project.code || 'Dự án') : 'Dự án';

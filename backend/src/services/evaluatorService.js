@@ -1,8 +1,10 @@
+const { refreshPublishedScore } = require('./evaluationRoundService');
 const mongoose = require('mongoose');
 const EvaluationRubric = require('../models/EvaluationRubric');
 const EvaluationRound = require('../models/EvaluationRound');
 const HumanEvaluation = require('../models/HumanEvaluation');
 const Project = require('../models/Project');
+const ProjectRevision = require('../models/ProjectRevision');
 const User = require('../models/User');
 const { createAuditLog } = require('../services/auditService');
 const ApiError = require('../utils/apiError');
@@ -88,7 +90,7 @@ async function getAssignments(userId) {
     })
     .populate({
       path: 'evaluationRoundId',
-      select: 'roundNumber roundName status rubricId',
+      select: 'roundNumber roundName status rubricId isActive scoringOpenAt scoringCloseAt',
     })
     .sort({ updatedAt: -1, createdAt: -1 })
     .lean();
@@ -97,6 +99,12 @@ async function getAssignments(userId) {
     ...item,
     isLocked: item.status === 'SUBMITTED',
   }));
+}
+
+function scoringWindowAllowsEdit(round, now = new Date()) {
+  return Boolean(round?.isActive && round.status === 'OPEN' &&
+    (!round.scoringOpenAt || round.scoringOpenAt <= now) &&
+    (!round.scoringCloseAt || now <= round.scoringCloseAt));
 }
 
 async function getWorkspace(evaluationId, userId, isAdmin = false) {
@@ -111,12 +119,40 @@ async function getWorkspace(evaluationId, userId, isAdmin = false) {
     })
     .populate({
       path: 'evaluationRoundId',
-      select: 'roundNumber roundName status rubricId',
+      select: 'roundNumber roundName status rubricId isActive scoringOpenAt scoringCloseAt',
     });
 
   if (!evaluation) throw ApiError.notFound('Không tìm thấy phiếu chấm điểm.', 'EVALUATION_NOT_FOUND');
   assertJudgeAccess(evaluation, userId, isAdmin);
   if (!isAdmin) await requireNdaAccepted(userId);
+
+  let project = evaluation.projectId?.toObject() ?? null;
+  let projectRevision = null;
+  if (evaluation.projectRevisionId) {
+    const revision = await ProjectRevision.findOne({
+      _id: evaluation.projectRevisionId, projectId: project?._id,
+    }).select('versionNumber submittedAt snapshotData').lean();
+    if (!revision) throw ApiError.conflict('Không tìm thấy phiên bản hồ sơ đã khóa cho phiếu chấm.', 'EVALUATION_REVISION_MISSING');
+    const snapshot = revision.snapshotData || {};
+    const title = snapshot.title ?? snapshot.name ?? '';
+    const category = snapshot.category ?? snapshot.field ?? '';
+    const abstract = snapshot.abstract ?? snapshot.description ?? '';
+    const fields = ['attachmentUrl', 'problemStatement', 'solution', 'businessModel'];
+    project = {
+      ...project, title, name: title, category, field: category, abstract, description: abstract,
+      ...Object.fromEntries(fields.map((key) => [key, snapshot[key] ?? ''])),
+    };
+    const items = snapshot.submissionItems || {};
+    const documents = Object.entries({
+      reportFile: 'Báo cáo', pitchDeck: 'Pitch deck', poster: 'Poster', demoVideo: 'Video demo',
+      sourceCode: 'Mã nguồn', businessModel: 'Mô hình kinh doanh',
+    }).map(([key, label]) => ({ url: items[key]?.url, label, fileName: items[key]?.fileName }));
+    for (const image of items.productImages || []) {
+      documents.push({ url: image.url, label: 'Ảnh sản phẩm', fileName: image.fileName });
+    }
+    project.documents = documents.filter((file) => /^https?:\/\//i.test(file.url || ''));
+    projectRevision = { versionNumber: revision.versionNumber, submittedAt: revision.submittedAt };
+  }
 
   const rubric = await EvaluationRubric.findById(evaluation.rubricVersionId).lean();
   if (!rubric) throw ApiError.notFound('Không tìm thấy bộ tiêu chí chấm điểm.', 'RUBRIC_NOT_FOUND');
@@ -126,15 +162,17 @@ async function getWorkspace(evaluationId, userId, isAdmin = false) {
   return {
     evaluation: {
       ...evaluation.toObject(),
+      projectId: project,
       isLocked: evaluation.status === 'SUBMITTED',
       deviation: (evaluation.status === 'SUBMITTED' || isAdmin) ? deviation : null,
     },
-    project: evaluation.projectId,
+    project,
     rubric,
     meta: {
       rubricStatus: rubric.status,
       rubricVersion: rubric.version,
-      canEdit: !(!isAdmin && evaluation.status === 'SUBMITTED'),
+      projectRevision,
+      canEdit: (isAdmin || evaluation.status !== 'SUBMITTED') && scoringWindowAllowsEdit(evaluation.evaluationRoundId),
       requiresFullSubmission: true,
     },
   };
@@ -166,6 +204,12 @@ function validateScoresAgainstRubric(scores, rubric, actionType) {
       continue;
     }
 
+    if (item.comment.length > 2000) {
+      throw ApiError.badRequest(`Nhận xét tiêu chí "${criterion.name}" vượt quá 2000 ký tự.`, 'COMMENT_TOO_LONG', {
+        criterionId,
+      });
+    }
+
     if (item.score == null || item.score === '') {
       if (actionType === 'SUBMIT') {
         throw ApiError.badRequest(`Tiêu chí "${criterion.name}" chưa được chấm điểm.`, 'CRITERION_SCORE_REQUIRED', {
@@ -190,15 +234,10 @@ function validateScoresAgainstRubric(scores, rubric, actionType) {
       );
     }
 
-    if (item.comment.length > 2000) {
-      throw ApiError.badRequest(`Nhận xét tiêu chí "${criterion.name}" vượt quá 2000 ký tự.`, 'COMMENT_TOO_LONG', {
-        criterionId,
-      });
-    }
 
     validated.push({
       criterionId,
-      score: round2(item.score),
+      score: item.score,
       comment: item.comment,
     });
   }
@@ -263,8 +302,8 @@ async function submitEvaluation(evaluationId, body, userId, isAdmin, req) {
     throw ApiError.badRequest('Bộ tiêu chí chưa sẵn sàng để chấm điểm.', 'RUBRIC_NOT_READY');
   }
 
-  const evaluationRound = await EvaluationRound.findById(evaluation.evaluationRoundId).select('status').lean();
-  if (evaluationRound && String(evaluationRound.status) === 'CLOSED') {
+  const evaluationRound = await EvaluationRound.findById(evaluation.evaluationRoundId).select('status isActive scoringOpenAt scoringCloseAt').lean();
+  if (!scoringWindowAllowsEdit(evaluationRound)) {
     throw ApiError.forbidden('Vòng đánh giá đã đóng, không thể lưu hoặc nộp phiếu chấm điểm.', 'ROUND_CLOSED');
   }
 
@@ -282,11 +321,9 @@ async function submitEvaluation(evaluationId, body, userId, isAdmin, req) {
 
   evaluation.scores = validated.filter((item) => item.score != null || item.comment).map((item) => ({
     criterionId: item.criterionId,
-    score: item.score ?? 0,
+    score: item.score,
     comment: item.comment,
   }));
-  // Keep explicit null-as-not-scored behavior only for draft storage by filtering unsaved nulls above;
-  // for actual persisted score objects, only store scored criteria and criteria with comments.
   evaluation.totalScore = totalScore;
   evaluation.generalFeedback = generalFeedback;
 
@@ -338,15 +375,7 @@ async function submitEvaluation(evaluationId, body, userId, isAdmin, req) {
     }).select('status totalScore').lean();
     const allSubmitted = roundEvaluations.length > 0 && roundEvaluations.every((e) => e.status === 'SUBMITTED');
 
-    // Đồng bộ project.finalScore = trung bình thang 10 của các phiếu SUBMITTED
-    // của dự án trong vòng chấm này (cập nhật mỗi khi có phiếu nộp mới).
-    const submittedScores = roundEvaluations
-      .filter((e) => e.status === 'SUBMITTED')
-      .map((e) => Number(e.totalScore || 0));
-    if (submittedScores.length > 0) {
-      const finalScore = round2(submittedScores.reduce((sum, score) => sum + score, 0) / submittedScores.length);
-      await Project.updateOne({ _id: evaluation.projectId }, { $set: { finalScore } });
-    }
+    await refreshPublishedScore(evaluation.projectId, evaluation.evaluationRoundId);
     if (deviation?.hasDeviationWarning) {
       await Project.updateOne({ _id: evaluation.projectId }, { $set: { needsAdminReview: true, adminReviewReason: `Score deviation ${deviation.deviationFromAverage} (avg ${deviation.peerAverageScore}, threshold ${deviation.threshold})` } }).catch(() => {});
       await createAuditLog({
@@ -409,7 +438,7 @@ async function submitEvaluation(evaluationId, body, userId, isAdmin, req) {
     }
   }
 
-  const action = actionType === 'SUBMIT' ? AUDIT_ACTIONS.SUBMIT_EVALUATION_SCORE : 'SAVE_EVALUATION_DRAFT';
+  const action = actionType === 'SUBMIT' ? AUDIT_ACTIONS.SUBMIT_EVALUATION_SCORE : AUDIT_ACTIONS.SAVE_EVALUATION_DRAFT;
   await createAuditLog({
     userId,
     action,
@@ -436,7 +465,7 @@ async function submitEvaluation(evaluationId, body, userId, isAdmin, req) {
     })
     .populate({
       path: 'evaluationRoundId',
-      select: 'roundNumber roundName status rubricId',
+      select: 'roundNumber roundName status rubricId isActive scoringOpenAt scoringCloseAt',
     })
     .lean();
 

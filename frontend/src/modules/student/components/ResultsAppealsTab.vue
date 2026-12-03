@@ -79,7 +79,7 @@
         </div>
 
         <div
-          v-if="appealFormOpen"
+          v-if="canAppeal && appealFormOpen"
           class="rounded-xl border border-[#E4ECF7] bg-[#F1F7FF] p-5 space-y-3"
         >
           <label class="block text-xs font-semibold text-[#0B1F4b]">Lý do phúc khảo <span class="text-rose-500">*</span></label>
@@ -110,7 +110,7 @@
           </div>
         </div>
 
-        <div v-if="!latestAppeal && !appealFormOpen" class="pt-2">
+        <div v-if="canAppeal && !latestAppeal && !appealFormOpen" class="pt-2">
           <button
             type="button"
             @click="appealFormOpen = true"
@@ -174,6 +174,8 @@ const canClaimReward = computed(() => {
   return (status === 'COMPLETED' || status === 'EVALUATED' || status === 'APPROVED') && Boolean(award.rank || award.prizeName);
 });
 
+const canAppeal = computed(() => props.isOwner && evaluation.value?.canAppeal === true);
+
 const evaluationPublished = computed(() => Boolean(evaluation.value?.published));
 
 const displayScore = computed(() => {
@@ -236,7 +238,7 @@ async function fetchAppeals() {
 
 async function submitAppeal() {
   const reason = String(appealReason.value || '').trim();
-  if (!props.project?._id) return;
+  if (!props.project?._id || !canAppeal.value) return;
   if (reason.length < 10) {
     toastStore.add({ message: 'Lý do phúc khảo phải có tối thiểu 10 ký tự.', type: 'error' });
     return;

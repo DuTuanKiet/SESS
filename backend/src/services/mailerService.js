@@ -223,10 +223,10 @@ const logEmail = async ({
  * Mọi email (OTP, chào mừng, thông báo đăng nhập, lời mời dự án, biên nhận số)
  * đều đi qua đây -> đảm bảo định tuyến đúng về GLOBAL_TEST_EMAIL ở dev/test.
  */
-const sendMail = async ({ to, subject, text, html, userId, metadata = {} }) => {
+const sendMail = async ({ to, subject, text, html, userId, metadata = {}, sensitive = false }) => {
   const target = resolveDeliveryTarget(to);
   const provider = isPreviewMode ? 'JSON_TRANSPORT' : 'SMTP';
-  const logContent = text ?? '';
+  const logContent = sensitive ? '[Đã ẩn nội dung xác thực]' : (text ?? '');
 
   // Ghi log PENDING trước khi gửi
   await logEmail({
@@ -297,7 +297,7 @@ const sendMail = async ({ to, subject, text, html, userId, metadata = {} }) => {
     if (env.isProduction) {
       throw ApiError.serviceUnavailable('Không gửi được email, vui lòng thử lại sau', 'MAIL_SEND_FAILED');
     }
-    logMailToConsole(target.deliveryTo, subject, finalText);
+    logMailToConsole(target.deliveryTo, subject, sensitive ? logContent : finalText);
     return {
       sent: false,
       skipped: false,
@@ -308,7 +308,7 @@ const sendMail = async ({ to, subject, text, html, userId, metadata = {} }) => {
   }
 
   if (isPreviewMode) {
-    logMailToConsole(target.deliveryTo, subject, finalText);
+    logMailToConsole(target.deliveryTo, subject, sensitive ? logContent : finalText);
     await logEmail({
       userId,
       recipients: [target.intendedTo],
@@ -467,7 +467,7 @@ const renderOtpEmail = (to, otp, expiresInMinutes) => {
 
 /** Gửi email OTP: kèm cả bản text (client không hỗ trợ HTML) và bản HTML */
 const sendOtpEmail = (to, otp, expiresInMinutes, userId) =>
-  sendMail({ ...renderOtpEmail(to, otp, expiresInMinutes), userId });
+  sendMail({ ...renderOtpEmail(to, otp, expiresInMinutes), userId, sensitive: true });
 
 /** Dựng nội dung email thông báo đăng nhập thành công (bảo mật tài khoản) */
 const renderLoginNotificationEmail = (to, { fullName, studentId, className, loginAt = new Date(), ip, userAgent, device } = {}) => {
@@ -933,7 +933,7 @@ const renderResetPasswordEmail = (to, { fullName, resetLink, expiresInMinutes } 
 
 /** Gửi email đặt lại mật khẩu */
 const sendResetPasswordEmail = (to, userInfo, resetLink, expiresInMinutes, userId) =>
-  sendMail({ ...renderResetPasswordEmail(to, { ...userInfo, resetLink, expiresInMinutes }), userId });
+  sendMail({ ...renderResetPasswordEmail(to, { ...userInfo, resetLink, expiresInMinutes }), userId, sensitive: true });
 
 module.exports = {
   sendMail,

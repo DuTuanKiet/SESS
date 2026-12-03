@@ -36,9 +36,9 @@ const createMilestoneBodySchema = z
       .trim(),
     description: z
       .string({ required_error: 'Mô tả milestone là bắt buộc.' })
-      .max(2000, { message: 'Mô tả milestone tối đa 2000 ký tự.' })
       .trim()
-      .optional(),
+      .min(1, { message: 'Mô tả milestone là bắt buộc.' })
+      .max(2000, { message: 'Mô tả milestone tối đa 2000 ký tự.' }),
     startDate: flexibleDateRequired({ endOfDay: false }),
     dueDate: flexibleDateRequired({ endOfDay: true }),
   })

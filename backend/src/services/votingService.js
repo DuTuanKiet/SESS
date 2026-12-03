@@ -47,7 +47,7 @@ const findCampaignForProject = async (projectId) =>
   VotingCampaign.findOne({ projectIds: projectId, isPublic: true, status: { $ne: 'DRAFT' } }).lean();
 
 const assertCampaignVotable = (campaign, { now = new Date() } = {}) => {
-  if (!campaign) return;
+  if (!campaign) throw ApiError.notFound('Không tìm thấy chiến dịch bình chọn của dự án.', 'VOTING_CAMPAIGN_NOT_FOUND');
   if (campaign.status !== 'ACTIVE') {
     throw ApiError.conflict('Cuộc bình chọn hiện không mở.', 'VOTING_CAMPAIGN_NOT_ACTIVE');
   }
@@ -548,22 +548,8 @@ const getPublicCampaignDetail = async (campaignIdOrCompId, { category, keyword }
   };
 };
 
-const resolveVoterKeyFromReq = (req) => {
-  const header = req?.headers?.authorization || '';
-  if (header.startsWith('Bearer ')) {
-    try {
-      const tokenService = require('./tokenService');
-      const payload = tokenService.verifyAccessToken(header.slice(7));
-      if (payload?.sub) return `user:${payload.sub}`;
-    } catch {
-      // fall through to anon key
-    }
-  }
-  return resolveVoterKey(req);
-};
-
 const getVotedStatus = async (req, { campaignId, projectId } = {}) => {
-  const voterKey = resolveVoterKeyFromReq(req);
+  const voterKey = resolveVoterKey(req);
 
   const filter = { voterKey };
   if (projectId) filter.projectId = projectId;

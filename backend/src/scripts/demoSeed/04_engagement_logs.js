@@ -9,6 +9,10 @@ const Notification = require('../../models/Notification');
 const AuditLog = require('../../models/AuditLog');
 const EmailLog = require('../../models/EmailLog');
 const Project = require('../../models/Project');
+const Sponsor = require('../../models/Sponsor');
+const SponsorCompetition = require('../../models/SponsorCompetition');
+const SponsorDeliverable = require('../../models/SponsorDeliverable');
+const SponsorContactLog = require('../../models/SponsorContactLog');
 const { AUDIT_ACTIONS, AUDIT_ENTITIES, AUDIT_TARGETS, AUDIT_SEVERITY, USER_ROLES } = require('../../utils/constants');
 
 async function seedEngagementLogs(ctx) {
@@ -99,8 +103,8 @@ async function seedEngagementLogs(ctx) {
           projectId: rd.project._id,
           submittedBy: studentUsers[rd.submitterIdx]._id,
           status: rd.status,
-          bankName: 'Vietcombank - Chi nhánh Cần Thơ',
-          accountNumber: `007100${String(1000000 + rd.submitterIdx).padStart(7, '0')}`,
+          bankName: 'Ngân hàng Demo',
+          accountNumber: `DEMO-${rd.submitterIdx + 1}`,
           accountHolder: studentUsers[rd.submitterIdx].fullName,
           taxCode: '',
           idCardNumber: `092${String(100000 + rd.submitterIdx).padStart(6, '0')}`,
@@ -184,7 +188,8 @@ async function seedEngagementLogs(ctx) {
     { fullName: 'Giảng viên Cố vấn A', email: 'nvminh@ctuet.edu.vn', subject: 'Phản hồi về tính năng mới', message: 'Tính năng phân công milestone rất tốt. Đề xuất thêm nhắc nhở tự động trước deadline 2 ngày.', status: 'RESOLVED' },
   ];
 
-  for (const cd of contactData) {
+  for (const [index, template] of contactData.entries()) {
+    const cd = { ...template, email: `demo-contact-${index + 1}@example.invalid`, fullName: `Liên hệ Demo ${index + 1}` };
     await ContactMessage.findOneAndUpdate(
       { email: cd.email, subject: cd.subject },
       cd,
@@ -259,7 +264,7 @@ async function seedEngagementLogs(ctx) {
     const ad = auditData[i];
     const timestamp = new Date(now - (auditData.length - i) * 3600000);
     await AuditLog.findOneAndUpdate(
-      { actorId: ad.actor._id, action: ad.action, targetId: ad.targetId, timestamp },
+      { actorId: ad.actor._id, action: ad.action, targetId: ad.targetId, reason: ad.reason },
       {
         $setOnInsert: {
           actorId: ad.actor._id,
@@ -272,7 +277,7 @@ async function seedEngagementLogs(ctx) {
           oldValues: ad.before,
           newValues: ad.after,
           ipAddress: '127.0.0.1',
-          requestId: `req_${Date.now()}_${i}`,
+          requestId: `demo-audit-${i + 1}`,
           reason: ad.reason,
           severity: ad.severity,
           timestamp,
@@ -296,15 +301,45 @@ async function seedEngagementLogs(ctx) {
     { userId: studentUsers[9]._id, recipients: [studentUsers[9].email], subject: '[SESS] Hồ sơ nhận giải đang chờ duyệt', content: 'Hồ sơ nhận giải Ba SESS 2025 đang chờ xác minh.', status: 'SENT', provider: 'SMTP', sentAt: new Date(now - 15 * dayMs) },
   ];
 
-  for (const ed of emailData) {
+  for (const [index, ed] of emailData.entries()) {
     await EmailLog.findOneAndUpdate(
-      { userId: ed.userId, subject: ed.subject, sentAt: ed.sentAt },
-      { $setOnInsert: { ...ed, messageId: `<${Date.now()}.${Math.random().toString(36).slice(2)}@sess.ctuet.edu.vn>` } },
+      { userId: ed.userId, subject: ed.subject },
+      { $setOnInsert: { ...ed, messageId: `<demo-mail-${index + 1}@example.invalid>` } },
       { upsert: true, new: true, setDefaultsOnInsert: true },
     );
   }
 
   console.log('[04_engagement_logs] Completed');
+  for (let index = 0; index < 6; index += 1) {
+    const name = `Nhà tài trợ Demo ${index + 1}`;
+    const partnershipStatus = ['ACTIVE', 'ACTIVE', 'ACTIVE', 'ACTIVE', 'PENDING', 'TERMINATED'][index];
+    const sponsor = await Sponsor.findOneAndUpdate({ name }, {
+      $setOnInsert: { name, partnershipStatus, notes: 'Hồ sơ tổng hợp Demo' },
+    }, { upsert: true, returnDocument: 'after' });
+    await SponsorContactLog.updateOne({ sponsorId: sponsor._id, summary: 'Trao đổi tài trợ Demo' }, {
+      $setOnInsert: { contactType: 'MEETING', createdBy: admin._id },
+    }, { upsert: true });
+    if (partnershipStatus !== 'ACTIVE') continue;
+    for (const competition of competitions) {
+      const year = Number(competition.code.match(/20\d{2}/)?.[0]);
+      const committedCash = index === 3 ? 0 : (index + 1) * 5000000;
+      const receivedCash = index === 0 ? committedCash : index === 1 ? committedCash / 2 : 0;
+      const relation = await SponsorCompetition.findOneAndUpdate({ sponsorId: sponsor._id, competitionId: competition._id, year }, {
+        $setOnInsert: {
+          committedCash, receivedCash,
+          disbursementStatus: ['COMPLETED', 'PARTIAL', 'COMMITTED', 'COMPLETED'][index],
+          inKindDescription: index === 3 ? 'Thiết bị trình diễn Demo' : '',
+          inKindValue: index === 3 ? 2500000 : 0,
+          inKindReceived: index === 3,
+          contractNumber: `DEMO-${competition.code}-${index + 1}`,
+          createdBy: admin._id,
+        },
+      }, { upsert: true, returnDocument: 'after' });
+      await SponsorDeliverable.updateOne({ sponsorCompetitionId: relation._id, benefitName: 'LOGO_WEBSITE' }, {
+        $setOnInsert: { status: index === 0 ? 'COMPLETED' : 'PENDING' },
+      }, { upsert: true });
+    }
+  }
   return ctx;
 }
 

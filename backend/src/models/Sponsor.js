@@ -5,7 +5,7 @@ const sponsorSchema = new mongoose.Schema(
     name: { type: String, required: true, trim: true },
     shortName: { type: String, trim: true, default: '' },
     logoUrl: { type: String, trim: true, default: '' },
-    taxCode: { type: String, trim: true, uppercase: true, unique: true, sparse: true, default: '' },
+    taxCode: { type: String, trim: true, uppercase: true, unique: true, sparse: true, set: (value) => String(value ?? '').trim() || undefined },
     type: {
       type: String,
       enum: ['ENTERPRISE', 'INVESTMENT_FUND', 'ALUMNI', 'SOCIAL_ORG', 'INTERNAL_UNIT', 'INDIVIDUAL'],

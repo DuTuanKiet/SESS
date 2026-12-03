@@ -31,6 +31,10 @@ const sponsors = async (req, res) => {
   const data = await statisticsService.sponsorsStats({ year });
   res.json({ success: true, data });
 };
+const sponsorRanking = async (req, res) => {
+  const year = Number(req.query.year) || new Date().getFullYear();
+  res.json({ success: true, data: await statisticsService.sponsorRanking({ year }) });
+};
 const builder = require('../services/statisticsExcelBuilder');
 const exportExcel = async (req, res) => {
   const year = Number(req.query.year) || new Date().getFullYear();
@@ -38,4 +42,4 @@ const exportExcel = async (req, res) => {
   await builder.build({ year, compareYear, res });
 };
 
-module.exports = { overview, competitions, students, mentors, judges, sponsors, exportExcel };
+module.exports = { overview, competitions, students, mentors, judges, sponsors, sponsorRanking, exportExcel };

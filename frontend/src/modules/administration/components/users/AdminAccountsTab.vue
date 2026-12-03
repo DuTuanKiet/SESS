@@ -46,7 +46,7 @@
             Cột bổ sung
           </button>
           <div
-            v-if="extraDropdownOpen && visibleExtraKeys.length"
+            v-if="extraDropdownOpen && allExtraKeys.length"
             class="absolute left-0 mt-2 w-56 rounded-md border border-slate-200 bg-white shadow-lg z-20 py-2"
           >
             <p class="px-3 py-1.5 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
@@ -54,7 +54,7 @@
             </p>
             <div class="py-1">
               <label
-                v-for="key in visibleExtraKeys"
+                v-for="key in allExtraKeys"
                 :key="key"
                 class="flex cursor-pointer items-center gap-2 px-3 py-2 text-xs"
                 @click.stop
@@ -329,7 +329,7 @@ const extraDropdownOpen = ref(false);
 const allExtraKeys = computed(() => {
   const keys = [];
   const seen = new Set();
-  for (const row of props.rows) {
+  for (const row of usersStore.filteredAccounts) {
     const ef = row.extraFields || {};
     for (const key of Object.keys(ef)) {
       if (!seen.has(key)) {
@@ -342,7 +342,7 @@ const allExtraKeys = computed(() => {
 });
 const visibleExtraKeys = computed(() => usersStore.getVisibleExtraKeys(allExtraKeys.value));
 const labelFor = (key) => {
-  const row = props.rows.find((r) => (r.extraFieldLabels || {})[key]);
+  const row = usersStore.filteredAccounts.find((r) => (r.extraFieldLabels || {})[key]);
   return row ? String((row.extraFieldLabels || {})[key]) : key;
 };
 const isExtraColumnVisible = (key) => usersStore.isExtraColumnVisible(key);

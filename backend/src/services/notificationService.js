@@ -1,4 +1,5 @@
 const Notification = require('../models/Notification');
+const { publishNotification } = require('./publicNewsEvents');
 const ProjectMember = require('../models/ProjectMember');
 const User = require('../models/User');
 const ApiError = require('../utils/apiError');
@@ -86,6 +87,8 @@ const createForRecipients = async ({
   type,
   actionUrl,
   metadata,
+  isPinned = false,
+  broadcastId,
 }) => {
   const uniqueRecipients = [...new Set((recipients || []).map(getId).filter(Boolean))];
   if (!eventId || !uniqueRecipients.length) return;
@@ -97,7 +100,7 @@ const createForRecipients = async ({
     uniqueRecipients.map(async (recipientId) => {
       const eventKey = `${eventName}:${getId(eventId)}:${recipientId}`;
       try {
-        await Notification.updateOne(
+        const result = await Notification.updateOne(
           { eventKey },
           {
             $setOnInsert: {
@@ -109,11 +112,14 @@ const createForRecipients = async ({
               type: normalizedType,
               link: actionUrl,
               metadata: metadata || {},
+              isPinned,
+              broadcastId,
               eventKey,
             },
           },
           { upsert: true, runValidators: true, setDefaultsOnInsert: true },
         );
+        if (result.upsertedCount) publishNotification(recipientId, roleById.get(recipientId));
       } catch (error) {
         if (error?.code === 11000) return;
         console.error(`[Notification] Không tạo được ${eventName} cho ${recipientId}:`, error.message);
@@ -135,23 +141,29 @@ const safelyNotify = async (eventName, callback) => {
  * recipientRole: 'ALL' | 'STUDENT' | 'MENTOR' | 'JUDGE'
  * Mỗi lần phát tạo eventId riêng nên các lần phát lại không bị khử trùng.
  */
-const broadcastToRole = async ({ recipientRole = 'ALL', title, message, type = 'info', actionUrl = '' } = {}) => {
-  const roleMap = { STUDENT: USER_ROLES.STUDENT, MENTOR: USER_ROLES.MENTOR, JUDGE: USER_ROLES.JUDGE };
+const broadcastToRole = async ({ recipientRole = 'ALL', title, message, type = 'info', actionUrl = '', isPinned = false } = {}) => {
+  const mentorRoles = [USER_ROLES.MENTOR, USER_ROLES.TEACHER];
+  const roleMap = { STUDENT: [USER_ROLES.STUDENT], MENTOR: mentorRoles, JUDGE: [USER_ROLES.JUDGE] };
   const normalizedRole = String(recipientRole || 'ALL').toUpperCase();
   const filter = { status: USER_STATUS.ACTIVE };
   if (normalizedRole === 'ALL') {
-    filter.role = { $in: [USER_ROLES.STUDENT, USER_ROLES.MENTOR, USER_ROLES.JUDGE] };
+    filter.role = { $in: [USER_ROLES.STUDENT, ...mentorRoles, USER_ROLES.JUDGE] };
   } else if (roleMap[normalizedRole]) {
-    filter.role = roleMap[normalizedRole];
+    filter.role = { $in: roleMap[normalizedRole] };
+  } else {
+    return { recipientCount: 0 };
   }
 
   const users = await User.find(filter).select('_id').lean();
   const recipients = users.map((u) => u._id);
   if (!recipients.length) return { recipientCount: 0 };
 
-  const eventId = `broadcast:${Date.now()}:${Math.random().toString(36).slice(2, 10)}`;
+  const broadcastId = new Notification.base.Types.ObjectId();
+  const eventId = String(broadcastId);
   await createForRecipients({
     eventName: 'ADMIN_BROADCAST',
+    isPinned,
+    broadcastId,
     eventId,
     recipients,
     title,
@@ -159,7 +171,7 @@ const broadcastToRole = async ({ recipientRole = 'ALL', title, message, type = '
     type,
     actionUrl,
   });
-  return { recipientCount: recipients.length };
+  return { recipientCount: recipients.length, broadcastId };
 };
 
 /** Gửi thông báo tới sinh viên được mời sau khi lời mời đã được lưu. */

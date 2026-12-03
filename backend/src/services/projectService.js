@@ -1,7 +1,9 @@
-﻿const mongoose = require('mongoose');
+const mongoose = require('mongoose');
 const Project = require('../models/Project');
 const ProjectRevision = require('../models/ProjectRevision');
 const EvaluationRound = require('../models/EvaluationRound');
+const CloudFileUpload = require('../models/CloudFileUpload');
+const { SUBMISSION_FILE_TYPES } = require('../utils/constants');
 const ProjectMember = require('../models/ProjectMember');
 const ProjectMilestone = require('../models/ProjectMilestone');
 const ProjectCancellationRequest = require('../models/ProjectCancellationRequest');
@@ -12,6 +14,7 @@ const User = require('../models/User');
 const StudentWhitelist = require('../models/StudentWhitelist');
 const MentorAssignment = require('../models/MentorAssignment');
 const Competition = require('../models/Competition');
+const { registrationStatus } = require('./competitionService');
 const auditService = require('./auditService');
 const projectMemberService = require('./projectMemberService');
 const digitalReceiptService = require('./digitalReceiptService');
@@ -455,7 +458,7 @@ async function assertProjectReadAccess(project, user) {
  * dá»± Ã¡n pháº£i á»Ÿ tráº¡ng thÃ¡i cho phÃ©p chá»‰nh sá»­a (DRAFT / NEED_REVISION).
  * ADMIN / JUDGE / MENTOR chá»‰ Äá»ŒC, KHÃ”NG Ä‘Æ°á»£c sá»­a thÃ´ng tin gá»‘c dá»± Ã¡n sinh viÃªn.
  */
-async function assertProjectWriteAccess(project, user) {
+async function assertProjectWriteAccess(project, user, { requireEditable = true } = {}) {
   if (!project) throw createError('KhÃ´ng tÃ¬m tháº¥y dá»± Ã¡n.', 404, 'PROJECT_NOT_FOUND');
   if (!user) throw createError('YÃªu cáº§u xÃ¡c thá»±c.', 401, 'UNAUTHORIZED');
 
@@ -489,8 +492,8 @@ async function assertProjectWriteAccess(project, user) {
     membershipRole = membership.role;
   }
 
-  if (!EDITABLE_PROJECT_STATUSES.includes(project.status)) {
-    throw createError(PROJECT_LOCKED_MESSAGE, 'PROJECT_LOCKED', { status: project.status });
+  if (requireEditable && !EDITABLE_PROJECT_STATUSES.includes(project.status)) {
+    throw ApiError.badRequest(PROJECT_LOCKED_MESSAGE, 'PROJECT_LOCKED', { status: project.status });
   }
 
   return { hasAccess: true, role: membershipRole, isOwner, scope: 'full' };
@@ -643,11 +646,22 @@ const sanitizeProjectDataForAI = (project) => {
  * NgÆ°á»i táº¡o tá»± Ä‘á»™ng trá»Ÿ thÃ nh OWNER (status ACCEPTED), dá»± Ã¡n báº¯t Ä‘áº§u á»Ÿ tráº¡ng thÃ¡i DRAFT.
  */
 const createProject = async ({ owner, payload = {}, req } = {}) => {
+  if (String(owner?.systemRole || owner?.role || '').toLowerCase() !== SYSTEM_ROLES.STUDENT) {
+    throw ApiError.forbidden('Chỉ sinh viên được đăng ký đề tài qua chức năng này.');
+  }
   if (!isNonEmptyString(payload.title)) {
     throw ApiError.badRequest('Thiáº¿u thÃ´ng tin báº¯t buá»™c: "title"', 'MISSING_FIELD');
   }
 
   // RÃ ng buá»™c: chá»‰ Ä‘Æ°á»£c tham gia 1 dá»± Ã¡n Ä‘ang hoáº¡t Ä‘á»™ng
+  const competitionId = String(payload.competitionId ?? '').trim();
+  if (competitionId) {
+    const competition = isValidObjectIdLike(competitionId) ? await Competition.findById(competitionId).lean() : null;
+    if (!competition || registrationStatus(competition) !== 'OPEN') {
+      throw ApiError.badRequest('Cuộc thi hiện không nhận đăng ký đề tài mới.', 'COMPETITION_REGISTRATION_CLOSED');
+    }
+  }
+
   await projectMemberService.assertNoActiveProject(owner._id);
 
   const project = await createWithGeneratedCode({
@@ -733,9 +747,22 @@ const updateProject = async ({ projectId, user, payload = {} }) => {
  * Fail fast náº¿u thiáº¿u trÆ°á»ng cá»‘t lÃµi; ná»™p thÃ nh cÃ´ng -> lÆ°u snapshot ProjectRevision
  * cho phiÃªn báº£n hiá»‡n táº¡i, chuyá»ƒn tráº¡ng thÃ¡i SUBMITTED vÃ  tÄƒng version lÃªn 1.
  */
+async function canSubmitAdvancedRound(project, round) {
+  if (project.status !== PROJECT_STATUS.EVALUATED || !round || !project.publishedScoreRoundId ||
+      !project.competitionId || Number(project.currentRound) <= 1) return false;
+  const previousRound = await EvaluationRound.exists({
+    _id: project.publishedScoreRoundId,
+    competitionId: project.competitionId,
+    roundNumber: { $lt: round.roundNumber },
+    isPublished: true,
+  });
+  if (!previousRound) return false;
+  return !await ProjectRevision.exists({ projectId: project._id, evaluationRoundId: round._id });
+}
+
 const submitProject = async ({ projectId, actor, req, expectedVersion, lastKnownUpdatedAt } = {}) => {
   const project = await getProjectById(projectId);
-  const writeAccess = await assertProjectWriteAccess(project, actor);
+  const writeAccess = await assertProjectWriteAccess(project, actor, { requireEditable: false });
 
   // Phân quyền Trưởng nhóm: chỉ OWNER mới được nộp hồ sơ chính thức (FR03).
   if (!writeAccess.isOwner && writeAccess.role !== PROJECT_MEMBER_ROLES.OWNER) {
@@ -746,18 +773,19 @@ const submitProject = async ({ projectId, actor, req, expectedVersion, lastKnown
   }
 
   // ÄÃ³ng bÄƒng dá»± Ã¡n: khÃ´ng ná»™p/dang xÃ©t duyá»‡t thÃ¬ khÃ´ng ná»™p láº¡i
-  projectMemberService.assertProjectEditable(project);
   assertOptimisticVersion(project, { expectedVersion, __v: expectedVersion, lastKnownUpdatedAt });
-  // Deadline enforcement: if an active round defines submission window, enforce it
+  // Apply the project's own round. A different competition must never set this deadline.
   const now = new Date();
   const activeRound = await EvaluationRound.findOne({
-    isActive: { $ne: false },
-    $or: [{ submissionOpenAt: { $ne: null } }, { submissionCloseAt: { $ne: null } }],
+    competitionId: project.competitionId || null,
+    roundNumber: project.currentRound ?? 1,
   }).sort({ submissionOpenAt: -1, createdAt: -1 }).lean();
-  if (activeRound && (activeRound.submissionOpenAt || activeRound.submissionCloseAt)) {
+  const advancedRound = await canSubmitAdvancedRound(project, activeRound);
+  if (!advancedRound) projectMemberService.assertProjectEditable(project);
+  if (activeRound) {
     const openAt = activeRound.submissionOpenAt ? new Date(activeRound.submissionOpenAt) : null;
     const closeAt = activeRound.submissionCloseAt ? new Date(activeRound.submissionCloseAt) : null;
-    if ((openAt && now < openAt) || (closeAt && now > closeAt)) {
+    if (activeRound.status === 'CLOSED' || (openAt && now < openAt) || (closeAt && now > closeAt)) {
       throw ApiError.badRequest(
         `Ngoai thoi gian nop bai cua vong thi${activeRound.roundName ? ` "${activeRound.roundName}"` : ''}. Vui long nop trong khoang thoi gian cho phep.`,
         'SUBMISSION_WINDOW_CLOSED',
@@ -786,14 +814,53 @@ const submitProject = async ({ projectId, actor, req, expectedVersion, lastKnown
     snapshot[field] = project[field];
     return snapshot;
   }, {});
+  const currentSubmission = activeRound && project.submissionRounds.find((round) =>
+    String(round.roundId) === String(activeRound._id));
+  snapshotData.submissionItems = currentSubmission?.toObject().items ?? null;
+  const requiredFiles = [...new Set(activeRound?.requiredSubmissionFiles || [])];
+  if (requiredFiles.length) {
+    const items = snapshotData.submissionItems || {};
+    const uploads = await CloudFileUpload.find({ projectId: project._id, status: 'completed' })
+      .select('objectKey publicUrl fileType fileSize').lean();
+    const missingFiles = requiredFiles.filter((category) => {
+      const files = category === 'productImages' ? (items.productImages || []) : [items[category]];
+      return !files.some((file) => file?.objectKey && file.url && uploads.some((upload) =>
+        upload.objectKey === file.objectKey && upload.publicUrl === file.url &&
+        upload.fileType === SUBMISSION_FILE_TYPES[category] && upload.fileSize > 0));
+    });
+    if (missingFiles.length) {
+      throw ApiError.badRequest('Hồ sơ còn thiếu tài liệu bắt buộc của vòng thi.', 'REQUIRED_SUBMISSION_FILES_MISSING', { missingFiles });
+    }
+  }
 
-  const revision = await ProjectRevision.create({
-    projectId: project._id,
-    versionNumber: project.version,
-    snapshotData,
-    submittedAt: new Date(),
-    submittedBy: actor.id,
-  });
+  const registrationKey = await projectMemberService.assertDistinctRegistration(project);
+  if (registrationKey && process.env.PROJECT_REGISTRATION_INDEX_ENABLED === 'true') {
+    try {
+      const reservation = await Project.updateOne({ _id: project._id, version: project.version, status: project.status },
+        { $set: { registrationKey } }, { timestamps: false });
+      if (!reservation.matchedCount) throw ApiError.conflict('Hồ sơ vừa thay đổi. Vui lòng tải lại.', 'PROJECT_CHANGED');
+    } catch (error) {
+      if (error.code === 11000 && error.keyPattern?.registrationKey) throw projectMemberService.duplicateRegistration();
+      throw error;
+    }
+  }
+
+  let revision;
+  try {
+    revision = await ProjectRevision.create({
+      projectId: project._id,
+      evaluationRoundId: activeRound?._id ?? null,
+      versionNumber: project.version,
+      snapshotData,
+      submittedAt: new Date(),
+      submittedBy: actor.id,
+    });
+  } catch (error) {
+    if (error.code === 11000 && error.keyPattern?.projectId && error.keyPattern?.versionNumber) {
+      throw ApiError.conflict('Phiên bản hồ sơ này đã được nộp. Vui lòng tải lại dự án.', 'REVISION_ALREADY_SUBMITTED');
+    }
+    throw error;
+  }
 
   const previousStatus = project.status;
   const previousVersion = project.version;
@@ -804,7 +871,7 @@ const submitProject = async ({ projectId, actor, req, expectedVersion, lastKnown
     version: project.version,
   });
 
-  project.status = PROJECT_STATUS.SUBMITTED;
+  if (!advancedRound) project.status = PROJECT_STATUS.SUBMITTED;
   project.version += 1;
   project.lastSubmittedAt = revision.submittedAt;
   project.digitalReceiptHash = receipt.hash;
@@ -872,9 +939,15 @@ userId: ownerUser?._id,
 /** Lá»‹ch sá»­ cÃ¡c phiÃªn báº£n Ä‘Ã£ ná»™p cá»§a dá»± Ã¡n (má»›i nháº¥t trÆ°á»›c) */
 const getProjectRevisions = async ({ projectId, user }) => {
   const project = await getProjectById(projectId);
-  await assertProjectReadAccess(project, user);
-  const revisions = await ProjectRevision.find({ projectId: project._id }).sort({ versionNumber: -1 });
-  return { project, revisions };
+  const access = await assertProjectReadAccess(project, user);
+  if (access.scope === 'basic') throw ApiError.forbidden('Chỉ thành viên chính thức mới được xem hồ sơ đã nộp.');
+  const revisions = await ProjectRevision.find({ projectId: project._id }).select('-__v').sort({ versionNumber: -1 }).lean();
+  const visibleProject = project.toObject ? project.toObject() : { ...project };
+  if (access.role !== 'Admin') {
+    delete visibleProject.finalScore;
+    delete visibleProject.publishedScoreRoundId;
+  }
+  return { project: visibleProject, revisions };
 };
 
 /** Láº¥y danh sÃ¡ch dá»± Ã¡n cá»§a user (phÃ¢n trang, lá»c status) */
@@ -1089,7 +1162,7 @@ const getProjects = async ({ userId, page = 1, limit = 10, status, keyword, year
 
   const skip = (page - 1) * limit;
   const [rawProjects, total] = await Promise.all([
-    Project.find(filter).sort({ updatedAt: -1 }).skip(skip).limit(limit).lean(),
+    Project.find(filter).select('-finalScore -publishedScoreRoundId').sort({ updatedAt: -1 }).skip(skip).limit(limit).lean(),
     Project.countDocuments(filter),
   ]);
   const projects = await enrichProjectsForUser({ projects: rawProjects, userId });
@@ -1109,7 +1182,7 @@ const getProjects = async ({ userId, page = 1, limit = 10, status, keyword, year
 /** Lấy chi tiết dự án. Quyền đọc chuẩn: Admin, Giám khảo được phân công, Mentor phụ trách,
  *  Chủ đề tài / thành viên đã chấp nhận (full); sinh viên được mời đang chờ (basic - chỉ thông tin cơ bản). */
 const getProject = async ({ projectId, user }) => {
-  const project = await getProjectById(projectId);
+  const project = (await getProjectById(projectId)).toObject();
   const access = await assertProjectReadAccess(project, user);
 
   // Sinh viên được mời (pending): chỉ trả thông tin cơ bản để nhận lời mời, không lộ dữ liệu nhạy cảm.
@@ -1123,7 +1196,6 @@ const getProject = async ({ projectId, user }) => {
         name: project.name ?? project.title ?? '',
         status: project.status,
         field: project.field ?? project.category ?? '',
-        description: project.description ?? project.abstract ?? '',
       },
       membership: { role: access.role, scope: access.scope },
     };
@@ -1214,7 +1286,7 @@ const getProject = async ({ projectId, user }) => {
 
   // Merge evaluation data into enrichedProject
   enrichedProject.evaluationRounds = evaluationRounds.map((round) => {
-    const evals = evaluationsByRound[String(round._id)] || [];
+    const evals = access.role === 'Admin' || round.isPublished ? (evaluationsByRound[String(round._id)] || []) : [];
     const avgScore = evals.length ? Math.round((evals.reduce((sum, e) => sum + Number(e.totalScore || 0), 0) / evals.length) * 100) / 100 : null;
     return {
       _id: round._id,
@@ -1226,11 +1298,16 @@ const getProject = async ({ projectId, user }) => {
       submissionCloseAt: round.submissionCloseAt,
       scoringOpenAt: round.scoringOpenAt,
       scoringCloseAt: round.scoringCloseAt,
-      evaluations: evals,
+      evaluations: access.role === 'Admin' ? evals : [],
       averageScore: avgScore,
       evaluatorCount: evals.length,
     };
   });
+
+  if (access.role !== 'Admin') {
+    delete enrichedProject.finalScore;
+    delete enrichedProject.publishedScoreRoundId;
+  }
 
   enrichedProject.projectMilestones = projectMilestones.map((m) => ({
     _id: m._id,
@@ -1242,9 +1319,15 @@ const getProject = async ({ projectId, user }) => {
     evidence: m.evidence,
   }));
 
-  // Ensure submittedAt is populated (fallback to createdAt)
-  if (!enrichedProject.submittedAt) {
-    enrichedProject.submittedAt = enrichedProject.lastSubmittedAt || enrichedProject.createdAt;
+  if (access.role === PROJECT_MEMBER_ROLES.OWNER) {
+    const currentRound = evaluationRounds.find((round) => round.roundNumber === project.currentRound);
+    enrichedProject.canSubmitAdvancedRound = await canSubmitAdvancedRound(project, currentRound);
+  }
+  enrichedProject.submittedAt = enrichedProject.lastSubmittedAt ?? enrichedProject.submittedAt ?? null;
+  if (!enrichedProject.submittedAt && (project.status !== PROJECT_STATUS.DRAFT || Number(project.version) > 1)) {
+    const revision = await ProjectRevision.findOne({ projectId: project._id, submittedAt: { $ne: null } })
+      .sort({ submittedAt: -1 }).select('submittedAt').lean();
+    enrichedProject.submittedAt = revision?.submittedAt ?? null;
   }
 
   // Ensure leaderInfo has phone
@@ -1252,13 +1335,17 @@ const getProject = async ({ projectId, user }) => {
     enrichedProject.leaderInfo.phone = project.leader?.phone || '';
   }
 
-  // Ensure advisorInfo has phone
-  if (enrichedProject.advisorInfo && !enrichedProject.advisorInfo.phone) {
+  if (access.role === 'Admin' || access.role === 'Mentor' ||
+      [PROJECT_MEMBER_ROLES.OWNER, PROJECT_MEMBER_ROLES.MEMBER].includes(access.role)) {
     const assignment = await MentorAssignment.findOne({ projectId: project._id, status: ASSIGNMENT_STATUS.ASSIGNED })
-      .populate('mentorId', 'phoneNumber phone')
+      .select('mentorId').populate('mentorId', 'fullName profile.fullName email phoneNumber faculty')
       .lean();
-    if (assignment?.mentorId) {
-      enrichedProject.advisorInfo.phone = assignment.mentorId.phoneNumber || assignment.mentorId.phone || '';
+    const mentor = assignment?.mentorId;
+    if (mentor) {
+      enrichedProject.assignedAdvisor = {
+        hasAdvisor: true, fullName: mentor.fullName || mentor.profile?.fullName || '',
+        email: mentor.email || '', phone: mentor.phoneNumber || '', department: mentor.faculty || '',
+      };
     }
   }
 
@@ -1279,30 +1366,34 @@ const getProject = async ({ projectId, user }) => {
 /** Tổng hợp chấm điểm dự án để thành viên (sinh viên) xem: điểm tổng kết, trung bình phiếu, nhận xét hội đồng. */
 const getProjectEvaluationSummary = async ({ projectId, user }) => {
   const project = await getProjectById(projectId);
-  await assertProjectReadAccess(project, user);
-
-  const evaluations = await HumanEvaluation.find({ projectId: project._id })
-    .select('totalScore generalFeedback status submittedAt evaluatorId evaluationRoundId')
-    .lean();
-  const submitted = evaluations.filter((e) => e.status === 'SUBMITTED');
-  const finalScore = Number(project.finalScore || 0);
+  const access = await assertProjectReadAccess(project, user);
+  if (access.scope === 'basic') throw ApiError.forbidden('Chỉ thành viên chính thức mới được xem kết quả.');
+  const round = project.competitionId
+    ? await EvaluationRound.findOne({ competitionId: project.competitionId, isPublished: true })
+      .sort({ publishedAt: -1, roundNumber: -1, _id: -1 }).select('_id isPublished appealOpenAt appealCloseAt').lean()
+    : null;
+  const submitted = round ? await HumanEvaluation.find({
+    projectId: project._id, evaluationRoundId: round._id, status: 'SUBMITTED',
+  }).select('totalScore generalFeedback').lean() : [];
   const averageScore = submitted.length
     ? Math.round((submitted.reduce((sum, e) => sum + Number(e.totalScore || 0), 0) / submitted.length) * 100) / 100
-    : 0;
+    : null;
   const generalFeedback = submitted.map((e) => e.generalFeedback || '').filter(Boolean).join('; ');
-  const published = [PROJECT_STATUS.EVALUATED, PROJECT_STATUS.COMPLETED, PROJECT_STATUS.APPROVED].includes(project.status);
 
   return {
     projectId: project._id,
     code: project.code,
     title: project.title ?? project.name ?? '',
     status: project.status,
-    roundId: submitted[0]?.evaluationRoundId ?? null,
-    finalScore,
+    roundId: round?._id ?? null,
+    finalScore: averageScore,
     averageScore,
     evaluationsCount: submitted.length,
     generalFeedback,
-    published,
+    published: submitted.length > 0,
+    canAppeal: access.role === PROJECT_MEMBER_ROLES.OWNER && submitted.length > 0 && EvaluationRound.isAppealWindowOpen(round),
+    appealOpenAt: round?.appealOpenAt ?? null,
+    appealCloseAt: round?.appealCloseAt ?? null,
   };
 };
 
@@ -1351,6 +1442,7 @@ module.exports = {
   createProject,
   updateProject,
   submitProject,
+  canSubmitAdvancedRound,
   getProjectRevisions,
   getProjects,
   getProject,
@@ -1381,15 +1473,42 @@ module.exports = {
 
     const oldValues = {
       currentRound: project.currentRound,
-      submissionRounds: project.submissionRounds,
+      submissionRounds: project.submissionRounds.toObject(),
     };
 
-    if (typeof currentRound === 'number' && currentRound >= 1) {
-      project.currentRound = currentRound;
-    }
-
-    if (Array.isArray(submissionRounds)) {
-      project.submissionRounds = submissionRounds;
+    if (currentRound !== undefined || submissionRounds?.length) {
+      if (!project.competitionId || [PROJECT_STATUS.DRAFT, PROJECT_STATUS.REJECTED, PROJECT_STATUS.COMPLETED].includes(project.status)) {
+        throw ApiError.conflict('Trạng thái dự án không cho phép thay đổi vòng thi.', 'PROJECT_ROUND_NOT_ALLOWED');
+      }
+      const rounds = await EvaluationRound.find({ competitionId: project.competitionId }).select('_id roundNumber').lean();
+      if (currentRound !== undefined) {
+        if (rounds.filter((round) => round.roundNumber === currentRound).length !== 1) {
+          throw ApiError.badRequest('Vòng đích không thuộc cuộc thi của dự án.', 'INVALID_PROJECT_ROUND');
+        }
+        project.currentRound = currentRound;
+      }
+      const seen = new Set();
+      for (const entry of submissionRounds ?? []) {
+        const matches = rounds.filter((round) => (entry.roundId || entry.roundNumber) &&
+          (!entry.roundId || String(round._id) === entry.roundId.toLowerCase()) &&
+          (!entry.roundNumber || round.roundNumber === entry.roundNumber));
+        if (matches.length !== 1 || seen.has(String(matches[0]._id))) {
+          throw ApiError.badRequest('Thông tin vòng nộp không hợp lệ hoặc bị trùng.', 'INVALID_SUBMISSION_ROUND');
+        }
+        const round = matches[0];
+        seen.add(String(round._id));
+        const previous = project.submissionRounds.find((item) => item.roundId
+          ? String(item.roundId) === String(round._id)
+          : item.roundNumber === round.roundNumber);
+        const changes = {
+          roundId: String(round._id), roundNumber: round.roundNumber,
+        };
+        for (const field of ['title', 'status', 'feedback']) {
+          if (entry[field] !== undefined) changes[field] = entry[field];
+        }
+        if (previous) previous.set(changes);
+        else project.submissionRounds.push(changes);
+      }
     }
 
     await project.save();

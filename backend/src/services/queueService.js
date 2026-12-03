@@ -1,3 +1,4 @@
+const { Types } = require('mongoose');
 const { getQueue } = require('../queues/queueFactory');
 const { QUEUE_NAMES, JOB_NAMES, JOB_ATTEMPTS } = require('../queues/queueNames');
 const { isRedisAvailable } = require('../config/redis');
@@ -5,6 +6,7 @@ const { processEmailJob } = require('../workers/processors/emailProcessor');
 const { processUploadJob } = require('../workers/processors/cloudUploadProcessor');
 const { processAuditJob } = require('../workers/processors/auditProcessor');
 const env = require('../config/env');
+const { omitSensitiveAuditValues } = require('../utils/audit');
 
 /**
  * QueueService - facade duy nhất để đẩy tác vụ nặng vào hàng đợi BullMQ.
@@ -81,10 +83,28 @@ const enqueueConfirmUpload = async (data) => {
 const enqueueAuditBatch = async (entries) => {
   if (!Array.isArray(entries) || !entries.length) return { queued: false, skipped: true };
 
-  const job = await pushJob(QUEUE_NAMES.AUDIT, JOB_NAMES.BATCH_WRITE, { entries });
+  const data = {
+    entries: entries.map(({ actor, actorId, actorEmail, actorName, actorRole, eventId, action, targetEntity,
+      targetId, oldValues, newValues, ipAddress, requestId, userAgent, reason, severity, timestamp }) => ({
+      actorId: actor?._id ?? actor?.id ?? actorId ?? actor ?? null,
+      actorEmail: actor?.email ?? actorEmail,
+      actorName: actor?.fullName ?? actorName,
+      actorRole: actor?.role ?? actor?.systemRole ?? actorRole,
+      eventId: eventId ?? String(new Types.ObjectId()),
+      action, targetEntity, targetId, ipAddress, requestId, userAgent, reason, severity, timestamp,
+      oldValues: omitSensitiveAuditValues(oldValues),
+      newValues: omitSensitiveAuditValues(newValues),
+    })),
+  };
+  const job = await pushJob(QUEUE_NAMES.AUDIT, JOB_NAMES.BATCH_WRITE, data);
   if (job) return { queued: true, jobId: job.id };
-  await runInline(processAuditJob, JOB_NAMES.BATCH_WRITE, { entries });
-  return { queued: false, inline: true };
+  try {
+    const result = await processAuditJob({ name: JOB_NAMES.BATCH_WRITE, data });
+    return { queued: false, inline: true, ok: true, result };
+  } catch (error) {
+    console.error('[Queue] Audit inline failed:', error.name);
+    return { queued: false, inline: true, ok: false, error: 'AUDIT_WRITE_FAILED' };
+  }
 };
 
 /** Trạng thái hạ tầng queue (để health check) */

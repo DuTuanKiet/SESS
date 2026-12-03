@@ -138,7 +138,7 @@ const refreshToken = async (req, res) => {
 };
 
 const logout = async (req, res) => {
-  const data = await authService.logout(req.body);
+  const { actorId, ...data } = await authService.logout(req.body);
   res.status(200).json({
     success: true,
     message: data.revokedAll ? 'Đã đăng xuất khỏi tất cả thiết bị.' : 'Đã đăng xuất.',
@@ -149,11 +149,10 @@ const logout = async (req, res) => {
   (async () => {
     try {
       await logAuditAction({
-        actor: req.user,
+        actor: (await require('../models/User').findById(actorId).select('email fullName role systemRole').lean()) ?? actorId,
         action: AUDIT_ACTIONS.LOGOUT,
         targetEntity: AUDIT_ENTITIES.USERS,
-        targetId: req.user?._id ?? null,
-        actorRole: req.user?.role || req.user?.systemRole,
+        targetId: actorId,
         ipAddress: req.ip || req.headers['x-forwarded-for'],
         req,
         reason: 'Đăng xuất khỏi hệ thống',

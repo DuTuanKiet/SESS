@@ -290,6 +290,7 @@
           type="button"
           class="gov-btn-primary"
           :disabled="isSubmitting"
+          @click="handleNewsSubmit"
         >
           {{ isSubmitting ? 'Đang lưu...' : modal.item ? 'Cập nhật' : 'Xuất bản' }}
         </button>
@@ -304,7 +305,6 @@
       maxWidth="sm"
       :closeDisabled="isSubmitting"
       @close="deleteConfirm.isOpen = false"
-      @confirm="executeDelete"
     >
       <p class="text-sm text-slate-600">
         Bạn có chắc chắn muốn xóa tin tức <strong>{{ deleteConfirm.item?.title }}</strong>?

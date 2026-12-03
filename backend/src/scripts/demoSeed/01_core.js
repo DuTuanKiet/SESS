@@ -5,21 +5,16 @@ const User = require('../../models/User');
 const StudentWhitelist = require('../../models/StudentWhitelist');
 const JudgeWhitelist = require('../../models/JudgeWhitelist');
 const Mentor = require('../../models/Mentor');
-const Project = require('../../models/Project');
 const SiteContent = require('../../models/SiteContent');
 const EvaluationRubric = require('../../models/EvaluationRubric');
 const { USER_ROLES, USER_STATUS, AUTH_PROVIDERS, MENTOR_STATUS, RUBRIC_STATUS } = require('../../utils/constants');
 
-const DEMO_PASSWORD = 'Demo@2026';
-const passwordHash = bcrypt.hashSync(DEMO_PASSWORD, 10);
 
-const now = new Date();
+const now = Date.now();
 const dayMs = 24 * 60 * 60 * 1000;
 
-async function seedCore() {
-  await Project.deleteMany({ code: { $regex: /^TEST-SPEC-/i } });
-  await CatalogItem.deleteMany({ type: { $in: ['FACULTY', 'PROJECT_CATEGORY', 'EVIDENCE_TYPE'] } });
-
+async function seedCore(password) {
+  const passwordHash = await bcrypt.hash(password, 10);
   const faculties = [
     { code: 'CNTT', name: 'Công nghệ Thông tin' },
     { code: 'CNTP', name: 'Công nghệ Thực phẩm & Công nghệ Sinh học' },
@@ -60,19 +55,22 @@ async function seedCore() {
   await upsertCatalog(evidenceTypes, 'EVIDENCE_TYPE');
 
   const admin = await User.findOneAndUpdate(
-    { email: 'admin@ctuet.edu.vn' },
+    { email: 'demo-admin@ctuet.edu.vn' },
     {
       $setOnInsert: {
         role: USER_ROLES.ADMIN,
         systemRole: USER_ROLES.ADMIN,
         status: USER_STATUS.ACTIVE,
         authProvider: AUTH_PROVIDERS.LOCAL,
+        password: passwordHash,
+        passwordHash,
         isEmailVerified: true,
         fullName: 'Quản trị viên SESS CTUT',
       },
     },
     { upsert: true, new: true, setDefaultsOnInsert: true },
   );
+  await User.updateOne({ _id: admin._id, password: null }, { $set: { password: passwordHash } });
 
   const mentorUsers = [];
   const mentorProfiles = [];
@@ -84,7 +82,8 @@ async function seedCore() {
     { email: 'vtkngan@ctuet.edu.vn', fullName: 'ThS. Võ Thị Kim Ngân', faculty: 'Kỹ thuật Điện - Điện tử - Viễn thông', position: 'Giảng viên', expertise: ['Viễn thông', 'Mạng máy tính'], fields: ['AI & Chuyển đổi số', 'Tự động hóa'] },
   ];
 
-  for (const [i, m] of mentorData.entries()) {
+  for (const [i, template] of mentorData.entries()) {
+    const m = { ...template, email: `demo-mentor-${i + 1}@ctuet.edu.vn`, fullName: `Cố vấn Demo ${i + 1}` };
     const user = await User.findOneAndUpdate(
       { email: m.email },
       {
@@ -134,7 +133,8 @@ async function seedCore() {
     { email: 'bgk5_dn@techhub.vn', fullName: 'Trần Thị Lan', faculty: 'TechHub Mekong', staffCode: 'BGK005', orgType: 'enterprise' },
   ];
 
-  for (const [i, j] of judgeData.entries()) {
+  for (const [i, template] of judgeData.entries()) {
+    const j = { ...template, email: `demo-judge-${i + 1}@ctuet.edu.vn`, fullName: `Giám khảo Demo ${i + 1}`, faculty: `Đơn vị Demo ${i + 1}` };
     const user = await User.findOneAndUpdate(
       { email: j.email },
       {
@@ -181,6 +181,11 @@ async function seedCore() {
     { email: 'nttrucktddt2316027@student.ctuet.edu.vn', fullName: 'Ngô Thanh Trúc', studentId: '2316027', className: 'KTĐĐT2316', major: 'KTĐĐT', faculty: 'Kỹ thuật Điện - Điện tử - Viễn thông', advisor: 1 },
   ];
 
+  studentData.forEach((student, index) => Object.assign(student, {
+    email: `demo-student-${index + 1}@student.ctuet.edu.vn`,
+    fullName: `Sinh viên Demo ${index + 1}`,
+    studentId: String(9900001 + index),
+  }));
   for (const s of studentData) {
     const user = await User.findOneAndUpdate(
       { email: s.email },
@@ -244,7 +249,11 @@ async function seedCore() {
     },
   ];
 
-  for (const w of whitelistData) {
+  for (const [index, template] of whitelistData.entries()) {
+    const w = index < studentData.length ? template : {
+      ...template, email: `demo-whitelist-${index + 1}@student.ctuet.edu.vn`,
+      fullName: `Sinh viên Demo ${index + 1}`, studentId: String(9900001 + index),
+    };
     await StudentWhitelist.findOneAndUpdate(
       { email: w.email },
       { $setOnInsert: { ...w, activatedAt: w.activatedAt ?? null } },
@@ -306,7 +315,6 @@ async function seedCore() {
     studentUsers,
     whitelistData,
     passwordHash,
-    DEMO_PASSWORD,
     now,
     dayMs,
   };

@@ -1,6 +1,9 @@
 const CatalogItem = require('../models/CatalogItem');
 const Project = require('../models/Project');
 const User = require('../models/User');
+const Competition = require('../models/Competition');
+const UserProfile = require('../models/UserProfile');
+const StudentWhitelist = require('../models/StudentWhitelist');
 const { logAuditAction } = require('../utils/audit');
 const { AUDIT_ACTIONS, AUDIT_ENTITIES } = require('../utils/constants');
 const { escapeRegex } = require('../utils/validation');
@@ -168,6 +171,7 @@ async function updateCatalogItem(typeSlug, id, payload, actor) {
     if (payload[field] !== undefined) {
       if (field === 'code') {
         const normalized = payload.code.toUpperCase().trim();
+        if (normalized !== item.code) await assertCatalogUnused(item);
         const exists = await CatalogItem.findOne({ type, code: normalized, _id: { $ne: id } }).lean();
         if (exists) {
           throw ApiError.conflict('Mã danh mục đã tồn tại trong loại này', 'CATALOG_CODE_EXISTS');
@@ -201,6 +205,25 @@ async function updateCatalogItem(typeSlug, id, payload, actor) {
  * @param {object} actor
  * @returns {Promise<void>}
  */
+async function assertCatalogUnused(item) {
+  const keys = [...new Set([item.code, item.name].filter(Boolean))];
+  let references = [];
+  if (item.type === 'PROJECT_CATEGORY') {
+    references = await Promise.all([
+      Project.exists({ category: { $in: keys } }),
+      Competition.exists({ categories: { $in: keys } }),
+    ]);
+  } else if (item.type === 'FACULTY') {
+    const query = { faculty: { $in: keys } };
+    references = await Promise.all([
+      Project.exists(query), User.exists(query), UserProfile.exists(query), StudentWhitelist.exists(query),
+    ]);
+  }
+  if (references.some(Boolean)) {
+    throw ApiError.conflict('Danh mục đang được sử dụng. Có thể ngừng sử dụng để giữ nguyên dữ liệu liên quan.', 'CATALOG_IN_USE');
+  }
+}
+
 async function deleteCatalogItem(typeSlug, id, actor) {
   const type = slugToType(typeSlug);
   if (!type) {
@@ -212,32 +235,7 @@ async function deleteCatalogItem(typeSlug, id, actor) {
     throw ApiError.notFound('Không tìm thấy danh mục', 'CATALOG_NOT_FOUND');
   }
 
-  // Kiểm tra tham chiếu
-  let refField = null;
-  if (type === 'PROJECT_CATEGORY') refField = 'category';
-  else if (type === 'FACULTY') refField = 'faculty';
-
-  if (refField) {
-    const count = await Project.countDocuments({ [refField]: item.code });
-    if (count > 0) {
-      throw ApiError.conflict(
-        `Không thể xóa: ${count} dự án đang sử dụng mã "${item.code}". Hãy chuyển isActive = false.`,
-        'CATALOG_IN_USE',
-        { refCount: count, refField }
-      );
-    }
-  }
-
-  if (type === 'FACULTY') {
-    const count = await User.countDocuments({ faculty: item.code });
-    if (count > 0) {
-      throw ApiError.conflict(
-        `Không thể xóa: ${count} người dùng đang sử dụng mã "${item.code}". Hãy chuyển isActive = false.`,
-        'CATALOG_IN_USE',
-        { refCount: count, refField: 'faculty' }
-      );
-    }
-  }
+  await assertCatalogUnused(item);
 
   const oldValues = item.toObject();
   await item.deleteOne();

@@ -46,6 +46,7 @@ const handleGetScoreOverrides = async (req, res, next) => {
   try {
     const { projectId, rubricId, status, page, limit } = req.query;
     const result = await scoreOverrideService.getScoreOverrides({
+      requestedBy: req.user.id,
       projectId,
       rubricId,
       status,

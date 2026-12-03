@@ -131,9 +131,11 @@ const projectSchema = new mongoose.Schema(
     /** Thông tin giải do quy trình quản trị/seed ghi; project update không cho client sửa. */
     award: { type: awardSchema, default: null },
     /** Điểm hội đồng tổng kết (thang 10), ghi từ quy trìnhBan Tổ Chúc/seed. */
+    publishedScoreRoundId: { type: mongoose.Schema.Types.ObjectId, ref: 'EvaluationRound', default: null },
     finalScore: { type: Number, default: 0, min: 0, max: 10 },
     ownerId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null, index: true },
     version: { type: Number, default: 1, min: 1 },
+    registrationKey: { type: String, select: false },
     lastSubmittedAt: { type: Date, default: null },
 
     // --- Biên nhận số (Digital Receipt) - Enterprise Edition ---
@@ -234,6 +236,15 @@ projectSchema.pre('validate', function syncBranchFields() {
   syncAlias('category', 'field');
   syncAlias('abstract', 'description');
   syncAlias('version', 'currentVersion');
+});
+
+if (process.env.PROJECT_REGISTRATION_INDEX_ENABLED === 'true') projectSchema.index({ registrationKey: 1 }, {
+  unique: true,
+  name: 'unique_project_registration',
+  partialFilterExpression: {
+    registrationKey: { $type: 'string' },
+    status: { $in: ['DRAFT', 'NEED_REVISION', 'SUBMITTED', 'IN_REVIEW', 'UNDER_MENTORSHIP', 'EVALUATED', 'APPROVED', 'COMPLETED'] },
+  },
 });
 
 module.exports = mongoose.model('Project', projectSchema);

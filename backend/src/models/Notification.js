@@ -37,6 +37,8 @@ const notificationSchema = new mongoose.Schema(
       enum: ['info', 'warning', 'success', 'error'],
       default: 'info',
     },
+    isPinned: { type: Boolean, default: false },
+    broadcastId: { type: mongoose.Schema.Types.ObjectId, index: true, sparse: true },
     isRead: {
       type: Boolean,
       default: false,

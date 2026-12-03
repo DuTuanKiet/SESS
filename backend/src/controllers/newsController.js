@@ -1,3 +1,4 @@
+const publicNewsEvents = require('../services/publicNewsEvents');
 const News = require('../models/News');
 const ApiError = require('../utils/apiError');
 const { logAuditAction } = require('../utils/audit');
@@ -58,6 +59,7 @@ const newsController = {
       const category = req.query.category ? String(req.query.category).trim() : '';
 
       const filter = { isPublished: true };
+      if (req.query.pinned === 'true') filter.isPinned = true;
       if (category) filter.category = category;
 
       const [items, total] = await Promise.all([
@@ -132,6 +134,7 @@ const newsController = {
       if (payload.isPinned) payload.pinnedAt = new Date();
 
       const item = await News.create(payload);
+      if (item.isPublished) publicNewsEvents.publish();
       await logAuditAction({
         actor: req.user,
         action: AUDIT_ACTIONS.CREATE_NEWS,
@@ -158,6 +161,7 @@ const newsController = {
       const item = await News.findById(req.params.id);
       if (!item) throw ApiError.notFound('Khong tim thay tin tuc', 'NEWS_NOT_FOUND');
 
+      const wasPublished = item.isPublished;
       const b = req.body || {};
       const fields = ['title', 'slug', 'summary', 'content', 'thumbnailUrl', 'category', 'isPublished', 'publishedAt', 'isPinned'];
       for (const f of fields) {
@@ -172,6 +176,7 @@ const newsController = {
       if (item.isPinned === false) item.pinnedAt = null;
 
       await item.save();
+      if (wasPublished || item.isPublished) publicNewsEvents.publish();
       await logAuditAction({
         actor: req.user,
         action: AUDIT_ACTIONS.UPDATE_NEWS,
@@ -196,6 +201,7 @@ const newsController = {
   deleteNews: async (req, res, next) => {
     try {
       const item = await News.findByIdAndDelete(req.params.id);
+      if (item?.isPublished) publicNewsEvents.publish();
       if (!item) throw ApiError.notFound('Khong tim thay tin tuc', 'NEWS_NOT_FOUND');
       await logAuditAction({
         actor: req.user,
@@ -227,6 +233,7 @@ const newsController = {
       else item.pinnedAt = null;
 
       await item.save();
+      if (item.isPublished) publicNewsEvents.publish();
       await logAuditAction({
         actor: req.user,
         action: AUDIT_ACTIONS.UPDATE_NEWS,

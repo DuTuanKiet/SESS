@@ -12,17 +12,7 @@ function fmtDate(d) {
   if (!d) return null;
   const dt = new Date(d);
   if (Number.isNaN(dt.getTime())) return null;
-  return dt.toLocaleDateString('vi-VN');
-}
-
-function toStatus(round) {
-  if (round.status === 'CLOSED' || round.isPublished === false) return 'ended';
-  const now = Date.now();
-  const open = round.submissionOpenAt ? new Date(round.submissionOpenAt).getTime() : null;
-  const close = round.submissionCloseAt ? new Date(round.submissionCloseAt).getTime() : null;
-  if (open && now < open) return 'upcoming';
-  if (close && now > close) return 'ended';
-  return 'ongoing';
+  return dt.toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
 }
 
 function toLevel(round) {
@@ -33,12 +23,46 @@ function toLevel(round) {
   return 'university';
 }
 
-async function countProjectsForRound(roundId) {
-  try {
-    const ids = await HumanEvaluation.distinct('projectId', { evaluationRoundId: roundId });
-    return Array.isArray(ids) ? ids.length : 0;
-  } catch {
-    return 0;
+function registrationStatus(competition, now = Date.now()) {
+  if (!competition.isPublic || !['OPEN', 'UPCOMING'].includes(competition.status)) return 'CLOSED';
+  const open = competition.registrationOpenAt ? Date.parse(competition.registrationOpenAt) : NaN;
+  const close = competition.registrationCloseAt ? Date.parse(competition.registrationCloseAt) : NaN;
+  if (!Number.isFinite(open) || !Number.isFinite(close) || open >= close) return 'UNCONFIGURED';
+  if (now > close) return 'CLOSED';
+  if (now < open || competition.status === 'UPCOMING') return 'UPCOMING';
+  return 'OPEN';
+}
+
+function prizePoolVnd(competition) {
+  if (Number.isFinite(competition.estimatedPrizePool)) return competition.estimatedPrizePool;
+  const awards = competition.awards || [];
+  const prizes = competition.prizes || [];
+  if (awards.length) return awards.reduce((total, award) => total + (award.cashAmount || 0) * (award.quantity || 1), 0);
+  if (prizes.length) return prizes.reduce((total, prize) => total + (prize.cashAmount || 0), 0);
+  return null;
+}
+
+const ROUND_DATE_FIELDS = [
+  'submissionOpenAt', 'submissionCloseAt', 'scoringOpenAt', 'scoringCloseAt', 'appealOpenAt', 'appealCloseAt',
+];
+
+function validateCompetitionRoundDates(round, changes) {
+  const pairs = [
+    ['submissionOpenAt', 'submissionCloseAt'],
+    ['submissionCloseAt', 'scoringCloseAt'],
+    ['scoringOpenAt', 'scoringCloseAt'],
+    ['appealOpenAt', 'appealCloseAt'],
+  ];
+  for (const [from, to] of pairs) {
+    if (changes && changes[from] === undefined && changes[to] === undefined) continue;
+    if (round[from] && round[to] && round[from] >= round[to]) {
+      const appeal = from === 'appealOpenAt';
+      throw ApiError.badRequest(
+        appeal ? 'Thời điểm đóng phúc khảo phải sau thời điểm mở.' : 'Thời gian mở và đóng của vòng thi không hợp lệ.',
+        appeal ? 'INVALID_APPEAL_WINDOW' : 'INVALID_ROUND_TIMES',
+        { from, to }
+      );
+    }
   }
 }
 
@@ -48,74 +72,52 @@ const competitionService = {
    * Ưu tiên đọc từ Competition (isPublic, khác DRAFT); fallback EvaluationRound khi chưa có bản ghi.
    */
   list: async (query = {}) => {
-    const hasCompetition = (await Competition.estimatedDocumentCount()) > 0;
-    if (hasCompetition) {
-      const filter = { isPublic: true, status: { $ne: 'DRAFT' } };
-      if (query.status) filter.status = String(query.status).toUpperCase();
-      if (query.level) filter.level = String(query.level).toUpperCase();
-      if (query.search || query.q) {
-        const rx = new RegExp(escapeRegex(String(query.search || query.q)), 'i');
-        filter.$or = [{ name: rx }, { code: rx }, { slug: rx }];
-      }
-      const comps = await Competition.find(filter).sort({ createdAt: -1 }).lean();
-      const items = [];
-      for (const c of comps) {
-        const teamCount = await Project.countDocuments({ competitionId: String(c._id) });
-        const totalPrize = (c.prizes || []).reduce((s, p) => s + (Number(p.cashAmount) || 0), 0);
-        items.push({
-          id: String(c._id),
-          title: c.name,
-          description: c.description || '',
-          status: String(c.status || '').toLowerCase(),
-          level: c.level ? String(c.level).toLowerCase() : toLevel(c),
-          bannerUrl: c.bannerUrl || '',
-          prizes: c.prizes || [],
-          categories: c.categories || [],
-          registrationOpenAt: c.registrationOpenAt,
-          registrationCloseAt: c.registrationCloseAt,
-          votingOpenAt: c.votingOpenAt,
-          votingCloseAt: c.votingCloseAt,
-          resultAnnouncedAt: c.resultAnnouncedAt,
-          teamCount,
-          totalPrizeText: totalPrize ? totalPrize.toLocaleString('vi-VN') + ' VND' : '',
-          milestones: {
-            proposal: fmtDate(c.registrationOpenAt),
-            semifinal: fmtDate(c.registrationCloseAt),
-            final: fmtDate(c.resultAnnouncedAt),
-          },
-          stageType: c.stageType || undefined,
-          roundNumber: c.roundNumber,
-        });
-      }
-      const order = { open: 0, judging: 1, upcoming: 2, completed: 3 };
-      items.sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9) || new Date(b.registrationOpenAt || 0) - new Date(a.registrationOpenAt || 0));
-      return items;
+    const filter = { isPublic: true, status: { $ne: 'DRAFT' } };
+    if (query.status) {
+      const status = String(query.status).toUpperCase();
+      if (status === 'DRAFT') return [];
+      filter.status = status;
     }
-
-    const filter = { isPublished: true, isActive: true };
-    if (query.status) filter.status = query.status;
-    if (query.stageType) filter.stageType = query.stageType;
-
-    const rounds = await EvaluationRound.find(filter).sort({ roundNumber: -1, createdAt: -1 }).lean();
+    if (query.level) filter.level = String(query.level).toUpperCase();
+    if (query.search || query.q) {
+      const rx = new RegExp(escapeRegex(String(query.search || query.q)), 'i');
+      filter.$or = [{ name: rx }, { code: rx }, { slug: rx }];
+    }
+    const comps = await Competition.find(filter).sort({ createdAt: -1 }).lean();
     const items = [];
-    for (const r of rounds) {
-      const teamCount = await countProjectsForRound(r._id);
+    for (const c of comps) {
+      const teamCount = await Project.countDocuments({ competitionId: String(c._id) });
+      const totalPrize = prizePoolVnd(c);
       items.push({
-        id: String(r._id),
-        title: r.roundName,
-        description: r.description || '',
-        status: toStatus(r),
-        level: toLevel(r),
+        id: String(c._id),
+        title: c.name,
+        description: c.description || '',
+        status: String(c.status || '').toLowerCase(),
+        level: c.level ? String(c.level).toLowerCase() : toLevel(c),
+        bannerUrl: c.bannerUrl || '',
+        prizes: c.prizes || [],
+        categories: c.categories || [],
+        startDate: c.startDate, endDate: c.endDate, location: c.location,
+        registrationOpenAt: c.registrationOpenAt,
+        registrationCloseAt: c.registrationCloseAt,
+        votingOpenAt: c.votingOpenAt,
+        votingCloseAt: c.votingCloseAt,
+        resultAnnouncedAt: c.resultAnnouncedAt,
         teamCount,
+        totalPrizeVnd: totalPrize,
+        totalPrizeText: totalPrize == null ? '' : totalPrize.toLocaleString('vi-VN') + ' đ',
+        registrationStatus: registrationStatus(c),
         milestones: {
-          proposal: fmtDate(r.submissionOpenAt),
-          semifinal: fmtDate(r.submissionCloseAt),
-          final: fmtDate(r.scoringCloseAt || r.scoringOpenAt),
+          proposal: fmtDate(c.registrationOpenAt),
+          semifinal: fmtDate(c.registrationCloseAt),
+          final: fmtDate(c.resultAnnouncedAt),
         },
-        stageType: r.stageType,
-        roundNumber: r.roundNumber,
+        stageType: c.stageType || undefined,
+        roundNumber: c.roundNumber,
       });
     }
+    const order = { open: 0, judging: 1, upcoming: 2, completed: 3 };
+    items.sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9) || new Date(b.registrationOpenAt || 0) - new Date(a.registrationOpenAt || 0));
     return items;
   },
 
@@ -124,31 +126,17 @@ const competitionService = {
    * Ưu tiên Competition (isPublic, khác DRAFT); fallback EvaluationRound.
    */
   getStats: async () => {
-    const hasCompetition = (await Competition.estimatedDocumentCount()) > 0;
-    if (hasCompetition) {
-      const comps = await Competition.find({ isPublic: true, status: { $ne: 'DRAFT' } }).lean();
-      const map = { upcoming: 0, open: 0, judging: 0, completed: 0, archived: 0 };
-      for (const c of comps) {
-        const s = String(c.status || '').toLowerCase();
-        if (map[s] !== undefined) map[s] += 1;
-      }
-      return {
-        total: comps.length,
-        ongoing: (map.upcoming || 0) + (map.open || 0) + (map.judging || 0),
-        upcoming: map.upcoming || 0,
-        ended: (map.completed || 0) + (map.archived || 0),
-      };
+    const comps = await Competition.find({ isPublic: true, status: { $ne: 'DRAFT' } }).lean();
+    const map = { upcoming: 0, open: 0, judging: 0, completed: 0, archived: 0 };
+    for (const c of comps) {
+      const s = String(c.status || '').toLowerCase();
+      if (map[s] !== undefined) map[s] += 1;
     }
-
-    const rounds = await EvaluationRound.find({ isPublished: true, isActive: true }).lean();
-    const statuses = rounds.map((r) => toStatus(r));
-    const ongoing = statuses.filter((s) => s === 'ongoing').length;
-    const upcoming = statuses.filter((s) => s === 'upcoming').length;
     return {
-      total: rounds.length,
-      ongoing,
-      upcoming,
-      ended: statuses.filter((s) => s === 'ended').length,
+      total: comps.length,
+      ongoing: (map.upcoming || 0) + (map.open || 0) + (map.judging || 0),
+      upcoming: map.upcoming || 0,
+      ended: (map.completed || 0) + (map.archived || 0),
     };
   },
 
@@ -158,56 +146,42 @@ const competitionService = {
    */
   getById: async (id) => {
     if (!/^[0-9a-fA-F]{24}$/.test(id)) throw ApiError.notFound('Khong tim thay cuoc thi', 'COMPETITION_NOT_FOUND');
-    const hasCompetition = (await Competition.estimatedDocumentCount()) > 0;
-    if (hasCompetition) {
-      const c = await Competition.findOne({ _id: id, isPublic: true, status: { $ne: 'DRAFT' } }).lean();
-      if (!c) throw ApiError.notFound('Khong tim thay cuoc thi', 'COMPETITION_NOT_FOUND');
-      const teamCount = await Project.countDocuments({ competitionId: String(c._id) });
-      const totalPrize = (c.prizes || []).reduce((s, p) => s + (Number(p.cashAmount) || 0), 0);
-      return {
-        id: String(c._id),
-        title: c.name,
-        description: c.description || '',
-        rules: c.rules || '',
-        status: String(c.status || '').toLowerCase(),
-        level: c.level ? String(c.level).toLowerCase() : toLevel(c),
-        bannerUrl: c.bannerUrl || '',
-        prizes: c.prizes || [],
-        categories: c.categories || [],
-        registrationOpenAt: c.registrationOpenAt,
-        registrationCloseAt: c.registrationCloseAt,
-        votingOpenAt: c.votingOpenAt,
-        votingCloseAt: c.votingCloseAt,
-        resultAnnouncedAt: c.resultAnnouncedAt,
-        teamCount,
-        totalPrizeText: totalPrize ? totalPrize.toLocaleString('vi-VN') + ' VND' : '',
-        milestones: {
-          proposal: fmtDate(c.registrationOpenAt),
-          semifinal: fmtDate(c.registrationCloseAt),
-          final: fmtDate(c.resultAnnouncedAt),
-        },
-        stageType: c.stageType || undefined,
-        roundNumber: c.roundNumber,
-      };
-    }
-
-    const r = await EvaluationRound.findOne({ _id: id, isPublished: true, isActive: true }).lean();
-    if (!r) throw ApiError.notFound('Khong tim thay cuoc thi', 'COMPETITION_NOT_FOUND');
-    const teamCount = await countProjectsForRound(r._id);
+    const c = await Competition.findOne({ _id: id, isPublic: true, status: { $ne: 'DRAFT' } }).lean();
+    if (!c) throw ApiError.notFound('Khong tim thay cuoc thi', 'COMPETITION_NOT_FOUND');
+    const teamCount = await Project.countDocuments({ competitionId: String(c._id) });
+    const rounds = await EvaluationRound.find({ competitionId: c._id, isActive: true })
+      .select('roundNumber roundName stageType status submissionOpenAt submissionCloseAt scoringOpenAt scoringCloseAt')
+      .sort({ roundNumber: 1 }).lean();
+    const totalPrize = prizePoolVnd(c);
     return {
-      id: String(r._id),
-      title: r.roundName,
-      description: r.description || '',
-      status: toStatus(r),
-      level: toLevel(r),
+      id: String(c._id),
+      title: c.name,
+      description: c.description || '',
+      rules: c.rules || '',
+      status: String(c.status || '').toLowerCase(),
+      level: c.level ? String(c.level).toLowerCase() : toLevel(c),
+      bannerUrl: c.bannerUrl || '',
+      prizes: c.prizes || [],
+      categories: c.categories || [],
+      rounds,
+      roundsCount: rounds.length,
+      startDate: c.startDate, endDate: c.endDate, location: c.location,
+        registrationOpenAt: c.registrationOpenAt,
+      registrationCloseAt: c.registrationCloseAt,
+      votingOpenAt: c.votingOpenAt,
+      votingCloseAt: c.votingCloseAt,
+      resultAnnouncedAt: c.resultAnnouncedAt,
       teamCount,
+      totalPrizeVnd: totalPrize,
+        totalPrizeText: totalPrize == null ? '' : totalPrize.toLocaleString('vi-VN') + ' đ',
+        registrationStatus: registrationStatus(c),
       milestones: {
-        proposal: fmtDate(r.submissionOpenAt),
-        semifinal: fmtDate(r.submissionCloseAt),
-        final: fmtDate(r.scoringCloseAt || r.scoringOpenAt),
+        proposal: fmtDate(c.registrationOpenAt),
+        semifinal: fmtDate(c.registrationCloseAt),
+        final: fmtDate(c.resultAnnouncedAt),
       },
-      stageType: r.stageType,
-      roundNumber: r.roundNumber,
+      stageType: c.stageType || undefined,
+      roundNumber: c.roundNumber,
     };
   },
 
@@ -280,11 +254,11 @@ const competitionService = {
   update: async (id, payload = {}, actor) => {
     const existing = await Competition.findById(id);
     if (!existing) throw ApiError.notFound('Khong tim thay cuoc thi', 'COMPETITION_NOT_FOUND');
-    validateCompetitionDates({ ...existing.toObject(), ...payload });
+    validateCompetitionDates({ ...existing.toObject(), ...payload }, payload);
 
     const allowed = [
-      'code', 'name', 'slug', 'season', 'description', 'rules', 'categories', 'prizes',
-      'registrationOpenAt', 'registrationCloseAt', 'votingOpenAt', 'votingCloseAt',
+      'code', 'name', 'slug', 'season', 'description', 'rules', 'categories', 'prizes', 'estimatedPrizePool',
+      'startDate', 'endDate', 'location', 'registrationOpenAt', 'registrationCloseAt', 'votingOpenAt', 'votingCloseAt',
       'resultAnnouncedAt', 'isPublic', 'bannerUrl',
     ];
     for (const field of allowed) {
@@ -348,21 +322,16 @@ const competitionService = {
     const dup = await EvaluationRound.findOne({ competitionId, roundNumber }).lean();
     if (dup) throw ApiError.conflict('Thu tu vong da ton tai trong cuoc thi nay', 'ROUND_NUMBER_DUPLICATE');
     const toDate = (v) => { if (!v) return null; const d = new Date(v); return Number.isNaN(d.getTime()) ? null : d; };
-    const submissionOpenAt = toDate(payload.submissionOpenAt);
-    const submissionCloseAt = toDate(payload.submissionCloseAt);
-    const scoringCloseAt = toDate(payload.scoringCloseAt);
-    if (submissionOpenAt && submissionCloseAt && !(submissionOpenAt < submissionCloseAt)) throw ApiError.badRequest('submissionOpenAt phai truoc submissionCloseAt', 'INVALID_ROUND_TIMES');
-    if (submissionCloseAt && scoringCloseAt && !(submissionCloseAt < scoringCloseAt)) throw ApiError.badRequest('submissionCloseAt phai truoc scoringCloseAt', 'INVALID_ROUND_TIMES');
+    const dates = Object.fromEntries(ROUND_DATE_FIELDS.map(field => [field, toDate(payload[field])]));
+    validateCompetitionRoundDates(dates);
     const round = await EvaluationRound.create({
       competitionId,
       roundNumber,
       roundName: String(payload.roundName || '').trim(),
       stageType: payload.stageType || 'OTHER',
       status: payload.status === 'CLOSED' ? 'CLOSED' : 'OPEN',
-      submissionOpenAt,
-      submissionCloseAt,
-      scoringOpenAt: toDate(payload.scoringOpenAt),
-      scoringCloseAt,
+      ...dates,
+      requiredSubmissionFiles: payload.requiredSubmissionFiles,
       rubricName: String(payload.rubricName || '').trim(),
       description: String(payload.description || '').trim(),
       createdBy: actor?._id ?? actor ?? null,
@@ -382,14 +351,15 @@ const competitionService = {
       if (dup) throw ApiError.conflict('Thu tu vong da ton tai trong cuoc thi nay', 'ROUND_NUMBER_DUPLICATE');
     }
     const old = round.toObject ? round.toObject() : { ...round };
-    const settable = ['roundName', 'stageType', 'description', 'rubricName'];
+    const settable = ['roundName', 'stageType', 'description', 'rubricName', 'requiredSubmissionFiles'];
     for (const f of settable) if (payload[f] !== undefined) round[f] = payload[f];
     if (payload.roundNumber !== undefined) round.roundNumber = Number(payload.roundNumber);
     if (payload.status !== undefined) round.status = payload.status === 'CLOSED' ? 'CLOSED' : 'OPEN';
     const toDate = (v) => { if (!v) return null; const d = new Date(v); return Number.isNaN(d.getTime()) ? null : d; };
-    for (const f of ['submissionOpenAt', 'submissionCloseAt', 'scoringOpenAt', 'scoringCloseAt']) {
+    for (const f of ROUND_DATE_FIELDS) {
       if (payload[f] !== undefined) round[f] = toDate(payload[f]);
     }
+    validateCompetitionRoundDates(round, payload);
     round.updatedBy = actor?._id ?? actor ?? null;
     await round.save();
     await logAuditAction({ actor, action: 'UPDATE_COMPETITION_ROUND', targetEntity: AUDIT_ENTITIES.EVALUATION_ROUNDS, targetId: round._id, oldValues: { status: old.status, roundName: old.roundName }, newValues: { status: round.status, roundName: round.roundName } });
@@ -461,16 +431,19 @@ const competitionService = {
 const COMPETITION_STATUSES = ['DRAFT', 'UPCOMING', 'OPEN', 'JUDGING', 'COMPLETED', 'ARCHIVED'];
 
 /** Kiểm tra thứ tự ngày mở/đóng hợp lệ của cuộc thi. */
-function validateCompetitionDates(payload = {}) {
+function validateCompetitionDates(payload = {}, changes) {
   const pairs = [
-    ['registrationOpenAt', 'registrationCloseAt'],
-    ['votingOpenAt', 'votingCloseAt'],
+    ['startDate', 'endDate', 'Ngày kết thúc tổ chức không được trước ngày bắt đầu.'],
+    ['registrationOpenAt', 'registrationCloseAt', 'Thời gian mở đăng ký phải trước thời gian kết thúc đăng ký.'],
+    ['votingOpenAt', 'votingCloseAt', 'Thời gian mở bình chọn phải trước thời gian kết thúc bình chọn.'],
   ];
-  for (const [openKey, closeKey] of pairs) {
+  for (const [openKey, closeKey, message] of pairs) {
+    if (changes && changes[openKey] === undefined && changes[closeKey] === undefined) continue;
     const open = payload[openKey];
     const close = payload[closeKey];
-    if (open && close && new Date(open).getTime() >= new Date(close).getTime()) {
-      throw ApiError.badRequest(`"${openKey}" phải trước "${closeKey}"`, 'INVALID_DATE_RANGE');
+    const delta = new Date(close).getTime() - new Date(open).getTime();
+    if (open && close && (delta < 0 || (openKey !== 'startDate' && delta === 0))) {
+      throw ApiError.badRequest(message, 'INVALID_DATE_RANGE', { field: closeKey });
     }
   }
 }
@@ -493,5 +466,6 @@ module.exports = {
   updateCompetitionAward: competitionService.updateCompetitionAward,
   deleteCompetitionAward: competitionService.deleteCompetitionAward,
   validateCompetitionDates,
+  registrationStatus,
   COMPETITION_STATUSES,
 };

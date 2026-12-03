@@ -190,7 +190,7 @@ const confirmUpload = async ({ objectKey, fileType, fileSize, checksum }) => {
     if ((process.env.NODE_ENV || 'development') !== 'development') {
       throw ApiError.serviceUnavailable('Cloud Storage chưa được cấu hình cho môi trường này.', 'STORAGE_NOT_CONFIGURED');
     }
-    const root = path.resolve(__dirname, '../../uploads/dev');
+    const root = path.join(require('../config/env').uploadsDir, 'dev');
     const normalizedKey = objectKey.startsWith('uploads/projects/')
       ? objectKey.replace(/^uploads\//, '')
       : objectKey;

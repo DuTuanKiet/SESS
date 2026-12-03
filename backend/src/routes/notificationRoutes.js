@@ -1,4 +1,5 @@
 ﻿const express = require('express');
+const { subscribeNotifications } = require('../services/publicNewsEvents');
 const notificationController = require('../controllers/notificationController');
 const { authenticate } = require('../middlewares/authMiddleware');
 const authorizeRoles = require('../middlewares/roleMiddleware');
@@ -10,6 +11,8 @@ const {
 } = require('../validations/notificationValidation');
 
 const router = express.Router();
+
+router.get('/events', authenticate, subscribeNotifications);
 
 /** GET /api/v1/notifications */
 router.get(
@@ -35,5 +38,7 @@ router.post('/', authenticate, authorizeRoles(USER_ROLES.ADMIN), notificationCon
 
 /** POST /api/v1/notifications/broadcast (Admin) - phát thông báo theo nhóm vai trò */
 router.post('/broadcast', authenticate, authorizeRoles(USER_ROLES.ADMIN), notificationController.broadcastNotification);
+router.get('/broadcast', authenticate, authorizeRoles(USER_ROLES.ADMIN), notificationController.listBroadcasts);
+router.patch('/broadcast/:id/pin', authenticate, authorizeRoles(USER_ROLES.ADMIN), notificationController.setBroadcastPin);
 
 module.exports = router;

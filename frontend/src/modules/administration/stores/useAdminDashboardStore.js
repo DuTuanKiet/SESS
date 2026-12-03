@@ -277,12 +277,14 @@ function computeDashboardMetrics(rawState, backendSummary = null) {
     : scoredEvals.length
       ? (scoredEvals.reduce((sum, e) => sum + Number(e.score), 0) / scoredEvals.length).toFixed(1)
       : '-';
-  const evalRate = evaluations.length
-    ? Math.round((submittedEvals.length / evaluations.length) * 100)
-    : 0;
+  const evalTotal = backendSummary?.totalAssignedEvaluations ?? null;
+  const evalSubmitted = backendSummary?.submittedEvaluations ?? null;
+  const evalRate = evalTotal == null || evalSubmitted == null
+    ? null
+    : evalTotal ? Math.round((evalSubmitted / evalTotal) * 100) : 0;
 
   const scoreBuckets = [
-    { key: 'pending', label: 'Chờ chấm', count: evaluations.length - scoredEvals.length, color: '#94A3B8' },
+    { key: 'pending', label: 'Chờ chấm', count: backendSummary?.pendingEvaluations ?? 0, color: '#94A3B8' },
     {
       key: 'low',
       label: '< 7.0',
@@ -374,8 +376,8 @@ function computeDashboardMetrics(rawState, backendSummary = null) {
       totalRounds: backendSummary?.totals?.rounds ?? totalRounds,
       evalProgress: {
         rate: evalRate,
-        submitted: submittedEvals.length,
-        total: evaluations.length,
+        submitted: evalSubmitted,
+        total: evalTotal,
       },
       mentorProgress: {
         rate: mentorRate,
@@ -413,11 +415,7 @@ export const useAdminDashboardStore = defineStore('adminDashboard', () => {
   const notifFilter = ref('ALL');
   const isBroadcastModalOpen = ref(false);
 
-  const systemHealth = ref({
-    mongodb: true,
-    redis: true,
-    queueName: 'bullmq',
-  });
+  const systemHealth = ref({ mongodb: null });
 
   const dashboardMetricsState = computed(() => rawState.value);
   const metrics = computed(() =>
@@ -626,7 +624,10 @@ export const useAdminDashboardStore = defineStore('adminDashboard', () => {
     isLoading.value = true;
     errorMessage.value = '';
     try {
-      await fetchLiveDashboardData();
+      const health = adminService.getHealth()
+        .then((response) => { systemHealth.value = { mongodb: response.data?.mongo?.ok ?? null }; })
+        .catch((error) => { systemHealth.value = { mongodb: error.data?.mongo?.ok ?? null }; });
+      await Promise.all([fetchLiveDashboardData(), health]);
       lastSyncedAt.value = formatNowTimestamp();
       if (!silent) {
         toastStore.add({
@@ -699,7 +700,7 @@ export const useAdminDashboardStore = defineStore('adminDashboard', () => {
     }
   }
 
-  async function broadcastNotification({ recipientRole = 'student', title = '', message = '', type = 'info' }) {
+  async function broadcastNotification({ recipientRole = 'student', title = '', message = '', type = 'info', isPinned = false }) {
     const cleanTitle = String(title).trim();
     const cleanMessage = String(message).trim();
     if (!cleanTitle || !cleanMessage) {
@@ -718,6 +719,7 @@ export const useAdminDashboardStore = defineStore('adminDashboard', () => {
         title: cleanTitle,
         content: cleanMessage,
         type,
+        isPinned,
       });
       const recipientCount = result?.data?.recipientCount ?? 0;
       isBroadcastModalOpen.value = false;

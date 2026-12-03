@@ -86,9 +86,9 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref } from 'vue';
 import PublicPageHeader from '@/components/common/PublicPageHeader.vue';
-import { newsService } from '@/services/newsService';
+import { newsService, usePublicNewsRefresh } from '@/services/newsService';
 import { resolveMediaUrl } from '@/utils/media';
 
 const newsList = ref([]);
@@ -104,8 +104,25 @@ const magazineDate = (date) => { if (!date) return '11 / 2026'; try { const d = 
 
 const extractList = (data) => { if (Array.isArray(data)) return data; if (Array.isArray(data?.data)) return data.data; if (Array.isArray(data?.items)) return data.items; if (Array.isArray(data?.news)) return data.news; return []; };
 
-const fetchNews = async () => { loading.value = true; loadError.value = false; try { const res = await newsService.getNews({ page: page.value, limit }); newsList.value = extractList(res); const total = res?.pagination?.total; if (total !== undefined) totalPages.value = Math.max(1, Math.ceil(total / limit)); } catch (error) { newsList.value = []; loadError.value = true; } finally { loading.value = false; } };
+let requestId = 0;
+async function fetchNews() {
+  const request = ++requestId;
+  if (!newsList.value.length) loading.value = true;
+  try {
+    const response = await newsService.getNews({ page: page.value, limit });
+    if (request !== requestId) return;
+    newsList.value = extractList(response);
+    loadError.value = false;
+    const total = response?.pagination?.total;
+    if (total !== undefined) totalPages.value = Math.max(1, Math.ceil(total / limit));
+    if (page.value > totalPages.value) goToPage(totalPages.value);
+  } catch {
+    if (request === requestId) loadError.value = true;
+  } finally {
+    if (request === requestId) loading.value = false;
+  }
+}
 
 const goToPage = (target) => { if (target < 1 || target > totalPages.value) return; page.value = target; fetchNews(); };
-onMounted(fetchNews);
+usePublicNewsRefresh(fetchNews);
 </script>

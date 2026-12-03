@@ -370,7 +370,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue';
+import { ref, computed } from 'vue';
 import {
   ShieldCheck,
   ChevronDown,
@@ -383,7 +383,6 @@ import {
   Check,
 } from 'lucide-vue-next';
 import { formatDateTimeVi } from '@/modules/student/utils/studentProjectHelpers';
-import projectService from '@/services/projectService';
 import { resolveMediaUrl } from '@/utils/media';
 
 const props = defineProps({
@@ -394,7 +393,6 @@ const props = defineProps({
 // Quản lý trạng thái mở rộng/thu gọn của từng phiên bản thuyết minh
 const expandedRevisions = ref({});
 const copiedId = ref(null);
-const backendSubmissionData = ref(null);
 
 const formatDate = formatDateTimeVi;
 
@@ -530,25 +528,11 @@ async function copyText(text, id) {
 }
 
 /**
- * Lịch sử nộp sản phẩm theo các vòng thi: Hợp nhất từ Props, Backend API và LocalStorage
+ * Lịch sử nộp sản phẩm theo các vòng thi: Dữ liệu đã lưu của dự án
  */
 const submissionRoundsHistory = computed(() => {
   const result = [];
   const projectRounds = props.project?.submissionRounds || [];
-  const projectId = props.project?._id || props.project?.id;
-
-  // Đọc từ localStorage nếu sinh viên vừa thao tác nộp ở Tab 4
-  let localData = null;
-  if (projectId) {
-    try {
-      const saved = localStorage.getItem(`sess_submissions_${projectId}`);
-      if (saved) localData = JSON.parse(saved);
-    } catch {
-      // Bỏ qua lỗi parse
-    }
-  }
-
-  // 1. Nếu có dữ liệu từ project.submissionRounds
   if (projectRounds.length > 0) {
     projectRounds.forEach((round) => {
       const items = round.items || {};
@@ -600,84 +584,7 @@ const submissionRoundsHistory = computed(() => {
     });
   }
 
-  // 2. Fallback hoặc bổ sung từ Backend API hoặc LocalStorage nếu chưa có vòng nào hiển thị
-  if (result.length === 0 && (localData?.form || backendSubmissionData.value?.items)) {
-    const form = localData?.form || {};
-    const backendItems = backendSubmissionData.value?.items || {};
-    const receipt = localData?.receipt || backendSubmissionData.value?.receipt || {};
-    const roundInfo = localData?.currentRound || {};
-
-    const reportFile = form.reportFile?.url || form.reportFile?.name ? form.reportFile : backendItems.reportFile;
-    const poster = form.poster?.url || form.poster?.name ? form.poster : backendItems.poster;
-    const demoVideo = form.demoVideo?.url || form.demoVideo?.name ? form.demoVideo : backendItems.demoVideo;
-    const productImages = form.productImages?.length ? form.productImages : (backendItems.productImages || []);
-
-    const hasAnyItem = Boolean(
-      reportFile?.name || poster?.name || demoVideo?.name || productImages.length > 0
-    );
-
-    if (hasAnyItem) {
-      result.push({
-        roundId: 'round-1',
-        roundNumber: 1,
-        title: roundInfo.title || 'Vòng 1: Vòng Loại (Sơ khảo)',
-        status: 'OPEN',
-        submittedAtText: receipt.timestamp || 'Gần đây',
-        submittedBy: receipt.submittedBy || 'Trưởng nhóm',
-        receiptHash: receipt.hash || props.project?.digitalReceiptHash || '',
-        items: {
-          reportFile: reportFile ? {
-            name: reportFile.name || reportFile.fileName || '',
-            size: reportFile.size || '',
-            url: reportFile.url || reportFile.publicUrl || '',
-          } : null,
-          poster: poster ? {
-            name: poster.name || poster.fileName || '',
-            size: poster.size || '',
-            url: poster.url || poster.publicUrl || '',
-          } : null,
-          demoVideo: demoVideo ? {
-            name: demoVideo.name || demoVideo.fileName || '',
-            size: demoVideo.size || '',
-            url: demoVideo.url || demoVideo.publicUrl || '',
-          } : null,
-          productImages: productImages.map((img) => ({
-            name: img.name || img.fileName || '',
-            url: img.url || img.publicUrl || '',
-          })),
-        },
-      });
-    }
-  }
-
   return result;
 });
 
-// Tải thêm thông tin submission từ backend nếu cần
-async function refreshSubmissions(projectId) {
-  if (!projectId) return;
-  try {
-    const res = await projectService.getProjectSubmissions(projectId);
-    if (res?.data) {
-      backendSubmissionData.value = res.data;
-    }
-  } catch {
-    // Không chặn UI nếu API lỗi
-  }
-}
-
-onMounted(() => {
-  const projectId = props.project?._id || props.project?.id;
-  refreshSubmissions(projectId);
-});
-
-// Tự động cập nhật lại thông tin submission khi props.project được trang cha làm mới
-watch(
-  () => props.project,
-  (newVal) => {
-    const projectId = newVal?._id || newVal?.id;
-    refreshSubmissions(projectId);
-  },
-  { deep: true }
-);
 </script>

@@ -138,6 +138,9 @@ function normalizeRoundFromApi(raw = {}) {
       ) || '—',
     rubricId: raw.rubricId?._id || raw.rubricId || '',
     rubricName: raw.rubricName || raw.rubricId?.name || 'Chưa gắn bộ tiêu chí',
+    appealOpenAt: raw.appealOpenAt || null,
+    appealCloseAt: raw.appealCloseAt || null,
+    requiredSubmissionFiles: raw.requiredSubmissionFiles || [],
     requiredEvidenceCodes: Array.isArray(raw.requiredEvidenceCodes)
       ? raw.requiredEvidenceCodes
       : [],
@@ -148,7 +151,6 @@ function normalizeRoundFromApi(raw = {}) {
 }
 
 function normalizeCompetitionFromApi(raw = {}) {
-  const hasDates = Boolean(raw.registrationOpenAt || raw.registrationCloseAt || raw.resultAnnouncedAt || raw.votingCloseAt || raw.startDate || raw.endDate);
   return {
     id: String(raw._id || raw.id),
     code: String(raw.code || '').toUpperCase(),
@@ -160,15 +162,15 @@ function normalizeCompetitionFromApi(raw = {}) {
       : [],
     bannerTheme: raw.bannerTheme || 'navy',
     bannerUrl: raw.bannerUrl || '',
-    academicYear: raw.academicYear || '2026–2027',
+    academicYear: raw.academicYear || raw.season || '',
     organizer: raw.organizer || 'CTUT',
     location: raw.location || '',
     maxTeamMembers: Number(raw.maxTeamMembers) || 5,
     estimatedPrizePool: raw.estimatedPrizePool || '',
-    startDate: isoToDdmmyyyy(raw.startDate || raw.registrationOpenAt) || (hasDates ? '' : 'Chưa thiết lập lịch'),
-    endDate: isoToDdmmyyyy(raw.endDate || raw.resultAnnouncedAt || raw.votingCloseAt || raw.registrationCloseAt) || (hasDates ? '' : 'Chưa thiết lập lịch'),
-    registrationDeadline: isoToDdmmyyyy(raw.registrationDeadline || raw.registrationCloseAt) || (hasDates ? '' : 'Chưa thiết lập lịch'),
-    projectCount: Number(raw.projectCount) || 0,
+    startDate: isoToDdmmyyyy(raw.startDate),
+    endDate: isoToDdmmyyyy(raw.endDate),
+    registrationDeadline: isoToDdmmyyyy(raw.registrationCloseAt || raw.registrationDeadline),
+    projectCount: Number(raw.projectCount ?? raw.projectsCount) || 0,
     roundsCount: Number(raw.roundsCount ?? raw.rounds?.length ?? 0),
     guidelineFile: raw.guidelineFile || '',
     guidelineFileData: raw.guidelineFileData || '',
@@ -209,8 +211,7 @@ function toApiCompetitionPayload(payload) {
     estimatedPrizePool: payload.estimatedPrizePool,
     startDate: payload.startDateIso || undefined,
     endDate: payload.endDateIso || undefined,
-    registrationOpenAt: payload.regDeadlineIso || undefined,
-    registrationDeadline: payload.regDeadlineIso || undefined,
+    registrationCloseAt: payload.regDeadlineIso || undefined,
     guidelineFile: payload.guidelineFile,
     guidelineFileSize: payload.guidelineFileSize,
     description: payload.description,
@@ -228,6 +229,9 @@ function toApiRoundPayload(payload) {
     scoringOpenAt: payload.scoringOpensIso || payload.opensIso || undefined,
     scoringCloseAt: payload.scoringClosesIso || payload.closesIso || undefined,
     rubricName: payload.rubricName || undefined,
+    appealOpenAt: payload.appealOpenAt || null,
+    appealCloseAt: payload.appealCloseAt || null,
+    requiredSubmissionFiles: payload.requiredSubmissionFiles || [],
     requiredEvidenceCodes: payload.requiredEvidenceCodes || [],
     requiredDocs: payload.requiredDocs,
     description: payload.description,
@@ -803,6 +807,9 @@ export const useAdminCompetitionsStore = defineStore('adminCompetitions', () => 
         ? isoToDdmmyyyy(scoringClosesIso)
         : isoToDdmmyyyy(closesIso),
       rubricName: String(payload.rubricName || '').trim(),
+      appealOpenAt: payload.appealOpenAt || null,
+      appealCloseAt: payload.appealCloseAt || null,
+      requiredSubmissionFiles: payload.requiredSubmissionFiles || [],
       requiredEvidenceCodes,
       requiredDocs: requiredDocs || 'Chưa quy định',
       description: String(payload.description || '').trim(),

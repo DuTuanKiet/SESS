@@ -30,7 +30,7 @@ const reviewAppealBodySchema = z.object({
   adminResponse: z.string().trim().max(2000).optional(),
   response: z.string().trim().max(2000).optional(),
   adjustedScore: z.coerce.number().min(0).optional(),
-  criterionAdjustments: z.record(z.coerce.number().min(0)).optional(),
+  criterionAdjustments: z.record(objectIdSchema, z.coerce.number().min(0)).optional(),
   reopenEvaluation: z.boolean().optional(),
 }).strict().refine((d) => d.adminResponse || d.response, {
   message: 'Thiếu nội dung phản hồi (adminResponse/response).',

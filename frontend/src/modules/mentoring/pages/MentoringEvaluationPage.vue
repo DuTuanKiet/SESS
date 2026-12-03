@@ -29,6 +29,7 @@
     </div>
 
     <!-- Detail: chưa chọn dự án -->
+    <p v-if="unavailableProject" role="alert" class="mb-4 text-sm text-red-700">Dự án không tồn tại hoặc không thuộc phạm vi cố vấn của bạn.</p>
     <div v-if="!selectedProjectId" class="flex min-h-[280px] flex-col items-center justify-center py-16 text-center">
       <EmptyState :icon="MessageSquareText" title="Hãy chọn một dự án" description="Chọn dự án từ danh sách ở trên để xem các cột mốc và trao đổi góp ý chi tiết." iconBg="bg-slate-100" iconColor="text-slate-500" />
     </div>
@@ -132,6 +133,7 @@
 
 <script setup>
 import { ref, computed, onMounted, watch } from "vue"
+import { useRoute, useRouter } from "vue-router"
 import {
   Loader2,
   AlertCircle,
@@ -147,7 +149,18 @@ import EmptyState from "@/modules/mentoring/common/components/EmptyState.vue"
 import SkeletonLoader from "@/modules/mentoring/common/components/SkeletonLoader.vue"
 
 const projects = ref([])
-const selectedProjectId = ref("")
+const route = useRoute()
+const router = useRouter()
+const selectedProjectId = computed({
+  get() {
+    const requestedId = String(route.params.id || "")
+    return projects.value.some((project) => String(project.id || project._id) === requestedId) ? requestedId : ""
+  },
+  set(id) {
+    router.push(id ? { name: "advisor-project-mentoring", params: { id } } : { name: "advisor-mentoring-global" })
+  },
+})
+const unavailableProject = computed(() => Boolean(route.params.id && !selectedProjectId.value))
 const milestones = ref([])
 const loading = ref(false)
 const error = ref("")
@@ -174,16 +187,17 @@ const fetchProjects = async () => {
   try {
     const res = await mentorService.getAssignedProjects()
     projects.value = normalizeList(res)
-    if (!selectedProjectId.value && projects.value.length > 0) {
-      selectedProjectId.value = projects.value[0].id || projects.value[0]._id
-    }
   } catch (e) {
     projects.value = []
   }
 }
 
+let milestoneRequest = 0
 const fetchMilestones = async () => {
+  const request = ++milestoneRequest
   if (!selectedProjectId.value) {
+    loading.value = false
+    error.value = ""
     milestones.value = []
     return
   }
@@ -191,18 +205,18 @@ const fetchMilestones = async () => {
   error.value = ""
   try {
     const res = await mentorService.getProjectMilestones(selectedProjectId.value)
+    if (request !== milestoneRequest) return
     milestones.value = normalizeList(res)
   } catch (e) {
+    if (request !== milestoneRequest) return
     error.value = e.response?.data?.message || "Không thể tải dữ liệu đánh giá"
     milestones.value = []
   } finally {
-    loading.value = false
+    if (request === milestoneRequest) loading.value = false
   }
 }
 
-watch(selectedProjectId, (newId) => {
-  if (newId) fetchMilestones()
-})
+watch(selectedProjectId, fetchMilestones, { immediate: true })
 
 const openFeedback = (m) => {
   selectedMilestone.value = m

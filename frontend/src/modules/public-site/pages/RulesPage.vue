@@ -53,7 +53,7 @@
                 class="flex items-start gap-2.5"
               >
                 <span class="w-5 shrink-0 font-mono text-xs text-slate-400 mt-0.5 leading-none">{{ idx + 1 }}.{{ pIdx + 1 }}</span>
-                <p v-html="para" class="text-[14.5px] leading-relaxed text-slate-700 min-w-0" />
+                <div v-html="sanitizeRichText(para)" class="text-[14.5px] leading-relaxed text-slate-700 min-w-0" />
               </div>
               <p
                 v-if="article.note"
@@ -70,6 +70,7 @@
 </template>
 
 <script setup>
+import { sanitizeRichText } from '@/utils/richText';
 import { ref, computed, onMounted } from 'vue';
 import { useSiteContent } from '@/modules/public/composables/useSiteContent';
 import PublicPageHeader from '@/components/common/PublicPageHeader.vue';

@@ -158,7 +158,7 @@
  * Trang Thông báo dành cho Giám khảo (/judge/notifications).
  * Hộp thư 2 cột phẳng, đồng chuẩn với cổng Sinh viên & Cố vấn; lọc Tất cả / Chưa đọc.
  */
-import { computed, onMounted } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import {
   AlertTriangle,
   Bell,
@@ -173,16 +173,18 @@ const notificationStore = useNotificationStore();
 const toastStore = useToastStore();
 
 // Chi tiết chỉ bám theo danh sách đang hiển thị -> không treo nội dung cũ khi tab rỗng.
+const selectedId = ref(null);
 const selectedNotification = computed(() => {
   const list = notificationStore.filteredNotifications;
   if (list.length === 0) return null;
-  return list[0] || null;
+  return list.find((item) => item.id === selectedId.value) || list[0];
 });
 
 const visibleNotifications = computed(() => notificationStore.filteredNotifications);
 
 async function handleSelectNotification(item) {
   if (!item?.id) return;
+  selectedId.value = item.id;
   if (!item.isRead) await notificationStore.markAsRead(item.id);
 }
 

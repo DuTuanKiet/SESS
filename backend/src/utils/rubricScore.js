@@ -10,14 +10,14 @@ function computeRubricMaxTotal(rubric) {
     weightedMax += (maxScore * weight) / 100;
     rawMax += maxScore;
   }
-  if (Number.isFinite(weightedMax) && weightedMax > 0) return round2(weightedMax);
+  if (Number.isFinite(weightedMax) && weightedMax > 0) return weightedMax;
   if (Number.isFinite(rawMax) && rawMax > 0) return rawMax;
   return Number(rubric?.maxTotalScore) || 10;
 }
 
 function normalizeTo10Scale(rawTotal, maxTotal) {
   const score = Number(rawTotal || 0);
-  if (!Number.isFinite(maxTotal) || maxTotal <= 10) return round2(score);
+  if (!Number.isFinite(maxTotal) || maxTotal <= 0) return round2(score);
   const converted = (score / maxTotal) * 10;
   return round2(Math.min(10, Math.max(0, converted)));
 }
@@ -33,7 +33,7 @@ function computeWeightedTotal(scores, rubric) {
     if (!c || scoreItem?.score == null) continue;
     total += (Number(scoreItem.score) * Number(c.weight || 0)) / 100;
   }
-  return round2(total);
+  return total;
 }
 
 module.exports = { computeRubricMaxTotal, normalizeTo10Scale, computeWeightedTotal };

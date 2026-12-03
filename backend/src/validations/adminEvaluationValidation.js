@@ -1,4 +1,5 @@
 const { z } = require('zod');
+const { SUBMISSION_FILE_TYPES } = require('../utils/constants');
 const { flexibleDateOptional } = require('../utils/zodHelpers');
 
 const objectIdSchema = z.string().regex(/^[0-9a-fA-F]{24}$/, 'ID không hợp lệ');
@@ -57,7 +58,8 @@ const createRoundBodySchema = z.object({
   status: z.enum(['OPEN','CLOSED']).optional(),
   stageType: z.enum(['PRELIM','SEMI','FINAL','OTHER']).optional(),
   description: z.string().optional(),
-  submissionOpenAt: flexibleDateOptional(),
+  requiredSubmissionFiles: z.array(z.enum(Object.keys(SUBMISSION_FILE_TYPES))).max(7).optional(),
+    submissionOpenAt: flexibleDateOptional(),
   submissionCloseAt: flexibleDateOptional(),
   scoringOpenAt: flexibleDateOptional(),
   scoringCloseAt: flexibleDateOptional(),
@@ -75,7 +77,8 @@ const updateRoundBodySchema = z.object({
   status: z.enum(['OPEN','CLOSED']).optional(),
   stageType: z.enum(['PRELIM','SEMI','FINAL','OTHER']).optional(),
   description: z.string().optional(),
-  submissionOpenAt: flexibleDateOptional(),
+  requiredSubmissionFiles: z.array(z.enum(Object.keys(SUBMISSION_FILE_TYPES))).max(7).optional(),
+    submissionOpenAt: flexibleDateOptional(),
   submissionCloseAt: flexibleDateOptional(),
   scoringOpenAt: flexibleDateOptional(),
   scoringCloseAt: flexibleDateOptional(),

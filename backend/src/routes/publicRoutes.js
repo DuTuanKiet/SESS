@@ -6,6 +6,7 @@ const validate = require('../middlewares/validateMiddleware');
 const { publicContactSchema } = require('../validations/publicContactValidation');
 const { publicSearchQuerySchema } = require('../validations/publicSearchValidation');
 const publicResultsController = require('../controllers/publicResultsController');
+const { listPublicSponsors } = require('../services/sponsorService');
 const publicContactController = require('../controllers/publicContactController');
 const publicSearchController = require('../controllers/publicSearchController');
 
@@ -18,6 +19,10 @@ const publicSearchLimiter = createPublicEndpointLimiter({
   code: 'SEARCH_RATE_LIMIT_EXCEEDED',
 });
 
+router.get('/sponsors', publicSearchLimiter, async (req, res) => {
+  const data = await listPublicSponsors(req.query.competitionId);
+  res.json({ success: true, data });
+});
 router.get('/results', publicResultsController.listResults);
 router.get('/results/:competitionId', publicResultsController.getResultByCompetition);
 router.get(

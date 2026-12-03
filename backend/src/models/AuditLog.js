@@ -17,6 +17,7 @@ const auditLogSchema = new mongoose.Schema(
     // Người thực hiện thao tác (FR01-FR04). Nếu log do FR05-FR08 ghi thì hook bên dưới
     // sẽ đồng bộ userId <-> actorId để cả 2 luồng truy vấn đều đọc được.
     actorId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null, index: true },
+    actorName: { type: String, trim: true, default: '' },
     actorEmail: { type: String, lowercase: true, trim: true, default: '' },
     actorRole: { type: String, trim: true, default: '', index: true },
 

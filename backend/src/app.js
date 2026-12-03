@@ -6,6 +6,7 @@ const path = require('node:path');
 const { randomUUID } = require('crypto');
 const env = require('./config/env');
 const apiRoutes = require('./routes');
+const { isLegacyPublicLogo } = require('./services/sponsorService');
 const { notFoundHandler, errorHandler: apiErrorHandler } = require('./middlewares/errorMiddleware');
 const { apiLimiter } = require('./middlewares/rateLimitMiddleware');
 const { errorHandler: legacyErrorHandler } = require('./middlewares/errorHandler');
@@ -23,10 +24,27 @@ app.use(
 );
 
 // Phục vụ ảnh statically từ /uploads (tự tạo uploads/competitions nếu chưa tồn tại)
-const UPLOADS_DIR = path.join(__dirname, '..', 'uploads');
+const UPLOADS_DIR = env.uploadsDir;
 const UPLOADS_COMPETITIONS_DIR = path.join(UPLOADS_DIR, 'competitions');
 fs.mkdirSync(UPLOADS_COMPETITIONS_DIR, { recursive: true });
-app.use('/uploads', express.static(UPLOADS_DIR));
+app.use('/uploads', async (req, res, next) => {
+  let decoded;
+  try {
+    decoded = decodeURIComponent(req.path);
+  } catch {
+    return res.sendStatus(400);
+  }
+  if (/[\\:\0]/.test(decoded)) return res.sendStatus(404);
+  const segments = path.posix.normalize(decoded).split('/').filter(Boolean);
+  if (segments.some((segment) => /[. ]$/.test(segment))) return res.sendStatus(404);
+  const folder = segments[0]?.toLowerCase();
+  if (folder !== 'sponsors') return next();
+  const filename = segments[1];
+  if (segments.length !== 2 || !(await isLegacyPublicLogo(filename))) {
+    return res.sendStatus(404);
+  }
+  return next();
+}, express.static(UPLOADS_DIR));
 
 // Per-request context (BR01/BR05): stable requestId for tracing/audit across concurrent requests.
 app.use((req, res, next) => {

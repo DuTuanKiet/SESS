@@ -9,7 +9,7 @@ const MAX_PAGE_LIMIT = 100;
 const updateProjectRoundSchema = z.object({
   currentRound: z.number().int().min(1).optional(),
   submissionRounds: z.array(z.object({
-    roundId: z.string().optional(),
+    roundId: z.string().regex(/^[a-f0-9]{24}$/i).optional(),
     roundNumber: z.number().int().min(1).optional(),
     title: z.string().max(200).optional(),
     status: z.string().max(50).optional(),
@@ -285,8 +285,11 @@ const getProjectRevisions = async (req, res) => {
 /** PATCH /admin/projects/:id/round - cập nhật vòng thi của dự án (Admin) */
 const handleUpdateProjectRound = async (req, res, next) => {
   try {
-    const { projectId } = req.params;
-    const { currentRound, submissionRounds, note } = updateProjectRoundSchema.parse(req.body || {});
+    const projectId = req.params.id;
+    if (!/^[a-f0-9]{24}$/i.test(projectId)) throw ApiError.badRequest('Mã dự án không hợp lệ.', 'INVALID_PROJECT_ID');
+    const parsed = updateProjectRoundSchema.safeParse(req.body || {});
+    if (!parsed.success) throw ApiError.badRequest('Dữ liệu chuyển vòng không hợp lệ.', 'INVALID_PROJECT_ROUND', parsed.error.issues);
+    const { currentRound, submissionRounds, note } = parsed.data;
 
     const data = await projectService.updateProjectRound(projectId, { currentRound, submissionRounds, note }, {
       adminId: req.user.id,

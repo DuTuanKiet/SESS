@@ -122,7 +122,7 @@
               accept=".xlsx,.xls,.csv"
               class="hidden"
               @change="handleFileInput"
-              disabled
+              :disabled="isSubmitting"
             />
           </label>
         </div>
@@ -233,7 +233,7 @@
               />
               <span class="text-xs text-slate-700">Bỏ qua dòng trùng (giữ nguyên dữ liệu cũ)</span>
             </label>
-            <label class="flex cursor-pointer items-center gap-1.5">
+            <label v-if="selectedTarget !== 'users'" class="flex cursor-pointer items-center gap-1.5">
               <input
                 v-model="wizard.duplicateMode"
                 type="radio"
@@ -597,7 +597,7 @@
             <p class="text-sm font-bold text-emerald-900">Bước 3/3: Xác nhận nhập vào cơ sở dữ liệu</p>
             <p class="mt-1 text-xs text-emerald-800">
               Sẽ tạo mới <strong>{{ analyzed?.stats.valid || 0 }}</strong> tài khoản
-                <template v-if="wizard.duplicateMode === 'update' && analyzed?.stats.duplicate">
+                <template v-if="updateDuplicates && analyzed?.stats.duplicate">
                 • Cập nhật <strong>{{ analyzed.stats.duplicate }}</strong> tài khoản trùng
               </template>.
             </p>
@@ -613,7 +613,7 @@
               <svg class="w-4 h-4 text-emerald-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
               Tạo mới {{ analyzed?.stats.valid || 0 }} tài khoản {{ targetProfile.unitLabel }}
             </li>
-            <li v-if="wizard.duplicateMode === 'update' && analyzed?.stats.duplicate" class="flex items-center gap-2">
+            <li v-if="updateDuplicates && analyzed?.stats.duplicate" class="flex items-center gap-2">
               <svg class="w-4 h-4 text-amber-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
               Cập nhật {{ analyzed.stats.duplicate }} tài khoản trùng email
             </li>
@@ -680,15 +680,13 @@
       <div class="rounded-lg border border-emerald-200 bg-emerald-50/70 p-4">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p class="text-sm font-bold text-emerald-900">Đã nhập danh sách tài khoản thành công!</p>
+            <p class="text-sm font-bold text-emerald-900">Kết quả nhập danh sách tài khoản</p>
             <p class="mt-1 text-xs text-emerald-800">
               Cấp mới <strong>{{ completedResult.created }}</strong> tài khoản
-              <template v-if="completedResult.updated">
-                • Cập nhật <strong>{{ completedResult.updated }}</strong> tài khoản
-              </template>
-              <template v-if="completedResult.skipped">
-                • Bỏ qua <strong>{{ completedResult.skipped }}</strong> dòng
-              </template>.
+              • Hợp lệ <strong>{{ completedResult.valid ?? 0 }}</strong>
+              • Trùng <strong>{{ completedResult.duplicates ?? 0 }}</strong>
+              • Bỏ qua <strong>{{ completedResult.skipped }}</strong>
+              • Lỗi <strong>{{ completedResult.failed ?? 0 }}</strong>
               <template v-if="completedResult.syncedWhitelists">
                 Đã tự đồng bộ <strong>{{ completedResult.syncedWhitelists }}</strong> hồ sơ vào danh sách duyệt.
               </template>
@@ -697,7 +695,7 @@
               </template>
             </p>
           </div>
-          <div class="flex flex-wrap gap-2">
+          <div v-if="completedResult.issuedCredentials?.length" class="flex flex-wrap gap-2">
             <button
               type="button"
               class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap gov-btn-primary"
@@ -717,11 +715,16 @@
             </button>
           </div>
         </div>
-        <p class="mt-2 text-[11px] text-emerald-700">
+        <p v-if="completedResult.issuedCredentials?.length" class="mt-2 text-[11px] text-emerald-700">
           Lưu ý cho cán bộ: Hãy tải ngay tệp trên để gửi thông tin đăng nhập cho người dùng. Vì lý do bảo mật, mật khẩu tạm không hiển thị lại sau khi đóng cửa sổ này.
         </p>
       </div>
 
+      <ul v-if="completedResult.errors?.length" class="space-y-1 rounded border border-amber-200 p-3 text-xs text-amber-900">
+        <li v-for="(item, index) in completedResult.errors" :key="index">
+          {{ item.email || 'Dòng ' + (item.row || '') }} — {{ item.reason === 'Email already exists' ? 'Email đã tồn tại, giữ nguyên tài khoản' : item.reason }}
+        </li>
+      </ul>
       <div v-if="completedResult.issuedCredentials?.length" class="no-scrollbar overflow-x-auto rounded-md border border-slate-200 bg-white">
         <table class="w-full text-xs">
           <thead>
@@ -993,10 +996,12 @@ const filteredPreviewRows = computed(() => {
   return rows.filter((r) => r.status === wizard.statusFilter);
 });
 
+const updateDuplicates = computed(() => selectedTarget.value !== 'users' && wizard.duplicateMode === 'update');
+
 const actionableCount = computed(() => {
   const stats = wizard.analyzed?.stats;
   if (!stats) return 0;
-  return stats.valid + (wizard.duplicateMode === 'update' ? stats.duplicate : 0);
+  return stats.valid + (updateDuplicates.value ? stats.duplicate : 0);
 });
 
 const previewHeaders = computed(() => {
@@ -1192,17 +1197,17 @@ async function fetchExtraFieldsFromPreview() {
 
 function getRowStatusLabel(row) {
   if (row.status === 'valid') {
-    return wizard.duplicateMode === 'update' ? 'Sẵn sàng' : row.note;
+    return updateDuplicates.value ? 'Sẵn sàng' : row.note;
   }
   if (row.status === 'duplicate') {
-    return wizard.duplicateMode === 'update' ? 'Sẽ cập nhật lại' : 'Bỏ qua (trùng)';
+    return updateDuplicates.value ? 'Sẽ cập nhật lại' : 'Bỏ qua (trùng)';
   }
   return row.note;
 }
 
 function getRowStatusTone(row) {
   if (row.status === 'valid') return 'green';
-  if (row.status === 'duplicate') return wizard.duplicateMode === 'update' ? 'green' : 'amber';
+  if (row.status === 'duplicate') return updateDuplicates.value ? 'green' : 'amber';
   return 'rose';
 }
 
@@ -1261,7 +1266,8 @@ async function confirmImport() {
     file: wizard.file,
     fileName: wizard.fileName,
     analyzed: wizard.analyzed,
-    duplicateMode: wizard.duplicateMode,
+    headers: [...wizard.headers],
+    duplicateMode: updateDuplicates.value ? 'update' : 'skip',
     defaultRole: wizard.defaultRole,
     passwordMode: wizard.passwordMode,
     sharedPassword: wizard.sharedPassword,

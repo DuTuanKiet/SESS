@@ -3,6 +3,7 @@
   <div class="min-h-screen flex flex-col bg-[#F1F5F9] text-slate-800">
     <StudentNavbar />
     <main class="flex-1 pt-16 bg-[#F1F5F9]">
+      <PinnedNewsBanner />
       <router-view />
     </main>
     <Footer />
@@ -10,6 +11,7 @@
 </template>
 
 <script setup>
+import PinnedNewsBanner from '@/components/common/PinnedNewsBanner.vue';
 import StudentNavbar from '@/modules/student/common/StudentNavbar.vue';
 import Footer from '@/components/common/Footer.vue';
 </script>

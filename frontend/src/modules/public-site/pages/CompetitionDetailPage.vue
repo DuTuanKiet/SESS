@@ -3,13 +3,18 @@ import { ref, computed, watch, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { competitionsService } from '@/modules/competitions/services/competitionsService';
 import { useAuthStore } from '@/stores/authStore';
+import { siteContentService } from '@/modules/public/services/siteContentService';
 import { resolveMediaUrl } from '@/utils/media';
+import SponsorAvatar from '@/components/common/SponsorAvatar.vue';
 import PublicPageHeader from '@/components/common/PublicPageHeader.vue';
 
 const route = useRoute();
 const router = useRouter();
 const authStore = useAuthStore();
 
+const sponsors = ref([]);
+const sponsorError = ref(false);
+const tierLabels = { DIAMOND: 'Kim cương', GOLD: 'Vàng', SILVER: 'Bạc', BRONZE: 'Đồng', MEDIA: 'Truyền thông', IN_KIND: 'Hiện vật', SCHOLARSHIP: 'Học bổng' };
 const competition = ref(null);
 const loading = ref(true);
 const loadError = ref(false);
@@ -78,6 +83,19 @@ const goRegister = () => {
   router.push({ path: '/student/projects', query: { registerCompetitionId: id } });
 };
 
+watch(() => route.params.id, async (id, _, onCleanup) => {
+  let active = true;
+  onCleanup(() => { active = false; });
+  sponsors.value = [];
+  sponsorError.value = false;
+  if (!id) return;
+  try {
+    const rows = await siteContentService.getSponsors(id);
+    if (active) sponsors.value = rows;
+  } catch {
+    if (active) sponsorError.value = true;
+  }
+}, { immediate: true });
 watch(() => route.params.id, (id) => fetchDetail(id));
 onMounted(() => fetchDetail(route.params.id));
 </script>
@@ -173,6 +191,18 @@ onMounted(() => fetchDetail(route.params.id));
             </div>
           </div>
 
+          <section v-if="competition.rounds?.length" class="sess-card p-6 sm:p-8">
+            <h3 class="mb-4 text-lg font-bold text-[var(--sess-navy-900)]">Vòng thi</h3>
+            <ol class="divide-y divide-[var(--sess-border)]">
+              <li v-for="round in competition.rounds" :key="round._id" class="py-3">
+                <p class="font-semibold text-[var(--sess-navy-900)]">Vòng {{ round.roundNumber }} · {{ round.roundName }}</p>
+                <p class="text-sm text-[var(--sess-ink-muted)]">
+                  Nhận hồ sơ: {{ formatDate(round.submissionOpenAt) }} · Hạn nộp: {{ formatDate(round.submissionCloseAt) }}
+                </p>
+              </li>
+            </ol>
+          </section>
+
           <!-- Cơ cấu giải thưởng -->
           <div v-if="competition.prizes?.length" class="sess-card p-6 sm:p-8">
             <div class="mb-6">
@@ -197,7 +227,7 @@ onMounted(() => fetchDetail(route.params.id));
             <h3 class="text-lg font-bold text-[var(--sess-navy-900)] mb-6">Mốc thời gian</h3>
             <dl class="space-y-5 divide-y divide-[var(--sess-border)]/60">
               <div class="py-3">
-                <dt class="text-[10px] uppercase tracking-wider text-[var(--sess-ink-muted)] mb-1">Hồ sơ sơ khảo</dt>
+                <dt class="text-[10px] uppercase tracking-wider text-[var(--sess-ink-muted)] mb-1">Mở đăng ký</dt>
                 <dd class="text-sm font-semibold text-[var(--sess-navy-900)]">{{ formatDate(competition.registrationOpenAt) }}</dd>
               </div>
               <div class="py-3">
@@ -205,7 +235,7 @@ onMounted(() => fetchDetail(route.params.id));
                 <dd class="text-sm font-semibold text-[var(--sess-navy-900)]">{{ formatDate(competition.registrationCloseAt) }}</dd>
               </div>
               <div class="py-3">
-                <dt class="text-[10px] uppercase tracking-wider text-[var(--sess-ink-muted)] mb-1">Chung kết</dt>
+                <dt class="text-[10px] uppercase tracking-wider text-[var(--sess-ink-muted)] mb-1">Công bố kết quả</dt>
                 <dd class="text-sm font-semibold text-[var(--sess-navy-900)]">{{ formatDate(competition.resultAnnouncedAt) }}</dd>
               </div>
             </dl>
@@ -214,4 +244,18 @@ onMounted(() => fetchDetail(route.params.id));
       </div>
     </main>
   </section>
+  <section v-if="sponsors.length" class="mx-auto max-w-7xl px-4 py-8">
+    <h2 class="mb-4 text-xl font-bold text-slate-900">Đơn vị tài trợ và đồng hành</h2>
+    <ul class="flex flex-wrap gap-4">
+      <li v-for="sponsor in sponsors" :key="sponsor._id" class="flex items-center gap-3 rounded border border-slate-200 p-3">
+        <SponsorAvatar :sponsor="sponsor" />
+        <div>
+          <a v-if="/^https?:\/\//i.test(sponsor.website)" :href="sponsor.website" target="_blank" rel="noopener noreferrer" class="font-semibold hover:underline">{{ sponsor.name }}</a>
+          <span v-else class="font-semibold">{{ sponsor.name }}</span>
+          <p v-if="tierLabels[sponsor.highestTier]" class="text-xs text-slate-600">{{ tierLabels[sponsor.highestTier] }}</p>
+        </div>
+      </li>
+    </ul>
+  </section>
+  <p v-else-if="sponsorError" class="mx-auto max-w-7xl px-4 text-sm text-slate-600">Không tải được danh sách đơn vị tài trợ.</p>
 </template>

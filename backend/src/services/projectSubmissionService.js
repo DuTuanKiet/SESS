@@ -1,8 +1,9 @@
 const crypto = require('node:crypto');
 const Project = require('../models/Project');
+const EvaluationRound = require('../models/EvaluationRound');
 const projectMemberService = require('./projectMemberService');
 const projectService = require('./projectService');
-const { PROJECT_MEMBER_ROLES, SYSTEM_ROLES, EDITABLE_PROJECT_STATUSES, PROJECT_LOCKED_MESSAGE } = require('../utils/constants');
+const { PROJECT_MEMBER_ROLES, PROJECT_MEMBER_STATUS, SYSTEM_ROLES, EDITABLE_PROJECT_STATUSES, PROJECT_LOCKED_MESSAGE } = require('../utils/constants');
 const ApiError = require('../utils/apiError');
 
 const SUBMISSION_CATEGORIES = ['reportFile', 'pitchDeck', 'poster', 'demoVideo', 'sourceCode', 'businessModel'];
@@ -50,7 +51,7 @@ const toRoundResponse = (round, now = new Date()) => ({
   receipt: round.receipt?.hash ? {
     hash: round.receipt.hash,
     submittedAt: round.receipt.submittedAt,
-    submittedBy: round.receipt.submittedBy || null,
+    submittedBy: round.receipt.submittedBy?.fullName || null,
   } : null,
   submittedAt: round.submittedAt || null,
   feedback: round.feedback || '',
@@ -63,46 +64,53 @@ async function loadProjectForMember(projectId, user) {
   // Quyền đọc bài nộp: Admin, Giám khảo được phân công, Mentor phụ trách, thành viên dự án
   const userId = user.id || user._id;
   const userRole = String(user.systemRole || user.role || '').toLowerCase();
-  await projectService.assertProjectReadAccess(project, user);
+  const access = await projectService.assertProjectReadAccess(project, user);
+  if (access.scope === 'basic') throw ApiError.forbidden('Chỉ thành viên chính thức mới được xem hồ sơ dự thi.');
 
   let membership = null;
   if (userRole === SYSTEM_ROLES.STUDENT) {
     membership = await projectMemberService.findMembership(projectId, userId);
   }
 
-  // Khởi tạo vòng nộp mặc định nếu dự án chưa có vòng nào (chỉ khi thành viên thực thi, tránh biến đổi DB khi chỉ đọc)
-  if (membership && (!project.submissionRounds || project.submissionRounds.length === 0)) {
-    const roundNumber = project.currentRound || 1;
-    project.submissionRounds.push({
-      roundId: `round-${roundNumber}`,
-      roundNumber,
-      title: `Vòng ${roundNumber} - Vòng sơ loại`,
-      status: 'OPEN',
-      opensAt: new Date(Date.now() - 24 * 60 * 60 * 1000),
-      closesAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-    });
-    await project.save();
-  }
+  const configured = project.competitionId ? await EvaluationRound.findOne({
+    competitionId: project.competitionId, roundNumber: project.currentRound || 1, isActive: true,
+  }).lean() : null;
+  const isOwner = userRole === SYSTEM_ROLES.STUDENT && (String(project.ownerId) === String(userId) ||
+    (membership?.status === PROJECT_MEMBER_STATUS.ACCEPTED && membership.role === PROJECT_MEMBER_ROLES.OWNER));
+  const editable = isOwner && (EDITABLE_PROJECT_STATUSES.includes(project.status) ||
+    await projectService.canSubmitAdvancedRound(project, configured));
 
   try {
-    await project.populate(SUBMISSION_CATEGORIES.map((category) => ({
-      path: `submissionRounds.items.${category}.updatedBy`,
-      select: 'fullName email profile.fullName',
-    })));
+    await project.populate([
+      { path: 'submissionRounds.receipt.submittedBy', select: 'fullName' },
+      ...SUBMISSION_CATEGORIES.map((category) => ({
+        path: `submissionRounds.items.${category}.updatedBy`,
+        select: 'fullName',
+      })),
+    ]);
   } catch {
     // Không để lỗi populate làm hỏng luồng tải dự án
   }
 
-  return { project, membership };
+  const saved = configured && project.submissionRounds.find((item) => String(item.roundId) === String(configured._id));
+  const current = configured ? {
+    ...saved?.toObject(), roundId: String(configured._id), roundNumber: configured.roundNumber,
+    title: configured.roundName, status: configured.status,
+    opensAt: configured.submissionOpenAt, closesAt: configured.submissionCloseAt,
+  } : null;
+
+  return { project, isOwner, editable, current };
 }
 
 async function getProjectSubmissions({ projectId, user }) {
-  const { project, membership } = await loadProjectForMember(projectId, user);
+  const { project, editable, current } = await loadProjectForMember(projectId, user);
   const now = new Date();
-  const rounds = project.submissionRounds.map((round) => toRoundResponse(round, now));
-  const openRound = rounds.find((round) => round.isOpen) || null;
-  const currentRoundView = openRound || rounds[rounds.length - 1] || null;
-  const canEdit = Boolean(membership) && (membership.role === PROJECT_MEMBER_ROLES.OWNER || !membership.role) && Boolean(openRound);
+  const rounds = project.submissionRounds.filter((round) => getRoundId(round) !== current?.roundId)
+    .map((round) => ({ ...toRoundResponse(round, now), isOpen: false }));
+  const currentRoundView = current ? toRoundResponse(current, now) : null;
+  if (currentRoundView) rounds.push(currentRoundView);
+  const openRound = currentRoundView?.isOpen ? currentRoundView : null;
+  const canEdit = editable && Boolean(openRound);
 
   return {
     rounds,
@@ -117,21 +125,26 @@ async function getProjectSubmissions({ projectId, user }) {
 }
 
 async function updateProjectSubmissions({ projectId, user, roundId, items }) {
-  const { project, membership } = await loadProjectForMember(projectId, user);
+  const { project, isOwner, editable, current } = await loadProjectForMember(projectId, user);
   const userId = user.id || user._id;
-  if (!membership || membership.role !== PROJECT_MEMBER_ROLES.OWNER) {
+  if (!isOwner) {
     throw ApiError.forbidden('Chỉ Owner của dự án mới được cập nhật hồ sơ dự thi.', 'NOT_PROJECT_OWNER');
   }
 
-  if (!EDITABLE_PROJECT_STATUSES.includes(project.status)) {
+  if (!editable) {
     throw ApiError.badRequest(PROJECT_LOCKED_MESSAGE, 'PROJECT_LOCKED', { status: project.status });
   }
 
   const now = new Date();
-  const round = project.submissionRounds.find((item) => getRoundId(item) === roundId);
-  if (!round || !isRoundOpen(round, now)) {
+  if (!current || current.roundId !== roundId || !isRoundOpen(current, now)) {
     throw ApiError.badRequest('Không có vòng thi đang mở hợp lệ để cập nhật hồ sơ.', 'NO_OPEN_SUBMISSION_ROUND');
   }
+  let round = project.submissionRounds.find((item) => getRoundId(item) === roundId);
+  if (!round) {
+    project.submissionRounds.push(current);
+    round = project.submissionRounds.at(-1);
+  }
+  Object.assign(round, { opensAt: current.opensAt, closesAt: current.closesAt, status: current.status });
   if (!round.roundId) round.roundId = roundId;
 
   const changedItems = {};
@@ -194,10 +207,13 @@ async function updateProjectSubmissions({ projectId, user, roundId, items }) {
   await project.save();
 
   try {
-    await project.populate(SUBMISSION_CATEGORIES.map((category) => ({
-      path: `submissionRounds.items.${category}.updatedBy`,
-      select: 'fullName email profile.fullName',
-    })));
+    await project.populate([
+      { path: 'submissionRounds.receipt.submittedBy', select: 'fullName' },
+      ...SUBMISSION_CATEGORIES.map((category) => ({
+        path: `submissionRounds.items.${category}.updatedBy`,
+        select: 'fullName',
+      })),
+    ]);
   } catch {
     // Không để lỗi populate làm sập phản hồi lưu hồ sơ
   }

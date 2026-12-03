@@ -1,4 +1,5 @@
 const { z } = require('zod');
+const { SUBMISSION_FILE_TYPES } = require('../utils/constants');
 const { flexibleDateOptional } = require('../utils/zodHelpers');
 
 /** Schema query cho GET /admin/competitions */
@@ -48,6 +49,9 @@ const competitionRoundBodySchema = z
     roundName: z.string().trim().min(1, 'Ten vong thi bat buoc').max(200),
     stageType: z.enum(['PRELIM', 'SEMI', 'FINAL', 'OTHER']).optional().default('OTHER'),
     status: z.enum(['OPEN', 'UPCOMING', 'CLOSED']).optional().default('UPCOMING'),
+    appealOpenAt: z.string().datetime({ offset: true }).nullable().optional(),
+    appealCloseAt: z.string().datetime({ offset: true }).nullable().optional(),
+    requiredSubmissionFiles: z.array(z.enum(Object.keys(SUBMISSION_FILE_TYPES))).max(7).optional(),
     submissionOpenAt: flexibleDateOptional(),
     submissionCloseAt: flexibleDateOptional({ endOfDay: true }),
     scoringOpenAt: flexibleDateOptional(),
@@ -68,6 +72,9 @@ const competitionRoundUpdateBodySchema = z
     roundName: z.string().trim().min(1).max(200).optional(),
     stageType: z.enum(['PRELIM', 'SEMI', 'FINAL', 'OTHER']).optional(),
     status: z.enum(['OPEN', 'UPCOMING', 'CLOSED']).optional(),
+    appealOpenAt: z.string().datetime({ offset: true }).nullable().optional(),
+    appealCloseAt: z.string().datetime({ offset: true }).nullable().optional(),
+    requiredSubmissionFiles: z.array(z.enum(Object.keys(SUBMISSION_FILE_TYPES))).max(7).optional(),
     submissionOpenAt: flexibleDateOptional(),
     submissionCloseAt: flexibleDateOptional({ endOfDay: true }),
     scoringOpenAt: flexibleDateOptional(),
@@ -115,6 +122,10 @@ const createCompetitionBodySchema = z
       .enum(['DRAFT', 'UPCOMING', 'OPEN', 'JUDGING', 'COMPLETED', 'ARCHIVED'])
       .optional()
       .default('DRAFT'),
+    estimatedPrizePool: z.number().int().nonnegative().nullable().optional(),
+    startDate: flexibleDateOptional(),
+    endDate: flexibleDateOptional({ endOfDay: true }),
+    location: z.string().trim().max(255).optional(),
     registrationOpenAt: flexibleDateOptional(),
     registrationCloseAt: flexibleDateOptional({ endOfDay: true }),
     votingOpenAt: flexibleDateOptional(),
@@ -145,6 +156,10 @@ const updateCompetitionBodySchema = z
         }),
       )
       .optional(),
+    estimatedPrizePool: z.number().int().nonnegative().nullable().optional(),
+    startDate: flexibleDateOptional(),
+    endDate: flexibleDateOptional({ endOfDay: true }),
+    location: z.string().trim().max(255).optional(),
     registrationOpenAt: flexibleDateOptional(),
     registrationCloseAt: flexibleDateOptional({ endOfDay: true }),
     votingOpenAt: flexibleDateOptional(),
